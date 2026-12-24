@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, Post, Req, Res } from '@nestjs/common'
-import { ConfirmEmail, Login, Register, type Registration, type Session } from '@schinese/shared'
+import { ConfirmEmail, Login, Register, ResendCode, type Registration, type Session } from '@schinese/shared'
 import type { Request, Response } from 'express'
 import { ipKey, RateLimit } from '../common/rate-limit.js'
 import { AuthService } from './auth.service.js'
@@ -24,6 +24,14 @@ export class AuthController {
     this.registerByIp.hit(ipKey(req.ip))
     this.registerByEmail.hit(body.email)
     return this.auth.register(body)
+  }
+
+  @Post('auth/register/resend')
+  @HttpCode(204)
+  async resend(@Body({ schema: ResendCode }) { id }: ResendCode, @Req() req: Request) {
+    this.registerByIp.hit(ipKey(req.ip))
+    this.registerByEmail.hit(await this.auth.waitingEmail(id))
+    await this.auth.resend(id)
   }
 
   @Post('auth/register/confirm')

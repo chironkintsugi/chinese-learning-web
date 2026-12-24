@@ -771,6 +771,7 @@ export const ZH: Record<string, string> = {
   "Email này đã có tài khoản. Hãy đăng nhập.": "该邮箱已注册，请直接登录。",
   "Mã chưa đúng. Hãy kiểm tra lại.": "验证码不正确，请检查。",
   "Mã đã hết hạn hoặc bị nhập sai quá nhiều lần. Hãy lấy mã mới.": "验证码已过期或输错次数过多，请获取新验证码。",
+  "Lượt đăng ký này đã quá 24 giờ. Hãy nhập lại thông tin.": "此次注册已超过 24 小时，请重新填写信息。",
   "Chưa gửi được email. Hãy kiểm tra địa chỉ hoặc thử lại sau.": "邮件发送失败，请检查地址或稍后再试。",
   "Nhập mã xác nhận": "输入验证码",
   "Mã gồm 6 số đã được gửi tới": "6 位验证码已发送至",

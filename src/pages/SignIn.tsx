@@ -92,7 +92,6 @@ export default function SignIn({ mode }: { mode: 'login' | 'register' }) {
         <Link to="/" className="brand-link"><Logo /> {BRAND}</Link>
         <ConfirmEmail
           {...waiting}
-          onResend={form.password ? register : undefined}
           onBack={() => { setForm({ ...form, email: waiting.email }); wait(null) }}
         />
       </main>

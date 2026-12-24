@@ -115,12 +115,30 @@ describe('register', () => {
     expect(code(await browser().post('/auth/register/confirm', { id, code: right }))).toBe('code_expired')
     expect(await db.user.count()).toBe(0)
   })
-  it('refuses an old code and clears it away with the next request', async () => {
+  it('refuses an old code, and a new one can be sent for the same request', async () => {
     const old = await ask()
-    await db.registration.updateMany({ data: { expiresAt: new Date(Date.now() - 1000) } })
+    await db.registration.updateMany({ data: { expiresAt: new Date(Date.now() - 1000), attempts: 5 } })
     expect(code(await browser().post('/auth/register/confirm', old))).toBe('code_expired')
+    expect((await browser().post('/auth/register/resend', { id: old.id })).status).toBe(204)
+    const fresh = server.codes.get('an@example.com')!
+    if (fresh !== old.code) expect(code(await browser().post('/auth/register/confirm', old))).toBe('wrong_code')
+    expect((await browser().post('/auth/register/confirm', { id: old.id, code: fresh })).status).toBe(201)
+    expect((await browser().post('/auth/login', body)).status).toBe(200)
+  })
+  it('forgets a request after a day', async () => {
+    const { id } = await ask()
+    await db.registration.updateMany({ data: { createdAt: new Date(Date.now() - DAY - 1000) } })
+    const res = await browser().post('/auth/register/resend', { id })
+    expect([res.status, code(res)]).toEqual([404, 'registration_over'])
     await ask()
     expect(await db.registration.count()).toBe(1)
+  })
+  it('sends no new code when the email got an account in the meantime, or for a made-up request', async () => {
+    const { id } = await ask()
+    await db.user.create({ data: { email: 'an@example.com' } })
+    expect(code(await browser().post('/auth/register/resend', { id }))).toBe('email_taken')
+    expect(code(await browser().post('/auth/register/resend', { id: '00000000-0000-4000-8000-000000000001' }))).toBe('registration_over')
+    expect((await browser().post('/auth/register/resend', { id: 'x' })).status).toBe(400)
   })
   it('creates one account when the same code arrives several times at once', async () => {
     const asked = await ask()
@@ -145,6 +163,11 @@ describe('register', () => {
     const res = await other.call('/auth/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
     expect([res.status, ApiError.parse(await res.json()).error.code]).toEqual([503, 'mail_failed'])
     await other.close()
+  })
+  it('counts new codes towards the limit of an address', async () => {
+    const { body: { id } } = await browser().post('/auth/register', { email: 'again@example.com', password })
+    const all = await Promise.all(Array.from({ length: 10 }, () => browser().post('/auth/register/resend', { id })))
+    expect(all.map((r) => r.status).sort()).toEqual([...Array(9).fill(204), 429])
   })
   it('sends at most ten mails a day to one address', async () => {
     const all = await Promise.all(Array.from({ length: 11 }, () => browser().post('/auth/register', { email: 'flood@example.com', password })))

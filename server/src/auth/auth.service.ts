@@ -12,6 +12,8 @@ const DAY = 24 * 60 * 60 * 1000
 /** The mail (code-mail.ts) and the page state it in words: change both together. */
 const CODE_LIFETIME = 15 * 60 * 1000
 const CODE_ATTEMPTS = 5
+/** How long somebody can ask for a new code without typing everything again. */
+const WAITING_LIFETIME = DAY
 export const SESSION_LIFETIME = 30 * DAY
 /** A session in use is extended at most this often, so that not every request writes to the database. */
 const EXTEND_AFTER = DAY
@@ -39,15 +41,34 @@ export class AuthService implements OnModuleInit {
    * A code and not a link: the owner of the address could click a link that a stranger caused.
    */
   async register({ email, password }: Register): Promise<Registration> {
-    if (await this.prisma.user.count({ where: { email } })) throw new AppError(409, 'email_taken', 'This email already has an account')
-    const code = String(randomInt(1_000_000)).padStart(6, '0')
-    const [passwordHash, codeHash] = await Promise.all([hashPassword(password), hashPassword(code)])
-    await this.prisma.registration.deleteMany({ where: { expiresAt: { lte: new Date() } } })
-    const { id } = await this.prisma.registration.create({
-      data: { email, passwordHash, codeHash, expiresAt: new Date(Date.now() + CODE_LIFETIME) },
-    })
+    await this.refuseTaken(email)
+    const [passwordHash, { code, data }] = await Promise.all([hashPassword(password), newCode()])
+    await this.prisma.registration.deleteMany({ where: { createdAt: { lte: new Date(Date.now() - WAITING_LIFETIME) } } })
+    const { id } = await this.prisma.registration.create({ data: { email, passwordHash, ...data } })
     await this.mailer.sendCode(email, code)
     return { id }
+  }
+
+  /** Who a request belongs to, also when its code is too old. */
+  async waitingEmail(id: string) {
+    const waiting = await this.prisma.registration.findFirst({
+      where: { id, createdAt: { gt: new Date(Date.now() - WAITING_LIFETIME) } }, select: { email: true },
+    })
+    if (!waiting) throw new AppError(404, 'registration_over', 'This request to register is over')
+    return waiting.email
+  }
+
+  async resend(id: string) {
+    const email = await this.waitingEmail(id)
+    await this.refuseTaken(email)
+    const { code, data } = await newCode()
+    // First the mail: if it fails, the code sent before still works
+    await this.mailer.sendCode(email, code)
+    await this.prisma.registration.updateMany({ where: { id }, data })
+  }
+
+  private async refuseTaken(email: string) {
+    if (await this.prisma.user.count({ where: { email } })) throw new AppError(409, 'email_taken', 'This email already has an account')
   }
 
   async confirm({ id, code }: ConfirmEmail, client: Client) {
@@ -178,6 +199,11 @@ export class AuthService implements OnModuleInit {
     })
     return token
   }
+}
+
+async function newCode() {
+  const code = String(randomInt(1_000_000)).padStart(6, '0')
+  return { code, data: { codeHash: await hashPassword(code), attempts: 0, expiresAt: new Date(Date.now() + CODE_LIFETIME) } }
 }
 
 /** Google's answer counts only if Google itself has confirmed the address. */

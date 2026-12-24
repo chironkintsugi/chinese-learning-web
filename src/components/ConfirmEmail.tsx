@@ -1,18 +1,16 @@
 import { useState } from 'react'
 import { useAccount } from '../account'
-import { explainFailure } from '../api'
+import { explainFailure, postResend } from '../api'
 import CodeInput from './CodeInput'
 
 type Props = {
   id: string
   email: string
-  /** Sends a new code; missing after a reload, because the password is not kept. */
-  onResend?: () => Promise<void>
   onBack: () => void
 }
 
 /** Second step of registering: the code from the email. */
-export default function ConfirmEmail({ id, email, onResend, onBack }: Props) {
+export default function ConfirmEmail({ id, email, onBack }: Props) {
   const { confirm } = useAccount()
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
@@ -38,7 +36,7 @@ export default function ConfirmEmail({ id, email, onResend, onBack }: Props) {
     void attempt(() => confirm({ id, code }))
   }
   const resend = async () => {
-    if (!await attempt(onResend!)) return
+    if (!await attempt(() => postResend({ id }))) return
     setCode('')
     setResent(true)
   }
@@ -57,7 +55,7 @@ export default function ConfirmEmail({ id, email, onResend, onBack }: Props) {
         {resent && <p className="good" role="status">Đã gửi mã mới. Mã cũ không dùng được nữa.</p>}
         <button className="btn white big" disabled={busy}>Xác nhận</button>
       </form>
-      {onResend && <button className="btn outline big" disabled={busy} onClick={resend}>Gửi lại mã</button>}
+      <button className="btn outline big" disabled={busy} onClick={resend}>Gửi lại mã</button>
       <button className="link" disabled={busy} onClick={onBack}>Nhập lại thông tin</button>
     </>
   )

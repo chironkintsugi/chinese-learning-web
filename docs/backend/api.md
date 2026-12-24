@@ -18,6 +18,7 @@ Conventions and the planned endpoints. The exact shapes live in `shared/`.
 |---|---|---|---|
 | 1 | `GET /api/health` | no | `{ "ok": true }` when the database answers |
 | 2 | `POST /api/auth/register` | no | send a code to the email, answers `{ "id" }`; `409 email_taken`, `503 mail_failed` |
+| 2c | `POST /api/auth/register/resend` | no | `id`: send a new code, `204`; the old one stops working; `404 registration_over` after 24 hours |
 | 2c | `POST /api/auth/register/confirm` | no | `id` and code: create the account and sign in; `400 wrong_code`, `400 code_expired`, `409 email_taken` |
 | 2 | `POST /api/auth/login` | no | sign in; `401 invalid_credentials` |
 | 2 | `POST /api/auth/logout` | no | end this session; also `204` without one |

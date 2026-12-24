@@ -10,7 +10,7 @@ Progress lives in one browser: clearing it or changing device loses everything. 
 
 **Signed out.** `/` shows a start page; every other page leads to signing in and opens afterwards. Progress already saved in the browser stays there and is found again after signing in.
 
-**Register / sign in.** Email and password. Register needs a password of at least 10 characters, and then the 6-digit code sent to the email. The account is created only with the code, so nobody can take an address that is not theirs. A code is valid for 15 minutes and five guesses; one address gets at most ten mails a day. It is a code and not a link, because the owner of an address might click a link that a stranger caused. Wrong email and wrong password give the same message.
+**Register / sign in.** Email and password. Register needs a password of at least 10 characters, and then the 6-digit code sent to the email. The account is created only with the code, so nobody can take an address that is not theirs. A code is valid for 15 minutes and five guesses; for 24 hours a new one can be sent without typing the password again; one address gets at most ten mails a day. It is a code and not a link, because the owner of an address might click a link that a stranger caused. Wrong email and wrong password give the same message.
 
 **Sign in with Google.** A button on the sign-in and register pages.
 

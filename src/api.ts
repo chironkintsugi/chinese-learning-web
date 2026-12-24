@@ -1,4 +1,4 @@
-import type { ApiError, ConfirmEmail, Login, Register, Registration, Session } from '@schinese/shared'
+import type { ApiError, ConfirmEmail, Login, Register, Registration, ResendCode, Session } from '@schinese/shared'
 
 /** A failed request. code comes from the server, or is 'unreachable' when it gave no usable answer. */
 export class ApiFailure extends Error {
@@ -14,6 +14,7 @@ export function explain(code: string, fields: string[] = []) {
     case 'email_taken': return 'Email này đã có tài khoản. Hãy đăng nhập.'
     case 'wrong_code': return 'Mã chưa đúng. Hãy kiểm tra lại.'
     case 'code_expired': return 'Mã đã hết hạn hoặc bị nhập sai quá nhiều lần. Hãy lấy mã mới.'
+    case 'registration_over': return 'Lượt đăng ký này đã quá 24 giờ. Hãy nhập lại thông tin.'
     case 'mail_failed': return 'Chưa gửi được email. Hãy kiểm tra địa chỉ hoặc thử lại sau.'
     case 'too_many_requests': return 'Bạn đã thử quá nhiều lần. Hãy đợi một lúc rồi thử lại.'
     case 'invalid_input':
@@ -55,6 +56,7 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
 export const getSession = () => call<Session>('GET', '/session')
 export const postLogin = (body: Login) => call<Session>('POST', '/auth/login', body)
 export const postRegister = (body: Register) => call<Registration>('POST', '/auth/register', body)
+export const postResend = (body: ResendCode) => call<void>('POST', '/auth/register/resend', body)
 export const postConfirm = (body: ConfirmEmail) => call<Session>('POST', '/auth/register/confirm', body)
 export const postLogout = () => call<void>('POST', '/auth/logout')
 export const deleteGoogle = () => call<void>('DELETE', '/me/identities/google')

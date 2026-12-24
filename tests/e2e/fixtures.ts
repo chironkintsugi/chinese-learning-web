@@ -96,6 +96,8 @@ async function fakeApi(page: Page, visitor: boolean) {
         id = `00000000-0000-4000-8000-${String(waiting.size).padStart(12, '0')}`
         waiting.set(id, { email, password })
         return route.fulfill({ status: 201, json: { id } satisfies Registration })
+      case 'POST /auth/register/resend':
+        return waiting.has(id) ? route.fulfill({ status: 204 }) : fail(404, 'registration_over')
       case 'POST /auth/register/confirm': {
         const asked = waiting.get(id)
         if (!asked) return fail(400, 'code_expired')

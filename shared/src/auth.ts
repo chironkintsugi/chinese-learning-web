@@ -10,6 +10,10 @@ export type Register = z.infer<typeof Register>
 export const Registration = z.object({ id: z.uuid() })
 export type Registration = z.infer<typeof Registration>
 
+/** Asks for a new code; the old one stops working. */
+export const ResendCode = Registration
+export type ResendCode = Registration
+
 export const ConfirmEmail = z.object({ id: z.uuid(), code: z.string().trim().regex(/^\d{6}$/) })
 export type ConfirmEmail = z.infer<typeof ConfirmEmail>
 

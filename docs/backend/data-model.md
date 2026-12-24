@@ -17,7 +17,7 @@ The PostgreSQL tables. `users`, `registrations`, `identities` and `sessions` exi
 |---|---|---|---|
 | `users` | `id` uuid | `email` unique in lower case, `password_hash` null without a password, `first`, `last`, `avatar`, `profile_updated_at`, `skip_cloze_intro`, `premium_until`, `epoch`, `rev`, `created_at` | `profile`, `skipClozeIntro`, `premiumUntil` |
 | `identities` | `provider, subject` | `user_id`, `email` as last reported, `created_at`; unique `(user_id, provider)` | |
-| `registrations` | `id` uuid | `email` not unique, `password_hash`, `code_hash`, `attempts`, `expires_at` | |
+| `registrations` | `id` uuid | `email` not unique, `password_hash`, `code_hash`, `attempts`, `expires_at` of the code, `created_at` | |
 | `sessions` | `token_hash` | `user_id`, `created_at`, `last_used_at`, `expires_at`, `user_agent` | |
 | `check_ins` | `user_id, day` | `rev` | `checkins` |
 | `practice_minutes` | `user_id, device_id, day, skill` | `minutes` double, `rev` | `minutes` |
