@@ -1,3 +1,5 @@
+import type { Profile as AccountProfile, ProfileChange } from '@schinese/shared'
+import { useAccount } from './account'
 import { tr } from './i18n'
 import { registerLesson, unregisterLesson, type CustomLesson } from './custom'
 import { TRANSCRIPTS } from './transcripts'
@@ -11,6 +13,7 @@ export type Skill = 'dictation' | 'shadowing' | 'vocab' | 'speaking'
 export type Video = { id: string; title: string; lesson?: CustomLesson }
 export type SavedWord = { id: string; pinyin: string; vi: string }
 export type WordList = { id: string; name: string; words: SavedWord[] }
+/** From before profiles were part of the account; see shownProfile(). email is no longer used. */
 export type Profile = { first: string; last: string; email: string; avatar: string }
 
 /** Best score by sentence index; null = self-assessed as passed. */
@@ -135,8 +138,20 @@ function countStreak(checkins: string[]) {
   return n
 }
 
+/**
+ * What to show as the learner's name and picture. The account decides once a profile was saved there; until then
+ * the one typed into this browser earlier counts, and then the name from Google.
+ */
+export function shownProfile(account: AccountProfile | undefined, local: Profile) {
+  if (account?.saved) return { first: account.first, last: account.last, avatar: account.avatar }
+  const { first, last } = local.first || local.last || !account ? local : account
+  return { first, last, avatar: local.avatar }
+}
+
 function useStoreValue() {
   const [state, setState] = useState(load)
+  const { profile: known, refresh, changeProfile } = useAccount()
+  const profile = shownProfile(known, state.profile)
 
   useEffect(() => {
     try {
@@ -155,10 +170,11 @@ function useStoreValue() {
   const editList = (id: string, f: (l: WordList) => WordList) =>
     setState((s) => ({ ...s, lists: s.lists.map((l) => (l.id === id ? f(l) : l)) }))
 
-  const ownName = `${state.profile.first} ${state.profile.last}`.trim()
+  const ownName = `${profile.first} ${profile.last}`.trim()
 
   return {
     ...state,
+    profile,
     /** Empty until the learner enters one. */
     ownName,
     name: ownName || tr('Bạn'),
@@ -175,7 +191,12 @@ function useStoreValue() {
     removeList: (id: string) => setState((s) => ({ ...s, lists: s.lists.filter((l) => l.id !== id) })),
     toggleWord: (id: string, word: SavedWord) =>
       editList(id, (l) => ({ ...l, words: l.words.some((w) => w.id === word.id) ? l.words.filter((w) => w.id !== word.id) : [word, ...l.words] })),
-    saveProfile: (p: Partial<Profile>) => setState((s) => ({ ...s, profile: { ...s.profile, ...p } })),
+    /** Saves in the account; fails while the server cannot be reached. */
+    saveProfile: async (change: ProfileChange) => {
+      const account = known ?? (await refresh()).profile
+      // The first time everything that is shown goes along, because from then on only the account counts
+      await changeProfile(account?.saved ? change : { ...shownProfile(account, state.profile), ...change })
+    },
     setPremium: (until: number) => setState((s) => ({ ...s, premiumUntil: until })),
     replaceAll: (data: unknown) => {
       state.videos.forEach((v) => v.lesson && unregisterLesson(v.lesson.id))

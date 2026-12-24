@@ -1,5 +1,5 @@
 import { expect, test as base, type Page } from '@playwright/test'
-import type { ApiError, Registration, Session } from '@schinese/shared'
+import type { ApiError, Profile, Registration, Session } from '@schinese/shared'
 
 export { expect }
 export const KEY = 'chinese-learning-web:v1'
@@ -7,6 +7,7 @@ export const KEY = 'chinese-learning-web:v1'
 export const CODE = '123456'
 /** Who is signed in, unless a test uses the option visitor. */
 export const LEARNER: string | null = 'learner@example.com'
+export const PASSWORD = 'password of the learner'
 
 declare global {
   interface Window {
@@ -52,6 +53,7 @@ function mockSpeech(supported: boolean) {
 
 /** Stands in for the server, with accounts that live as long as the page object. */
 async function fakeApi(page: Page, visitor: boolean) {
+  /** Passwords by email. */
   const accounts = new Map<string, string>()
   const waiting = new Map<string, { email: string; password: string }>()
   const api = {
@@ -65,12 +67,18 @@ async function fakeApi(page: Page, visitor: boolean) {
     /** Whether the server offers Google. */
     google: false,
     signIn: { password: true, google: null } as NonNullable<Session['signIn']>,
+    profile: { first: '', last: '', avatar: '', saved: false } as Profile,
+    /** Whether an account without a password was confirmed at Google a moment ago. */
+    confirmed: false,
+    accounts,
     /** What happens at Google; returns the page the server sends the browser back to. */
-    atGoogle: (_link: boolean) => '/login?error=google_cancelled',
+    atGoogle: (_link: boolean, _confirm: string | null): string => '/login?error=google_cancelled',
   }
+  if (LEARNER) accounts.set(LEARNER, PASSWORD)
   await page.route((url) => url.pathname.startsWith('/api/'), async (route) => {
     const req = route.request()
-    const path = new URL(req.url()).pathname.slice(4)
+    const { pathname, searchParams } = new URL(req.url())
+    const path = pathname.slice(4)
     api.calls.push(`${req.method()} ${path}`)
     if (api.down) return route.fulfill({ status: 500, body: '' }) // what Vite answers when the server is stopped
     const fail = (status: number, code: string) => route.fulfill({ status, json: { error: { code, message: code } } satisfies ApiError })
@@ -78,14 +86,41 @@ async function fakeApi(page: Page, visitor: boolean) {
     const session = (status = 200) => route.fulfill({ status, json: { user: user() } satisfies Session })
     const { email = '', password = '', code = '', ...rest } = req.postData() ? req.postDataJSON() : {}
     let id: string = rest.id ?? ''
+    /** What the server checks before changing the password or deleting the account; undefined: fine. */
+    const unproven = (given?: string) => {
+      if (!api.session) return fail(401, 'unauthorized')
+      if (api.signIn.password) return accounts.get(api.session) === given ? undefined : fail(400, 'wrong_password')
+      return api.confirmed ? undefined : fail(403, 'confirmation_needed')
+    }
     switch (api.calls.at(-1)) {
       case 'GET /session': return route.fulfill({ json: {
-        user: user(), providers: api.google ? ['google'] : [], ...(api.session && { signIn: api.signIn }),
+        user: user(), providers: api.google ? ['google'] : [], ...(api.session && { signIn: api.signIn, profile: api.profile }),
       } satisfies Session })
       // A page, because a faked answer cannot redirect
       case 'GET /auth/google': return route.fulfill({
-        contentType: 'text/html', body: `<script>location.replace(${JSON.stringify(api.atGoogle(req.url().endsWith('?link=1')))})</script>`,
+        contentType: 'text/html', body: `<script>location.replace(${JSON.stringify(api.atGoogle(searchParams.has('link'), searchParams.get('confirm')))})</script>`,
       })
+      case 'PATCH /me':
+        if (!api.session) return fail(401, 'unauthorized')
+        api.profile = { ...api.profile, ...req.postDataJSON(), saved: true }
+        return route.fulfill({ json: api.profile })
+      case 'POST /me/password': {
+        const no = unproven(rest.current)
+        if (no) return no
+        accounts.set(api.session!, password)
+        api.signIn.password = true
+        return route.fulfill({ status: 204 })
+      }
+      case 'POST /me/logout-all':
+        api.session = null
+        return route.fulfill({ status: 204 })
+      case 'DELETE /me': {
+        const no = unproven(password)
+        if (no) return no
+        accounts.delete(api.session!)
+        api.session = null
+        return route.fulfill({ status: 204 })
+      }
       case 'DELETE /me/identities/google':
         if (!api.signIn.password) return fail(409, 'last_sign_in_method')
         api.signIn.google = null

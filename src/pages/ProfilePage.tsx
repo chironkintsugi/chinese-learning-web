@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Download, ImageUp, Mail, Trash2, Upload, UserRound } from 'lucide-react'
+import { useAccount } from '../account'
+import { explainFailure } from '../api'
 import MyAvatar from '../components/MyAvatar'
 import SignInMethods from '../components/SignInMethods'
 import { tr } from '../i18n'
@@ -17,27 +19,41 @@ async function shrink(file: File) {
 
 export default function ProfilePage() {
   const { profile, saveProfile, replaceAll } = useStore()
-  const [form, setForm] = useState({ first: profile.first, last: profile.last, email: profile.email })
+  const { user } = useAccount()
+  // Only what was typed: the profile itself may still arrive from the server
+  const [typed, setTyped] = useState<{ first?: string; last?: string }>({})
+  const [busy, setBusy] = useState(false)
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null)
-  const changed = (['first', 'last', 'email'] as const).some((k) => form[k].trim() !== profile[k])
-  const edit = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => { setForm({ ...form, [k]: e.target.value }); setNote(null) }
+  const form = { first: profile.first, last: profile.last, ...typed }
+  const changed = (['first', 'last'] as const).some((k) => form[k].trim() !== profile[k])
+  const edit = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => { setTyped({ ...typed, [k]: e.target.value }); setNote(null) }
 
-  const save = (e: React.FormEvent) => {
+  const send = async (change: Parameters<typeof saveProfile>[0], done: string) => {
+    setBusy(true)
+    setNote(null)
+    try {
+      await saveProfile(change)
+      setNote({ ok: true, text: done })
+      return true
+    } catch (e) {
+      setNote({ ok: false, text: explainFailure(e) })
+      return false
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const save = async (e: React.FormEvent) => {
     e.preventDefault()
-    const next = { first: form.first.trim(), last: form.last.trim(), email: form.email.trim() }
+    const next = { first: form.first.trim(), last: form.last.trim() }
     if (!next.first && !next.last) return setNote({ ok: false, text: 'Hãy nhập tên hoặc họ.' })
-    saveProfile(next)
-    setForm(next)
-    setNote({ ok: true, text: 'Đã cập nhật hồ sơ.' })
+    if (await send(next, 'Đã cập nhật hồ sơ.')) setTyped((now) => (now === typed ? {} : now)) // keep what was typed meanwhile
   }
   const upload = async (file?: File) => {
     if (!file) return
-    try {
-      saveProfile({ avatar: await shrink(file) })
-      setNote(null)
-    } catch {
-      setNote({ ok: false, text: 'Không đọc được ảnh này. Hãy chọn ảnh JPG hoặc PNG.' })
-    }
+    const avatar = await shrink(file).catch(() => null)
+    if (avatar) await send({ avatar }, 'Đã đổi ảnh.')
+    else setNote({ ok: false, text: 'Không đọc được ảnh này. Hãy chọn ảnh JPG hoặc PNG.' })
   }
   const backup = () => {
     const url = URL.createObjectURL(new Blob([localStorage.getItem(KEY) ?? '{}'], { type: 'application/json' }))
@@ -54,17 +70,16 @@ export default function ProfilePage() {
       if (!data || typeof data !== 'object' || !Array.isArray(data.checkins)) throw new Error('format')
       if (!confirm(tr('Thay toàn bộ dữ liệu hiện tại bằng dữ liệu trong file?'))) return
       replaceAll(data)
-      const p = { first: '', last: '', email: '', ...data.profile }
-      setForm({ first: p.first, last: p.last, email: p.email })
+      setTyped({})
       setNote({ ok: true, text: 'Đã khôi phục dữ liệu.' })
     } catch {
       setNote({ ok: false, text: 'File này không phải bản sao lưu của app.' })
     }
   }
   const erase = () => {
-    if (!confirm(tr('Xóa toàn bộ tiến độ, từ đã lưu, video và hồ sơ trên máy này? Không thể hoàn tác.'))) return
+    if (!confirm(tr('Xóa toàn bộ tiến độ, từ đã lưu và video trên máy này? Tài khoản của bạn vẫn còn. Không thể hoàn tác.'))) return
     replaceAll({})
-    setForm({ first: '', last: '', email: '' })
+    setTyped({})
     setNote({ ok: true, text: 'Đã xóa dữ liệu.' })
   }
 
@@ -75,21 +90,21 @@ export default function ProfilePage() {
         <MyAvatar size={96} />
         <div>
           <h2>Ảnh đại diện</h2>
-          <p className="muted">Ảnh JPG hoặc PNG, chỉ lưu trên máy này.</p>
+          <p className="muted">Ảnh JPG hoặc PNG, được lưu trong tài khoản của bạn.</p>
           <div className="row end start-row">
-            <label className="btn outline file-pick"><ImageUp size={14} /> Đổi ảnh<input type="file" accept="image/*" className="sr-only" onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = '' }} /></label>
-            {profile.avatar && <button className="btn outline" onClick={() => saveProfile({ avatar: '' })}>Gỡ ảnh</button>}
+            <label className="btn outline file-pick"><ImageUp size={14} /> Đổi ảnh<input type="file" accept="image/*" className="sr-only" disabled={busy} onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = '' }} /></label>
+            {profile.avatar && <button className="btn outline" disabled={busy} onClick={() => send({ avatar: '' }, 'Đã gỡ ảnh.')}>Gỡ ảnh</button>}
           </div>
         </div>
       </section>
       <section>
         <h2>Thông tin cá nhân</h2>
-        <p className="muted">Cập nhật thông tin chi tiết và liên hệ của bạn.</p>
+        <p className="muted">Tên hiển thị của bạn, giống nhau trên mọi thiết bị.</p>
         <form className="profile-form" onSubmit={save}>
-          <label className="full">Email<span className="field"><Mail size={16} /><input type="email" value={form.email} onChange={edit('email')} placeholder="Không bắt buộc" autoComplete="email" /></span></label>
+          <label className="full">Email<span className="field"><Mail size={16} /><input type="email" value={user?.email ?? ''} readOnly aria-describedby="email-hint" /></span><small id="email-hint" className="muted">Email của tài khoản, chưa thể thay đổi.</small></label>
           <label>Tên<span className="field"><UserRound size={16} /><input value={form.first} onChange={edit('first')} maxLength={40} autoComplete="given-name" /></span></label>
           <label>Họ<span className="field"><UserRound size={16} /><input value={form.last} onChange={edit('last')} maxLength={40} autoComplete="family-name" /></span></label>
-          <div className="full row between"><span role="status" className={note?.ok ? 'good' : 'error'}>{note?.text}</span><button className="btn white tall" disabled={!changed}>Cập nhật</button></div>
+          <div className="full row between"><span role="status" className={note?.ok ? 'good' : 'error'}>{note?.text}</span><button className="btn white tall" disabled={!changed || busy}>Cập nhật</button></div>
         </form>
       </section>
       <SignInMethods />

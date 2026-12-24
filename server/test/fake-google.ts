@@ -55,3 +55,4 @@ export async function startFakeGoogle() {
     close: () => new Promise((done) => server.close(done)),
   }
 }
+export type FakeGoogle = Awaited<ReturnType<typeof startFakeGoogle>>

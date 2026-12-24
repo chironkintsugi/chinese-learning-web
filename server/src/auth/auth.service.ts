@@ -1,12 +1,13 @@
 import { createHash, randomBytes, randomInt } from 'node:crypto'
 import { Injectable, type OnModuleInit } from '@nestjs/common'
-import { Email, type ConfirmEmail, type Login, type Register, type Registration, type User } from '@schinese/shared'
+import { Email, type ConfirmEmail, type Login, type Register, type Registration, type Session, type User } from '@schinese/shared'
 import { AppError } from '../common/app-error.js'
 import { Prisma } from '../generated/prisma/client.js'
 import { PrismaService } from '../prisma/prisma.service.js'
 import type { GoogleProfile } from './google-client.js'
 import { Mailer } from './mailer.js'
 import { hashPassword, verifyPassword } from './password.js'
+import { PROFILE, toProfile } from './profile.js'
 
 const DAY = 24 * 60 * 60 * 1000
 /** The mail (code-mail.ts) and the page state it in words: change both together. */
@@ -17,6 +18,8 @@ const WAITING_LIFETIME = DAY
 export const SESSION_LIFETIME = 30 * DAY
 /** A session in use is extended at most this often, so that not every request writes to the database. */
 const EXTEND_AFTER = DAY
+/** How long a sign-in with Google can stand in for the password that the account does not have. */
+const RECENT = 10 * 60 * 1000
 
 const USER = { id: true, email: true } satisfies Prisma.UserSelect
 const GOOGLE = 'google'
@@ -101,6 +104,9 @@ export class AuthService implements OnModuleInit {
     const right = await verifyPassword(found?.passwordHash ?? this.dummyHash, password)
     if (!found?.passwordHash || !right) throw new AppError(401, 'invalid_credentials', 'Wrong email or password')
     const token = await this.prisma.$transaction(async (tx) => {
+      // Locks the row: a password changed in the meantime has ended all sessions, and this one must not slip through
+      const { count } = await tx.user.updateMany({ where: { id: found.id, passwordHash: found.passwordHash }, data: { passwordHash: found.passwordHash } })
+      if (!count) throw new AppError(401, 'invalid_credentials', 'Wrong email or password')
       await tx.session.deleteMany({ where: { userId: found.id, expiresAt: { lte: new Date() } } })
       return this.startSession(tx, found.id, client)
     })
@@ -164,11 +170,44 @@ export class AuthService implements OnModuleInit {
     }
   }
 
-  async signInMethods(userId: string) {
-    const user = await this.prisma.user.findUnique({
-      where: { id: userId }, select: { passwordHash: true, identities: { where: { provider: GOOGLE }, select: { email: true } } },
+  /** For an account without a password: a new sign-in with its own Google account, which confirm() then accepts for a while. */
+  async confirmWithGoogle(userId: string, { subject }: GoogleProfile, client: Client): Promise<string> {
+    if (!await this.prisma.identity.count({ where: { provider: GOOGLE, subject, userId } })) {
+      throw new AppError(403, 'google_wrong_account', 'This is not the Google account that is linked')
+    }
+    return this.prisma.$transaction((tx) => this.startSession(tx, userId, client))
+  }
+
+  /**
+   * Makes sure that the owner is at the keyboard, not somebody who found an open browser.
+   * Gives the stored hash; a change must apply only while it is still the same.
+   */
+  async prove(userId: string, token: string | undefined, password: string | undefined): Promise<string | null> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { passwordHash: true } })
+    if (!user) throw new AppError(401, 'unauthorized', 'Sign in first')
+    if (user.passwordHash) {
+      if (!password || !await verifyPassword(user.passwordHash, password)) throw new AppError(400, 'wrong_password', 'Wrong password')
+      return user.passwordHash
+    }
+    const recent = token && await this.prisma.session.count({
+      where: { tokenHash: hashToken(token), userId, createdAt: { gt: new Date(Date.now() - RECENT) } },
     })
-    return { password: !!user?.passwordHash, google: user?.identities[0]?.email ?? null }
+    if (!recent) throw new AppError(403, 'confirmation_needed', 'Sign in with Google again first')
+    return null
+  }
+
+  /** Ends the sessions of this person in every browser, except the one with this token. */
+  async endSessions(tx: Prisma.TransactionClient, userId: string, except?: string) {
+    await tx.session.deleteMany({ where: { userId, ...(except && { tokenHash: { not: hashToken(except) } }) } })
+  }
+
+  async describe(userId: string): Promise<Pick<Session, 'signIn' | 'profile'>> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId }, select: { ...PROFILE, passwordHash: true, identities: { where: { provider: GOOGLE }, select: { email: true } } },
+    })
+    // Deleted in this very moment
+    if (!user) return {}
+    return { signIn: { password: !!user.passwordHash, google: user.identities[0]?.email ?? null }, profile: toProfile(user) }
   }
 
   async logout(token: string) {

@@ -19,7 +19,7 @@ Progress lives in one browser: clearing it or changing device loses everything. 
 - The email already belongs to an account here: **that account is opened and linked**, so one email is always one account (decided by the owner after milestone 2b was built). Its password keeps working. Only if it is already linked to a different Google account is the sign-in refused.
 - This is safe only because every password account has confirmed its email. Accounts made before that step existed, all of them from development, have not: delete them before the app opens to the public.
 - Google reports the email as unverified: refused.
-- Profile page: link or unlink Google, add a password (milestone 3). The last way to sign in cannot be removed. After unlinking, signing in with Google links again if the email is the same; the confirmation says so.
+- Profile page: link or unlink Google, add a password. The last way to sign in cannot be removed. After unlinking, signing in with Google links again if the email is the same; the confirmation says so.
 
 **First sign-in on a device.** Local progress is merged into the account with the rules below, then the merged result replaces the local copy. Nothing is asked, because merging never discards progress.
 
@@ -28,6 +28,8 @@ Progress lives in one browser: clearing it or changing device loses everything. 
 **Sign out.** Sends pending changes, ends the session, then clears account data from the browser, since the device may be shared. If changes cannot be sent, ask before discarding them. Until milestone 5 it only ends the session and leaves the data.
 
 **Erase all data / restore a backup.** Signed in, both apply to the account and every device (see *Epoch*). The confirmation says so.
+
+**Delete account.** Needs the password, or signing in with Google again if there is none. Removes everything the server has about the person. The progress in the browser stays, and the dialog says so.
 
 **Session expired.** While the server cannot be reached, the app keeps working for the remembered account. Once the server says that the session has ended, the app asks to sign in again and keeps pending changes for that account.
 

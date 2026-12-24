@@ -16,11 +16,11 @@ import { StoreProvider } from './store'
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <StoreProvider>
-        <AccountProvider>
+      <AccountProvider>
+        <StoreProvider>
           <App />
-        </AccountProvider>
-      </StoreProvider>
+        </StoreProvider>
+      </AccountProvider>
     </BrowserRouter>
   </StrictMode>,
 )

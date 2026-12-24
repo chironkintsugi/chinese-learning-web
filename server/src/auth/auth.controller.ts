@@ -68,7 +68,7 @@ export class AuthController {
     return {
       user,
       providers: this.google.enabled ? ['google'] : [],
-      ...(user && { signIn: await this.auth.signInMethods(user.id) }),
+      ...(user && await this.auth.describe(user.id)),
     }
   }
 }

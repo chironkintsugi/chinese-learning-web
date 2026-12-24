@@ -7,7 +7,7 @@ Conventions and the planned endpoints. The exact shapes live in `shared/`.
 - Base path `/api`, JSON only, camelCase. Errors as described in [architecture.md](architecture.md).
 - Every request except `GET` needs an `Origin` header of the same host (`403 forbidden`), and JSON if it has a body (`415 unsupported_type`).
 - Signed-in state comes from the session cookie. No user id in paths; the current user is `me`.
-- `200` with a body, `201` created, `204` nothing to return, `400` invalid input, `401` no session, `403` from another site, `404` missing or not yours, `409` conflict, `429` too many requests.
+- `200` with a body, `201` created, `204` nothing to return, `400` invalid input, `401` no session, `403` from another site or not confirmed, `404` missing or not yours, `409` conflict, `429` too many requests.
 - Timestamps are ISO 8601 in UTC; practice days are `yyyy-mm-dd`.
 - Lists that can grow use `?limit=&cursor=` and return `{ "items": [], "nextCursor": null }`.
 - Only add optional fields to existing responses. People keep old tabs open, so a removed or renamed field needs a transition.
@@ -22,14 +22,14 @@ Conventions and the planned endpoints. The exact shapes live in `shared/`.
 | 2c | `POST /api/auth/register/confirm` | no | `id` and code: create the account and sign in; `400 wrong_code`, `400 code_expired`, `409 email_taken` |
 | 2 | `POST /api/auth/login` | no | sign in; `401 invalid_credentials` |
 | 2 | `POST /api/auth/logout` | no | end this session; also `204` without one |
-| 2 | `GET /api/session` | no | `{ "user": … }` or `{ "user": null }`, always `200`; `providers` lists the outside sign-ins that are set up, `signIn` how this account can sign in |
-| 2b | `GET /api/auth/google` | no | send the browser to Google; `?link=1` links to the current account and needs a session |
-| 2b | `GET /api/auth/google/callback` | no | Google sends the browser back here; always ends with a redirect: `/login`, `/profile?google=linked`, or one of the two pages with `?error=<code>` |
+| 2 | `GET /api/session` | no | `{ "user": … }` or `{ "user": null }`, always `200`; `providers` lists the outside sign-ins that are set up, `signIn` how this account can sign in, `profile` its name and picture |
+| 2b | `GET /api/auth/google` | no | send the browser to Google; `?link=1` links to the current account, `?confirm=password` or `?confirm=delete` only proves who is there; both need a session |
+| 2b | `GET /api/auth/google/callback` | no | Google sends the browser back here; always ends with a redirect: `/login`, `/profile?google=linked`, `/profile?confirmed=…`, or one of the two pages with `?error=<code>` |
 | 2b | `DELETE /api/me/identities/google` | yes | unlink, also `204` when nothing is linked; `409 last_sign_in_method` |
-| 3 | `PATCH /api/me` | yes | first name, last name, picture |
-| 3 | `POST /api/me/password` | yes | needs the current password, or a recent Google sign-in if there is none; ends other sessions |
+| 3 | `PATCH /api/me` | yes | first name, last name, picture; only what is sent changes; answers the whole profile |
+| 3 | `POST /api/me/password` | yes | `current` and the new `password`; without a password so far, a Google sign-in of the last 10 minutes instead of `current`; ends other sessions; `400 wrong_password`, `403 confirmation_needed` |
 | 3 | `POST /api/me/logout-all` | yes | end every session |
-| 3 | `DELETE /api/me` | yes | delete the account; needs the password, or a recent Google sign-in if there is none |
+| 3 | `DELETE /api/me` | yes | delete the account; needs `password`, or the same Google sign-in; same errors |
 | 4 | `POST /api/sync` | yes | send and receive changes |
 | 5 | `DELETE /api/me/data` | yes | erase progress, raise `epoch` |
 

@@ -8,7 +8,7 @@ One milestone per chat, in order. Each leaves the app working and ends with: `np
 | 2 | Register and sign in | done |
 | 2b | Sign in with Google | done |
 | 2c | Confirm the email when registering | done |
-| 3 | Profile and account | not started |
+| 3 | Profile and account | done |
 | 4 | Sync | not started |
 | 5 | Erase, restore, first import | not started |
 | 6 | Offline and trouble | not started |
@@ -36,7 +36,7 @@ Done. `users`, `identities`, `sessions`; the four authentication endpoints; sess
 
 ## 2b. Sign in with Google
 
-Done. Built with `openid-client`, against a fake provider in `server/test/fake-google.ts`. An account without a password gets one in milestone 3; until then it cannot unlink Google. README.md explains the settings.
+Done. Built with `openid-client`, against a fake provider in `server/test/fake-google.ts`. An account without a password has to set one before it can unlink Google (milestone 3). README.md explains the settings.
 
 Read "Sign in with Google" in [../specs/accounts-and-sync.md](../specs/accounts-and-sync.md) and in [architecture.md](architecture.md) first. The owner creates an OAuth client in the Google Cloud console and puts its id and secret into `server/.env`; never ask for them in the chat. Everything except the last check can be built and tested without them, against a fake provider.
 
@@ -60,7 +60,9 @@ Done. Added by the owner after 2b, because Google now opens an existing account 
 
 ## 3. Profile and account
 
-`/api/me` endpoints; the profile page works with the account; change password; sign out everywhere; delete account. An account without a password confirms these steps by signing in with Google again, and can add a password.
+Done. `/api/me` endpoints in `server/src/users/`; the profile page works with the account; change password; sign out everywhere; delete account. An account without a password confirms setting one, or deleting the account, by signing in with Google again. No migration was needed: a session younger than 10 minutes is the recent sign-in.
+
+Name and picture belong to the account and are remembered in `clw:account`. `State.profile` is only what a browser had before; `shownProfile()` in `src/store.tsx` shows it until a profile is saved in the account. Milestone 4 decides what becomes of it.
 
 **Done when**
 - A changed name shows in a second browser after a reload.

@@ -37,7 +37,8 @@ A single-page React app. Everything a learner does is kept in `localStorage`; th
 
 - Every change is written to `localStorage['chinese-learning-web:v1']`.
 - `clean()` runs on load and on restoring a backup. For each key of `EMPTY` it keeps the saved value only if its basic type matches. It does not look inside objects or arrays.
-- Two settings live outside the store because they are needed before React starts: `clw:theme` and `clw:lang`. `clw:account` remembers the signed-in account, so that it shows while offline; without it the app shows only the start page and the sign-in pages, and only the latter contact the server. This gate is in the browser only: lessons ship with the web app, so it keeps nothing secret.
+- Two settings live outside the store because they are needed before React starts: `clw:theme` and `clw:lang`. `clw:account` remembers the signed-in account with its name and picture, so that they show while offline; without it the app shows only the start page and the sign-in pages, and only the latter contact the server. This gate is in the browser only: lessons ship with the web app, so it keeps nothing secret.
+- Name and picture belong to the account: `saveProfile()` sends them to the server and fails without it. The `profile` in saved data is from before that; `shownProfile()` shows it until the account has one, and it is never changed.
 - Dates are local calendar days written `yyyy-mm-dd`; use `dayKey()` and `addDays()`, never `toISOString()`, which would shift the day in Vietnam.
 - Sentence scores are a number, or `null` when the learner marked the sentence as passed without automatic scoring. `better()` decides which of two results to keep.
 

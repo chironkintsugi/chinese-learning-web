@@ -1,9 +1,12 @@
 import { z } from 'zod'
+import { Profile } from './profile.ts'
 
 export const Email = z.string().trim().toLowerCase().max(254).pipe(z.email())
 
-/** The register page states the minimum in words: change both together. */
-export const Register = z.object({ email: Email, password: z.string().min(10).max(200) })
+/** The web app states the minimum in words: change both together. */
+export const NewPassword = z.string().min(10).max(200)
+
+export const Register = z.object({ email: Email, password: NewPassword })
 export type Register = z.infer<typeof Register>
 
 /** Answer to Register: the account exists only after the code from the email came back with this id. */
@@ -31,5 +34,18 @@ export const Session = z.object({
   providers: z.array(z.enum(['google'])).optional(),
   /** How this account can sign in; google is the address at Google, null when not linked. */
   signIn: z.object({ password: z.boolean(), google: z.string().nullable() }).optional(),
+  profile: Profile.optional(),
 })
 export type Session = z.infer<typeof Session>
+
+/** current is missing when the account has no password yet; then a recent sign-in with Google is needed. */
+export const ChangePassword = z.object({ current: z.string().max(200).optional(), password: NewPassword })
+export type ChangePassword = z.infer<typeof ChangePassword>
+
+/** password is missing when the account has none; then a recent sign-in with Google is needed. */
+export const DeleteAccount = z.object({ password: z.string().max(200).optional() })
+export type DeleteAccount = z.infer<typeof DeleteAccount>
+
+/** What somebody without a password confirms at Google, and gets back to on the profile page. */
+export const Confirming = z.enum(['password', 'delete'])
+export type Confirming = z.infer<typeof Confirming>

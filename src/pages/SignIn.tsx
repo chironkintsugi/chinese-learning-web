@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react'
+import { Mail } from 'lucide-react'
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom'
 import { useAccount } from '../account'
 import { explain, explainFailure, GOOGLE_SIGN_IN, postRegister } from '../api'
 import ConfirmEmail from '../components/ConfirmEmail'
 import GoogleLogo from '../components/GoogleLogo'
+import PasswordField from '../components/PasswordField'
 import { Logo } from '../components/Sidebar'
 import { BRAND } from '../data'
 
@@ -39,7 +40,6 @@ function readWaiting(): Waiting | null {
 export default function SignIn({ mode }: { mode: 'login' | 'register' }) {
   const { user, login, refresh } = useAccount()
   const [form, setForm] = useState({ email: '', password: '' })
-  const [visible, setVisible] = useState(false)
   const [busy, setBusy] = useState(false)
   const [params] = useSearchParams()
   // ?error=: the server sends the browser back here when Google did not work out
@@ -104,19 +104,7 @@ export default function SignIn({ mode }: { mode: 'login' | 'register' }) {
       <p className="muted">Tài khoản chưa đồng bộ tiến độ. Dữ liệu học vẫn chỉ nằm trên máy này.</p>
       <form onSubmit={submit}>
         <label>Email<span className="field"><Mail size={16} /><input type="email" value={form.email} onChange={edit('email')} required maxLength={254} autoComplete="username" /></span></label>
-        <div>
-          <label htmlFor="password">Mật khẩu</label>
-          <span className="field">
-            <LockKeyhole size={16} />
-            <input
-              id="password" type={visible ? 'text' : 'password'} value={form.password} onChange={edit('password')}
-              required minLength={isNew ? 10 : undefined} maxLength={200} autoComplete={isNew ? 'new-password' : 'current-password'}
-              aria-describedby={isNew ? 'password-hint' : undefined}
-            />
-            <button type="button" className="icon-btn" aria-label="Hiện mật khẩu" aria-pressed={visible} onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={16} /> : <Eye size={16} />}</button>
-          </span>
-          {isNew && <small id="password-hint" className="muted">Ít nhất 10 ký tự. Hiện chưa có cách lấy lại mật khẩu, nên hãy cất mật khẩu cẩn thận.</small>}
-        </div>
+        <PasswordField id="password" label="Mật khẩu" value={form.password} onChange={edit('password')} isNew={isNew} />
         {error && <p className="error" role="alert">{error}</p>}
         <button className="btn white big" disabled={busy}>{isNew ? 'Tạo tài khoản' : 'Đăng nhập'}</button>
       </form>

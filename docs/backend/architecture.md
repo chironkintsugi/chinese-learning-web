@@ -1,6 +1,6 @@
 # Backend architecture
 
-Built so far: the skeleton, and accounts with email and password or Google; [roadmap.md](roadmap.md) shows the rest. Decision record: [../decisions/0003-backend-stack.md](../decisions/0003-backend-stack.md). Behavior: [../specs/accounts-and-sync.md](../specs/accounts-and-sync.md). Order of work: [roadmap.md](roadmap.md).
+Built so far: the skeleton, accounts with email and password or Google, and their profile; [roadmap.md](roadmap.md) shows the rest. Decision record: [../decisions/0003-backend-stack.md](../decisions/0003-backend-stack.md). Behavior: [../specs/accounts-and-sync.md](../specs/accounts-and-sync.md). Order of work: [roadmap.md](roadmap.md).
 
 ## Layout
 
@@ -16,7 +16,8 @@ server/
     common/             AppError, error filter, Origin check, rate limit
     prisma/             PrismaService
     auth/               accounts, sessions and Google; SessionGuard and CurrentUser for every signed-in route
-    health/  users/  sync/     one folder per feature
+    users/              /api/me: profile, password, sign out everywhere, delete
+    health/  sync/ (planned)   one folder per feature
   test/                 tests against a real PostgreSQL
   scripts/setup-db.mjs  creates the databases and server/.env
 ```
@@ -51,6 +52,7 @@ One module per feature. No repository layer over Prisma, no CQRS, no event bus u
 - Confirmation codes: 6 random digits, stored as an Argon2id hash like passwords; guesses are counted in the database before comparing. Only while developing without a mail server does the code appear in the server window.
 - Session: 32 random bytes in the cookie, only their SHA-256 in the database. `HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure` in production. Lasts 30 days, extended when used. A new session on every sign-in; changing the password ends all others.
 - CSRF: `SameSite=Lax`, plus rejecting state-changing requests whose `Origin` is not ours or whose body is not JSON. `GET` never changes anything, except the Google callback below.
+- **Proving who is there.** Changing the password and deleting the account need the current password, so that an open browser is not enough. An account without one goes through Google again (`?confirm=`), which starts a new session; `AuthService.prove()` accepts a session younger than 10 minutes.
 - **Google**: OpenID Connect, authorization code flow with PKCE, run entirely by the server with `openid-client` (`server/src/auth/google-client.ts`); no Google script in the page. The library checks the signature of the ID token only after `enableNonRepudiationChecks`. `state`, `nonce` and the PKCE verifier live in a cookie that is `HttpOnly`, valid for 10 minutes and used once. Check the ID token's signature, `iss`, `aud`, `exp` and `nonce`. Ask only for `openid email profile`, and store no Google token. After the callback redirect only to fixed pages of the app.
 - The callback is the one `GET` that changes something; `state` protects it. The session cookie has to stay `SameSite=Lax`: with `Strict` linking would fail, because the browser arrives from Google.
 - The `Origin` check compares with the `Host` header, so every proxy in front of the server must pass on the original `Host`. `vite.config.ts` does.

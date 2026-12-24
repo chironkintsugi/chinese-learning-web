@@ -3,14 +3,14 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { GoogleClient } from '../src/auth/google-client.js'
 import { PrismaService } from '../src/prisma/prisma.service.js'
 import { startApp, type TestApp } from './app.js'
-import { AN, CLIENT, startFakeGoogle } from './fake-google.js'
+import { openBrowser, password } from './browser.js'
+import { AN, CLIENT, startFakeGoogle, type FakeGoogle } from './fake-google.js'
 
-const password = 'correct horse battery'
 const PUBLIC_URL = 'http://localhost:5173'
 
 let server: TestApp
 let db: PrismaService
-let google: Awaited<ReturnType<typeof startFakeGoogle>>
+let google: FakeGoogle
 beforeAll(async () => {
   google = await startFakeGoogle()
   server = await startApp({ ...CLIENT, PUBLIC_URL })
@@ -23,43 +23,7 @@ afterAll(async () => {
 })
 beforeEach(() => db.user.deleteMany())
 
-let lastIp = 0
-/** A browser that keeps several cookies and does not follow redirects. */
-function browser(ip = `10.1.${lastIp >> 8}.${lastIp++ & 255}`) {
-  const cookies = new Map<string, string>()
-  const me = {
-    cookies,
-    async send(method: string, path: string, body?: unknown) {
-      const res = await server.call(path, {
-        method, redirect: 'manual', body: body === undefined ? undefined : JSON.stringify(body),
-        headers: {
-          'x-forwarded-for': ip, cookie: [...cookies].map((c) => c.join('=')).join('; '), ...(body !== undefined && { 'content-type': 'application/json' }),
-        },
-      })
-      const set = res.headers.getSetCookie()
-      for (const line of set) {
-        const [name, value] = line.split(';')[0].split('=')
-        if (value) cookies.set(name, value)
-        else cookies.delete(name)
-      }
-      const text = await res.text()
-      return { status: res.status, to: res.headers.get('location') ?? '', set, text }
-    },
-    start: async (link = false) => (await me.send('GET', `/auth/google${link ? '?link=1' : ''}`)).to,
-    back: (query: URLSearchParams) => me.send('GET', `/auth/google/callback?${query}`),
-    /** The whole way to Google and back; gives the page the browser ends on. */
-    async google(claims: object = AN, { link = false, forged = false } = {}) {
-      return (await me.back(google.agree(await me.start(link), claims, forged))).to
-    },
-    async register(email: string) {
-      const { id } = JSON.parse((await me.send('POST', '/auth/register', { email, password })).text)
-      return me.send('POST', '/auth/register/confirm', { id, code: server.codes.get(email) })
-    },
-    unlink: () => me.send('DELETE', '/me/identities/google'),
-    session: async () => Session.parse(JSON.parse((await me.send('GET', '/session')).text)),
-  }
-  return me
-}
+const browser = (ip?: string) => openBrowser(server, google, ip)
 const code = (r: { text: string }) => ApiError.parse(JSON.parse(r.text)).error.code
 
 describe('signing in', () => {

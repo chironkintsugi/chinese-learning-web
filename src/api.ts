@@ -1,4 +1,4 @@
-import type { ApiError, ConfirmEmail, Login, Register, Registration, ResendCode, Session } from '@schinese/shared'
+import type { ApiError, ChangePassword, Confirming, ConfirmEmail, DeleteAccount, Login, Profile, ProfileChange, Register, Registration, ResendCode, Session } from '@schinese/shared'
 
 /** A failed request. code comes from the server, or is 'unreachable' when it gave no usable answer. */
 export class ApiFailure extends Error {
@@ -19,12 +19,17 @@ export function explain(code: string, fields: string[] = []) {
     case 'too_many_requests': return 'Bạn đã thử quá nhiều lần. Hãy đợi một lúc rồi thử lại.'
     case 'invalid_input':
       if (fields.includes('code')) return 'Mã chưa đúng. Hãy kiểm tra lại.'
+      if (fields.includes('avatar')) return 'Không dùng được ảnh này. Hãy chọn ảnh khác.'
+      if (fields.includes('first') || fields.includes('last')) return 'Tên và họ chỉ được dài tối đa 40 ký tự.'
       return fields.includes('email') ? 'Email chưa đúng. Hãy kiểm tra lại.' : 'Mật khẩu cần từ 10 đến 200 ký tự.'
     case 'unauthorized': return 'Phiên đăng nhập đã hết. Hãy đăng nhập lại.'
+    case 'wrong_password': return 'Mật khẩu hiện tại không đúng.'
+    case 'confirmation_needed': return 'Đã quá 10 phút từ lần xác nhận với Google. Hãy xác nhận lại.'
     case 'last_sign_in_method': return 'Đây là cách đăng nhập duy nhất của bạn nên chưa thể hủy liên kết.'
     case 'google_email_taken': return 'Tài khoản có email này đang liên kết với một tài khoản Google khác. Hãy đăng nhập bằng tài khoản Google đó hoặc bằng mật khẩu.'
     case 'google_in_use': return 'Tài khoản Google này đang thuộc về một tài khoản khác. Hãy chọn tài khoản Google khác.'
     case 'google_already_linked': return 'Bạn đã liên kết một tài khoản Google khác. Hãy hủy liên kết đó trước.'
+    case 'google_wrong_account': return 'Đó không phải tài khoản Google đang liên kết. Hãy chọn đúng tài khoản.'
     case 'google_unverified': return 'Google chưa xác minh email này. Hãy xác minh với Google hoặc dùng tài khoản khác.'
     case 'google_cancelled': return 'Bạn đã hủy ở trang Google. Hãy thử lại khi sẵn sàng.'
     case 'google_expired': return 'Lượt kết nối với Google đã hết hạn. Hãy thử lại.'
@@ -59,7 +64,13 @@ export const postRegister = (body: Register) => call<Registration>('POST', '/aut
 export const postResend = (body: ResendCode) => call<void>('POST', '/auth/register/resend', body)
 export const postConfirm = (body: ConfirmEmail) => call<Session>('POST', '/auth/register/confirm', body)
 export const postLogout = () => call<void>('POST', '/auth/logout')
+export const patchMe = (body: ProfileChange) => call<Profile>('PATCH', '/me', body)
+export const postPassword = (body: ChangePassword) => call<void>('POST', '/me/password', body)
+export const postLogoutAll = () => call<void>('POST', '/me/logout-all')
+export const deleteMe = (body: DeleteAccount) => call<void>('DELETE', '/me', body)
 export const deleteGoogle = () => call<void>('DELETE', '/me/identities/google')
 /** Pages to visit, not to fetch: the server sends the browser on to Google. */
 export const GOOGLE_SIGN_IN = '/api/auth/google'
 export const GOOGLE_LINK = '/api/auth/google?link=1'
+/** For an account without a password; comes back to /profile?confirmed=<what>. */
+export const googleConfirm = (what: Confirming) => `/api/auth/google?confirm=${what}`

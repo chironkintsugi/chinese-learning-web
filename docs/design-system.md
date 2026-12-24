@@ -57,6 +57,7 @@ Breakpoints: 1180 (two columns become one), 900 (drawer), 700 (compact), 560 (ph
 | Lesson tile, cover | `src/components/LessonCard.tsx`, `src/components/Cover.tsx` |
 | Horizontal list | `src/components/Carousel.tsx` |
 | Line chart by day | `src/components/DayChart.tsx` |
+| Password, with a button to show it | `src/components/PasswordField.tsx` |
 | Code from an email, six boxes | `src/components/CodeInput.tsx` |
 | Save a word | `src/components/SaveWord.tsx` |
 | Practice speed | `src/components/SpeedPicker.tsx` |

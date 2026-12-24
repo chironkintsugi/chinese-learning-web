@@ -6,5 +6,5 @@ import { GoogleController } from './google.controller.js'
 import { Mailer } from './mailer.js'
 import { SessionCookie } from './session-cookie.js'
 
-@Module({ controllers: [AuthController, GoogleController], providers: [AuthService, GoogleClient, Mailer, SessionCookie], exports: [SessionCookie] })
+@Module({ controllers: [AuthController, GoogleController], providers: [AuthService, GoogleClient, Mailer, SessionCookie], exports: [AuthService, SessionCookie] })
 export class AuthModule {}

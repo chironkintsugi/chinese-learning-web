@@ -21,7 +21,7 @@ A Chinese learning app for Vietnamese speakers. Interface in Vietnamese or Chine
 | Leaderboard | `/leaderboard` | `src/pages/LeaderboardPage.tsx` |
 | Statistics | `/stats` | `src/pages/Stats.tsx` |
 | Plans | `/premium` | `src/pages/Billing.tsx` |
-| Profile, ways to sign in, backup, erase | `/profile` | `src/pages/ProfilePage.tsx` |
+| Profile, ways to sign in, password, sign out everywhere, delete account, backup, erase | `/profile` | `src/pages/ProfilePage.tsx` |
 | Sign in, register, with a password or Google | `/login`, `/register` | `src/pages/SignIn.tsx` |
 | Lesson details, category, changelog | `/lessons/:id`, `/topics/:slug`, `/changelog` | `src/pages/LessonPage.tsx`, `src/pages/CategoryPage.tsx`, `src/pages/Changelog.tsx` |
 
@@ -44,7 +44,7 @@ Say plainly in the interface when something is not real. Never present sample da
 | Other people on the leaderboard | sample data in `src/data.ts`; only your own row is real |
 | Premium | a local trial; no payment is taken and the screen says so. 80,000đ and 600,000đ are sample prices |
 | "Từ điển AI", speaking partner | no AI: a dictionary file and written scripts |
-| Accounts | real when the server runs, but progress is not synced yet: it stays in the browser, signed in or not, and the page says so. Registering needs a code from the email. A lost password cannot be reset. Google is offered only if the server is set up for it; the name from Google is stored in the account but not shown yet |
+| Accounts | real when the server runs, but progress is not synced yet: it stays in the browser, signed in or not, and the page says so. Registering needs a code from the email. A lost password cannot be reset. Google is offered only if the server is set up for it. Name and picture are saved in the account and show on every device; the name from Google is shown until another one is saved. The email cannot be changed |
 | HSK 1–2 | 150 + 151 words. HSK 3–6 show "Sắp có" |
 | Transcripts | only some lessons have one; `src/transcripts.ts` lists them |
 | `/community`, `/feedback` | placeholder pages |

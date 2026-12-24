@@ -31,6 +31,18 @@ const check = (path: string) =>
 
 PAGES.forEach(check)
 
+for (const [name, heading] of [['修改密码', '修改密码'], ['删除账号', '删除账号']]) {
+  test(`the dialog "${name}" fits a phone and is fully translated`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 740 })
+    await seed(page, {}, { lang: 'zh', theme: 'light' })
+    await page.goto('/profile')
+    await page.getByRole('button', { name }).click()
+    await expect(page.getByRole('dialog').getByRole('heading', { name: heading })).toBeVisible()
+    await expectNoOverflow(page)
+    expect((await page.getByRole('dialog').innerText()).match(VIETNAMESE)).toBeNull()
+  })
+}
+
 test.describe('start page', () => {
   test.use({ visitor: true })
   for (const path of ['/', '/login', '/register', '/login?error=google_email_taken']) check(path)

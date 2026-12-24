@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { enterCode, expect, LEARNER, seed, stored, test } from './fixtures'
+import { enterCode, expect, LEARNER, PASSWORD, seed, stored, test } from './fixtures'
 
 test('progress saved under the old Vietnamese ids is kept', async ({ page }) => {
   await seed(page, { favorites: ['hoat-hinh-1'], dictation: { 'giao-tiep-5': { 0: 86 } }, best: { 'trac-nghiem': 70 } })
@@ -10,6 +10,7 @@ test('progress saved under the old Vietnamese ids is kept', async ({ page }) => 
 
 test('profile: edit, back up, erase, restore', async ({ page }) => {
   page.on('dialog', (d) => d.accept())
+  await seed(page, { checkins: ['2026-01-05'] })
   await page.goto('/profile')
   await page.getByLabel('Tên', { exact: true }).fill('An')
   await page.getByRole('button', { name: 'Cập nhật' }).click()
@@ -17,9 +18,12 @@ test('profile: edit, back up, erase, restore', async ({ page }) => {
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Tải bản sao lưu' }).click()])
   const backup = { name: 'backup.json', mimeType: 'application/json', buffer: await readFile(await file.path()) }
   await page.getByRole('button', { name: 'Xóa toàn bộ dữ liệu' }).click()
-  await expect(page.locator('.user-text')).toContainText(LEARNER!)
-  await page.getByLabel('Khôi phục từ file').setInputFiles(backup)
+  await expect(page.getByText('Đã xóa dữ liệu.')).toBeVisible()
+  await expect.poll(async () => (await stored(page)).checkins).toEqual([])
+  // The name belongs to the account, not to this browser
   await expect(page.locator('.user-text')).toContainText('An')
+  await page.getByLabel('Khôi phục từ file').setInputFiles(backup)
+  await expect.poll(async () => (await stored(page)).checkins).toEqual(['2026-01-05'])
   await page.getByLabel('Khôi phục từ file').setInputFiles({ ...backup, buffer: Buffer.from('{"a":1}') })
   await expect(page.getByText('File này không phải bản sao lưu của app.')).toBeVisible()
 })
@@ -70,7 +74,7 @@ test.describe('signed out', () => {
     await page.reload()
     await page.locator('.user-button').click()
     await expect(page.locator('.user-menu')).toContainText('an@example.com')
-    await page.getByRole('button', { name: 'Đăng xuất' }).click()
+    await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click()
     await expect(page.locator('.landing')).toBeVisible()
     await expect(page).toHaveURL('/')
     expect(api.session).toBeNull()
@@ -171,6 +175,131 @@ test.describe('signed out', () => {
   })
 })
 
+test('profile: name and picture come from the account and are saved there', async ({ page, api }) => {
+  api.profile = { first: 'Bình', last: 'Trần', avatar: '', saved: true }
+  await seed(page, { profile: { first: 'Old', last: 'Name', email: '', avatar: '' } })
+  await page.goto('/profile')
+  const shown = page.locator('.user-text')
+  await expect(shown).toContainText('Bình Trần')
+  await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('Bình')
+  await expect(page.getByLabel('Email')).toHaveValue(LEARNER!)
+
+  await page.getByLabel('Họ', { exact: true }).fill('Lê')
+  await page.getByRole('button', { name: 'Cập nhật' }).click()
+  await expect(page.getByText('Đã cập nhật hồ sơ.')).toBeVisible()
+  await expect(shown).toContainText('Bình Lê')
+  const picture = await page.evaluate(async () => {
+    const c = document.createElement('canvas')
+    c.width = c.height = 300
+    c.getContext('2d')!.fillRect(0, 0, 300, 300)
+    return c.toDataURL('image/png').split(',')[1]
+  })
+  await page.getByLabel('Đổi ảnh').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: Buffer.from(picture, 'base64') })
+  await expect(page.getByText('Đã đổi ảnh.')).toBeVisible()
+  expect(api.profile).toMatchObject({ first: 'Bình', last: 'Lê', avatar: expect.stringMatching(/^data:image\/jpeg;base64,/) })
+
+  // Another browser changes the name; a reload shows it here
+  api.profile = { ...api.profile, first: 'Bảo' }
+  await page.reload()
+  await expect(shown).toContainText('Bảo Lê')
+  await page.getByRole('button', { name: 'Gỡ ảnh' }).click()
+  await expect(page.getByText('Đã gỡ ảnh.')).toBeVisible()
+  expect(api.profile).toEqual({ first: 'Bảo', last: 'Lê', avatar: '', saved: true })
+  // What this browser had before stays as it was
+  expect((await stored(page)).profile).toMatchObject({ first: 'Old', last: 'Name' })
+})
+
+test('profile: a name from before profiles were in the account is shown, and moves there with the first change', async ({ page, api }) => {
+  api.profile.first = 'Google'
+  const avatar = 'data:image/jpeg;base64,/9j/4A=='
+  await seed(page, { profile: { first: 'An', last: 'Nguyễn', email: 'old@example.com', avatar } })
+  await page.goto('/profile')
+  await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('An')
+  await page.getByRole('button', { name: 'Gỡ ảnh' }).click()
+  await expect(page.getByText('Đã gỡ ảnh.')).toBeVisible()
+  expect(api.profile).toEqual({ first: 'An', last: 'Nguyễn', avatar: '', saved: true })
+})
+
+test('profile: the name from Google is shown until another one is saved', async ({ page, api }) => {
+  api.profile = { first: 'An', last: 'Nguyễn', avatar: '', saved: false }
+  await page.goto('/')
+  await expect(page.locator('h1')).toContainText('Chào mừng trở lại, An Nguyễn!')
+})
+
+test('profile: change the password', async ({ page, api }) => {
+  await page.goto('/profile')
+  await page.getByRole('button', { name: 'Đổi mật khẩu' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Đổi mật khẩu' })
+  await expect(dialog.getByRole('textbox', { name: 'Mật khẩu hiện tại' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await page.getByRole('button', { name: 'Đổi mật khẩu' }).click()
+  await dialog.getByRole('textbox', { name: 'Mật khẩu hiện tại' }).fill(PASSWORD)
+  await dialog.getByRole('textbox', { name: 'Mật khẩu mới' }).fill('short')
+  await page.keyboard.press('Enter')
+  expect(api.calls).not.toContain('POST /me/password') // stopped by the browser: too short
+  await dialog.getByRole('textbox', { name: 'Mật khẩu mới' }).fill('something new')
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('Đã đổi mật khẩu.')).toBeVisible()
+  await expect(dialog).toHaveCount(0)
+  expect(api.accounts.get(LEARNER!)).toBe('something new')
+})
+
+test('profile: sign out everywhere', async ({ page, api }) => {
+  await seed(page, { checkins: ['2026-01-05'] })
+  await page.goto('/profile')
+  page.once('dialog', (d) => d.dismiss())
+  await page.getByRole('button', { name: 'Đăng xuất khỏi mọi thiết bị' }).click()
+  expect(api.session).toBe(LEARNER)
+  page.once('dialog', (d) => d.accept())
+  await page.getByRole('button', { name: 'Đăng xuất khỏi mọi thiết bị' }).click()
+  await expect(page.locator('.landing')).toBeVisible()
+  expect(api.session).toBeNull()
+  expect((await stored(page)).checkins).toEqual(['2026-01-05'])
+})
+
+test('profile: delete the account, with the progress in this browser kept', async ({ page, api }) => {
+  await seed(page, { checkins: ['2026-01-05'] })
+  await page.goto('/profile')
+  await page.getByRole('button', { name: 'Xóa tài khoản' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Xóa tài khoản' })
+  await expect(dialog).toContainText(LEARNER!)
+  await dialog.getByRole('textbox', { name: 'Mật khẩu hiện tại' }).fill(PASSWORD)
+  await dialog.getByRole('button', { name: 'Xóa vĩnh viễn' }).click()
+  await expect(page.locator('.landing')).toBeVisible()
+  expect(api.accounts.has(LEARNER!)).toBe(false)
+  expect(await page.evaluate(() => localStorage.getItem('clw:account'))).toBeNull()
+  expect((await stored(page)).checkins).toEqual(['2026-01-05'])
+})
+
+test('profile: an account without a password sets one, or is deleted, after confirming with Google', async ({ page, api }) => {
+  api.google = true
+  api.signIn = { password: false, google: LEARNER }
+  api.atGoogle = (_link, confirm) => {
+    api.confirmed = true
+    return `/profile?confirmed=${confirm}`
+  }
+  await page.goto('/profile')
+  await page.getByRole('button', { name: 'Xóa tài khoản' }).click()
+  const deleting = page.getByRole('dialog', { name: 'Xóa tài khoản' })
+  await expect(deleting.getByRole('button', { name: 'Xóa vĩnh viễn' })).toHaveCount(0)
+  await deleting.getByRole('link', { name: 'Xác nhận với Google' }).click()
+  await expect(deleting.getByRole('button', { name: 'Xóa vĩnh viễn' })).toBeVisible()
+  await deleting.getByRole('button', { name: 'Huỷ' }).click()
+  await expect(page).toHaveURL('/profile')
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Cách đăng nhập' })).toBeVisible()
+  await expect(deleting).toHaveCount(0)
+
+  await page.getByRole('link', { name: 'Đặt mật khẩu' }).click()
+  const setting = page.getByRole('dialog', { name: 'Đặt mật khẩu' })
+  await expect(setting.getByRole('textbox', { name: 'Mật khẩu hiện tại' })).toHaveCount(0)
+  await setting.getByRole('textbox', { name: 'Mật khẩu mới' }).fill('something new')
+  await setting.getByRole('button', { name: 'Đặt mật khẩu' }).click()
+  await expect(page.getByText('Đã đặt mật khẩu.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Hủy liên kết' })).toBeVisible()
+})
+
 test('profile: link and unlink Google', async ({ page, api }) => {
   page.on('dialog', (d) => d.accept())
   api.google = true
@@ -195,7 +324,7 @@ test('profile: the last way to sign in cannot be removed', async ({ page, api })
   api.google = true
   api.signIn = { password: false, google: LEARNER }
   await page.goto('/profile')
-  await expect(page.getByText('Đây là cách đăng nhập duy nhất nên chưa thể hủy.')).toBeVisible()
+  await expect(page.getByText('Google là cách đăng nhập duy nhất nên chưa thể hủy.')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Hủy liên kết' })).toHaveCount(0)
 })
 
@@ -228,8 +357,51 @@ test('data saved while the old version hid the app opens normally', async ({ pag
   expect((await stored(page)).checkins).toEqual(['2026-01-05'])
 })
 
-test.describe('when signing in fails', () => {
-  test.use({ failures: [400, 401, 409, 500, 503] })
+test.describe('when the server refuses', () => {
+  test.use({ failures: [400, 401, 403, 409, 500, 503] })
+
+  test('profile: keeps what was typed when saving fails, and explains wrong passwords', async ({ page, api }) => {
+    await page.goto('/profile')
+    await expect(page.getByRole('heading', { name: 'Cách đăng nhập' })).toBeVisible()
+    api.down = true
+    await page.getByLabel('Tên', { exact: true }).fill('An')
+    await page.getByRole('button', { name: 'Cập nhật' }).click()
+    await expect(page.getByText('Không kết nối được máy chủ.')).toBeVisible()
+    await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('An')
+    await expect(page.locator('.user-text')).toContainText(LEARNER!)
+    page.once('dialog', (d) => d.accept())
+    await page.getByRole('button', { name: 'Đăng xuất khỏi mọi thiết bị' }).click()
+    await expect(page.getByRole('alert')).toContainText('Không kết nối được máy chủ.')
+    api.down = false
+    await page.getByRole('button', { name: 'Cập nhật' }).click()
+    await expect(page.locator('.user-text')).toContainText('An')
+
+    await page.getByRole('button', { name: 'Đổi mật khẩu' }).click()
+    await page.getByRole('textbox', { name: 'Mật khẩu hiện tại' }).fill('wrong')
+    await page.getByRole('textbox', { name: 'Mật khẩu mới' }).fill('something new')
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('dialog').getByRole('alert')).toHaveText('Mật khẩu hiện tại không đúng.')
+    await page.getByRole('button', { name: 'Huỷ' }).click()
+    await page.getByRole('button', { name: 'Xóa tài khoản' }).click()
+    await page.getByRole('textbox', { name: 'Mật khẩu hiện tại' }).fill('wrong')
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('dialog').getByRole('alert')).toHaveText('Mật khẩu hiện tại không đúng.')
+    expect(api.accounts.get(LEARNER!)).toBe(PASSWORD)
+  })
+
+  test('profile: a confirmation at Google that is too old has to be repeated', async ({ page, api }) => {
+    api.google = true
+    api.signIn = { password: false, google: LEARNER }
+    await page.goto('/profile?confirmed=delete')
+    await page.getByRole('button', { name: 'Xóa vĩnh viễn' }).click()
+    await expect(page.getByRole('dialog').getByRole('alert')).toContainText('Hãy xác nhận lại.')
+    await expect(page.getByRole('dialog').getByRole('link', { name: 'Xác nhận với Google' })).toBeVisible()
+    await page.goto('/profile?confirmed=password')
+    await page.getByRole('textbox', { name: 'Mật khẩu mới' }).fill('something new')
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('dialog').getByRole('link', { name: 'Xác nhận với Google' })).toBeVisible()
+    expect(api.session).toBe(LEARNER)
+  })
 
   test.describe('signed out', () => {
     test.use({ visitor: true })
@@ -262,7 +434,7 @@ test.describe('when signing in fails', () => {
       await send('Tạo tài khoản', '0123456789')
       await enterCode(page)
       await page.locator('.user-button').click()
-      await page.getByRole('button', { name: 'Đăng xuất' }).click()
+      await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click()
       await expect(page.locator('.landing')).toBeVisible()
 
       await page.goto('/register')
@@ -285,7 +457,7 @@ test.describe('when signing in fails', () => {
     api.down = true
     await page.goto('/')
     await page.locator('.user-button').click()
-    await page.getByRole('button', { name: 'Đăng xuất' }).click()
+    await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click()
     await expect(page.getByRole('alert')).toContainText('Chưa đăng xuất được.')
     await expect(page.locator('.user-menu')).toContainText(LEARNER!)
   })
