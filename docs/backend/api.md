@@ -1,12 +1,13 @@
 # API
 
-Conventions and the planned endpoints. The exact shapes live in `shared/` once it exists.
+Conventions and the planned endpoints. The exact shapes live in `shared/`.
 
 ## Conventions
 
 - Base path `/api`, JSON only, camelCase. Errors as described in [architecture.md](architecture.md).
+- Every request except `GET` needs an `Origin` header of the same host (`403 forbidden`), and JSON if it has a body (`415 unsupported_type`).
 - Signed-in state comes from the session cookie. No user id in paths; the current user is `me`.
-- `200` with a body, `201` created, `204` nothing to return, `400` invalid input, `401` no session, `404` missing or not yours, `409` conflict, `429` too many requests.
+- `200` with a body, `201` created, `204` nothing to return, `400` invalid input, `401` no session, `403` from another site, `404` missing or not yours, `409` conflict, `429` too many requests.
 - Timestamps are ISO 8601 in UTC; practice days are `yyyy-mm-dd`.
 - Lists that can grow use `?limit=&cursor=` and return `{ "items": [], "nextCursor": null }`.
 - Only add optional fields to existing responses. People keep old tabs open, so a removed or renamed field needs a transition.

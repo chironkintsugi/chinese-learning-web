@@ -8,3 +8,55 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+model User {
+  id               String    @id @default(uuid()) @db.Uuid
+  /// Always lower case, see Email in shared/src/auth.ts
+  email            String    @unique
+  /// Null when the account signs in only through a provider
+  passwordHash     String?   @map("password_hash")
+  first            String    @default("")
+  last             String    @default("")
+  avatar           String    @default("")
+  profileUpdatedAt DateTime? @map("profile_updated_at") @db.Timestamptz(3)
+  skipClozeIntro   Boolean   @default(false) @map("skip_cloze_intro")
+  premiumUntil     DateTime? @map("premium_until") @db.Timestamptz(3)
+  epoch            Int       @default(1)
+  rev              BigInt    @default(0)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  identities Identity[]
+  sessions   Session[]
+
+  @@map("users")
+}
+
+/// Outside ways to sign in; unused until milestone 2b
+model Identity {
+  provider  String
+  subject   String
+  userId    String   @map("user_id") @db.Uuid
+  email     String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, subject])
+  @@unique([userId, provider])
+  @@map("identities")
+}
+
+model Session {
+  /// SHA-256 of the token in the cookie
+  tokenHash  Bytes    @id @map("token_hash")
+  userId     String   @map("user_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastUsedAt DateTime @default(now()) @map("last_used_at") @db.Timestamptz(3)
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(3)
+  userAgent  String   @map("user_agent")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}

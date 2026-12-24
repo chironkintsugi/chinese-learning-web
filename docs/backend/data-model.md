@@ -1,6 +1,6 @@
 # Data model
 
-The planned PostgreSQL tables. Once `server/prisma/schema.prisma` exists it is the source of truth; this file then only explains the reasons.
+The PostgreSQL tables. `users`, `identities` and `sessions` exist, and `server/prisma/schema.prisma` is the source of truth for them; the others are planned.
 
 ## Conventions
 
