@@ -10,15 +10,16 @@ Progress lives in one browser: clearing it or changing device loses everything. 
 
 **Signed out.** `/` shows a start page; every other page leads to signing in and opens afterwards. Progress already saved in the browser stays there and is found again after signing in.
 
-**Register / sign in.** Email and password. Register needs a password of at least 10 characters. Wrong email and wrong password give the same message.
+**Register / sign in.** Email and password. Register needs a password of at least 10 characters, and then the 6-digit code sent to the email. The account is created only with the code, so nobody can take an address that is not theirs. A code is valid for 15 minutes and five guesses; one address gets at most ten mails a day. It is a code and not a link, because the owner of an address might click a link that a stranger caused. Wrong email and wrong password give the same message.
 
-**Sign in with Google** (milestone 2b). A button on the sign-in and register pages.
+**Sign in with Google.** A button on the sign-in and register pages.
 
 - An account is recognized by Google's permanent id (`sub`), never by the email, which can change.
 - First time, and the email is new here: an account without a password is created, with the name from Google. Google's picture is not copied.
-- The email already belongs to an account here: **no sign-in and no automatic link.** Our emails are not confirmed, so somebody could register a stranger's address with a password and wait for that person to arrive through Google and share the account. The page says: sign in with your password, then link Google on the profile page.
+- The email already belongs to an account here: **that account is opened and linked**, so one email is always one account (decided by the owner after milestone 2b was built). Its password keeps working. Only if it is already linked to a different Google account is the sign-in refused.
+- This is safe only because every password account has confirmed its email. Accounts made before that step existed, all of them from development, have not: delete them before the app opens to the public.
 - Google reports the email as unverified: refused.
-- Profile page: link or unlink Google, add a password. The last way to sign in cannot be removed.
+- Profile page: link or unlink Google, add a password (milestone 3). The last way to sign in cannot be removed. After unlinking, signing in with Google links again if the email is the same; the confirmation says so.
 
 **First sign-in on a device.** Local progress is merged into the account with the rules below, then the merged result replaces the local copy. Nothing is asked, because merging never discards progress.
 
@@ -84,12 +85,12 @@ One request does both directions: `POST /api/sync`.
 
 ## Interface
 
-- `/login`, `/register`: `src/pages/SignIn.tsx`.
+- `/login`, `/register`: `src/pages/SignIn.tsx`; the code is asked for on `/register`.
 - Profile page: sync state (up to date, waiting, error), change password, sign out everywhere, delete account.
 
 ## Out of scope here
 
-Email confirmation, password reset, Facebook sign-in, payments, a real leaderboard. All are later milestones in the roadmap. Password reset is required before the public can register.
+Password reset, Facebook sign-in, payments, a real leaderboard. All are later milestones in the roadmap. Password reset is required before the public can register.
 
 ## Acceptance
 

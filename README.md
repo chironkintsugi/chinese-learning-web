@@ -29,6 +29,18 @@ npm run dev:server   # in a second terminal, next to "npm run dev"
 
 Then http://localhost:5173/api/health answers `{"ok":true}`. If PostgreSQL listens elsewhere, set `PGHOST`, `PGPORT` and `PGUSER` before the setup.
 
+### Mail
+
+Registering sends a 6-digit code. Without a mail server the code appears in the window of `npm run dev:server`, which is enough for development. To send real mail, add `SMTP_HOST`, `SMTP_USER` and `SMTP_PASSWORD` to `server/.env` and restart the server. For Gmail: `smtp.gmail.com`, your address, and an [app password](https://myaccount.google.com/apppasswords), which needs 2-step verification.
+
+### Sign in with Google (optional)
+
+1. In the [Google Cloud console](https://console.cloud.google.com/apis/credentials) create an OAuth client of type "Web application". While the consent screen is in testing, add your own address as a test user.
+2. Authorized redirect URI: `http://localhost:5173/api/auth/google/callback`.
+3. Add `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `PUBLIC_URL=http://localhost:5173` to `server/.env` and restart the server.
+
+Open the app as `http://localhost:5173`, not `127.0.0.1`. Without these settings the button is not shown.
+
 ## Check it
 
 ```bash

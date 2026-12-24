@@ -5,7 +5,7 @@ import { uiStrings } from './ui-strings'
 /** Strings that need no entry in zh.ts. Add here only what really stays the same or is translated another way. */
 const SAME = new Set([
   // Keys, brands, units and Chinese text
-  'Enter', 'Ctrl', 'Space', 'Alt+R', '-A', '+A', 'HSK', 'XP', 'Lv.', 'v', 'CN', 'Beta', 'CVDICT', 'CC BY-SA 4.0', 'VS', '小明', '字',
+  'Enter', 'Ctrl', 'Space', 'Alt+R', '-A', '+A', 'HSK', 'XP', 'Lv.', 'v', 'CN', 'Beta', 'CVDICT', 'Google', 'CC BY-SA 4.0', 'VS', '小明', '字',
   'https://www.youtube.com/watch?v=…',
   // Sample learners in the leaderboard
   'Thu Hà', 'Nam Trần', 'Khánh Vy', 'Đức Long', 'Hải Yến', 'Quốc Bảo', 'Tuấn Kiệt', 'Ngọc Diệp',

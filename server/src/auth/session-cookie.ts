@@ -3,9 +3,16 @@ import type { User } from '@schinese/shared'
 import type { CookieOptions, Request, Response } from 'express'
 import { ENV } from '../config/config.module.js'
 import type { Env } from '../config/env.js'
-import { AuthService, SESSION_LIFETIME } from './auth.service.js'
+import { AuthService, SESSION_LIFETIME, type Client } from './auth.service.js'
 
 const NAME = 'schinese_session'
+
+export function readCookie(req: Request, wanted: string) {
+  for (const part of (req.headers.cookie ?? '').split(';')) {
+    const [name, value] = part.trim().split('=', 2)
+    if (name === wanted && value) return value
+  }
+}
 
 /** The only place that knows how the session travels between browser and server. */
 @Injectable()
@@ -17,10 +24,11 @@ export class SessionCookie {
   }
 
   read(req: Request) {
-    for (const part of (req.headers.cookie ?? '').split(';')) {
-      const [name, value] = part.trim().split('=', 2)
-      if (name === NAME && value) return value
-    }
+    return readCookie(req, NAME)
+  }
+
+  client(req: Request): Client {
+    return { token: this.read(req), userAgent: req.headers['user-agent'] ?? '' }
   }
 
   write(res: Response, token: string) {

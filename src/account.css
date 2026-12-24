@@ -40,6 +40,13 @@
 .sign-in form { display: grid; gap: 16px; width: 100%; max-width: 360px; margin-top: 12px; text-align: left; }
 .sign-in label, .sign-in form > div { display: grid; gap: 8px; }
 .sign-in > p { max-width: 360px; }
+.code-input { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.code-input input { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; cursor: text; }
+.code-input span { display: grid; place-items: center; height: 52px; border: 1px solid var(--g-333); border-radius: 8px; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.code-input input:focus ~ .is-next { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+/* An address has no spaces to break at */
+.sign-in > p { overflow-wrap: anywhere; }
+.sign-in > .btn { width: 100%; max-width: 360px; }
 
 /* My videos */
 .lib-top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 20px 32px; border-bottom: 1px solid var(--border); background: var(--bg); }
@@ -201,6 +208,8 @@
 .field:focus-within { border-color: var(--g-777); }
 .field input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--text); }
 .data-actions { gap: 8px; margin-top: 16px; }
+.sign-in-methods { margin: 16px 0; }
+.sign-in-methods li { gap: 12px; min-height: 60px; padding: 12px 0; border-bottom: 1px solid var(--border); }
 
 @media (max-width: 1180px) { .offer { grid-template-columns: minmax(0, 1fr); } .offer-price { border-right: 0; border-bottom: 1px solid var(--g-333); } }
 @media (max-width: 900px) {

@@ -17,13 +17,14 @@ Conventions and the planned endpoints. The exact shapes live in `shared/`.
 | Milestone | Endpoint | Signed in | Purpose |
 |---|---|---|---|
 | 1 | `GET /api/health` | no | `{ "ok": true }` when the database answers |
-| 2 | `POST /api/auth/register` | no | create an account and sign in; `409 email_taken` |
+| 2 | `POST /api/auth/register` | no | send a code to the email, answers `{ "id" }`; `409 email_taken`, `503 mail_failed` |
+| 2c | `POST /api/auth/register/confirm` | no | `id` and code: create the account and sign in; `400 wrong_code`, `400 code_expired`, `409 email_taken` |
 | 2 | `POST /api/auth/login` | no | sign in; `401 invalid_credentials` |
 | 2 | `POST /api/auth/logout` | no | end this session; also `204` without one |
-| 2 | `GET /api/session` | no | `{ "user": … }` or `{ "user": null }`, always `200`; from 2b also which providers are set up |
+| 2 | `GET /api/session` | no | `{ "user": … }` or `{ "user": null }`, always `200`; `providers` lists the outside sign-ins that are set up, `signIn` how this account can sign in |
 | 2b | `GET /api/auth/google` | no | send the browser to Google; `?link=1` links to the current account and needs a session |
-| 2b | `GET /api/auth/google/callback` | no | Google sends the browser back here; ends with a redirect into the app |
-| 2b | `DELETE /api/me/identities/google` | yes | unlink; `409 last_sign_in_method` |
+| 2b | `GET /api/auth/google/callback` | no | Google sends the browser back here; always ends with a redirect: `/login`, `/profile?google=linked`, or one of the two pages with `?error=<code>` |
+| 2b | `DELETE /api/me/identities/google` | yes | unlink, also `204` when nothing is linked; `409 last_sign_in_method` |
 | 3 | `PATCH /api/me` | yes | first name, last name, picture |
 | 3 | `POST /api/me/password` | yes | needs the current password, or a recent Google sign-in if there is none; ends other sessions |
 | 3 | `POST /api/me/logout-all` | yes | end every session |
@@ -33,4 +34,4 @@ Conventions and the planned endpoints. The exact shapes live in `shared/`.
 
 After milestone 4 the client changes the profile through sync, so it also works offline; `PATCH /api/me` remains and writes the same fields.
 
-Later: email confirmation, password reset, `GET /api/leaderboard`, payments, AI features.
+Later: password reset, `GET /api/leaderboard`, payments, AI features.

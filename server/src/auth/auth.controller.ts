@@ -1,8 +1,9 @@
 import { Body, Controller, Get, HttpCode, Post, Req, Res } from '@nestjs/common'
-import { Login, Register, type Session } from '@schinese/shared'
+import { ConfirmEmail, Login, Register, type Registration, type Session } from '@schinese/shared'
 import type { Request, Response } from 'express'
 import { ipKey, RateLimit } from '../common/rate-limit.js'
 import { AuthService } from './auth.service.js'
+import { GoogleClient } from './google-client.js'
 import { SessionCookie } from './session-cookie.js'
 
 const MINUTE = 60_000
@@ -10,15 +11,26 @@ const MINUTE = 60_000
 @Controller()
 export class AuthController {
   private readonly registerByIp = new RateLimit(20, 60 * MINUTE)
+  /** Every request sends a mail and allows five guesses, so this protects the mailbox and the code. */
+  private readonly registerByEmail = new RateLimit(10, 24 * 60 * MINUTE)
+  private readonly confirmByIp = new RateLimit(50, 15 * MINUTE)
   private readonly loginByIp = new RateLimit(50, 15 * MINUTE)
   private readonly loginByEmail = new RateLimit(10, 15 * MINUTE)
 
-  constructor(private readonly auth: AuthService, private readonly cookie: SessionCookie) {}
+  constructor(private readonly auth: AuthService, private readonly cookie: SessionCookie, private readonly google: GoogleClient) {}
 
   @Post('auth/register')
-  async register(@Body({ schema: Register }) body: Register, @Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<Session> {
+  async register(@Body({ schema: Register }) body: Register, @Req() req: Request): Promise<Registration> {
     this.registerByIp.hit(ipKey(req.ip))
-    const { user, token } = await this.auth.register(body, this.client(req))
+    this.registerByEmail.hit(body.email)
+    return this.auth.register(body)
+  }
+
+  @Post('auth/register/confirm')
+  async confirm(@Body({ schema: ConfirmEmail }) body: ConfirmEmail, @Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<Session> {
+    this.confirmByIp.hit(ipKey(req.ip))
+    const { user, token } = await this.auth.confirm(body, this.cookie.client(req))
+    this.registerByEmail.clear(user.email)
     this.cookie.write(res, token)
     return { user }
   }
@@ -28,7 +40,7 @@ export class AuthController {
   async login(@Body({ schema: Login }) body: Login, @Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<Session> {
     this.loginByIp.hit(ipKey(req.ip))
     this.loginByEmail.hit(body.email)
-    const { user, token } = await this.auth.login(body, this.client(req))
+    const { user, token } = await this.auth.login(body, this.cookie.client(req))
     this.loginByEmail.clear(body.email)
     this.cookie.write(res, token)
     return { user }
@@ -44,10 +56,11 @@ export class AuthController {
 
   @Get('session')
   async session(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<Session> {
-    return { user: await this.cookie.user(req, res) }
-  }
-
-  private client(req: Request) {
-    return { token: this.cookie.read(req), userAgent: req.headers['user-agent'] ?? '' }
+    const user = await this.cookie.user(req, res)
+    return {
+      user,
+      providers: this.google.enabled ? ['google'] : [],
+      ...(user && { signIn: await this.auth.signInMethods(user.id) }),
+    }
   }
 }

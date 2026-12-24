@@ -6,7 +6,8 @@ One milestone per chat, in order. Each leaves the app working and ends with: `np
 |---|---|---|
 | 1 | Server skeleton | done |
 | 2 | Register and sign in | done |
-| 2b | Sign in with Google | not started |
+| 2b | Sign in with Google | done |
+| 2c | Confirm the email when registering | done |
 | 3 | Profile and account | not started |
 | 4 | Sync | not started |
 | 5 | Erase, restore, first import | not started |
@@ -24,7 +25,7 @@ Done. npm workspaces `server/` and `shared/`; NestJS; checked configuration; Pri
 
 ## 2. Register and sign in
 
-Done. `users`, `identities`, `sessions`; the four authentication endpoints; session guard; rate limits; `Origin` check; pages `/login` and `/register`; account menu. `password_hash` may be empty and `identities` stays unused until milestone 2b, so that Google needs no change to existing accounts.
+Done. `users`, `identities`, `sessions`; the four authentication endpoints; session guard; rate limits; `Origin` check; pages `/login` and `/register`; account menu. `password_hash` may be empty and `identities` was created here already, so that Google needed no change to existing accounts.
 
 **Done when**
 - Register, reload, sign out and sign in work in the browser, in both languages.
@@ -35,15 +36,27 @@ Done. `users`, `identities`, `sessions`; the four authentication endpoints; sess
 
 ## 2b. Sign in with Google
 
+Done. Built with `openid-client`, against a fake provider in `server/test/fake-google.ts`. An account without a password gets one in milestone 3; until then it cannot unlink Google. README.md explains the settings.
+
 Read "Sign in with Google" in [../specs/accounts-and-sync.md](../specs/accounts-and-sync.md) and in [architecture.md](architecture.md) first. The owner creates an OAuth client in the Google Cloud console and puts its id and secret into `server/.env`; never ask for them in the chat. Everything except the last check can be built and tested without them, against a fake provider.
 
 **Done when**
 - A new learner signs in with Google and gets an account; signing in again opens the same one, also after changing the email at Google.
-- An email that already belongs to a password account is not signed in and not linked; the page explains how to link.
+- An email that already belongs to a password account opens that account and links it; one email is one account.
 - Linking and unlinking work from the profile page, and the last way to sign in cannot be removed.
 - A wrong or repeated `state`, a wrong `nonce`, an expired token, an unverified email and "cancel" at Google all end on the sign-in page with a clear message and no session.
 - Without the two settings the server starts and the button is not shown.
 - The owner has signed in once with a real Google account.
+
+## 2c. Confirm the email when registering
+
+Done. Added by the owner after 2b, because Google now opens an existing account by its email. `registrations` holds requests until the code comes back; `server/src/auth/mailer.ts` sends it through any SMTP server, `server/src/auth/code-mail.ts` is the text and layout.
+
+**Done when**
+- No account exists before the right code was entered; five wrong guesses, an old code and a used one are refused.
+- A stranger who registers an address first gets nothing, and does not hinder its owner.
+- Without a mail server the code appears in the server window while developing; production does not start.
+- The owner has received a real mail.
 
 ## 3. Profile and account
 
@@ -82,7 +95,7 @@ Sync state on the profile page; retry with growing pauses; expired session; serv
 
 ## Later, each with its own spec first
 
-1. **Before opening to the public:** Google's consent screen set to production with a privacy page, email confirmation and password reset (needs a mail service), privacy text, backups with a tested restore, deployment, monitoring.
+1. **Before opening to the public:** Google's consent screen set to production with a privacy page, password reset, a mail service made for many recipients instead of a private mailbox, privacy text, backups with a tested restore, deployment, monitoring. Delete the accounts from before email confirmation existed; the spec says why.
 2. Limits on the server: 50 words and 3 videos on the free plan. Decide first what happens to accounts already above the limit.
 3. A real leaderboard. Practice time comes from the client and can be faked, so decide on limits, and ask learners before showing their names.
 4. Payments: Premium changes only after a verified notification from the payment provider.

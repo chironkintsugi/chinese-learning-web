@@ -1,17 +1,24 @@
-import { createHash, randomBytes } from 'node:crypto'
+import { createHash, randomBytes, randomInt } from 'node:crypto'
 import { Injectable, type OnModuleInit } from '@nestjs/common'
-import type { Login, Register, User } from '@schinese/shared'
+import { Email, type ConfirmEmail, type Login, type Register, type Registration, type User } from '@schinese/shared'
 import { AppError } from '../common/app-error.js'
 import { Prisma } from '../generated/prisma/client.js'
 import { PrismaService } from '../prisma/prisma.service.js'
+import type { GoogleProfile } from './google-client.js'
+import { Mailer } from './mailer.js'
 import { hashPassword, verifyPassword } from './password.js'
 
 const DAY = 24 * 60 * 60 * 1000
+/** The mail (code-mail.ts) and the page state it in words: change both together. */
+const CODE_LIFETIME = 15 * 60 * 1000
+const CODE_ATTEMPTS = 5
 export const SESSION_LIFETIME = 30 * DAY
 /** A session in use is extended at most this often, so that not every request writes to the database. */
 const EXTEND_AFTER = DAY
 
 const USER = { id: true, email: true } satisfies Prisma.UserSelect
+const GOOGLE = 'google'
+const isDuplicate = (e: unknown) => e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002'
 const hashToken = (token: string) => new Uint8Array(createHash('sha256').update(token).digest())
 
 /** What the browser sent along: its current token, if any, and its name. */
@@ -21,24 +28,48 @@ export type Client = { token?: string; userAgent: string }
 export class AuthService implements OnModuleInit {
   private dummyHash: string
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly mailer: Mailer) {}
 
   async onModuleInit() {
     this.dummyHash = await hashPassword(randomBytes(16).toString('hex'))
   }
 
-  async register({ email, password }: Register, client: Client) {
-    const passwordHash = await hashPassword(password)
+  /**
+   * Sends a code to the email. There is no account until confirm(), so nobody can take an address that is not theirs.
+   * A code and not a link: the owner of the address could click a link that a stranger caused.
+   */
+  async register({ email, password }: Register): Promise<Registration> {
+    if (await this.prisma.user.count({ where: { email } })) throw new AppError(409, 'email_taken', 'This email already has an account')
+    const code = String(randomInt(1_000_000)).padStart(6, '0')
+    const [passwordHash, codeHash] = await Promise.all([hashPassword(password), hashPassword(code)])
+    await this.prisma.registration.deleteMany({ where: { expiresAt: { lte: new Date() } } })
+    const { id } = await this.prisma.registration.create({
+      data: { email, passwordHash, codeHash, expiresAt: new Date(Date.now() + CODE_LIFETIME) },
+    })
+    await this.mailer.sendCode(email, code)
+    return { id }
+  }
+
+  async confirm({ id, code }: ConfirmEmail, client: Client) {
+    const over = () => new AppError(400, 'code_expired', 'The code is too old, was used, or was guessed too often')
+    // Counts before comparing, so that many guesses at once get no extra tries
+    const { count } = await this.prisma.registration.updateMany({
+      where: { id, attempts: { lt: CODE_ATTEMPTS }, expiresAt: { gt: new Date() } }, data: { attempts: { increment: 1 } },
+    })
+    const waiting = count ? await this.prisma.registration.findUnique({ where: { id } }) : null
+    if (!waiting) throw over()
+    if (!await verifyPassword(waiting.codeHash, code)) throw new AppError(400, 'wrong_code', 'Wrong code')
+    const { email, passwordHash } = waiting
     try {
       return await this.prisma.$transaction(async (tx) => {
+        if (!(await tx.registration.deleteMany({ where: { id } })).count) throw over()
         const user = await tx.user.create({ data: { email, passwordHash }, select: USER })
+        await tx.registration.deleteMany({ where: { email } })
         return { user, token: await this.startSession(tx, user.id, client) }
       })
     } catch (e) {
       // The unique index decides, so two requests at once cannot both succeed
-      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
-        throw new AppError(409, 'email_taken', 'This email already has an account')
-      }
+      if (isDuplicate(e)) throw new AppError(409, 'email_taken', 'This email already has an account')
       throw e
     }
   }
@@ -53,6 +84,70 @@ export class AuthService implements OnModuleInit {
       return this.startSession(tx, found.id, client)
     })
     return { user: { id: found.id, email: found.email }, token }
+  }
+
+  /**
+   * Opens the account linked to this person at Google, else links the account with the same email, else creates one.
+   * Safe because both sides have proved that the address is theirs: Google here, the code in confirm().
+   */
+  async loginWithGoogle(profile: GoogleProfile, client: Client): Promise<string> {
+    const email = verifiedEmail(profile)
+    const key = { provider_subject: { provider: GOOGLE, subject: profile.subject } }
+    const signIn = () => this.prisma.$transaction(async (tx) => {
+      const known = await tx.identity.findUnique({ where: key })
+      if (known) {
+        if (known.email !== email) await tx.identity.update({ where: key, data: { email } })
+        await tx.session.deleteMany({ where: { userId: known.userId, expiresAt: { lte: new Date() } } })
+        return this.startSession(tx, known.userId, client)
+      }
+      const same = await tx.user.findUnique({ where: { email }, select: { id: true, identities: { where: { provider: GOOGLE } } } })
+      if (same) {
+        if (same.identities.length) throw new AppError(409, 'google_email_taken', 'The account with this email is linked to another Google account')
+        await tx.identity.create({ data: { ...key.provider_subject, userId: same.id, email } })
+        await tx.session.deleteMany({ where: { userId: same.id, expiresAt: { lte: new Date() } } })
+        return this.startSession(tx, same.id, client)
+      }
+      const { first, last } = profile
+      const user = await tx.user.create({
+        data: { email, first, last, identities: { create: { provider: GOOGLE, subject: profile.subject, email } } }, select: USER,
+      })
+      return this.startSession(tx, user.id, client)
+    })
+    // Another request created or linked the account in the same moment; the second look finds it
+    return signIn().catch((e) => { if (isDuplicate(e)) return signIn(); throw e })
+  }
+
+  async linkGoogle(userId: string, profile: GoogleProfile) {
+    const email = verifiedEmail(profile)
+    const { subject } = profile
+    const check = async () => {
+      const found = await this.prisma.identity.findMany({ where: { provider: GOOGLE, OR: [{ subject }, { userId }] } })
+      if (found.some((i) => i.userId !== userId)) throw new AppError(409, 'google_in_use', 'This Google account belongs to another account')
+      if (found.some((i) => i.subject !== subject)) throw new AppError(409, 'google_already_linked', 'Another Google account is linked')
+      return found.length > 0
+    }
+    if (await check()) return
+    try {
+      await this.prisma.identity.create({ data: { provider: GOOGLE, subject, userId, email } })
+    } catch (e) {
+      if (!isDuplicate(e) || !await check()) throw e
+    }
+  }
+
+  async unlinkGoogle(userId: string) {
+    const where = { userId, provider: GOOGLE }
+    // One statement checks and deletes, so nothing can change in between
+    const { count } = await this.prisma.identity.deleteMany({ where: { ...where, user: { passwordHash: { not: null } } } })
+    if (!count && await this.prisma.identity.count({ where })) {
+      throw new AppError(409, 'last_sign_in_method', 'The account has no password, so this is the only way to sign in')
+    }
+  }
+
+  async signInMethods(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId }, select: { passwordHash: true, identities: { where: { provider: GOOGLE }, select: { email: true } } },
+    })
+    return { password: !!user?.passwordHash, google: user?.identities[0]?.email ?? null }
   }
 
   async logout(token: string) {
@@ -83,4 +178,11 @@ export class AuthService implements OnModuleInit {
     })
     return token
   }
+}
+
+/** Google's answer counts only if Google itself has confirmed the address. */
+function verifiedEmail({ email, emailVerified }: GoogleProfile) {
+  const parsed = Email.safeParse(email)
+  if (!emailVerified || !parsed.success) throw new AppError(403, 'google_unverified', 'Google has not verified this email')
+  return parsed.data
 }

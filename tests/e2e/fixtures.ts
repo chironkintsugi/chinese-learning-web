@@ -1,8 +1,10 @@
 import { expect, test as base, type Page } from '@playwright/test'
-import type { ApiError, Session } from '@schinese/shared'
+import type { ApiError, Registration, Session } from '@schinese/shared'
 
 export { expect }
 export const KEY = 'chinese-learning-web:v1'
+/** The code in every confirmation mail. */
+export const CODE = '123456'
 /** Who is signed in, unless a test uses the option visitor. */
 export const LEARNER: string | null = 'learner@example.com'
 
@@ -51,12 +53,20 @@ function mockSpeech(supported: boolean) {
 /** Stands in for the server, with accounts that live as long as the page object. */
 async function fakeApi(page: Page, visitor: boolean) {
   const accounts = new Map<string, string>()
+  const waiting = new Map<string, { email: string; password: string }>()
   const api = {
     /** Email of the open session. */
     session: visitor ? null : LEARNER,
     /** Every request as "METHOD /path". */
     calls: [] as string[],
     down: false,
+    /** false: the server cannot send mail. */
+    mail: true,
+    /** Whether the server offers Google. */
+    google: false,
+    signIn: { password: true, google: null } as NonNullable<Session['signIn']>,
+    /** What happens at Google; returns the page the server sends the browser back to. */
+    atGoogle: (_link: boolean) => '/login?error=google_cancelled',
   }
   await page.route((url) => url.pathname.startsWith('/api/'), async (route) => {
     const req = route.request()
@@ -64,17 +74,36 @@ async function fakeApi(page: Page, visitor: boolean) {
     api.calls.push(`${req.method()} ${path}`)
     if (api.down) return route.fulfill({ status: 500, body: '' }) // what Vite answers when the server is stopped
     const fail = (status: number, code: string) => route.fulfill({ status, json: { error: { code, message: code } } satisfies ApiError })
-    const session = (status = 200) => route.fulfill({
-      status, json: { user: api.session ? { id: '00000000-0000-4000-8000-000000000001', email: api.session } : null } satisfies Session,
-    })
-    const { email = '', password = '' } = req.postData() ? req.postDataJSON() : {}
+    const user = () => (api.session ? { id: '00000000-0000-4000-8000-000000000001', email: api.session } : null)
+    const session = (status = 200) => route.fulfill({ status, json: { user: user() } satisfies Session })
+    const { email = '', password = '', code = '', ...rest } = req.postData() ? req.postDataJSON() : {}
+    let id: string = rest.id ?? ''
     switch (api.calls.at(-1)) {
-      case 'GET /session': return session()
+      case 'GET /session': return route.fulfill({ json: {
+        user: user(), providers: api.google ? ['google'] : [], ...(api.session && { signIn: api.signIn }),
+      } satisfies Session })
+      // A page, because a faked answer cannot redirect
+      case 'GET /auth/google': return route.fulfill({
+        contentType: 'text/html', body: `<script>location.replace(${JSON.stringify(api.atGoogle(req.url().endsWith('?link=1')))})</script>`,
+      })
+      case 'DELETE /me/identities/google':
+        if (!api.signIn.password) return fail(409, 'last_sign_in_method')
+        api.signIn.google = null
+        return route.fulfill({ status: 204 })
       case 'POST /auth/register':
         if (accounts.has(email)) return fail(409, 'email_taken')
-        accounts.set(email, password)
-        api.session = email
+        if (!api.mail) return fail(503, 'mail_failed')
+        id = `00000000-0000-4000-8000-${String(waiting.size).padStart(12, '0')}`
+        waiting.set(id, { email, password })
+        return route.fulfill({ status: 201, json: { id } satisfies Registration })
+      case 'POST /auth/register/confirm': {
+        const asked = waiting.get(id)
+        if (!asked) return fail(400, 'code_expired')
+        if (code !== CODE) return fail(400, 'wrong_code')
+        accounts.set(asked.email, asked.password)
+        api.session = asked.email
         return session(201)
+      }
       case 'POST /auth/login':
         if (accounts.get(email) !== password) return fail(401, 'invalid_credentials')
         api.session = email
@@ -139,6 +168,12 @@ export async function seed(page: Page, state: object, other: { theme?: string; l
 export const stored = (page: Page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? '{}'), KEY)
 export const spoken = (page: Page) => page.evaluate(() => window.__spoken.map((x) => x.text))
 export const hear = (page: Page, text: string) => page.evaluate((t) => { window.__heard = t }, text)
+
+/** Second step of registering. */
+export async function enterCode(page: Page, code = CODE) {
+  await page.getByLabel('Mã xác nhận').fill(code)
+  await page.getByRole('button', { name: 'Xác nhận' }).click()
+}
 
 export const expectNoOverflow = (page: Page) =>
   expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'horizontal overflow in px').toBeLessThanOrEqual(0)

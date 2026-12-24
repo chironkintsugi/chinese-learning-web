@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { expect, LEARNER, seed, stored, test } from './fixtures'
+import { enterCode, expect, LEARNER, seed, stored, test } from './fixtures'
 
 test('progress saved under the old Vietnamese ids is kept', async ({ page }) => {
   await seed(page, { favorites: ['hoat-hinh-1'], dictation: { 'giao-tiep-5': { 0: 86 } }, best: { 'trac-nghiem': 70 } })
@@ -63,6 +63,7 @@ test.describe('signed out', () => {
     await page.getByLabel('Email').fill('an@example.com')
     await page.getByRole('textbox', { name: 'Mật khẩu' }).fill('0123456789')
     await page.getByRole('button', { name: 'Tạo tài khoản' }).click()
+    await enterCode(page)
     await expect(page.locator('.sidebar')).toBeVisible()
 
     await page.goto('/profile')
@@ -94,16 +95,113 @@ test.describe('signed out', () => {
     await page.getByLabel('Email').fill('an@example.com')
     await page.getByRole('textbox', { name: 'Mật khẩu' }).fill('0123456789')
     await page.getByRole('button', { name: 'Tạo tài khoản' }).click()
+    await enterCode(page)
     await expect(page.locator('.sidebar')).toBeVisible()
     expect(decodeURI(page.url())).toContain('/dictionary?q=学习')
   })
 
-  test('the server is never asked before signing in', async ({ page, api }) => {
+  test('the start page never asks the server, the sign-in page only what it offers', async ({ page, api }) => {
     await page.goto('/')
+    await expect(page.locator('.landing')).toBeVisible()
+    expect(api.calls).toEqual([])
     await page.goto('/login')
     await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible()
-    expect(api.calls).toEqual([])
+    await expect.poll(() => [...new Set(api.calls)]).toEqual(['GET /session'])
+    await expect(page.getByRole('link', { name: 'Tiếp tục với Google' })).toHaveCount(0)
   })
+
+  test('a reload while waiting for the code keeps the place, and the data can be changed', async ({ page, api }) => {
+    await page.goto('/register')
+    await page.getByLabel('Email').fill('wrong@example.com')
+    await page.getByRole('textbox', { name: 'Mật khẩu' }).fill('0123456789')
+    await page.getByRole('button', { name: 'Tạo tài khoản' }).click()
+    await expect(page.getByText('wrong@example.com')).toBeVisible()
+    await page.reload()
+    await expect(page.getByText('wrong@example.com')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Gửi lại mã' })).toHaveCount(0)
+    await page.getByRole('button', { name: 'Nhập lại thông tin' }).click()
+    await expect(page.getByLabel('Email')).toHaveValue('wrong@example.com')
+    await page.getByLabel('Email').fill('an@example.com')
+    await page.getByRole('textbox', { name: 'Mật khẩu' }).fill('0123456789')
+    await page.getByRole('button', { name: 'Tạo tài khoản' }).click()
+    await page.reload()
+    const input = page.getByLabel('Mã xác nhận')
+    const boxes = page.locator('.code-input span')
+    await expect(input).toBeFocused()
+    await input.pressSequentially('12ab3x')
+    await expect(boxes).toHaveText(['1', '2', '3', '', '', ''])
+    await page.keyboard.press('ArrowLeft')
+    await page.keyboard.press('Backspace')
+    await expect(boxes).toHaveText(['1', '2', '', '', '', ''])
+    await input.fill('Mã: 123 456 789') // pasted with other characters
+    await expect(boxes).toHaveText(['1', '2', '3', '4', '5', '6'])
+    await page.keyboard.press('Enter')
+    await expect(page.locator('.sidebar')).toBeVisible()
+    expect(api.session).toBe('an@example.com')
+  })
+
+  test('sign in with Google opens the page that was asked for', async ({ page, api }) => {
+    api.google = true
+    api.atGoogle = () => { api.session = 'an@example.com'; return '/login' }
+    await page.goto('/dictionary?q=学习')
+    await page.getByRole('link', { name: 'Tạo tài khoản' }).click()
+    await page.getByRole('link', { name: 'Tiếp tục với Google' }).click()
+    await expect(page.locator('.sidebar')).toBeVisible()
+    expect(decodeURI(page.url())).toContain('/dictionary?q=学习')
+    await page.locator('.user-button').click()
+    await expect(page.locator('.user-menu')).toContainText('an@example.com')
+  })
+
+  test('explains what went wrong at Google, and a second try works', async ({ page, api }) => {
+    api.google = true
+    await page.goto('/stats')
+    await page.getByRole('link', { name: 'Tiếp tục với Google' }).click()
+    await expect(page.getByRole('alert')).toContainText('Bạn đã hủy ở trang Google.')
+    for (const [code, text] of [
+      ['google_email_taken', 'đang liên kết với một tài khoản Google khác'], ['google_expired', 'đã hết hạn'], ['google_failed', 'Không kết nối được với Google'],
+      ['google_unverified', 'Google chưa xác minh'], ['<b>made-up</b>', 'Không kết nối được máy chủ'],
+    ]) {
+      await page.goto(`/login?error=${encodeURIComponent(code)}`)
+      await expect(page.getByRole('alert')).toContainText(text)
+    }
+    api.atGoogle = () => { api.session = 'an@example.com'; return '/login' }
+    await page.getByRole('link', { name: 'Tiếp tục với Google' }).click()
+    await expect(page).toHaveURL('/stats')
+  })
+})
+
+test('profile: link and unlink Google', async ({ page, api }) => {
+  page.on('dialog', (d) => d.accept())
+  api.google = true
+  api.atGoogle = (link) => {
+    if (link) api.signIn.google = 'an@gmail.example'
+    return '/profile?google=linked'
+  }
+  await page.goto('/profile')
+  const methods = page.locator('section', { has: page.getByRole('heading', { name: 'Cách đăng nhập' }) })
+  await expect(methods).toContainText('Chưa liên kết')
+  await methods.getByRole('link', { name: 'Liên kết' }).click()
+  await expect(methods.getByRole('status')).toHaveText('Đã liên kết Google.')
+  await expect(methods).toContainText('an@gmail.example')
+  await methods.getByRole('button', { name: 'Hủy liên kết' }).click()
+  await expect(methods.getByRole('status')).toHaveText('Đã hủy liên kết Google.')
+  await expect(methods).toContainText('Chưa liên kết')
+  await page.goto('/profile?error=google_in_use')
+  await expect(methods.getByRole('status')).toContainText('đang thuộc về một tài khoản khác')
+})
+
+test('profile: the last way to sign in cannot be removed', async ({ page, api }) => {
+  api.google = true
+  api.signIn = { password: false, google: LEARNER }
+  await page.goto('/profile')
+  await expect(page.getByText('Đây là cách đăng nhập duy nhất nên chưa thể hủy.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Hủy liên kết' })).toHaveCount(0)
+})
+
+test('profile: without Google on the server nothing offers it', async ({ page }) => {
+  await page.goto('/profile')
+  await expect(page.getByRole('heading', { name: 'Cách đăng nhập' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Liên kết' })).toHaveCount(0)
 })
 
 test('the sample name of older versions is replaced by the email', async ({ page }) => {
@@ -130,10 +228,27 @@ test('data saved while the old version hid the app opens normally', async ({ pag
 })
 
 test.describe('when signing in fails', () => {
-  test.use({ failures: [401, 409, 500] })
+  test.use({ failures: [400, 401, 409, 500, 503] })
 
   test.describe('signed out', () => {
     test.use({ visitor: true })
+    test('explains a wrong code and a mail that was not sent, and sends a new code', async ({ page, api }) => {
+      await page.goto('/register')
+      await page.getByLabel('Email').fill('an@example.com')
+      await page.getByRole('textbox', { name: 'Mật khẩu' }).fill('0123456789')
+      api.mail = false
+      await page.getByRole('button', { name: 'Tạo tài khoản' }).click()
+      await expect(page.getByRole('alert')).toContainText('Chưa gửi được email.')
+      api.mail = true
+      await page.getByRole('button', { name: 'Tạo tài khoản' }).click()
+      await enterCode(page, '000000')
+      await expect(page.getByRole('alert')).toHaveText('Mã chưa đúng. Hãy kiểm tra lại.')
+      await page.getByRole('button', { name: 'Gửi lại mã' }).click()
+      await expect(page.getByRole('status')).toContainText('Đã gửi mã mới.')
+      await expect(page.getByRole('alert')).toBeHidden()
+      await enterCode(page)
+      await expect(page.locator('.sidebar')).toBeVisible()
+    })
     test('explains a wrong password, a taken email and a stopped server', async ({ page, api }) => {
       const send = async (button: string, password: string) => {
         await page.getByLabel('Email').fill('an@example.com')
@@ -142,8 +257,9 @@ test.describe('when signing in fails', () => {
       }
       await page.goto('/register')
       await send('Tạo tài khoản', 'short')
-      expect(api.calls).toEqual([]) // stopped by the browser: too short
+      expect(api.calls).not.toContain('POST /auth/register') // stopped by the browser: too short
       await send('Tạo tài khoản', '0123456789')
+      await enterCode(page)
       await page.locator('.user-button').click()
       await page.getByRole('button', { name: 'Đăng xuất' }).click()
       await expect(page.locator('.landing')).toBeVisible()

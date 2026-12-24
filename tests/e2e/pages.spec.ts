@@ -1,4 +1,4 @@
-import { expect, expectNoOverflow, seed, test } from './fixtures'
+import { enterCode, expect, expectNoOverflow, seed, test } from './fixtures'
 
 /** Every route of the app. Add new pages here: they get checked at phone width and in Chinese for free. */
 const PAGES = [
@@ -33,7 +33,17 @@ PAGES.forEach(check)
 
 test.describe('start page', () => {
   test.use({ visitor: true })
-  for (const path of ['/', '/login', '/register']) check(path)
+  for (const path of ['/', '/login', '/register', '/login?error=google_email_taken']) check(path)
+
+  test('the page for the code fits a phone and is fully translated', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 740 })
+    await seed(page, {}, { lang: 'zh' })
+    await page.addInitScript(() => sessionStorage.setItem('clw:waiting', JSON.stringify({ id: 'x', email: `${'long'.repeat(15)}@example.com` })))
+    await page.goto('/register')
+    await expect(page.getByRole('heading', { name: '输入验证码' })).toBeVisible()
+    await expectNoOverflow(page)
+    expect((await page.locator('main').innerText()).match(VIETNAMESE)).toBeNull()
+  })
 
   test('leads to registering, signing in, and through a lesson to that lesson', async ({ page }) => {
     await page.goto('/')
@@ -47,6 +57,7 @@ test.describe('start page', () => {
     await page.getByLabel('Email').fill('an@example.com')
     await page.getByRole('textbox', { name: 'Mật khẩu' }).fill('0123456789')
     await page.getByRole('button', { name: 'Tạo tài khoản' }).click()
+    await enterCode(page)
     await expect(page).toHaveURL(/\/dictation\/.+/)
     await expect(page.locator('.sidebar')).toBeVisible()
   })

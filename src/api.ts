@@ -1,4 +1,4 @@
-import type { ApiError, Login, Register, Session } from '@schinese/shared'
+import type { ApiError, ConfirmEmail, Login, Register, Registration, Session } from '@schinese/shared'
 
 /** A failed request. code comes from the server, or is 'unreachable' when it gave no usable answer. */
 export class ApiFailure extends Error {
@@ -6,6 +6,32 @@ export class ApiFailure extends Error {
     super(code)
   }
 }
+
+/** What to tell the learner about the code of a failure. */
+export function explain(code: string, fields: string[] = []) {
+  switch (code) {
+    case 'invalid_credentials': return 'Email hoặc mật khẩu không đúng.'
+    case 'email_taken': return 'Email này đã có tài khoản. Hãy đăng nhập.'
+    case 'wrong_code': return 'Mã chưa đúng. Hãy kiểm tra lại.'
+    case 'code_expired': return 'Mã đã hết hạn hoặc bị nhập sai quá nhiều lần. Hãy lấy mã mới.'
+    case 'mail_failed': return 'Chưa gửi được email. Hãy kiểm tra địa chỉ hoặc thử lại sau.'
+    case 'too_many_requests': return 'Bạn đã thử quá nhiều lần. Hãy đợi một lúc rồi thử lại.'
+    case 'invalid_input':
+      if (fields.includes('code')) return 'Mã chưa đúng. Hãy kiểm tra lại.'
+      return fields.includes('email') ? 'Email chưa đúng. Hãy kiểm tra lại.' : 'Mật khẩu cần từ 10 đến 200 ký tự.'
+    case 'unauthorized': return 'Phiên đăng nhập đã hết. Hãy đăng nhập lại.'
+    case 'last_sign_in_method': return 'Đây là cách đăng nhập duy nhất của bạn nên chưa thể hủy liên kết.'
+    case 'google_email_taken': return 'Tài khoản có email này đang liên kết với một tài khoản Google khác. Hãy đăng nhập bằng tài khoản Google đó hoặc bằng mật khẩu.'
+    case 'google_in_use': return 'Tài khoản Google này đang thuộc về một tài khoản khác. Hãy chọn tài khoản Google khác.'
+    case 'google_already_linked': return 'Bạn đã liên kết một tài khoản Google khác. Hãy hủy liên kết đó trước.'
+    case 'google_unverified': return 'Google chưa xác minh email này. Hãy xác minh với Google hoặc dùng tài khoản khác.'
+    case 'google_cancelled': return 'Bạn đã hủy ở trang Google. Hãy thử lại khi sẵn sàng.'
+    case 'google_expired': return 'Lượt kết nối với Google đã hết hạn. Hãy thử lại.'
+    case 'google_unavailable': return 'Máy chủ này chưa bật đăng nhập bằng Google.'
+    default: return code.startsWith('google_') ? 'Không kết nối được với Google. Hãy thử lại sau.' : 'Không kết nối được máy chủ. Hãy thử lại sau.'
+  }
+}
+export const explainFailure = (e: unknown) => (e instanceof ApiFailure ? explain(e.code, e.fields) : explain('unreachable'))
 
 async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
   let res: Response
@@ -28,5 +54,10 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
 
 export const getSession = () => call<Session>('GET', '/session')
 export const postLogin = (body: Login) => call<Session>('POST', '/auth/login', body)
-export const postRegister = (body: Register) => call<Session>('POST', '/auth/register', body)
+export const postRegister = (body: Register) => call<Registration>('POST', '/auth/register', body)
+export const postConfirm = (body: ConfirmEmail) => call<Session>('POST', '/auth/register/confirm', body)
 export const postLogout = () => call<void>('POST', '/auth/logout')
+export const deleteGoogle = () => call<void>('DELETE', '/me/identities/google')
+/** Pages to visit, not to fetch: the server sends the browser on to Google. */
+export const GOOGLE_SIGN_IN = '/api/auth/google'
+export const GOOGLE_LINK = '/api/auth/google?link=1'

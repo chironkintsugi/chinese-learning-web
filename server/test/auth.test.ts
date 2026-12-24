@@ -1,5 +1,5 @@
 import { Controller, Get, Module, UseGuards } from '@nestjs/common'
-import { ApiError, Session, type User } from '@schinese/shared'
+import { ApiError, Registration, Session, type User } from '@schinese/shared'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { AuthModule } from '../src/auth/auth.module.js'
 import { CurrentUser, SessionGuard } from '../src/auth/session.guard.js'
@@ -26,7 +26,10 @@ beforeAll(async () => {
   db = server.app.get(PrismaService)
 })
 afterAll(() => server?.close())
-beforeEach(() => db.user.deleteMany())
+beforeEach(async () => {
+  await db.user.deleteMany()
+  await db.registration.deleteMany()
+})
 
 let lastIp = 0
 /** A browser with its own cookies and, because of the rate limits, its own address. */
@@ -45,6 +48,11 @@ function browser(ip = `10.0.${lastIp >> 8}.${lastIp++ & 255}`) {
       return { status: res.status, headers: res.headers, set, text, body: text ? JSON.parse(text) : null }
     },
     post: (path: string, body?: unknown, headers?: Record<string, string>) => me.send('POST', path, body, headers),
+    /** Both steps; signs in. */
+    async register(email: string) {
+      const { body } = await me.post('/auth/register', { email, password })
+      return me.post('/auth/register/confirm', { id: body.id, code: server.codes.get(email) })
+    },
     user: async () => Session.parse((await me.send('GET', '/session')).body).user,
   }
   return me
@@ -52,38 +60,100 @@ function browser(ip = `10.0.${lastIp >> 8}.${lastIp++ & 255}`) {
 const code = (r: { body: unknown }) => ApiError.parse(r.body).error.code
 
 describe('register', () => {
-  it('creates an account and signs in', async () => {
+  const body = { email: 'an@example.com', password }
+  const ask = async (b = browser(), as: object = body) => {
+    const res = await b.post('/auth/register', as)
+    return { id: Registration.parse(res.body).id, code: server.codes.get('an@example.com')! }
+  }
+  const wrong = (code: string) => (code === '000000' ? '000001' : '000000')
+
+  it('sends a code and creates the account only when it comes back', async () => {
     const a = browser()
-    const res = await a.post('/auth/register', { email: ' An@Example.com', password })
+    const first = await a.post('/auth/register', { email: ' An@Example.com', password })
+    expect([first.status, first.set, Object.keys(first.body)]).toEqual([201, undefined, ['id']])
+    expect([await db.user.count(), await a.user()]).toEqual([0, null])
+    expect((await browser().post('/auth/login', body)).status).toBe(401)
+    const code = server.codes.get('an@example.com')!
+    expect(code).toMatch(/^\d{6}$/)
+    const res = await a.post('/auth/register/confirm', { id: first.body.id, code })
     expect(res.status).toBe(201)
     expect(Session.parse(res.body).user?.email).toBe('an@example.com')
     expect(Object.keys(res.body.user).sort()).toEqual(['email', 'id'])
     expect(res.set).toMatch(/^schinese_session=[\w-]{43}; Max-Age=2592000; Path=\/; Expires=.+; HttpOnly; SameSite=Lax$/)
     expect(res.headers.get('cache-control')).toBe('no-store')
     expect(await a.user()).toEqual(res.body.user)
+    expect(await db.registration.count()).toBe(0)
   })
   it('names the wrong fields', async () => {
     const res = await browser().post('/auth/register', { email: 'an', password: 'short' })
     expect([res.status, code(res), Object.keys(res.body.error.fields)]).toEqual([400, 'invalid_input', ['email', 'password']])
     expect((await browser().post('/auth/register')).status).toBe(400)
-    expect(await db.user.count()).toBe(0)
+    expect((await browser().post('/auth/register/confirm', { id: 'x', code: '12' })).status).toBe(400)
+    expect(await db.registration.count()).toBe(0)
   })
   it('refuses an email that is taken, also in other spelling, and leaves that account alone', async () => {
-    await browser().post('/auth/register', { email: 'an@example.com', password })
+    await browser().register('an@example.com')
     const b = browser()
     const res = await b.post('/auth/register', { email: 'AN@example.com', password: 'something else' })
     expect([res.status, code(res), res.set]).toEqual([409, 'email_taken', undefined])
-    expect((await b.post('/auth/login', { email: 'an@example.com', password })).status).toBe(200)
+    expect((await b.post('/auth/login', body)).status).toBe(200)
   })
-  it('creates one account when two requests arrive at once', async () => {
-    const all = await Promise.all([1, 2, 3].map(() => browser().post('/auth/register', { email: 'an@example.com', password })))
-    expect(all.map((r) => r.status).sort()).toEqual([201, 409, 409])
+  it('a stranger who asked first gets nothing, and the owner is not hindered', async () => {
+    const stranger = await ask(browser(), { ...body, password: 'password of the stranger' })
+    const owner = await ask()
+    // The code of one request does not fit the other
+    if (owner.code !== stranger.code) expect(code(await browser().post('/auth/register/confirm', { id: stranger.id, code: owner.code }))).toBe('wrong_code')
+    expect((await browser().post('/auth/register/confirm', owner)).status).toBe(201)
+    expect(code(await browser().post('/auth/register/confirm', stranger))).toBe('code_expired')
+    expect((await browser().post('/auth/login', { ...body, password: 'password of the stranger' })).status).toBe(401)
+    expect((await browser().post('/auth/login', body)).status).toBe(200)
+  })
+  it('allows five guesses, also when they arrive at once', async () => {
+    const { id, code: right } = await ask()
+    const all = await Promise.all(Array.from({ length: 8 }, () => browser().post('/auth/register/confirm', { id, code: wrong(right) })))
+    expect(all.map(code).sort()).toEqual([...Array(3).fill('code_expired'), ...Array(5).fill('wrong_code')])
+    expect(code(await browser().post('/auth/register/confirm', { id, code: right }))).toBe('code_expired')
+    expect(await db.user.count()).toBe(0)
+  })
+  it('refuses an old code and clears it away with the next request', async () => {
+    const old = await ask()
+    await db.registration.updateMany({ data: { expiresAt: new Date(Date.now() - 1000) } })
+    expect(code(await browser().post('/auth/register/confirm', old))).toBe('code_expired')
+    await ask()
+    expect(await db.registration.count()).toBe(1)
+  })
+  it('creates one account when the same code arrives several times at once', async () => {
+    const asked = await ask()
+    const all = await Promise.all([1, 2, 3].map(() => browser().post('/auth/register/confirm', asked)))
+    expect(all.map((r) => r.status).sort()).toEqual([201, 400, 400])
     expect([await db.user.count(), await db.session.count()]).toEqual([1, 1])
+  })
+  it('creates one account when two requests for one email are confirmed at once', async () => {
+    const [a, b] = [await ask(), await ask()]
+    const all = await Promise.all([a, b].map((x) => browser().post('/auth/register/confirm', x)))
+    expect(all.filter((r) => r.status === 201)).toHaveLength(1)
+    expect(await db.user.count()).toBe(1)
+  })
+  it('stores neither the password nor the code', async () => {
+    const { code } = await ask()
+    const [row] = await db.registration.findMany()
+    expect([row.passwordHash, row.codeHash]).toEqual([expect.stringMatching(/^\$argon2id\$/), expect.stringMatching(/^\$argon2id\$/)])
+    expect(row.codeHash).not.toBe(code)
+  })
+  it('says so when the mail cannot be sent', async () => {
+    const other = await startApp({ SMTP_HOST: '127.0.0.1', SMTP_PORT: 1, SMTP_USER: 'me@example.com', SMTP_PASSWORD: 'x' })
+    const res = await other.call('/auth/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+    expect([res.status, ApiError.parse(await res.json()).error.code]).toEqual([503, 'mail_failed'])
+    await other.close()
+  })
+  it('sends at most ten mails a day to one address', async () => {
+    const all = await Promise.all(Array.from({ length: 11 }, () => browser().post('/auth/register', { email: 'flood@example.com', password })))
+    expect(all.filter((r) => r.status === 429)).toHaveLength(1)
   })
 })
 
 describe('sign in and out', () => {
-  beforeEach(() => browser().post('/auth/register', { email: 'an@example.com', password }))
+  beforeEach(() => browser().register('an@example.com'))
 
   it('answers an unknown email, a wrong password and an account without password alike', async () => {
     await db.user.create({ data: { email: 'google@example.com' } })
@@ -112,7 +182,7 @@ describe('sign in and out', () => {
     const [a, b, other] = [browser(), browser(), browser()]
     await a.post('/auth/login', { email: 'an@example.com', password })
     await b.post('/auth/login', { email: 'an@example.com', password })
-    await other.post('/auth/register', { email: 'binh@example.com', password })
+    await other.register('binh@example.com')
     await a.post('/auth/logout')
     expect([(await b.user())?.email, (await other.user())?.email]).toEqual(['an@example.com', 'binh@example.com'])
   })
@@ -146,7 +216,7 @@ describe('sign in and out', () => {
 describe('session lifetime', () => {
   const signIn = async () => {
     const a = browser()
-    await a.post('/auth/register', { email: 'an@example.com', password })
+    await a.register('an@example.com')
     return a
   }
   it('is extended when used after a day, cookie included', async () => {
@@ -169,8 +239,8 @@ describe('session lifetime', () => {
 describe('guard', () => {
   it('lets a signed-in person through as themselves and nobody else', async () => {
     const [a, b] = [browser(), browser()]
-    await a.post('/auth/register', { email: 'an@example.com', password })
-    await b.post('/auth/register', { email: 'binh@example.com', password })
+    await a.register('an@example.com')
+    await b.register('binh@example.com')
     expect((await a.send('GET', '/guarded')).body.email).toBe('an@example.com')
     expect((await b.send('GET', '/guarded')).body.email).toBe('binh@example.com')
     const res = await browser().send('GET', '/guarded')
@@ -191,7 +261,7 @@ describe('requests from other sites', () => {
   })
   it('does not sign anybody out', async () => {
     const a = browser()
-    await a.post('/auth/register', body)
+    await a.register(body.email)
     expect((await a.post('/auth/logout', undefined, { origin: 'https://evil.example' })).status).toBe(403)
     expect(await a.user()).not.toBeNull()
   })
@@ -199,14 +269,14 @@ describe('requests from other sites', () => {
 
 describe('rate limits', () => {
   it('stops guessing the password of one account from many addresses, even with the right one', async () => {
-    await browser().post('/auth/register', { email: 'target@example.com', password })
+    await browser().register('target@example.com')
     const tries = await Promise.all(Array.from({ length: 11 }, () => browser().post('/auth/login', { email: 'target@example.com', password: 'wrong' })))
     expect(tries.map((r) => r.status).sort()).toEqual([...Array(10).fill(401), 429])
     const res = await browser().post('/auth/login', { email: 'Target@example.com', password })
     expect([res.status, code(res)]).toEqual([429, 'too_many_requests'])
   })
   it('forgets failed tries after a successful sign-in', async () => {
-    await browser().post('/auth/register', { email: 'clumsy@example.com', password })
+    await browser().register('clumsy@example.com')
     for (let round = 0; round < 2; round++) {
       await Promise.all(Array.from({ length: 9 }, () => browser().post('/auth/login', { email: 'clumsy@example.com', password: 'wrong' })))
       expect((await browser().post('/auth/login', { email: 'clumsy@example.com', password })).status).toBe(200)
@@ -223,8 +293,9 @@ describe('rate limits', () => {
 })
 
 it('marks the cookie as secure in production', async () => {
+  await browser().register('an@example.com')
   const production = await startApp({ NODE_ENV: 'production' })
-  const res = await production.call('/auth/register', {
+  const res = await production.call('/auth/login', {
     method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'an@example.com', password }),
   })
   await production.close()

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Download, ImageUp, Mail, Trash2, Upload, UserRound } from 'lucide-react'
 import MyAvatar from '../components/MyAvatar'
+import SignInMethods from '../components/SignInMethods'
 import { tr } from '../i18n'
 import { dayKey, KEY, useStore } from '../store'
 
@@ -91,6 +92,7 @@ export default function ProfilePage() {
           <div className="full row between"><span role="status" className={note?.ok ? 'good' : 'error'}>{note?.text}</span><button className="btn white tall" disabled={!changed}>Cập nhật</button></div>
         </form>
       </section>
+      <SignInMethods />
       <section>
         <h2>Dữ liệu học tập</h2>
         <p className="muted">Tiến độ được lưu trong trình duyệt này. Hãy tải bản sao lưu trước khi đổi máy hoặc xóa dữ liệu duyệt web.</p>

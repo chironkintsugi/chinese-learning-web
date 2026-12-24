@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import type { Login, Register, User } from '@schinese/shared'
-import { getSession, postLogin, postLogout, postRegister } from './api'
+import type { ConfirmEmail, Login, User } from '@schinese/shared'
+import { getSession, postConfirm, postLogin, postLogout } from './api'
 
 /** The account last signed in on this device. The session itself is a cookie that scripts cannot read. */
 const KEY = 'clw:account'
@@ -27,20 +27,25 @@ function useAccountValue() {
     } catch {}
   }, [])
 
-  // Without a remembered account the server is not asked, so the start page also works while it is stopped
-  useEffect(() => {
-    if (!remembered()) return
+  /** Asks the server who is signed in. Also needed after the way through Google, which this page does not see. */
+  const refresh = useCallback(async () => {
     const before = changes.current
-    getSession().then(
-      ({ user }) => { if (changes.current === before) change(user) },
-      () => {}, // offline: keep showing the remembered account
-    )
+    const session = await getSession()
+    if (changes.current === before) change(session.user)
+    return session
   }, [change])
+
+  // Without a remembered account only the sign-in pages ask the server, so the start page also works while it is stopped
+  useEffect(() => {
+    if (remembered()) refresh().catch(() => {}) // offline: keep showing the remembered account
+  }, [refresh])
 
   return {
     user,
+    refresh,
     login: async (body: Login) => change((await postLogin(body)).user),
-    register: async (body: Register) => change((await postRegister(body)).user),
+    /** Last step of registering; the first, postRegister(), signs nobody in. */
+    confirm: async (body: ConfirmEmail) => change((await postConfirm(body)).user),
     logout: async () => {
       await postLogout()
       try {
