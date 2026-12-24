@@ -18,6 +18,7 @@ test('profile: edit, back up, erase, restore', async ({ page }) => {
 })
 
 test('language and theme switch with real mouse movement', async ({ page }) => {
+  test.slow() // reloads the page several times, close to the default limit on a busy machine
   await page.goto('/')
   const pick = async (menu: string, item: string) => {
     await page.locator('.user-button').click()
