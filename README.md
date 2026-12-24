@@ -2,7 +2,7 @@
 
 A web app for Vietnamese speakers learning Chinese: dictation, shadowing, scripted speaking practice, HSK 1–2 vocabulary with spaced repetition, word games, a Chinese–Vietnamese dictionary, and progress statistics. The interface is available in Vietnamese and Chinese, with ten color themes.
 
-Your progress is stored in your browser; the profile page can save and restore a backup file. A server for accounts and sync is being built in `server/`. The web app does not need it yet.
+Your progress is stored in your browser; the profile page can save and restore a backup file. A server for accounts and sync is being built in `server/`. Using the app needs an account, so the server has to run; progress is not synced yet.
 
 ## Run it
 
@@ -15,7 +15,9 @@ npm run dev
 
 Speech recognition works in Chrome, Edge and Safari. Sentences are read out by the Mandarin voice of your device.
 
-### The server (optional)
+### The server
+
+Without it only the start page works, because the app itself needs an account.
 
 Needs PostgreSQL running on this computer (developed with version 18).
 

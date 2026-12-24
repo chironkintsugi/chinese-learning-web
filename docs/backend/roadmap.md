@@ -5,7 +5,7 @@ One milestone per chat, in order. Each leaves the app working and ends with: `np
 | # | Milestone | Status |
 |---|---|---|
 | 1 | Server skeleton | done |
-| 2 | Register and sign in | not started |
+| 2 | Register and sign in | done |
 | 2b | Sign in with Google | not started |
 | 3 | Profile and account | not started |
 | 4 | Sync | not started |
@@ -24,7 +24,7 @@ Done. npm workspaces `server/` and `shared/`; NestJS; checked configuration; Pri
 
 ## 2. Register and sign in
 
-`users`, `identities`, `sessions`; the four authentication endpoints; session guard; rate limits; `Origin` check; pages `/login` and `/register`; account menu. `password_hash` may be empty and `identities` stays unused until milestone 2b, so that Google needs no change to existing accounts.
+Done. `users`, `identities`, `sessions`; the four authentication endpoints; session guard; rate limits; `Origin` check; pages `/login` and `/register`; account menu. `password_hash` may be empty and `identities` stays unused until milestone 2b, so that Google needs no change to existing accounts.
 
 **Done when**
 - Register, reload, sign out and sign in work in the browser, in both languages.

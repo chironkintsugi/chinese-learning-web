@@ -1,3 +1,4 @@
+import { tr } from './i18n'
 import { registerLesson, unregisterLesson, type CustomLesson } from './custom'
 import { TRANSCRIPTS } from './transcripts'
 import type { Scenario } from './scenarios'
@@ -38,13 +39,12 @@ type State = {
   skipClozeIntro: boolean
   profile: Profile
   premiumUntil: number // 0: free plan
-  signedOut: boolean
 }
 
 export const KEY = 'chinese-learning-web:v1'
 const EMPTY: State = {
   checkins: [], minutes: {}, lists: [], videos: [], favorites: [], dictation: {}, shadowing: {}, cards: {}, talks: [], scenarios: [], best: {}, skipClozeIntro: false,
-  profile: { first: 'Richard', last: 'Nguyen', email: '', avatar: '' }, premiumUntil: 0, signedOut: false,
+  profile: { first: '', last: '', email: '', avatar: '' }, premiumUntil: 0,
 }
 export const XP_PER_CHECKIN = 10
 export const XP_PER_LEVEL = 100
@@ -92,7 +92,10 @@ function clean(data: unknown): State {
     if (x !== null && x !== undefined && typeof x === typeof v && Array.isArray(x) === Array.isArray(v)) out[k] = x
   }
   const s = renameIds(out as State)
-  return { ...s, profile: { ...EMPTY.profile, ...s.profile } }
+  const profile = { ...EMPTY.profile, ...s.profile }
+  // Older versions gave everybody this sample name; untouched, it is nobody's
+  const sample = profile.first === 'Richard' && profile.last === 'Nguyen' && !profile.email && !profile.avatar
+  return { ...s, profile: sample ? EMPTY.profile : profile }
 }
 
 function load(): State {
@@ -152,9 +155,13 @@ function useStoreValue() {
   const editList = (id: string, f: (l: WordList) => WordList) =>
     setState((s) => ({ ...s, lists: s.lists.map((l) => (l.id === id ? f(l) : l)) }))
 
+  const ownName = `${state.profile.first} ${state.profile.last}`.trim()
+
   return {
     ...state,
-    name: `${state.profile.first} ${state.profile.last}`.trim() || 'Bạn',
+    /** Empty until the learner enters one. */
+    ownName,
+    name: ownName || tr('Bạn'),
     isPremium,
     savedIds,
     canSave: (word: string) => isPremium || savedIds.has(word) || savedIds.size < FREE_WORDS,
@@ -170,7 +177,6 @@ function useStoreValue() {
       editList(id, (l) => ({ ...l, words: l.words.some((w) => w.id === word.id) ? l.words.filter((w) => w.id !== word.id) : [word, ...l.words] })),
     saveProfile: (p: Partial<Profile>) => setState((s) => ({ ...s, profile: { ...s.profile, ...p } })),
     setPremium: (until: number) => setState((s) => ({ ...s, premiumUntil: until })),
-    setSignedOut: (signedOut: boolean) => setState((s) => ({ ...s, signedOut })),
     replaceAll: (data: unknown) => {
       state.videos.forEach((v) => v.lesson && unregisterLesson(v.lesson.id))
       const next = clean(data)

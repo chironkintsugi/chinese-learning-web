@@ -8,7 +8,7 @@
 - **Zod schemas in `shared/`** describe every request and response. The server validates with them, the web app takes its types from them.
 - **Sessions in the database, sent as an HttpOnly cookie.** Not JWT in `localStorage`: any injected script could read it, and it cannot be revoked. Passwords are hashed with Argon2id.
 - **Google sign-in, no Facebook for now**, and no automatic linking of accounts by email.
-- **The app keeps working signed out.** `useStore()` keeps its functions; syncing happens behind it.
+- **Using the app needs an account.** Changed by the owner after milestone 2; at first the app was to work signed out too. A signed-in learner can still practice while offline. `useStore()` keeps its functions; syncing happens behind it.
 - **State sync with merge rules per field**, not one JSON blob per user, which would lose data whenever two devices are used.
 
 ## Consequences

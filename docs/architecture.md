@@ -1,12 +1,12 @@
 # Architecture
 
-A single-page React app. Everything a learner does is kept in `localStorage`; the server in `server/` is not used by the app yet. It is described in [backend/architecture.md](backend/architecture.md).
+A single-page React app. Everything a learner does is kept in `localStorage`; the server in `server/` so far only knows accounts. It is described in [backend/architecture.md](backend/architecture.md).
 
 ## Startup
 
 1. An inline script in `index.html` puts the saved theme on `<html data-theme>` before first paint.
-2. `src/main.tsx` loads the font, then the six stylesheets in a fixed order: theme, styles, library, practice, learn, account. Later files may override earlier ones, so the order matters.
-3. `StoreProvider` (`src/store.tsx`) reads saved data; `src/App.tsx` draws the sidebar and the routes. When `signedOut` is true it draws `src/pages/Welcome.tsx` instead of any route.
+2. `src/main.tsx` loads the font, then the seven stylesheets in a fixed order: theme, styles, library, practice, learn, account, landing. Later files may override earlier ones, so the order matters.
+3. `StoreProvider` (`src/store.tsx`) reads saved data; `src/App.tsx` draws the sidebar and the routes. The sign-in pages and the start page are drawn without the sidebar.
 
 ## Where things live
 
@@ -16,6 +16,7 @@ A single-page React app. Everything a learner does is kept in `localStorage`; th
 | Pages, one per route | `src/pages/` |
 | Shared components | `src/components/` |
 | Saved state and its actions | `src/store.tsx` |
+| Account: who is signed in; requests to the server | `src/account.tsx`, `src/api.ts` |
 | Translation | `src/i18n/` |
 | Themes | `src/theme.css`, `src/theme.ts` |
 | Speech, recording, pronunciation scoring | `src/speech.ts` |
@@ -36,7 +37,7 @@ A single-page React app. Everything a learner does is kept in `localStorage`; th
 
 - Every change is written to `localStorage['chinese-learning-web:v1']`.
 - `clean()` runs on load and on restoring a backup. For each key of `EMPTY` it keeps the saved value only if its basic type matches. It does not look inside objects or arrays.
-- Two settings live outside the store because they are needed before React starts: `clw:theme` and `clw:lang`.
+- Two settings live outside the store because they are needed before React starts: `clw:theme` and `clw:lang`. `clw:account` remembers the signed-in account, so that it shows while offline; without it the app never contacts the server and shows only the start page and the sign-in pages. This gate is in the browser only: lessons ship with the web app, so it keeps nothing secret.
 - Dates are local calendar days written `yyyy-mm-dd`; use `dayKey()` and `addDays()`, never `toISOString()`, which would shift the day in Vietnam.
 - Sentence scores are a number, or `null` when the learner marked the sentence as passed without automatic scoring. `better()` decides which of two results to keep.
 

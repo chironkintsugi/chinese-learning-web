@@ -4,11 +4,11 @@
 
 ## Problem and goal
 
-Progress lives in one browser: clearing it or changing device loses everything. A learner can create an account, sign in on another device and find the same progress there. People without an account keep using the app as today.
+Progress lives in one browser: clearing it or changing device loses everything. A learner can create an account, sign in on another device and find the same progress there. Using the app needs an account (decided by the owner after milestone 2).
 
 ## Behavior
 
-**Signed out.** Nothing changes. No feature asks for an account except those that need a server.
+**Signed out.** `/` shows a start page; every other page leads to signing in and opens afterwards. Progress already saved in the browser stays there and is found again after signing in.
 
 **Register / sign in.** Email and password. Register needs a password of at least 10 characters. Wrong email and wrong password give the same message.
 
@@ -24,11 +24,11 @@ Progress lives in one browser: clearing it or changing device loses everything. 
 
 **While signed in.** Changes appear at once and are saved locally first. They are sent 2 seconds after the last change, when the tab is hidden, when the connection returns, and at startup. Offline use works; pending changes stay on the device.
 
-**Sign out.** Sends pending changes, ends the session, then clears account data from the browser, since the device may be shared. If changes cannot be sent, ask before discarding them. This replaces today's `signedOut` flag, which only hides the app.
+**Sign out.** Sends pending changes, ends the session, then clears account data from the browser, since the device may be shared. If changes cannot be sent, ask before discarding them. Until milestone 5 it only ends the session and leaves the data.
 
 **Erase all data / restore a backup.** Signed in, both apply to the account and every device (see *Epoch*). The confirmation says so.
 
-**Session expired.** The app keeps working locally, shows "sign in again to sync", and keeps pending changes for that account.
+**Session expired.** While the server cannot be reached, the app keeps working for the remembered account. Once the server says that the session has ended, the app asks to sign in again and keeps pending changes for that account.
 
 ## What syncs and how it merges
 
@@ -48,7 +48,7 @@ Merging the same data twice, or in another order, must give the same result.
 | `skipClozeIntro` | true once true anywhere |
 | `profile` first, last, avatar | newest change wins. The email comes from the account and is not synced |
 | `premiumUntil` | **server to client only**; a value sent by a client is ignored |
-| `signedOut`, theme, language | stay on the device |
+| theme, language, `clw:account` | stay on the device |
 
 `better()` ranks a passing number above `null` (self-assessed), and `null` above a failing number; between two numbers the higher wins. That is a total order, so the merge is safe. Move it to `shared/` and use one implementation on both sides.
 
@@ -84,9 +84,8 @@ One request does both directions: `POST /api/sync`.
 
 ## Interface
 
-- `/login`, `/register` (planned routes) in the style of `src/pages/Welcome.tsx`.
+- `/login`, `/register`: `src/pages/SignIn.tsx`.
 - Profile page: sync state (up to date, waiting, error), change password, sign out everywhere, delete account.
-- The account menu shows "Đăng nhập" when signed out.
 
 ## Out of scope here
 
@@ -99,4 +98,4 @@ Email confirmation, password reset, Facebook sign-in, payments, a real leaderboa
 3. A word deleted on A while B is offline and unchanged is gone on B after B reconnects.
 4. Losing the connection during a sync loses nothing and counts nothing twice.
 5. After signing out and in as another user, nothing of the first user is visible or uploaded.
-6. Signed out, and with the server stopped, the app works as today with no console errors.
+6. With the server stopped, the start page works with no console errors, and a signed-in learner can go on practicing.

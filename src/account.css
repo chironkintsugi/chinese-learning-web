@@ -31,8 +31,15 @@
 .submenu button { gap: 8px; }
 .pick { flex: none; width: 8px; height: 8px; border-radius: 50%; }
 [aria-pressed='true'] > .pick { background: var(--text); }
-.welcome { min-height: 100dvh; display: grid; justify-items: center; align-content: center; gap: 14px; padding: 24px; text-align: center; }
-.welcome .brand-link { margin-bottom: 28px; }
+.user-menu p { padding: 6px 10px; }
+.user-email { color: var(--muted); font-size: 12px; line-height: 16px; }
+
+/* Sign in, register */
+.sign-in { min-height: 100dvh; display: grid; justify-items: center; align-content: center; gap: 14px; padding: 24px; text-align: center; }
+.sign-in .brand-link { margin-bottom: 28px; }
+.sign-in form { display: grid; gap: 16px; width: 100%; max-width: 360px; margin-top: 12px; text-align: left; }
+.sign-in label, .sign-in form > div { display: grid; gap: 8px; }
+.sign-in > p { max-width: 360px; }
 
 /* My videos */
 .lib-top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 20px 32px; border-bottom: 1px solid var(--border); background: var(--bg); }

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Menu } from 'lucide-react'
-import { Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Sidebar from './components/Sidebar'
 import Home from './pages/Home'
 import Videos from './pages/Videos'
@@ -24,9 +24,10 @@ import LeaderboardPage from './pages/LeaderboardPage'
 import Stats from './pages/Stats'
 import Billing from './pages/Billing'
 import ProfilePage from './pages/ProfilePage'
-import Welcome from './pages/Welcome'
+import Landing from './pages/Landing'
+import SignIn from './pages/SignIn'
+import { useAccount } from './account'
 import { lang, tr } from './i18n'
-import { useStore } from './store'
 import { BRAND } from './data'
 
 // Created once, so that opening the sidebar does not render the whole page again
@@ -57,6 +58,8 @@ const PAGES = (
     <Route path="/changelog" element={<Changelog />} />
     <Route path="/community" element={<ComingSoon title="Cộng đồng" />} />
     <Route path="/premium" element={<Billing />} />
+    <Route path="/login" element={<SignIn key="login" mode="login" />} />
+    <Route path="/register" element={<SignIn key="register" mode="register" />} />
     <Route path="/feedback" element={<ComingSoon title="Chia sẻ và góp ý" />} />
     <Route path="*" element={<ComingSoon title="Không tìm thấy trang" missing />} />
   </Routes>
@@ -65,8 +68,8 @@ const PAGES = (
 export default function App() {
   const [collapsed, setCollapsed] = useState(false)
   const [drawer, setDrawer] = useState(false)
-  const { pathname } = useLocation()
-  const { signedOut } = useStore()
+  const { pathname, search } = useLocation()
+  const { user } = useAccount()
   const content = useRef<HTMLElement>(null)
   const oldLeft = useRef<number | null>(null)
 
@@ -104,7 +107,10 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [drawer])
 
-  if (signedOut) return <Welcome />
+  // The sign-in pages fill the screen, without the sidebar
+  if (/^\/(login|register)\/?$/i.test(pathname)) return PAGES
+  // Everything else needs an account; SignIn leads back to the page that was asked for
+  if (!user) return pathname === '/' ? <Landing /> : <Navigate to="/login" replace state={{ from: pathname + search }} />
   return (
     <div className={`app ${collapsed ? 'is-collapsed' : ''} ${drawer ? 'is-open' : ''}`}>
       <Sidebar

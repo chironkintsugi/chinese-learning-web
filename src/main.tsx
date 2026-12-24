@@ -8,14 +8,18 @@ import './library.css'
 import './practice.css'
 import './learn.css'
 import './account.css'
+import './landing.css'
 import App from './App'
+import { AccountProvider } from './account'
 import { StoreProvider } from './store'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <StoreProvider>
-        <App />
+        <AccountProvider>
+          <App />
+        </AccountProvider>
       </StoreProvider>
     </BrowserRouter>
   </StrictMode>,

@@ -72,7 +72,7 @@ Icons come from `lucide-react`: 14px in small buttons, 16px in normal ones, 20px
 
 ## Adding styles
 
-- Put rules in the file of that area: `src/styles.css` layout, shared, home; `src/library.css` lesson library; `src/practice.css` dictation and shadowing; `src/learn.css` vocabulary, speaking, games; `src/account.css` lists, dictionary, ranking, stats, billing, profile.
+- Put rules in the file of that area: `src/styles.css` layout, shared, home; `src/library.css` lesson library; `src/practice.css` dictation and shadowing; `src/learn.css` vocabulary, speaking, games; `src/account.css` lists, dictionary, ranking, stats, billing, profile; `src/landing.css` start page.
 - Class names are global. Search all CSS files for a name before using it; generic names such as `.level`, `.line` and `.blank` have collided before. Scope with a page class: `.lists .foo`.
 
 ## Behavior and wording

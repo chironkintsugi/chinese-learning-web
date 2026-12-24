@@ -1,6 +1,6 @@
 # Backend architecture
 
-Built so far: the skeleton with configuration, error format and health check; [roadmap.md](roadmap.md) shows the rest. Decision record: [../decisions/0003-backend-stack.md](../decisions/0003-backend-stack.md). Behavior: [../specs/accounts-and-sync.md](../specs/accounts-and-sync.md). Order of work: [roadmap.md](roadmap.md).
+Built so far: the skeleton, and accounts with email and password; [roadmap.md](roadmap.md) shows the rest. Decision record: [../decisions/0003-backend-stack.md](../decisions/0003-backend-stack.md). Behavior: [../specs/accounts-and-sync.md](../specs/accounts-and-sync.md). Order of work: [roadmap.md](roadmap.md).
 
 ## Layout
 
@@ -10,12 +10,13 @@ server/
   prisma/schema.prisma  tables; migrations next to it
   src/
     main.ts             reads the configuration and listens
-    app.ts              builds the app: prefix, security headers, body limit, error filter; shared with the tests
+    app.ts              builds the app: prefix, security headers, Origin check, body limit, validation, error filter; shared with the tests
     app.module.ts
     config/             environment variables checked with Zod at startup
-    common/             AppError and the error filter; later the session guard and CurrentUser decorator
+    common/             AppError, error filter, Origin check, rate limit
     prisma/             PrismaService
-    health/  auth/  users/  sync/     one folder per feature
+    auth/               accounts and sessions; SessionGuard and CurrentUser for every signed-in route
+    health/  users/  sync/     one folder per feature
   test/                 tests against a real PostgreSQL
   scripts/setup-db.mjs  creates the databases and server/.env
 ```
@@ -51,7 +52,8 @@ One module per feature. No repository layer over Prisma, no CQRS, no event bus u
 - CSRF: `SameSite=Lax`, plus rejecting state-changing requests whose `Origin` is not ours or whose body is not JSON. `GET` never changes anything, except the Google callback below.
 - **Google** (milestone 2b): OpenID Connect, authorization code flow with PKCE, run entirely by the server with a maintained library; no Google script in the page. `state`, `nonce` and the PKCE verifier live in a cookie that is `HttpOnly`, valid for 10 minutes and used once. Check the ID token's signature, `iss`, `aud`, `exp` and `nonce`. Ask only for `openid email profile`, and store no Google token. After the callback redirect only to fixed pages of the app.
 - The callback is the one `GET` that changes something; `state` protects it. The session cookie has to stay `SameSite=Lax`: with `Strict` linking would fail, because the browser arrives from Google.
-- Rate limits on register, sign-in and password endpoints, per IP and per account.
+- The `Origin` check compares with the `Host` header, so every proxy in front of the server must pass on the original `Host`. `vite.config.ts` does.
+- Rate limits on register, sign-in and password endpoints, per IP and per account, with `RateLimit` in `server/src/common/rate-limit.ts`. It counts in memory: with several server processes it has to move to a shared store. The address comes from `X-Forwarded-For` only if the proxy runs on the same computer; for any other setup change `trust proxy` in `server/src/app.ts`, or all visitors share one limit. In development they do.
 - Every query on user data filters by the user id from the session, never from the request. Someone else's record answers 404.
 - Never log passwords, cookies, tokens or full request bodies.
 - Secrets come from environment variables. `server/.env` stays out of git; `server/.env.example` lists the names with fake values.
@@ -64,7 +66,7 @@ One module per feature. No repository layer over Prisma, no CQRS, no event bus u
 - PostgreSQL is a local installation. `npm run db:setup` creates a user, separate databases for development and tests, and `server/.env`. The owner runs it, because it asks for the administrator password.
 - Create a migration with `npx prisma migrate dev --name <what>` in `server/`, apply existing ones with `npm run db:migrate`.
 - The server also starts while the database is down; `GET /api/health` then answers `503 database_unavailable`.
-- **No console errors when signed out.** `GET /api/session` answers `200 { "user": null }`, not 401, because Chrome logs failed requests and the browser tests fail on any console error. Browser tests of the web app answer `/api/**` themselves in `tests/e2e/fixtures.ts`.
+- **No console errors when signed out.** `GET /api/session` answers `200 { "user": null }`, not 401, because Chrome logs failed requests and the browser tests fail on any console error. The web app asks only when `clw:account` remembers a sign-in, so it also stays quiet while the server is stopped. After a sign-in that does not go through `src/account.tsx`, such as the Google redirect, it has to ask once. Browser tests of the web app answer `/api/**` themselves in `tests/e2e/fixtures.ts`.
 
 ## Tests
 

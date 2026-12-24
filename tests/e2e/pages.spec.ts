@@ -11,7 +11,7 @@ const PAGES = [
 /** Interface text left in Vietnamese; study content marked translate="no" is meant to stay. */
 const VIETNAMESE = /[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i
 
-for (const path of PAGES) {
+const check = (path: string) =>
   test(`${path} fits a phone and is fully translated`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 740 })
     await seed(page, {}, { lang: 'zh', theme: 'light' })
@@ -28,4 +28,55 @@ for (const path of PAGES) {
     }, VIETNAMESE.source)
     expect(left).toEqual([])
   })
-}
+
+PAGES.forEach(check)
+
+test.describe('start page', () => {
+  test.use({ visitor: true })
+  for (const path of ['/', '/login', '/register']) check(path)
+
+  test('leads to registering, signing in, and through a lesson to that lesson', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('.sidebar')).toHaveCount(0)
+    await page.getByRole('link', { name: 'Học miễn phí ngay' }).click()
+    await expect(page).toHaveURL('/register')
+    await page.locator('.brand-link').click()
+    await page.locator('.land-lesson').first().click()
+    await expect(page).toHaveURL('/login')
+    await page.getByRole('link', { name: 'Tạo tài khoản' }).click()
+    await page.getByLabel('Email').fill('an@example.com')
+    await page.getByRole('textbox', { name: 'Mật khẩu' }).fill('0123456789')
+    await page.getByRole('button', { name: 'Tạo tài khoản' }).click()
+    await expect(page).toHaveURL(/\/dictation\/.+/)
+    await expect(page.locator('.sidebar')).toBeVisible()
+  })
+
+  test('parts appear when scrolled to, up to the very end of the page', async ({ page }) => {
+    await page.goto('/')
+    const waiting = page.locator('.land-wait')
+    await expect(page.locator('.land-end')).toHaveCSS('opacity', '0')
+    await page.mouse.move(600, 400)
+    await expect(async () => {
+      await page.mouse.wheel(0, 500)
+      await expect(waiting).toHaveCount(0, { timeout: 100 })
+    }).toPass({ timeout: 20_000, intervals: [50] })
+    await expect(page.locator('.land-end')).toHaveCSS('opacity', '1')
+    await expect(page.locator('.land-links > *').last()).toHaveCSS('opacity', '1')
+  })
+
+  test('nothing waits when motion is switched off', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    await expect(page.locator('.land-end')).toHaveCSS('opacity', '1')
+    await expect(page.locator('.land-wait')).toHaveCount(0)
+  })
+
+  test('switches language and brightness', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Dùng giao diện sáng' }).click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+    await page.getByRole('button', { name: 'Đổi sang tiếng Trung' }).click()
+    await expect(page.getByRole('link', { name: '立即免费学习' })).toBeVisible()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  })
+})

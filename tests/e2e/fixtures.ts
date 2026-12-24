@@ -1,7 +1,10 @@
 import { expect, test as base, type Page } from '@playwright/test'
+import type { ApiError, Session } from '@schinese/shared'
 
 export { expect }
 export const KEY = 'chinese-learning-web:v1'
+/** Who is signed in, unless a test uses the option visitor. */
+export const LEARNER: string | null = 'learner@example.com'
 
 declare global {
   interface Window {
@@ -45,18 +48,76 @@ function mockSpeech(supported: boolean) {
   for (const name of ['SpeechRecognition', 'webkitSpeechRecognition']) Object.defineProperty(window, name, { value: supported ? Recognition : undefined })
 }
 
+/** Stands in for the server, with accounts that live as long as the page object. */
+async function fakeApi(page: Page, visitor: boolean) {
+  const accounts = new Map<string, string>()
+  const api = {
+    /** Email of the open session. */
+    session: visitor ? null : LEARNER,
+    /** Every request as "METHOD /path". */
+    calls: [] as string[],
+    down: false,
+  }
+  await page.route((url) => url.pathname.startsWith('/api/'), async (route) => {
+    const req = route.request()
+    const path = new URL(req.url()).pathname.slice(4)
+    api.calls.push(`${req.method()} ${path}`)
+    if (api.down) return route.fulfill({ status: 500, body: '' }) // what Vite answers when the server is stopped
+    const fail = (status: number, code: string) => route.fulfill({ status, json: { error: { code, message: code } } satisfies ApiError })
+    const session = (status = 200) => route.fulfill({
+      status, json: { user: api.session ? { id: '00000000-0000-4000-8000-000000000001', email: api.session } : null } satisfies Session,
+    })
+    const { email = '', password = '' } = req.postData() ? req.postDataJSON() : {}
+    switch (api.calls.at(-1)) {
+      case 'GET /session': return session()
+      case 'POST /auth/register':
+        if (accounts.has(email)) return fail(409, 'email_taken')
+        accounts.set(email, password)
+        api.session = email
+        return session(201)
+      case 'POST /auth/login':
+        if (accounts.get(email) !== password) return fail(401, 'invalid_credentials')
+        api.session = email
+        return session()
+      case 'POST /auth/logout':
+        api.session = null
+        return route.fulfill({ status: 204 })
+      default: return fail(404, 'not_found')
+    }
+  })
+  return api
+}
+
 type Options = {
   /** false: a browser without speech recognition. */
   recognition: boolean
+  /** true: nobody is signed in, so the app shows only the start page and the sign-in pages. */
+  visitor: boolean
+  /** Statuses the test provokes on purpose. Chrome reports every failed request in the console, and the app cannot prevent it. */
+  failures: number[]
 }
+type Fixtures = { api: Awaited<ReturnType<typeof fakeApi>> }
 
-export const test = base.extend<Options>({
+const apis = new WeakMap<Page, Fixtures['api']>()
+
+export const test = base.extend<Options & Fixtures>({
   recognition: [true, { option: true }],
-  page: async ({ page, recognition }, use) => {
+  visitor: [false, { option: true }],
+  failures: [[], { option: true }],
+  // Only tests that ask for it get the object, but every page needs the answers
+  api: async ({ page }, use) => use(apis.get(page)!),
+  page: async ({ page, recognition, visitor, failures }, use) => {
+    apis.set(page, await fakeApi(page, visitor))
     const problems: string[] = []
     page.on('pageerror', (e) => problems.push(e.message))
-    page.on('console', (m) => ['error', 'warning'].includes(m.type()) && problems.push(m.text()))
+    const expected = (text: string) => failures.some((s) => text.startsWith(`Failed to load resource: the server responded with a status of ${s} `))
+    page.on('console', (m) => ['error', 'warning'].includes(m.type()) && !expected(m.text()) && problems.push(m.text()))
     await page.addInitScript(mockSpeech, recognition)
+    if (!visitor) await page.addInitScript((email) => {
+      if (sessionStorage.signedIn) return
+      sessionStorage.signedIn = '1'
+      localStorage.setItem('clw:account', JSON.stringify({ id: '00000000-0000-4000-8000-000000000001', email }))
+    }, LEARNER)
     // Tests never depend on YouTube being reachable
     await page.route(/youtube(-nocookie)?\.com|ytimg\.com/, (r) => r.fulfill({ status: 200, body: '' }))
     await use(page)

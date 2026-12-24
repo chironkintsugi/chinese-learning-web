@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, ChevronRight, CircleUserRound, CreditCard, Crown, Languages, LogOut, Moon, Sun, UserRound } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
+import { useAccount } from '../account'
 import { lang, setLang } from '../i18n'
 import { useStore } from '../store'
 import { currentTheme, setTheme, THEMES } from '../theme'
@@ -9,10 +10,13 @@ import MyAvatar from './MyAvatar'
 const LANGS = [{ id: 'vi', code: 'VN', label: 'Tiếng Việt' }, { id: 'zh', code: 'CN', label: 'Tiếng Trung' }] as const
 
 export default function UserMenu() {
-  const { name, isPremium, setSignedOut } = useStore()
+  const { ownName, isPremium } = useStore()
+  const { user, logout } = useAccount()
+  const shown = ownName || user?.email || ''
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
   const [sub, setSub] = useState<'theme' | 'lang' | null>(null)
+  const [leaving, setLeaving] = useState<'busy' | 'failed' | null>(null)
   const [theme, pickTheme] = useState(currentTheme)
   const box = useRef<HTMLDivElement>(null)
   const pending = useRef(0)
@@ -21,6 +25,7 @@ export default function UserMenu() {
   useEffect(() => {
     if (!open) {
       clearTimeout(pending.current)
+      setLeaving(null)
       return setSub(null)
     }
     const down = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false)
@@ -49,18 +54,28 @@ export default function UserMenu() {
     else if (sub !== id) pending.current = window.setTimeout(() => setSub(id), 180)
   }
 
+  const leave = async () => {
+    setLeaving('busy')
+    try {
+      await logout()
+    } catch {
+      setLeaving('failed')
+    }
+  }
+
   return (
     <div className="user" ref={box}>
-      <button className="user-button" aria-expanded={open} aria-label={`Tài khoản: ${name}`} onClick={() => setOpen(!open)}>
+      <button className="user-button" aria-expanded={open} aria-label={`Tài khoản: ${shown}`} onClick={() => setOpen(!open)}>
         <MyAvatar size={36} />
         <span className="user-text label">
-          <span translate="no">{name}</span>
+          <span translate="no">{shown}</span>
           <small>{isPremium ? <Crown size={12} /> : <CircleUserRound size={12} />} {isPremium ? 'Premium' : 'Miễn phí'}</small>
         </span>
         <ChevronDown size={14} className="label chevron" />
       </button>
       {open && (
         <div className="user-menu">
+          {user && <><p className="user-email clip" title={user.email} translate="no">{user.email}</p><hr /></>}
           <Link to="/premium" onPointerEnter={hover(null)}><CreditCard size={16} /> Quản lý nâng cấp</Link>
           <Link to="/profile" onPointerEnter={hover(null)}><UserRound size={16} /> Hồ sơ</Link>
           <hr />
@@ -84,7 +99,8 @@ export default function UserMenu() {
             )}
           </div>
           <hr />
-          <button className="danger" onPointerEnter={hover(null)} onClick={() => setSignedOut(true)}><LogOut size={16} /> Đăng xuất</button>
+          <button className="danger" onPointerEnter={hover(null)} onClick={leave} disabled={leaving === 'busy'}><LogOut size={16} /> Đăng xuất</button>
+          {leaving === 'failed' && <p className="error" role="alert">Chưa đăng xuất được. Hãy kiểm tra kết nối rồi thử lại.</p>}
         </div>
       )}
     </div>

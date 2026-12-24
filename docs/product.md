@@ -6,6 +6,7 @@ A Chinese learning app for Vietnamese speakers. Interface in Vietnamese or Chine
 
 | Feature | Route | Page |
 |---|---|---|
+| Start page: shown at `/` to everybody who is not signed in; all other pages lead to signing in | `/` | `src/pages/Landing.tsx` |
 | Home: weekly check-in, progress, suggestions | `/` | `src/pages/Home.tsx` |
 | Dictation: hear a sentence, type characters or pinyin | `/dictation`, `/dictation/:id` | `src/pages/PracticeLibrary.tsx`, `src/pages/PracticePage.tsx` |
 | Shadowing: record yourself, get a score | `/shadowing`, `/shadowing/:id` | the same two pages |
@@ -21,6 +22,7 @@ A Chinese learning app for Vietnamese speakers. Interface in Vietnamese or Chine
 | Statistics | `/stats` | `src/pages/Stats.tsx` |
 | Plans | `/premium` | `src/pages/Billing.tsx` |
 | Profile, backup, erase | `/profile` | `src/pages/ProfilePage.tsx` |
+| Sign in, register | `/login`, `/register` | `src/pages/SignIn.tsx` |
 | Lesson details, category, changelog | `/lessons/:id`, `/topics/:slug`, `/changelog` | `src/pages/LessonPage.tsx`, `src/pages/CategoryPage.tsx`, `src/pages/Changelog.tsx` |
 
 Paths are Vietnamese without accents, in kebab-case.
@@ -42,7 +44,7 @@ Say plainly in the interface when something is not real. Never present sample da
 | Other people on the leaderboard | sample data in `src/data.ts`; only your own row is real |
 | Premium | a local trial; no payment is taken and the screen says so. 80,000đ and 600,000đ are sample prices |
 | "Từ điển AI", speaking partner | no AI: a dictionary file and written scripts |
-| Accounts | none; "sign out" only hides the app, the data stays |
+| Accounts | real when the server runs, but progress is not synced yet: it stays in the browser, signed in or not, and the page says so. A lost password cannot be reset |
 | HSK 1–2 | 150 + 151 words. HSK 3–6 show "Sắp có" |
 | Transcripts | only some lessons have one; `src/transcripts.ts` lists them |
 | `/community`, `/feedback` | placeholder pages |

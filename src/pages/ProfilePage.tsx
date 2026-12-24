@@ -63,7 +63,7 @@ export default function ProfilePage() {
   const erase = () => {
     if (!confirm(tr('Xóa toàn bộ tiến độ, từ đã lưu, video và hồ sơ trên máy này? Không thể hoàn tác.'))) return
     replaceAll({})
-    setForm({ first: 'Richard', last: 'Nguyen', email: '' })
+    setForm({ first: '', last: '', email: '' })
     setNote({ ok: true, text: 'Đã xóa dữ liệu.' })
   }
 
