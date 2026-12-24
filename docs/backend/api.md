@@ -19,11 +19,14 @@ Conventions and the planned endpoints. The exact shapes live in `shared/` once i
 | 2 | `POST /api/auth/register` | no | create an account and sign in; `409 email_taken` |
 | 2 | `POST /api/auth/login` | no | sign in; `401 invalid_credentials` |
 | 2 | `POST /api/auth/logout` | no | end this session; also `204` without one |
-| 2 | `GET /api/session` | no | `{ "user": … }` or `{ "user": null }`, always `200` |
+| 2 | `GET /api/session` | no | `{ "user": … }` or `{ "user": null }`, always `200`; from 2b also which providers are set up |
+| 2b | `GET /api/auth/google` | no | send the browser to Google; `?link=1` links to the current account and needs a session |
+| 2b | `GET /api/auth/google/callback` | no | Google sends the browser back here; ends with a redirect into the app |
+| 2b | `DELETE /api/me/identities/google` | yes | unlink; `409 last_sign_in_method` |
 | 3 | `PATCH /api/me` | yes | first name, last name, picture |
-| 3 | `POST /api/me/password` | yes | needs the current password; ends other sessions |
+| 3 | `POST /api/me/password` | yes | needs the current password, or a recent Google sign-in if there is none; ends other sessions |
 | 3 | `POST /api/me/logout-all` | yes | end every session |
-| 3 | `DELETE /api/me` | yes | delete the account; needs the password |
+| 3 | `DELETE /api/me` | yes | delete the account; needs the password, or a recent Google sign-in if there is none |
 | 4 | `POST /api/sync` | yes | send and receive changes |
 | 5 | `DELETE /api/me/data` | yes | erase progress, raise `epoch` |
 

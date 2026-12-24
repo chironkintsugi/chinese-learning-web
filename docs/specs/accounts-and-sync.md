@@ -12,6 +12,14 @@ Progress lives in one browser: clearing it or changing device loses everything. 
 
 **Register / sign in.** Email and password. Register needs a password of at least 10 characters. Wrong email and wrong password give the same message.
 
+**Sign in with Google** (milestone 2b). A button on the sign-in and register pages.
+
+- An account is recognized by Google's permanent id (`sub`), never by the email, which can change.
+- First time, and the email is new here: an account without a password is created, with the name from Google. Google's picture is not copied.
+- The email already belongs to an account here: **no sign-in and no automatic link.** Our emails are not confirmed, so somebody could register a stranger's address with a password and wait for that person to arrive through Google and share the account. The page says: sign in with your password, then link Google on the profile page.
+- Google reports the email as unverified: refused.
+- Profile page: link or unlink Google, add a password. The last way to sign in cannot be removed.
+
 **First sign-in on a device.** Local progress is merged into the account with the rules below, then the merged result replaces the local copy. Nothing is asked, because merging never discards progress.
 
 **While signed in.** Changes appear at once and are saved locally first. They are sent 2 seconds after the last change, when the tab is hidden, when the connection returns, and at startup. Offline use works; pending changes stay on the device.
@@ -82,7 +90,7 @@ One request does both directions: `POST /api/sync`.
 
 ## Out of scope here
 
-Email confirmation, password reset, Google sign-in, payments, a real leaderboard. All are later milestones in the roadmap. Password reset is required before the public can register.
+Email confirmation, password reset, Facebook sign-in, payments, a real leaderboard. All are later milestones in the roadmap. Password reset is required before the public can register.
 
 ## Acceptance
 

@@ -48,7 +48,9 @@ One module per feature. No repository layer over Prisma, no CQRS, no event bus u
 
 - Password: Argon2id with the current OWASP parameters. When the email is unknown, still verify against a dummy hash so timing reveals nothing.
 - Session: 32 random bytes in the cookie, only their SHA-256 in the database. `HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure` in production. Lasts 30 days, extended when used. A new session on every sign-in; changing the password ends all others.
-- CSRF: `SameSite=Lax`, plus rejecting state-changing requests whose `Origin` is not ours or whose body is not JSON. `GET` never changes anything.
+- CSRF: `SameSite=Lax`, plus rejecting state-changing requests whose `Origin` is not ours or whose body is not JSON. `GET` never changes anything, except the Google callback below.
+- **Google** (milestone 2b): OpenID Connect, authorization code flow with PKCE, run entirely by the server with a maintained library; no Google script in the page. `state`, `nonce` and the PKCE verifier live in a cookie that is `HttpOnly`, valid for 10 minutes and used once. Check the ID token's signature, `iss`, `aud`, `exp` and `nonce`. Ask only for `openid email profile`, and store no Google token. After the callback redirect only to fixed pages of the app.
+- The callback is the one `GET` that changes something; `state` protects it. The session cookie has to stay `SameSite=Lax`: with `Strict` linking would fail, because the browser arrives from Google.
 - Rate limits on register, sign-in and password endpoints, per IP and per account.
 - Every query on user data filters by the user id from the session, never from the request. Someone else's record answers 404.
 - Never log passwords, cookies, tokens or full request bodies.
@@ -58,6 +60,7 @@ One module per feature. No repository layer over Prisma, no CQRS, no event bus u
 ## Development
 
 - Vite forwards `/api` to `http://127.0.0.1:3000`, so browser and API share one origin and CORS stays off.
+- Google settings (2b): `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `PUBLIC_URL`, all optional together. The address registered at Google is `<PUBLIC_URL>/api/auth/google/callback`, in development `http://localhost:5173/api/auth/google/callback`, so the web app must run on that port.
 - PostgreSQL is a local installation. `npm run db:setup` creates a user, separate databases for development and tests, and `server/.env`. The owner runs it, because it asks for the administrator password.
 - Create a migration with `npx prisma migrate dev --name <what>` in `server/`, apply existing ones with `npm run db:migrate`.
 - The server also starts while the database is down; `GET /api/health` then answers `503 database_unavailable`.
@@ -67,6 +70,6 @@ One module per feature. No repository layer over Prisma, no CQRS, no event bus u
 
 - Vitest, as in the web app. Pure functions have a `*.test.ts` next to them in `server/src/` or `shared/src/` and run with `npm test`; HTTP tests are in `server/test/` and run with `npm run test:api`.
 - Pure rules (merging, `better()`): unit tests, including "twice" and "in another order".
-- Endpoints: over HTTP against a real test database, not a mocked Prisma. Each has at least: success, invalid input, signed out, another user's data.
+- Endpoints: over HTTP against a real test database, not a mocked Prisma. Each has at least: success, invalid input, signed out, another user's data. Google is replaced by a small fake provider that signs its own tokens; tests never contact Google.
 - `startApp()` in `server/test/app.ts` starts the real app on a free port. The tests refuse a database whose name does not end in `_test`.
 - The root scripts `typecheck`, `lint`, `test` and `check` cover `server/` and `shared/` and need no database.

@@ -6,6 +6,7 @@ One milestone per chat, in order. Each leaves the app working and ends with: `np
 |---|---|---|
 | 1 | Server skeleton | done |
 | 2 | Register and sign in | not started |
+| 2b | Sign in with Google | not started |
 | 3 | Profile and account | not started |
 | 4 | Sync | not started |
 | 5 | Erase, restore, first import | not started |
@@ -23,7 +24,7 @@ Done. npm workspaces `server/` and `shared/`; NestJS; checked configuration; Pri
 
 ## 2. Register and sign in
 
-`users`, `sessions`; the four authentication endpoints; session guard; rate limits; `Origin` check; pages `/dang-nhap` and `/dang-ky`; account menu.
+`users`, `identities`, `sessions`; the four authentication endpoints; session guard; rate limits; `Origin` check; pages `/dang-nhap` and `/dang-ky`; account menu. `password_hash` may be empty and `identities` stays unused until milestone 2b, so that Google needs no change to existing accounts.
 
 **Done when**
 - Register, reload, sign out and sign in work in the browser, in both languages.
@@ -32,9 +33,21 @@ Done. npm workspaces `server/` and `shared/`; NestJS; checked configuration; Pri
 - The database holds no readable password or token.
 - Local progress is untouched by signing in or out (sync does not exist yet).
 
+## 2b. Sign in with Google
+
+Read "Sign in with Google" in [../specs/accounts-and-sync.md](../specs/accounts-and-sync.md) and in [architecture.md](architecture.md) first. The owner creates an OAuth client in the Google Cloud console and puts its id and secret into `server/.env`; never ask for them in the chat. Everything except the last check can be built and tested without them, against a fake provider.
+
+**Done when**
+- A new learner signs in with Google and gets an account; signing in again opens the same one, also after changing the email at Google.
+- An email that already belongs to a password account is not signed in and not linked; the page explains how to link.
+- Linking and unlinking work from the profile page, and the last way to sign in cannot be removed.
+- A wrong or repeated `state`, a wrong `nonce`, an expired token, an unverified email and "cancel" at Google all end on the sign-in page with a clear message and no session.
+- Without the two settings the server starts and the button is not shown.
+- The owner has signed in once with a real Google account.
+
 ## 3. Profile and account
 
-`/api/me` endpoints; the profile page works with the account; change password; sign out everywhere; delete account.
+`/api/me` endpoints; the profile page works with the account; change password; sign out everywhere; delete account. An account without a password confirms these steps by signing in with Google again, and can add a password.
 
 **Done when**
 - A changed name shows in a second browser after a reload.
@@ -69,8 +82,9 @@ Sync state on the profile page; retry with growing pauses; expired session; serv
 
 ## Later, each with its own spec first
 
-1. **Before opening to the public:** email confirmation and password reset (needs a mail service), privacy text, backups with a tested restore, deployment, monitoring.
+1. **Before opening to the public:** Google's consent screen set to production with a privacy page, email confirmation and password reset (needs a mail service), privacy text, backups with a tested restore, deployment, monitoring.
 2. Limits on the server: 50 words and 3 videos on the free plan. Decide first what happens to accounts already above the limit.
 3. A real leaderboard. Practice time comes from the client and can be faked, so decide on limits, and ask learners before showing their names.
 4. Payments: Premium changes only after a verified notification from the payment provider.
 5. AI features: keys stay on the server, with a cost limit per user.
+6. Sign in with Facebook, only if learners ask for it. It needs a Meta app, probably with a review, and may deliver no email. `identities` already has room for it.
