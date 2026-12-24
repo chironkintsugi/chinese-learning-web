@@ -1,0 +1,67 @@
+import { SCENARIOS } from '../../src/scenarios'
+import { expect, hear, spoken, stored, test } from './fixtures'
+
+const scene = SCENARIOS[0]
+
+test('a whole conversation by voice is saved to history', async ({ page }) => {
+  await page.goto(`/luyen-noi/${scene.id}`)
+  await page.getByRole('button', { name: 'Đã hiểu, bắt đầu nào!' }).click()
+  await expect.poll(() => spoken(page)).toContain(scene.turns[0].say)
+  const mic = page.locator('.talk-mic button')
+  for (const [i, turn] of scene.turns.entries()) {
+    await expect(page.locator('.msg:not(.mine) .bubble:not(.dots)')).toHaveCount(i + 1)
+    await hear(page, turn.sample)
+    await expect(mic).toBeEnabled()
+    await mic.click()
+    await expect(mic).toHaveClass(/\bon\b/)
+    await mic.click()
+    await expect(page.locator('.msg.mine')).toHaveCount(i + 1)
+  }
+  await expect(page.locator('.talk-end')).toContainText('Hoàn thành hội thoại')
+  const { talks } = await stored(page)
+  expect(talks).toHaveLength(1)
+  expect(talks[0].lines).toHaveLength(scene.turns.length * 2 + 1)
+})
+
+test('a recognition error falls back to typing', async ({ page }) => {
+  await page.goto(`/luyen-noi/${scene.id}`)
+  await page.getByRole('button', { name: 'Đã hiểu, bắt đầu nào!' }).click()
+  await hear(page, 'ERR')
+  const mic = page.locator('.talk-mic button')
+  await expect(mic).toBeEnabled()
+  await mic.click()
+  await expect(mic).toHaveClass(/\bon\b/)
+  await mic.click()
+  const input = page.locator('.talk-type input')
+  await input.fill('abc')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.talk-foot .error')).toContainText('chữ Hán')
+  await input.fill('你好')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.msg.mine')).toHaveCount(1)
+})
+
+test('custom scenario: validate, create, delete', async ({ page }) => {
+  await page.goto('/luyen-noi')
+  await page.locator('.create-box').click()
+  await page.getByRole('button', { name: 'Tạo và luyện ngay' }).click()
+  await expect(page.locator('.modal .error')).toContainText('tên')
+  await page.getByLabel('Tên tình huống').fill('Mua vé')
+  await page.getByLabel('Câu của đối tác, lượt 1').fill('你要去哪儿？')
+  await page.getByLabel('Từ gợi ý, lượt 1').fill('上海, 火车票')
+  await page.getByRole('button', { name: 'Tạo và luyện ngay' }).click()
+  await page.getByRole('button', { name: 'Đã hiểu, bắt đầu nào!' }).click()
+  await expect(page.locator('.hints')).toContainText('火车票')
+  await page.goto('/luyen-noi')
+  await page.getByRole('button', { name: 'Xóa Mua vé' }).click()
+  await expect(page.locator('.create-box')).toBeVisible()
+})
+
+test.describe('without speech recognition', () => {
+  test.use({ recognition: false })
+  test('typing is the default', async ({ page }) => {
+    await page.goto(`/luyen-noi/${scene.id}`)
+    await page.getByRole('button', { name: 'Đã hiểu, bắt đầu nào!' }).click()
+    await expect(page.locator('.talk-type input')).toBeVisible()
+  })
+})

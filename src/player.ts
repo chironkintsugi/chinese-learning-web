@@ -38,7 +38,7 @@ export function usePlayer(lesson: Lesson, sentences: Sentence[], rate: number, l
   const hasVoice = useMandarinVoice()
 
   const again = useRef(() => {})
-  const speaker = useSpeaker((seconds) => {
+  const { speaking, speak, stop: stopSpeaking } = useSpeaker((seconds) => {
     latest.current.onPlayed(seconds)
     if (latest.current.loop) timer.current = window.setTimeout(() => again.current(), 600)
   })
@@ -52,15 +52,15 @@ export function usePlayer(lesson: Lesson, sentences: Sentence[], rate: number, l
       yt.current.setPlaybackRate(latest.current.rate)
       yt.current.seekTo(sentences[from].start, true)
       yt.current.playVideo()
-    } else speaker.speak(sentences.slice(from, to + 1).map((s) => s.hanzi).join(''), latest.current.rate)
-  }, [isVideo, sentences, speaker.speak])
+    } else speak(sentences.slice(from, to + 1).map((s) => s.hanzi).join(''), latest.current.rate)
+  }, [isVideo, sentences, speak])
 
   const stop = useCallback(() => {
     clearTimeout(timer.current)
     range.current = null
     yt.current?.pauseVideo()
-    speaker.stop()
-  }, [speaker.stop])
+    stopSpeaking()
+  }, [stopSpeaking])
 
   useEffect(() => () => clearTimeout(timer.current), [])
   useEffect(() => { yt.current?.setPlaybackRate(rate) }, [rate])
@@ -70,7 +70,8 @@ export function usePlayer(lesson: Lesson, sentences: Sentence[], rate: number, l
     let disposed = false
     let player: any
     const el = document.createElement('div')
-    holder.current!.append(el)
+    const host = holder.current!
+    host.append(el)
     loadYouTube().then((YT) => {
       if (disposed) return
       player = new YT.Player(el, {
@@ -109,13 +110,13 @@ export function usePlayer(lesson: Lesson, sentences: Sentence[], rate: number, l
       clearInterval(tick)
       yt.current = null
       player?.destroy?.()
-      if (holder.current) holder.current.textContent = ''
+      host.textContent = ''
     }
   }, [isVideo, lesson.youtubeId, sentences])
 
   return {
     isVideo, holder, play, stop, clock,
-    playing: isVideo ? running : speaker.speaking,
+    playing: isVideo ? running : speaking,
     available: isVideo ? status === 'ready' : hasVoice !== false,
     problem: isVideo
       ? status === 'error' ? 'Không tải được video YouTube này.' : ''
