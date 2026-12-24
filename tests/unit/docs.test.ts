@@ -4,8 +4,6 @@ import { describe, expect, it } from 'vitest'
 
 // Agents trust these documents, so what they name must exist.
 const DOCS = ['CLAUDE.md', 'README.md', ...globSync(['docs/**/*.md', '.claude/**/*.md'])].map((f) => f.replaceAll('\\', '/'))
-/** Backend folders are described before they exist. Remove each entry once its folder is created. */
-const PLANNED = /^(server|shared)(\/|$)/
 const read = (f: string) => readFileSync(f, 'utf8')
 const all = (text: string, re: RegExp) => [...text.matchAll(re)].map((m) => m[1])
 const frontmatter = (text: string) => text.match(/^---\n([\s\S]*?)\n---\n/)?.[1] ?? ''
@@ -15,8 +13,9 @@ describe.each(DOCS)('%s', (file) => {
   const text = read(file)
 
   it('names only files that exist', () => {
-    // `src/x.ts`; skipped when followed by "(planned)" or when it contains a <placeholder>
-    const paths = all(text, /`((?:src|tests|docs|public|\.claude)\/[^`\s]*)`(?! \(planned\))/g).filter((p) => !p.includes('<'))
+    // `src/x.ts`; skipped when followed by "(planned)" or when it contains a <placeholder>; .env is private to each computer
+    const paths = all(text, /`((?:src|tests|docs|public|server|shared|\.claude)\/[^`\s]*)`(?! \(planned\))/g)
+      .filter((p) => !p.includes('<') && p !== 'server/.env')
     expect(paths.filter((p) => !(p.includes('*') ? globSync(p).length : existsSync(p)))).toEqual([])
   })
   it('links to files that exist', () => {
@@ -24,15 +23,13 @@ describe.each(DOCS)('%s', (file) => {
     expect(links.filter((l) => !existsSync(join(dirname(file), l)))).toEqual([])
   })
   it('names only npm scripts that exist', () => {
-    // The roadmap and the backend architecture name scripts that are still to be written
-    if (/docs\/backend\//.test(file)) return
     expect(all(text, /npm run ([\w:-]+)/g).filter((s) => !scripts.includes(s))).toEqual([])
   })
 })
 
 it('rule paths match files', () => {
   const dead = globSync('.claude/rules/*.md').flatMap((f) => all(frontmatter(read(f)), /- "([^"]+)"/g))
-    .filter((p) => !PLANNED.test(p) && !globSync(p).length)
+    .filter((p) => !globSync(p, { exclude: ['**/node_modules/**'] }).length)
   expect(dead).toEqual([])
 })
 

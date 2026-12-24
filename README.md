@@ -2,11 +2,11 @@
 
 A web app for Vietnamese speakers learning Chinese: dictation, shadowing, scripted speaking practice, HSK 1–2 vocabulary with spaced repetition, word games, a Chinese–Vietnamese dictionary, and progress statistics. The interface is available in Vietnamese and Chinese, with ten color themes.
 
-There is no server yet. Your progress is stored in your browser; the profile page can save and restore a backup file.
+Your progress is stored in your browser; the profile page can save and restore a backup file. A server for accounts and sync is being built in `server/`. The web app does not need it yet.
 
 ## Run it
 
-Needs Node.js 22 or newer.
+Needs Node.js 22.18 or newer.
 
 ```bash
 npm install
@@ -15,11 +15,24 @@ npm run dev
 
 Speech recognition works in Chrome, Edge and Safari. Sentences are read out by the Mandarin voice of your device.
 
+### The server (optional)
+
+Needs PostgreSQL running on this computer (developed with version 18).
+
+```bash
+npm run db:setup     # once: asks for the password of the "postgres" user, creates the databases and server/.env
+npm run db:migrate   # creates or updates the tables
+npm run dev:server   # in a second terminal, next to "npm run dev"
+```
+
+Then http://localhost:5173/api/health answers `{"ok":true}`. If PostgreSQL listens elsewhere, set `PGHOST`, `PGPORT` and `PGUSER` before the setup.
+
 ## Check it
 
 ```bash
 npm run check      # types, lint, unit tests, build
 npm run test:e2e   # browser tests, needs Google Chrome
+npm run test:api   # server tests, need the test database from db:setup
 ```
 
 ## Documentation

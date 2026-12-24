@@ -1,10 +1,10 @@
 # 0003: Backend stack
 
-**Status:** accepted; nothing is built yet
+**Status:** accepted
 
 ## Decision
 
-- **NestJS and PostgreSQL**, in `server/` of this repository, chosen by the owner. **Prisma** for schema, migrations and queries.
+- **NestJS and PostgreSQL**, in `server/` of this repository, chosen by the owner. **Prisma 7** for schema, migrations and queries. Prisma 8 became stable on 2026-12-22 with a new API and new packages; it was two days old when the server was started. Prisma 7 receives fixes for 18 months after that date, so plan the move for 2027.
 - **Zod schemas in `shared/`** describe every request and response. The server validates with them, the web app takes its types from them.
 - **Sessions in the database, sent as an HttpOnly cookie.** Not JWT in `localStorage`: any injected script could read it, and it cannot be revoked. Passwords are hashed with Argon2id.
 - **The app keeps working signed out.** `useStore()` keeps its functions; syncing happens behind it.

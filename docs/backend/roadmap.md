@@ -4,7 +4,7 @@ One milestone per chat, in order. Each leaves the app working and ends with: `np
 
 | # | Milestone | Status |
 |---|---|---|
-| 1 | Server skeleton | not started |
+| 1 | Server skeleton | done |
 | 2 | Register and sign in | not started |
 | 3 | Profile and account | not started |
 | 4 | Sync | not started |
@@ -13,9 +13,7 @@ One milestone per chat, in order. Each leaves the app working and ends with: `np
 
 ## 1. Server skeleton
 
-npm workspaces `server/` and `shared/`; NestJS; checked configuration; Prisma with an empty first migration; error format; `GET /api/health`; Vite proxy for `/api`; root scripts `dev:server`, `test:api`; `check`, ESLint and `tests/unit/docs.test.ts` extended to the new folders; README explains the database setup.
-
-First check whether Docker is available on this machine. If not, use a local PostgreSQL and ask the owner to install it. Try early that both the server and Vite can import `shared/`: this is the part most likely to cause trouble.
+Done. npm workspaces `server/` and `shared/`; NestJS; checked configuration; Prisma with an empty first migration; error format; `GET /api/health`; Vite proxy for `/api`; root scripts `dev:server`, `test:api`; `check`, ESLint and `tests/unit/docs.test.ts` extended to the new folders; README explains the database setup.
 
 **Done when**
 - A fresh clone starts by following the README.

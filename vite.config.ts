@@ -12,6 +12,8 @@ const liveI18n: Plugin = {
 }
 
 export default defineConfig({
+  // Same origin as in production, so the session cookie works and no CORS is needed
+  server: { proxy: { '/api': 'http://127.0.0.1:3000' } },
   // JSX goes through src/i18n to translate the interface, see src/i18n/index.ts
   plugins: [react({ jsxImportSource: '@i18n' }), liveI18n],
   resolve: { alias: { '@i18n': fileURLToPath(new URL('./src/i18n', import.meta.url)) } },

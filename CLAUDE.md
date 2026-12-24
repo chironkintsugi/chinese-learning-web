@@ -1,6 +1,6 @@
 # SCHINESE: Chinese learning app for Vietnamese speakers
 
-React 19, Vite, TypeScript, plain CSS. No backend yet: all data is in `localStorage`. A NestJS and PostgreSQL backend is planned in `server/`.
+React 19, Vite, TypeScript, plain CSS. A NestJS and PostgreSQL backend is growing in `server/`, one milestone at a time (`docs/backend/roadmap.md`). The web app does not use it yet: all data is in `localStorage`.
 
 ## Language
 
@@ -14,9 +14,11 @@ React 19, Vite, TypeScript, plain CSS. No backend yet: all data is in `localStor
 |---|---|
 | `npm run dev` | dev server on port 5173 |
 | `npm test` | unit tests, content and translation checks (seconds) |
+| `npm run dev:server` | API on port 3000, reachable through the web app at `/api`; needs `server/.env` |
+| `npm run test:api` | API tests over HTTP against the test database |
 | `npm run test:e2e` | browser tests in the installed Chrome, on their own port (about 2 minutes) |
 | `npx playwright test vocab` | browser tests of one file |
-| `npm run check` | types, lint, unit tests, build |
+| `npm run check` | types, lint, unit tests, build; needs no database |
 
 The user may have a dev server open. Never stop a process you did not start; if port 5173 is taken, use another one.
 
@@ -27,7 +29,8 @@ The user may have a dev server open. Never stop a process you did not start; if 
 - `src/theme.css` color tokens for 10 themes
 - `src/i18n/` translation built into the JSX runtime
 - `src/lessons.ts`, `src/transcripts.ts`, `src/vocab-data.ts`, `src/scenarios.ts` learning content
-- `tests/unit/`, `tests/e2e/`
+- `shared/src/` contracts (Zod) and pure rules used by both sides · `server/src/` the API
+- `tests/unit/`, `tests/e2e/`, `server/test/`
 
 ## Always true
 
@@ -42,6 +45,7 @@ The user may have a dev server open. Never stop a process you did not start; if 
 
 - `npm run check` passes. Types, lint and unit tests also run automatically when you finish.
 - Interface or behavior changes: the matching browser tests pass, and you looked at the page yourself (the `verify` skill explains how).
+- Server changes: `npm run test:api` passes.
 - New behavior has a test. A new route is listed in `tests/e2e/pages.spec.ts`.
 - Documents that the change makes wrong are corrected.
 - You report what you did not or could not check.

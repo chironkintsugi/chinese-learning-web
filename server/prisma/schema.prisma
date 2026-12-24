@@ -1,0 +1,10 @@
+// The connection URL comes from prisma.config.ts. Tables are described in docs/backend/data-model.md.
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}

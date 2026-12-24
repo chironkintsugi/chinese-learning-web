@@ -1,6 +1,6 @@
 # Architecture
 
-A single-page React app with no backend yet. Everything a learner does is kept in `localStorage`. The planned server is described in [backend/architecture.md](backend/architecture.md).
+A single-page React app. Everything a learner does is kept in `localStorage`; the server in `server/` is not used by the app yet. It is described in [backend/architecture.md](backend/architecture.md).
 
 ## Startup
 

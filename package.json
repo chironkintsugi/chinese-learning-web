@@ -3,15 +3,23 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "workspaces": [
+    "server",
+    "shared"
+  ],
   "scripts": {
     "dev": "vite",
+    "dev:server": "npm run dev -w server",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit && tsc -p tests",
+    "typecheck": "tsc --noEmit && tsc -p tests && tsc -p shared && tsc -p server",
     "lint": "eslint .",
     "test": "node tests/unit/run.mjs",
+    "test:api": "npm test -w server",
     "test:e2e": "playwright test",
-    "check": "npm run typecheck && npm run lint && npm test && npm run build"
+    "db:setup": "npm run db:setup -w server",
+    "db:migrate": "npm run db:migrate -w server",
+    "check": "npm run typecheck && npm run lint && npm test && npm run build && npm run build -w server"
   },
   "dependencies": {
     "@fontsource-variable/quicksand": "^5.3.1",

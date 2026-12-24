@@ -4,7 +4,7 @@ import tseslint from 'typescript-eslint'
 
 // Correctness only. Formatting is not enforced: match the surrounding code.
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', 'test-results', 'playwright-report', '.claude/worktrees'] },
+  { ignores: ['**/dist', '**/node_modules', 'server/src/generated', 'test-results', 'playwright-report', '.claude/worktrees'] },
   js.configs.recommended,
   tseslint.configs.recommended,
   { linterOptions: { reportUnusedDisableDirectives: 'error' } },
@@ -23,5 +23,5 @@ export default tseslint.config(
     plugins: { 'react-hooks': reactHooks },
     rules: { 'react-hooks/rules-of-hooks': 'error', 'react-hooks/exhaustive-deps': 'error' },
   },
-  { files: ['.claude/**/*.mjs', 'tests/**/*.mjs'], languageOptions: { globals: { process: 'readonly', console: 'readonly', URL: 'readonly', localStorage: 'readonly' } } },
+  { files: ['.claude/**/*.mjs', 'tests/**/*.mjs', 'server/scripts/*.mjs'], languageOptions: { globals: { process: 'readonly', console: 'readonly', URL: 'readonly', localStorage: 'readonly' } } },
 )
