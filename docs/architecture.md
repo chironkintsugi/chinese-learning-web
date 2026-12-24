@@ -44,11 +44,13 @@ Identifiers are part of the saved data. Changing any of these silently detaches 
 
 | Identifier | Built from |
 |---|---|
-| Lesson `hoat-hinh-1` | category slug + position in `src/lessons.ts`; add rows at the end only |
+| Lesson `animation-1` | category slug + position in `src/lessons.ts`; add rows at the end only |
 | Sentence `0` | position in the transcript |
 | Word `爱` | the characters themselves |
 | Scenario, game | `id` in `src/scenarios.ts`, `src/games/index.ts` |
 | User lesson `yt-<videoId>` | YouTube id |
+
+These ids were Vietnamese until December 2026. `src/renamed-ids.ts` converts them when saved data or a backup is loaded.
 
 Vocabulary sets (`hsk-1-3`) are computed by dividing a level evenly, so adding words moves words between sets. This is safe: progress is stored per word.
 

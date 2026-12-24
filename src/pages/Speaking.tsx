@@ -13,7 +13,7 @@ const LEVELS = [1, 2, 3, 4, 5, 6, 7]
 function ScenarioCard({ s, onRemove }: { s: Scenario; onRemove?: () => void }) {
   return (
     <article className="scenario">
-      <Link to={`/luyen-noi/${s.id}`}>
+      <Link to={`/speaking/${s.id}`}>
         <Cover hue={s.hue} emoji={s.emoji} hanzi={s.partner} />
         <span className="chip level">{hskLabel(s.hsk)}</span>
         <div><h3>{s.title}</h3><p>{s.context}</p></div>
@@ -49,7 +49,7 @@ export default function Speaking() {
   const { scenarios, removeScenario } = useStore()
   const [params, setParams] = useSearchParams()
   const [creating, setCreating] = useState(false)
-  const past = params.get('xem') === 'lich-su'
+  const past = params.get('view') === 'history'
   const level = Number(params.get('hsk')) || null
   const list = SCENARIOS.filter((s) => !level || s.hsk === level)
 
@@ -65,7 +65,7 @@ export default function Speaking() {
           <FeedbackLink />
           <div className="seg" role="group" aria-label="Chế độ xem">
             <button aria-pressed={!past} onClick={() => setParams({})}><Mic size={14} /> Kịch bản</button>
-            <button aria-pressed={past} onClick={() => setParams({ xem: 'lich-su' })}><History size={14} /> Lịch sử</button>
+            <button aria-pressed={past} onClick={() => setParams({ view: 'history' })}><History size={14} /> Lịch sử</button>
           </div>
         </div>
       </header>

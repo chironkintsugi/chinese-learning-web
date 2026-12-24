@@ -23,7 +23,7 @@ export default function Leaderboard() {
           label="Khoảng thời gian" variant="dark" value={period} onChange={setPeriod}
           options={[{ value: 'week', label: 'Tuần' }, { value: 'month', label: 'Tháng' }]}
         />
-        <Link to="/xep-hang" className="more">Xem tất cả <ChevronRight size={12} /></Link>
+        <Link to="/leaderboard" className="more">Xem tất cả <ChevronRight size={12} /></Link>
       </div>
       <div className="row chips" role="group" aria-label="Xếp hạng theo">
         <button aria-pressed={metric === 'time'} onClick={() => setMetric('time')}><Timer size={12} /> Thời gian luyện</button>

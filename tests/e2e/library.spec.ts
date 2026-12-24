@@ -1,7 +1,7 @@
 import { day, expect, seed, spoken, stored, test } from './fixtures'
 
 test('dictionary: fast typing keeps every letter, details, back button', async ({ page }) => {
-  await page.goto('/tu-dien')
+  await page.goto('/dictionary')
   const input = page.getByLabel('Tìm trong từ điển')
   await input.pressSequentially('nihao', { delay: 20 })
   await expect(input).toHaveValue('nihao')
@@ -19,7 +19,7 @@ test('dictionary: fast typing keeps every letter, details, back button', async (
 test('free plan stops at 50 words', async ({ page }) => {
   const words = Array.from({ length: 50 }, (_, i) => ({ id: `w${i}`, pinyin: 'x', vi: 'x' }))
   await seed(page, { lists: [{ id: 'a', name: 'A', words }] })
-  await page.goto('/tu-dien?q=学习')
+  await page.goto('/dictionary?q=学习')
   await page.getByRole('button', { name: 'Lưu 学习 vào danh sách từ' }).click()
   await expect(page.getByRole('dialog')).toContainText('Nâng cấp Premium')
 })
@@ -60,11 +60,11 @@ test('premium demo says no money is taken and can be turned off', async ({ page 
 
 test('leaderboard and stats use real practice time', async ({ page }) => {
   await seed(page, { checkins: [day()], minutes: { [day()]: { dictation: 150 } } })
-  await page.goto('/xep-hang')
+  await page.goto('/leaderboard')
   await expect(page.locator('.podium .place-2')).toHaveClass(/is-me/)
   await page.getByRole('button', { name: 'Điểm' }).click()
   await expect(page.locator('.is-me')).toContainText('310 XP') // 150 min * 2 + 10 for the check-in
-  await page.goto('/thong-ke')
+  await page.goto('/stats')
   await expect(page.locator('.stats')).toContainText('2h 30m')
   await expect(page.locator('.heat .heat-4')).toHaveCount(1)
   await page.locator('.heat .heat-4').hover()

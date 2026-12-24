@@ -34,30 +34,30 @@ const PAGES = (
   <Routes>
     <Route path="/" element={<Home />} />
     <Route path="/video" element={<Videos />} />
-    <Route path="/danh-sach-tu" element={<WordLists />} />
-    <Route path="/danh-sach-tu/:id" element={<WordListPage />} />
-    <Route path="/tu-dien" element={<Dictionary />} />
-    <Route path="/xep-hang" element={<LeaderboardPage />} />
-    <Route path="/thong-ke" element={<Stats />} />
-    <Route path="/ho-so" element={<ProfilePage />} />
+    <Route path="/word-lists" element={<WordLists />} />
+    <Route path="/word-lists/:id" element={<WordListPage />} />
+    <Route path="/dictionary" element={<Dictionary />} />
+    <Route path="/leaderboard" element={<LeaderboardPage />} />
+    <Route path="/stats" element={<Stats />} />
+    <Route path="/profile" element={<ProfilePage />} />
     {(['dictation', 'shadowing'] as const).flatMap((m) => [
       <Route key={m} path={`/${m}`} element={<PracticeLibrary key={m} mode={m} />} />,
       <Route key={`${m}-id`} path={`/${m}/:id`} element={<PracticePage mode={m} />} />,
     ])}
-    <Route path="/luyen-noi" element={<Speaking />} />
-    <Route path="/luyen-noi/:id" element={<Talk />} />
-    <Route path="/tu-vung" element={<Vocabulary />} />
-    <Route path="/tu-vung/da-hoc" element={<LearnedWords />} />
-    <Route path="/tu-vung/:slug" element={<VocabLevel />} />
-    <Route path="/tu-vung/:key/luyen" element={<VocabPractice />} />
-    <Route path="/tro-choi" element={<Games />} />
-    <Route path="/tro-choi/:game" element={<GamePage />} />
-    <Route path="/chu-de/:slug" element={<CategoryPage />} />
-    <Route path="/bai-hoc/:id" element={<LessonPage />} />
-    <Route path="/nhat-ky" element={<Changelog />} />
-    <Route path="/cong-dong" element={<ComingSoon title="Cộng đồng" />} />
+    <Route path="/speaking" element={<Speaking />} />
+    <Route path="/speaking/:id" element={<Talk />} />
+    <Route path="/vocabulary" element={<Vocabulary />} />
+    <Route path="/vocabulary/learned" element={<LearnedWords />} />
+    <Route path="/vocabulary/:slug" element={<VocabLevel />} />
+    <Route path="/vocabulary/:key/practice" element={<VocabPractice />} />
+    <Route path="/games" element={<Games />} />
+    <Route path="/games/:game" element={<GamePage />} />
+    <Route path="/topics/:slug" element={<CategoryPage />} />
+    <Route path="/lessons/:id" element={<LessonPage />} />
+    <Route path="/changelog" element={<Changelog />} />
+    <Route path="/community" element={<ComingSoon title="Cộng đồng" />} />
     <Route path="/premium" element={<Billing />} />
-    <Route path="/gop-y" element={<ComingSoon title="Chia sẻ và góp ý" />} />
+    <Route path="/feedback" element={<ComingSoon title="Chia sẻ và góp ý" />} />
     <Route path="*" element={<ComingSoon title="Không tìm thấy trang" missing />} />
   </Routes>
 )

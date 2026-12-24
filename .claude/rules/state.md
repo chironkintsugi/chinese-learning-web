@@ -14,7 +14,7 @@ People have months of progress in `localStorage`. An update must never lose it.
 - `clean()` checks only the outer type. A new property inside a list, card or video is missing in old data, so read it as optional.
 - Never change the meaning or type of an existing field. Add a new field, or convert old data in `clean()` with a test.
 - Never change the key `chinese-learning-web:v1`.
-- Ids are permanent. `docs/architecture.md` lists what they are built from.
+- Ids are English and permanent. `docs/architecture.md` lists what they are built from. The old Vietnamese ids in `src/renamed-ids.ts` must stay, or old saves lose progress.
 - Update with `setState((s) => …)` from the previous state, without mutating. StrictMode calls the function twice in development.
 - Days come from `dayKey()`: local dates, not UTC.
 - Deleting something also removes what depends on it, as `removeVideo` does with scores and favorites.

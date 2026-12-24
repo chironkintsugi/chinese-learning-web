@@ -18,18 +18,18 @@ export default function PracticeLibrary({ mode }: { mode: Mode }) {
   const store = useStore()
   const { icon: Icon, title, sub } = TEXT[mode]
   const [params, setParams] = useSearchParams()
-  const slug = params.get('chu-de')
+  const slug = params.get('topic')
   const level = Number(params.get('hsk')) || null
-  const topics = params.get('xem') === 'chu-de'
+  const topics = params.get('view') === 'topics'
   const stats = practiceStats(store[mode])
 
   const go = (next: { slug?: string | null; level?: number | null; topics?: boolean }) => {
     const p = new URLSearchParams()
     const s = next.slug === undefined ? slug : next.slug
     const l = next.level === undefined ? level : next.level
-    if (s) p.set('chu-de', s)
+    if (s) p.set('topic', s)
     if (l) p.set('hsk', String(l))
-    if (next.topics) p.set('xem', 'chu-de')
+    if (next.topics) p.set('view', 'topics')
     setParams(p)
     window.scrollTo(0, 0)
   }

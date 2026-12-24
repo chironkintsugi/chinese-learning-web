@@ -24,7 +24,7 @@ Done. npm workspaces `server/` and `shared/`; NestJS; checked configuration; Pri
 
 ## 2. Register and sign in
 
-`users`, `identities`, `sessions`; the four authentication endpoints; session guard; rate limits; `Origin` check; pages `/dang-nhap` and `/dang-ky`; account menu. `password_hash` may be empty and `identities` stays unused until milestone 2b, so that Google needs no change to existing accounts.
+`users`, `identities`, `sessions`; the four authentication endpoints; session guard; rate limits; `Origin` check; pages `/login` and `/register`; account menu. `password_hash` may be empty and `identities` stays unused until milestone 2b, so that Google needs no change to existing accounts.
 
 **Done when**
 - Register, reload, sign out and sign in work in the browser, in both languages.

@@ -4,7 +4,7 @@ import { expect, seed, stored, test } from './fixtures'
 const set = LEVELS[0].parts[0].words
 
 test('flashcards: flip, rate, forgotten words come back', async ({ page }) => {
-  await page.goto('/tu-vung/hsk-1-1/luyen')
+  await page.goto('/vocabulary/hsk-1-1/practice')
   await page.getByRole('button', { name: 'Bắt đầu luyện tập' }).click()
   const counter = page.locator('.drill-top h1')
   await expect(counter).toHaveText('1 / 20')
@@ -22,7 +22,7 @@ test('flashcards: flip, rate, forgotten words come back', async ({ page }) => {
 })
 
 test('typing: accepts pinyin without tones and suggests a rating', async ({ page }) => {
-  await page.goto('/tu-vung/hsk-1-1/luyen')
+  await page.goto('/vocabulary/hsk-1-1/practice')
   await page.locator('.mode', { hasText: 'Gõ từ' }).click()
   await page.getByRole('button', { name: 'Bắt đầu luyện tập' }).click()
   const input = page.locator('.answer-form input')
@@ -39,7 +39,7 @@ test('typing: accepts pinyin without tones and suggests a rating', async ({ page
 
 test('mixed mode runs to the end and due words show up for review', async ({ page }) => {
   await seed(page, { skipClozeIntro: true })
-  await page.goto('/tu-vung/hsk-1-1/luyen')
+  await page.goto('/vocabulary/hsk-1-1/practice')
   await page.locator('.mode', { hasText: 'Hỗn hợp' }).click()
   await page.getByRole('button', { name: 'Bắt đầu luyện tập' }).click()
   for (let i = 0; i < 20; i++) {
@@ -57,18 +57,18 @@ test('mixed mode runs to the end and due words show up for review', async ({ pag
 test('review page lists only due words', async ({ page }) => {
   const [a, b] = set
   await seed(page, { cards: { [a.id]: { due: 1, days: 1, ease: 2.5 }, [b.id]: { due: Date.now() + 9e8, days: 30, ease: 2.5 } } })
-  await page.goto('/tu-vung')
+  await page.goto('/vocabulary')
   await expect(page.locator('.due-banner')).toContainText('1 từ')
-  await page.goto('/tu-vung/on-tap/luyen')
+  await page.goto('/vocabulary/review/practice')
   await page.getByRole('button', { name: 'Bắt đầu luyện tập' }).click()
   await expect(page.locator('.word-card .hanzi')).toHaveText(a.id)
-  await page.goto('/tu-vung/da-hoc')
+  await page.goto('/vocabulary/learned')
   await expect(page.locator('.word-list li')).toHaveCount(2)
 })
 
 test('word lists: create, rename, practice saved words, delete', async ({ page }) => {
   page.on('dialog', (d) => d.accept())
-  await page.goto('/danh-sach-tu')
+  await page.goto('/word-lists')
   await page.getByRole('button', { name: 'Tạo danh sách từ' }).first().click()
   await page.getByRole('textbox', { name: 'Tên danh sách' }).fill('Du lịch')
   await page.getByRole('button', { name: 'Lưu', exact: true }).click()
@@ -79,7 +79,7 @@ test('word lists: create, rename, practice saved words, delete', async ({ page }
   await expect(page.getByRole('heading', { name: 'Sân bay' })).toBeVisible()
   const listUrl = page.url()
 
-  await page.goto('/tu-dien?q=护照') // not an HSK 1–2 word, so it has no example sentence
+  await page.goto('/dictionary?q=护照') // not an HSK 1–2 word, so it has no example sentence
   expect(WORDS.has('护照')).toBe(false)
   await page.getByRole('button', { name: 'Lưu 护照 vào danh sách từ' }).click()
   await page.getByRole('checkbox', { name: /Sân bay/ }).check()
@@ -93,6 +93,6 @@ test('word lists: create, rename, practice saved words, delete', async ({ page }
 
   await page.goto(listUrl)
   await page.getByRole('button', { name: 'Xóa', exact: true }).click()
-  await expect(page).toHaveURL(/danh-sach-tu$/)
+  await expect(page).toHaveURL(/word-lists$/)
   expect((await stored(page)).lists).toEqual([])
 })

@@ -2,11 +2,11 @@ import { expect, expectNoOverflow, seed, test } from './fixtures'
 
 /** Every route of the app. Add new pages here: they get checked at phone width and in Chinese for free. */
 const PAGES = [
-  '/', '/video', '/danh-sach-tu', '/tu-dien', '/tu-dien?q=学习', '/xep-hang', '/thong-ke', '/ho-so', '/premium',
-  '/dictation', '/dictation/hoat-hinh-1', '/shadowing', '/shadowing/hoat-hinh-1', '/luyen-noi', '/luyen-noi/chao-hoi',
-  '/tu-vung', '/tu-vung/hsk-1', '/tu-vung/hsk-1-1/luyen', '/tu-vung/da-hoc', '/tu-vung/on-tap/luyen',
-  '/tro-choi', '/tro-choi/ban-tu', '/tro-choi/trac-nghiem', '/tro-choi/noi-tu', '/tro-choi/keo-tha',
-  '/chu-de/mua-sam', '/bai-hoc/tay-du-ky-3', '/nhat-ky', '/cong-dong', '/gop-y', '/khong-ton-tai',
+  '/', '/video', '/word-lists', '/dictionary', '/dictionary?q=学习', '/leaderboard', '/stats', '/profile', '/premium',
+  '/dictation', '/dictation/animation-1', '/shadowing', '/shadowing/animation-1', '/speaking', '/speaking/greetings',
+  '/vocabulary', '/vocabulary/hsk-1', '/vocabulary/hsk-1-1/practice', '/vocabulary/learned', '/vocabulary/review/practice',
+  '/games', '/games/word-shooter', '/games/quiz', '/games/matching', '/games/drag-and-drop',
+  '/topics/shopping', '/lessons/journey-to-the-west-3', '/changelog', '/community', '/feedback', '/does-not-exist',
 ]
 /** Interface text left in Vietnamese; study content marked translate="no" is meant to stay. */
 const VIETNAMESE = /[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i

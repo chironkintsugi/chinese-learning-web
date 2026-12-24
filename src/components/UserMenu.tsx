@@ -62,7 +62,7 @@ export default function UserMenu() {
       {open && (
         <div className="user-menu">
           <Link to="/premium" onPointerEnter={hover(null)}><CreditCard size={16} /> Quản lý nâng cấp</Link>
-          <Link to="/ho-so" onPointerEnter={hover(null)}><UserRound size={16} /> Hồ sơ</Link>
+          <Link to="/profile" onPointerEnter={hover(null)}><UserRound size={16} /> Hồ sơ</Link>
           <hr />
           <div className="sub-wrap" onPointerEnter={hover('theme')}>
             <button {...parent('theme')}>{theme.endsWith('light') ? <Sun size={16} /> : <Moon size={16} />} Giao diện <ChevronRight size={14} /></button>

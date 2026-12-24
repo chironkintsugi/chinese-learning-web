@@ -15,7 +15,7 @@ test('sidebar closes to icons and opens from the logo', async ({ page }) => {
   await open.hover()
   await expect(icon).toHaveCSS('opacity', '1')
   await expect(open.locator('svg').first()).toHaveCSS('opacity', '0')
-  await sidebar.locator('[href="/thong-ke"]').click()
+  await sidebar.locator('[href="/stats"]').click()
   await expect(icon).toHaveCSS('opacity', '0')
   await expect.poll(width).toBe(76) // stays closed on another page
   await open.click()

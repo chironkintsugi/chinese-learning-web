@@ -14,7 +14,7 @@ export default function LearnedWords() {
 
   return (
     <div className="mid">
-      <Link className="back" to="/tu-vung"><ArrowLeft size={14} /> Quay lại danh sách</Link>
+      <Link className="back" to="/vocabulary"><ArrowLeft size={14} /> Quay lại danh sách</Link>
       <header className="hero"><div><h1>Từ đã học</h1><p>{words.length} từ, xếp theo lịch ôn gần nhất</p></div></header>
       {words.length ? (
         <ul className="word-list">
@@ -27,7 +27,7 @@ export default function LearnedWords() {
           ))}
         </ul>
       ) : (
-        <div className="empty"><p>Bạn chưa học từ nào.</p><Link className="btn outline" to="/tu-vung/hsk-1">Học HSK1</Link></div>
+        <div className="empty"><p>Bạn chưa học từ nào.</p><Link className="btn outline" to="/vocabulary/hsk-1">Học HSK1</Link></div>
       )}
     </div>
   )

@@ -11,8 +11,8 @@ const SAME = new Set([
   'Thu Hà', 'Nam Trần', 'Khánh Vy', 'Đức Long', 'Hải Yến', 'Quốc Bảo', 'Tuấn Kiệt', 'Ngọc Diệp',
   // Fragments of longer strings that PATTERNS translates as a whole
   'đã điểm danh', 'chưa điểm danh', ', hết mạng', 'Bắn trúng 7 thiên thạch7',
-  // Learning content, a search example and a developer error
-  'Được rồi, hôm nay nói chuyện đến đây thôi, tạm biệt!', 'quả táo', 'useStore phải nằm trong StoreProvider',
+  // Learning content and a search example
+  'Được rồi, hôm nay nói chuyện đến đây thôi, tạm biệt!', 'quả táo',
 ])
 
 const translated = (text: string) => text in ZH || PATTERNS.some(([re]) => re.test(text))

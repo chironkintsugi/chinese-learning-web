@@ -1,9 +1,9 @@
 import { expect, hear, spoken, stored, test } from './fixtures'
 
-const LESSON = 'hoat-hinh-1'
+const LESSON = 'animation-1'
 
 test('dictation: feedback while typing, reveal, next sentence, saved score', async ({ page }) => {
-  await page.goto('/dictation/giao-tiep-5') // 你明天有时间吗？
+  await page.goto('/dictation/daily-life-5') // 你明天有时间吗？
   const input = page.locator('.dictation-input')
   await expect(page.locator('.subs')).not.toContainText('你明天')
 
@@ -26,7 +26,7 @@ test('dictation: feedback while typing, reveal, next sentence, saved score', asy
   await page.keyboard.press('Enter')
   await expect(page.locator('.nth')).toHaveText('#2')
   expect((await spoken(page)).at(-1)).toBe('我们去看电影，好吗？')
-  expect((await stored(page)).dictation['giao-tiep-5'][0]).toBe(86)
+  expect((await stored(page)).dictation['daily-life-5'][0]).toBe(86)
 })
 
 test('shadowing: recording joined sentences gives each one a score', async ({ page }) => {

@@ -13,7 +13,7 @@ export type Scenario = {
 // Partner lines are written to make sense however the learner answers.
 export const SCENARIOS: Scenario[] = [
   {
-    id: 'chao-hoi', title: 'Chào hỏi và làm quen bạn mới', hsk: 1, emoji: '👋', hue: 25,
+    id: 'greetings', title: 'Chào hỏi và làm quen bạn mới', hsk: 1, emoji: '👋', hue: 25,
     context: 'Bạn gặp một người bạn mới tên Lâm. Hãy chào hỏi và làm quen. Lâm rất thân thiện và thích trò chuyện.',
     partner: '小林', role: 'một người bạn mới quen, thân thiện và vui vẻ',
     turns: [
@@ -25,7 +25,7 @@ export const SCENARIOS: Scenario[] = [
     close: ['好，那我们再见！', 'Được, vậy tạm biệt nhé!'],
   },
   {
-    id: 'ten-va-quoc-tich', title: 'Giới thiệu tên và quốc tịch', hsk: 1, emoji: '🌏', hue: 200,
+    id: 'name-and-nationality', title: 'Giới thiệu tên và quốc tịch', hsk: 1, emoji: '🌏', hue: 200,
     context: 'Bạn nói chuyện với một sinh viên Trung Quốc tên Vương. Hãy giới thiệu tên và cho biết bạn đến từ đâu.',
     partner: '小王', role: 'một sinh viên Trung Quốc, tò mò về bạn bè quốc tế',
     turns: [
@@ -37,7 +37,7 @@ export const SCENARIOS: Scenario[] = [
     close: ['欢迎你来中国！', 'Chào mừng bạn đến Trung Quốc!'],
   },
   {
-    id: 'quan-ca-phe', title: 'Gọi đồ uống ở quán cà phê', hsk: 1, emoji: '🧋', hue: 150,
+    id: 'coffee-shop', title: 'Gọi đồ uống ở quán cà phê', hsk: 1, emoji: '🧋', hue: 150,
     context: 'Bạn vào một quán nhỏ và muốn gọi nước. Nhân viên tên Tiểu Mỹ sẽ giúp bạn chọn đồ uống.',
     partner: '小美', role: 'nhân viên quán, vui tính và nhiệt tình',
     turns: [
@@ -49,7 +49,7 @@ export const SCENARIOS: Scenario[] = [
     close: ['谢谢，请等一下！', 'Cảm ơn, bạn chờ một chút nhé!'],
   },
   {
-    id: 'nha-hang', title: 'Gọi món ở nhà hàng', hsk: 1, emoji: '🍜', hue: 5,
+    id: 'restaurant', title: 'Gọi món ở nhà hàng', hsk: 1, emoji: '🍜', hue: 5,
     context: 'Bạn đang ở một nhà hàng nhỏ và muốn gọi cơm trưa. Người phục vụ sẽ giúp bạn chọn món.',
     partner: '小李', role: 'phục vụ bàn, chu đáo và lịch sự',
     turns: [
@@ -61,7 +61,7 @@ export const SCENARIOS: Scenario[] = [
     close: ['谢谢！欢迎再来！', 'Cảm ơn! Mời anh/chị lại đến!'],
   },
   {
-    id: 'cho-trai-cay', title: 'Mua trái cây ở chợ', hsk: 1, emoji: '🍎', hue: 95,
+    id: 'fruit-market', title: 'Mua trái cây ở chợ', hsk: 1, emoji: '🍎', hue: 95,
     context: 'Bạn đi chợ mua trái cây. Cô bán hàng rất vui vẻ, hãy hỏi giá và mua thứ bạn thích.',
     partner: '王阿姨', role: 'cô bán trái cây, xởi lởi',
     turns: [
@@ -73,7 +73,7 @@ export const SCENARIOS: Scenario[] = [
     close: ['谢谢你！下次再来！', 'Cảm ơn cháu! Lần sau lại đến nhé!'],
   },
   {
-    id: 'lop-hoc', title: 'Ngày đầu tiên ở lớp học', hsk: 1, emoji: '🏫', hue: 170,
+    id: 'classroom', title: 'Ngày đầu tiên ở lớp học', hsk: 1, emoji: '🏫', hue: 170,
     context: 'Hôm nay là buổi học tiếng Trung đầu tiên. Cô giáo Trương hỏi thăm và làm quen với bạn.',
     partner: '张老师', role: 'giáo viên tiếng Trung, dịu dàng và kiên nhẫn',
     turns: [
@@ -85,7 +85,7 @@ export const SCENARIOS: Scenario[] = [
     close: ['好，我们现在开始上课！', 'Được rồi, bây giờ chúng ta bắt đầu học!'],
   },
   {
-    id: 'hoi-duong', title: 'Hỏi đường đến ga tàu', hsk: 2, emoji: '🚉', hue: 230,
+    id: 'asking-directions', title: 'Hỏi đường đến ga tàu', hsk: 2, emoji: '🚉', hue: 230,
     context: 'Bạn bị lạc và cần đến ga tàu hỏa. Hãy hỏi đường một chú đang đi bộ gần đó.',
     partner: '老张', role: 'người dân địa phương, tốt bụng',
     turns: [
@@ -97,7 +97,7 @@ export const SCENARIOS: Scenario[] = [
     close: ['不客气，路上小心！', 'Không có gì, đi đường cẩn thận nhé!'],
   },
   {
-    id: 'mua-quan-ao', title: 'Mua quần áo ở cửa hàng', hsk: 2, emoji: '👗', hue: 320,
+    id: 'clothes-shopping', title: 'Mua quần áo ở cửa hàng', hsk: 2, emoji: '👗', hue: 320,
     context: 'Bạn muốn mua một bộ quần áo mới. Nhân viên cửa hàng sẽ tư vấn màu sắc và kích cỡ.',
     partner: '小陈', role: 'nhân viên bán hàng, nhiệt tình',
     turns: [
@@ -109,7 +109,7 @@ export const SCENARIOS: Scenario[] = [
     close: ['好的，我给您便宜二十块。谢谢！', 'Vâng, tôi bớt cho anh/chị hai mươi tệ. Cảm ơn!'],
   },
   {
-    id: 'gap-bac-si', title: 'Đi khám bệnh', hsk: 2, emoji: '🩺', hue: 185,
+    id: 'doctor-visit', title: 'Đi khám bệnh', hsk: 2, emoji: '🩺', hue: 185,
     context: 'Bạn thấy không khỏe nên đến bệnh viện. Hãy mô tả tình trạng của mình cho bác sĩ.',
     partner: '李医生', role: 'bác sĩ, điềm đạm và ân cần',
     turns: [
@@ -121,7 +121,7 @@ export const SCENARIOS: Scenario[] = [
     close: ['先在家休息两天吧。', 'Trước hết hãy ở nhà nghỉ hai ngày nhé.'],
   },
   {
-    id: 'khach-san', title: 'Nhận phòng khách sạn', hsk: 3, emoji: '🏨', hue: 260,
+    id: 'hotel', title: 'Nhận phòng khách sạn', hsk: 3, emoji: '🏨', hue: 260,
     context: 'Bạn vừa đến Thượng Hải và cần nhận phòng. Hãy trao đổi với lễ tân về phòng và bữa sáng.',
     partner: '前台小周', role: 'lễ tân khách sạn, chuyên nghiệp',
     turns: [
@@ -133,7 +133,7 @@ export const SCENARIOS: Scenario[] = [
     close: ['早饭七点开始，在二楼。祝您休息好！', 'Bữa sáng bắt đầu lúc bảy giờ, ở tầng hai. Chúc anh/chị nghỉ ngơi thoải mái!'],
   },
   {
-    id: 'ke-hoach-cuoi-tuan', title: 'Rủ bạn đi chơi cuối tuần', hsk: 3, emoji: '⛰️', hue: 130,
+    id: 'weekend-plans', title: 'Rủ bạn đi chơi cuối tuần', hsk: 3, emoji: '⛰️', hue: 130,
     context: 'Bạn và đồng nghiệp bàn kế hoạch cho cuối tuần. Hãy thống nhất địa điểm và giờ hẹn.',
     partner: '小赵', role: 'đồng nghiệp, thích hoạt động ngoài trời',
     turns: [
@@ -145,7 +145,7 @@ export const SCENARIOS: Scenario[] = [
     close: ['好，那周六早上见！', 'Được, vậy sáng thứ Bảy gặp nhé!'],
   },
   {
-    id: 'phong-van', title: 'Phỏng vấn xin việc', hsk: 4, emoji: '💼', hue: 280,
+    id: 'job-interview', title: 'Phỏng vấn xin việc', hsk: 4, emoji: '💼', hue: 280,
     context: 'Bạn tham gia phỏng vấn tại một công ty Trung Quốc. Hãy giới thiệu bản thân và kinh nghiệm.',
     partner: '陈经理', role: 'quản lý nhân sự, nghiêm túc nhưng cởi mở',
     turns: [
@@ -157,7 +157,7 @@ export const SCENARIOS: Scenario[] = [
     close: ['谢谢你今天过来，我们会尽快通知你结果。', 'Cảm ơn bạn đã đến hôm nay, chúng tôi sẽ sớm báo kết quả.'],
   },
   {
-    id: 'thue-nha', title: 'Thương lượng thuê nhà', hsk: 5, emoji: '🏘️', hue: 45,
+    id: 'renting-a-home', title: 'Thương lượng thuê nhà', hsk: 5, emoji: '🏘️', hue: 45,
     context: 'Bạn đang xem một căn hộ cho thuê. Hãy hỏi về điều kiện và thương lượng giá với chủ nhà.',
     partner: '房东刘女士', role: 'chủ nhà, thẳng thắn và thực tế',
     turns: [
@@ -169,7 +169,7 @@ export const SCENARIOS: Scenario[] = [
     close: ['这些我们都可以写进合同里。', 'Những điều này chúng ta đều có thể ghi vào hợp đồng.'],
   },
   {
-    id: 'mang-xa-hoi', title: 'Bàn về mạng xã hội', hsk: 6, emoji: '📱', hue: 210,
+    id: 'social-media', title: 'Bàn về mạng xã hội', hsk: 6, emoji: '📱', hue: 210,
     context: 'Trong một buổi tọa đàm, người dẫn chương trình hỏi quan điểm của bạn về ảnh hưởng của mạng xã hội.',
     partner: '主持人小杨', role: 'người dẫn chương trình, sắc sảo',
     turns: [
@@ -181,7 +181,7 @@ export const SCENARIOS: Scenario[] = [
     close: ['非常感谢您的精彩分享！', 'Rất cảm ơn những chia sẻ thú vị của anh/chị!'],
   },
   {
-    id: 'bao-ton-van-hoa', title: 'Tranh luận: bảo tồn và phát triển', hsk: 7, emoji: '🏯', hue: 15,
+    id: 'cultural-preservation', title: 'Tranh luận: bảo tồn và phát triển', hsk: 7, emoji: '🏯', hue: 15,
     context: 'Bạn dự một hội thảo về di sản. Một học giả tranh luận cùng bạn về bảo tồn phố cổ và phát triển du lịch.',
     partner: '孙教授', role: 'học giả về di sản văn hóa, uyên bác',
     turns: [

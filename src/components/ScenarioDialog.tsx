@@ -39,7 +39,7 @@ export default function ScenarioDialog({ onClose }: { onClose: () => void }) {
       close: ['好，今天就聊到这儿，再见！', 'Được rồi, hôm nay nói chuyện đến đây thôi, tạm biệt!'],
     })
     onClose()
-    navigate(`/luyen-noi/${id}`)
+    navigate(`/speaking/${id}`)
   }
 
   return (

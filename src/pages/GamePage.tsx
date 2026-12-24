@@ -16,8 +16,8 @@ export default function GamePage() {
   const game = GAMES.find((g) => g.id === id)
   if (!game) return <ComingSoon title="Không tìm thấy trò chơi" missing />
 
-  const set = findSet(params.get('bo')) ?? findSet('hsk-1')!
-  const pick = (bo: string) => setParams({ bo }, { replace: true })
+  const set = findSet(params.get('set')) ?? findSet('hsk-1')!
+  const pick = (key: string) => setParams({ set: key }, { replace: true })
   const start = () => {
     startedAt.current = Date.now()
     setResult(null)
@@ -31,7 +31,7 @@ export default function GamePage() {
 
   return (
     <div className="arena">
-      <Link className="back" to={`/tro-choi?bo=${set.key}`}><ArrowLeft size={14} /> Tất cả trò chơi</Link>
+      <Link className="back" to={`/games?set=${set.key}`}><ArrowLeft size={14} /> Tất cả trò chơi</Link>
       <header className="arena-head"><h1>{game.title}</h1><p>{run ? set.name : game.text}</p></header>
 
       {!run ? (

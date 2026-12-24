@@ -6,7 +6,7 @@ One task per chat. `CLAUDE.md` loads by itself, and the rule for each kind of fi
 
 > **Goal** what the learner can do afterwards. **Where** page or route. **Details** screenshot, rules, limits. **Done when** something you can check.
 
-Example: "Add a sort menu to `/danh-sach-tu`: newest, name, progress. Remember the choice. Done when it survives a reload and works on a phone."
+Example: "Add a sort menu to `/word-lists`: newest, name, progress. Remember the choice. Done when it survives a reload and works on a phone."
 
 ## Skills
 

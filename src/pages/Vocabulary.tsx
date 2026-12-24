@@ -32,14 +32,14 @@ export default function Vocabulary() {
           <strong>{due ? `Bạn có ${due} từ cần ôn` : mine.length ? 'Bạn đã ôn hết rồi!' : 'Chưa có từ nào cần ôn'}</strong>
           <p>{due ? 'Ôn đúng lúc sắp quên sẽ nhớ lâu hơn' : mine.length ? 'Không có từ nào cần ôn hôm nay' : 'Chọn một bộ từ bên dưới để bắt đầu học'}</p>
         </div>
-        {due > 0 && <Link className="btn white" to="/tu-vung/on-tap/luyen">Ôn ngay</Link>}
+        {due > 0 && <Link className="btn white" to="/vocabulary/review/practice">Ôn ngay</Link>}
       </section>
 
       <section className="vocab-stats" aria-label="Tiến độ từ vựng">
         <div className="card-box">
           <span className="tile gray"><GraduationCap size={20} /></span>
           <div className="grow"><b>{mine.length}</b><small>Từ đã học</small></div>
-          <Link className="btn white" to="/tu-vung/da-hoc">Xem tất cả</Link>
+          <Link className="btn white" to="/vocabulary/learned">Xem tất cả</Link>
         </div>
         <div className="card-box">
           <span className="tile orange"><Clock size={20} /></span>
@@ -69,7 +69,7 @@ export default function Vocabulary() {
             </>
           )
           return ready
-            ? <Link key={l.level} className="level-card" to={`/tu-vung/${l.slug}`}>{body}</Link>
+            ? <Link key={l.level} className="level-card" to={`/vocabulary/${l.slug}`}>{body}</Link>
             : <div key={l.level} className="level-card soon">{body}</div>
         })}
       </section>

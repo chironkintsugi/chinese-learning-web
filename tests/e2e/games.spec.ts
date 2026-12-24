@@ -6,7 +6,7 @@ const meaning = new Map(words.map((w) => [w.id, w.vi]))
 const hanzi = new Map(words.map((w) => [w.vi, w.id]))
 
 test('quiz: one wrong answer, then a perfect run', async ({ page }) => {
-  await page.goto('/tro-choi/trac-nghiem?bo=hsk-1-2')
+  await page.goto('/games/quiz?set=hsk-1-2')
   await page.locator('.start').click()
   for (let i = 0; i < 10; i++) {
     await expect(page.locator('.game-bar span').first()).toContainText(`Câu ${i + 1}/`)
@@ -19,11 +19,11 @@ test('quiz: one wrong answer, then a perfect run', async ({ page }) => {
     await page.keyboard.press(String((i ? right : (right + 1) % 4) + 1))
   }
   await expect(page.locator('.game-result')).toContainText('9/10')
-  expect((await stored(page)).best['trac-nghiem']).toBeGreaterThan(0)
+  expect((await stored(page)).best['quiz']).toBeGreaterThan(0)
 })
 
 test('match: pairs can be picked from either side', async ({ page }) => {
-  await page.goto('/tro-choi/noi-tu?bo=hsk-1-1')
+  await page.goto('/games/matching?set=hsk-1-1')
   await page.locator('.start').click()
   const left = page.locator('.match > div').nth(0).locator('button')
   const right = page.locator('.match > div').nth(1).locator('button')
@@ -39,7 +39,7 @@ test('match: pairs can be picked from either side', async ({ page }) => {
 })
 
 test('drag: by mouse and by clicking', async ({ page }) => {
-  await page.goto('/tro-choi/keo-tha?bo=hsk-1-3')
+  await page.goto('/games/drag-and-drop?set=hsk-1-3')
   await page.locator('.start').click()
   for (const round of [1, 2]) {
     await expect(page.locator('.game-bar')).toContainText(`Vòng ${round}/2`)
@@ -65,7 +65,7 @@ test('drag: by mouse and by clicking', async ({ page }) => {
 })
 
 test('shooter: a hit scores, wrong shots end the game', async ({ page }) => {
-  await page.goto('/tro-choi/ban-tu?bo=hsk-1-1')
+  await page.goto('/games/word-shooter?set=hsk-1-1')
   await page.locator('.start').click()
   const rocks = page.locator('.rock')
   const answer = async () => {

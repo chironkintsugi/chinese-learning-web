@@ -1,9 +1,16 @@
 import { readFile } from 'node:fs/promises'
-import { expect, stored, test } from './fixtures'
+import { expect, seed, stored, test } from './fixtures'
+
+test('progress saved under the old Vietnamese ids is kept', async ({ page }) => {
+  await seed(page, { favorites: ['hoat-hinh-1'], dictation: { 'giao-tiep-5': { 0: 86 } }, best: { 'trac-nghiem': 70 } })
+  await page.goto('/games')
+  await expect(page.locator('.sidebar')).toBeVisible()
+  await expect.poll(() => stored(page)).toMatchObject({ favorites: ['animation-1'], dictation: { 'daily-life-5': { 0: 86 } }, best: { quiz: 70 } })
+})
 
 test('profile: edit, back up, erase, restore', async ({ page }) => {
   page.on('dialog', (d) => d.accept())
-  await page.goto('/ho-so')
+  await page.goto('/profile')
   await page.getByLabel('Tên', { exact: true }).fill('An')
   await page.getByRole('button', { name: 'Cập nhật' }).click()
   await expect(page.locator('.user-text')).toContainText('An Nguyen')

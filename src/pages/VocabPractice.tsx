@@ -169,16 +169,16 @@ export default function VocabPractice() {
   const { cards, lists } = useStore()
   // Freeze the review list when the page opens so a word just rated does not disappear mid-session
   const [due] = useState(() => [...allWords(lists).values()].filter((w) => isDue(cards[w.id])))
-  if (key === 'on-tap') {
-    if (due.length) return <Session words={due} back="/tu-vung" />
-    return <div className="empty"><CircleCheck size={28} /><p>Không có từ nào cần ôn hôm nay.</p><Link className="btn outline" to="/tu-vung">Về Luyện từ vựng</Link></div>
+  if (key === 'review') {
+    if (due.length) return <Session words={due} back="/vocabulary" />
+    return <div className="empty"><CircleCheck size={28} /><p>Không có từ nào cần ôn hôm nay.</p><Link className="btn outline" to="/vocabulary">Về Luyện từ vựng</Link></div>
   }
-  const list = key?.startsWith('ds-') ? lists.find((l) => `ds-${l.id}` === key) : undefined
+  const list = key?.startsWith('list-') ? lists.find((l) => `list-${l.id}` === key) : undefined
   if (list?.words.length) {
     const all = allWords(lists)
-    return <Session key={key} words={list.words.map((w) => all.get(w.id)!)} back={`/danh-sach-tu/${list.id}`} />
+    return <Session key={key} words={list.words.map((w) => all.get(w.id)!)} back={`/word-lists/${list.id}`} />
   }
   const set = findSet(key)
   if (!set) return <ComingSoon title="Không tìm thấy bộ từ" missing />
-  return <Session key={key} words={set.words} back={`/tu-vung/${set.level.slug}`} />
+  return <Session key={key} words={set.words} back={`/vocabulary/${set.level.slug}`} />
 }

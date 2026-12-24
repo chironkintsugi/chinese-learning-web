@@ -15,24 +15,24 @@ export const NAV: { title: string; items: NavItem[] }[] = [
     items: [
       { to: '/dictation', label: 'Dictation', icon: Headphones },
       { to: '/shadowing', label: 'Shadowing', icon: Mic },
-      { to: '/luyen-noi', label: 'Luyện nói', icon: Speech },
-      { to: '/tu-vung', label: 'Luyện từ vựng', icon: BookOpen },
-      { to: '/tro-choi', label: 'Trò chơi', icon: Gamepad2 },
+      { to: '/speaking', label: 'Luyện nói', icon: Speech },
+      { to: '/vocabulary', label: 'Luyện từ vựng', icon: BookOpen },
+      { to: '/games', label: 'Trò chơi', icon: Gamepad2 },
     ],
   },
   {
     title: 'Thư viện',
     items: [
       { to: '/video', label: 'Video của tôi', icon: Star },
-      { to: '/danh-sach-tu', label: 'Danh sách từ', icon: ListChecks, badge: 'words' },
-      { to: '/tu-dien', label: 'Từ điển AI', icon: BookA },
+      { to: '/word-lists', label: 'Danh sách từ', icon: ListChecks, badge: 'words' },
+      { to: '/dictionary', label: 'Từ điển AI', icon: BookA },
     ],
   },
   {
     title: 'Tiến độ',
     items: [
-      { to: '/xep-hang', label: 'Xếp hạng', icon: Trophy },
-      { to: '/thong-ke', label: 'Thống kê', icon: ChartNoAxesColumn },
+      { to: '/leaderboard', label: 'Xếp hạng', icon: Trophy },
+      { to: '/stats', label: 'Thống kê', icon: ChartNoAxesColumn },
     ],
   },
 ]

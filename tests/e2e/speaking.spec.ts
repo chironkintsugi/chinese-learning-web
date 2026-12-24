@@ -4,7 +4,7 @@ import { expect, hear, spoken, stored, test } from './fixtures'
 const scene = SCENARIOS[0]
 
 test('a whole conversation by voice is saved to history', async ({ page }) => {
-  await page.goto(`/luyen-noi/${scene.id}`)
+  await page.goto(`/speaking/${scene.id}`)
   await page.getByRole('button', { name: 'Đã hiểu, bắt đầu nào!' }).click()
   await expect.poll(() => spoken(page)).toContain(scene.turns[0].say)
   const mic = page.locator('.talk-mic button')
@@ -24,7 +24,7 @@ test('a whole conversation by voice is saved to history', async ({ page }) => {
 })
 
 test('a recognition error falls back to typing', async ({ page }) => {
-  await page.goto(`/luyen-noi/${scene.id}`)
+  await page.goto(`/speaking/${scene.id}`)
   await page.getByRole('button', { name: 'Đã hiểu, bắt đầu nào!' }).click()
   await hear(page, 'ERR')
   const mic = page.locator('.talk-mic button')
@@ -42,7 +42,7 @@ test('a recognition error falls back to typing', async ({ page }) => {
 })
 
 test('custom scenario: validate, create, delete', async ({ page }) => {
-  await page.goto('/luyen-noi')
+  await page.goto('/speaking')
   await page.locator('.create-box').click()
   await page.getByRole('button', { name: 'Tạo và luyện ngay' }).click()
   await expect(page.locator('.modal .error')).toContainText('tên')
@@ -52,7 +52,7 @@ test('custom scenario: validate, create, delete', async ({ page }) => {
   await page.getByRole('button', { name: 'Tạo và luyện ngay' }).click()
   await page.getByRole('button', { name: 'Đã hiểu, bắt đầu nào!' }).click()
   await expect(page.locator('.hints')).toContainText('火车票')
-  await page.goto('/luyen-noi')
+  await page.goto('/speaking')
   await page.getByRole('button', { name: 'Xóa Mua vé' }).click()
   await expect(page.locator('.create-box')).toBeVisible()
 })
@@ -60,7 +60,7 @@ test('custom scenario: validate, create, delete', async ({ page }) => {
 test.describe('without speech recognition', () => {
   test.use({ recognition: false })
   test('typing is the default', async ({ page }) => {
-    await page.goto(`/luyen-noi/${scene.id}`)
+    await page.goto(`/speaking/${scene.id}`)
     await page.getByRole('button', { name: 'Đã hiểu, bắt đầu nào!' }).click()
     await expect(page.locator('.talk-type input')).toBeVisible()
   })

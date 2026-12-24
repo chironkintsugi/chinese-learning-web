@@ -84,7 +84,7 @@ One request does both directions: `POST /api/sync`.
 
 ## Interface
 
-- `/dang-nhap`, `/dang-ky` (planned routes) in the style of `src/pages/Welcome.tsx`.
+- `/login`, `/register` (planned routes) in the style of `src/pages/Welcome.tsx`.
 - Profile page: sync state (up to date, waiting, error), change password, sign out everywhere, delete account.
 - The account menu shows "Đăng nhập" when signed out.
 

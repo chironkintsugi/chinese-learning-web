@@ -30,7 +30,7 @@ export default function VocabLevel() {
 
   return (
     <div className="mid">
-      <Link className="back" to="/tu-vung"><ArrowLeft size={14} /> Quay lại danh sách</Link>
+      <Link className="back" to="/vocabulary"><ArrowLeft size={14} /> Quay lại danh sách</Link>
       <header className="level-head">
         <span className="tile gray big"><BookOpen size={26} /></span>
         <div className="grow">
@@ -38,7 +38,7 @@ export default function VocabLevel() {
           <p>Từ vựng HSK{level.level} kèm nghĩa tiếng Việt</p>
           <p className="small">{level.parts.length} bộ từ <i>•</i> {level.words.length} từ</p>
         </div>
-        <Link className="btn outline tall" to={`/tro-choi?bo=${level.slug}`}><Gamepad2 size={16} /> Trò chơi</Link>
+        <Link className="btn outline tall" to={`/games?set=${level.slug}`}><Gamepad2 size={16} /> Trò chơi</Link>
       </header>
 
       <div className="card-box column">
@@ -63,7 +63,7 @@ export default function VocabLevel() {
               <div className="row part-top"><span className="tile gray"><b>{p.n}</b></span><div><b>Phần {p.n}</b><small>{p.words.length} từ</small></div></div>
               <progress max={p.words.length} value={p.mastered} aria-label={`Tiến độ phần ${p.n}`} />
               <small className="counts"><i className="c-done">{p.mastered} đã thuộc</i> <i className="c-learning">{p.learning} đang học</i> <i>{p.fresh} mới</i></small>
-              <Link className="btn gray" to={`/tu-vung/${level.slug}-${p.n}/luyen`} aria-label={`Bắt đầu luyện tập phần ${p.n}`}><Play size={14} /> {p.learned ? 'Tiếp tục luyện tập' : 'Bắt đầu luyện tập'}</Link>
+              <Link className="btn gray" to={`/vocabulary/${level.slug}-${p.n}/practice`} aria-label={`Bắt đầu luyện tập phần ${p.n}`}><Play size={14} /> {p.learned ? 'Tiếp tục luyện tập' : 'Bắt đầu luyện tập'}</Link>
             </li>
           ))}
         </ul>

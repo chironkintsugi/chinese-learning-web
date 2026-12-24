@@ -20,7 +20,7 @@ export default function LessonCard({ lesson, compact, mode }: Props) {
     : started.length ? started.map((m) => `${m === 'dictation' ? 'Dictation' : 'Shadowing'} ${passed(m)}/${total}`).join(' · ')
     : mode ? `${total} câu · Chưa bắt đầu`
     : 'Chưa bắt đầu'
-  const to = mode ? `/${mode}/${lesson.id}` : total ? `/dictation/${lesson.id}` : `/bai-hoc/${lesson.id}`
+  const to = mode ? `/${mode}/${lesson.id}` : total ? `/dictation/${lesson.id}` : `/lessons/${lesson.id}`
 
   const body = (
     <>

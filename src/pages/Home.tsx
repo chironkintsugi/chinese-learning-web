@@ -22,7 +22,7 @@ export default function Home() {
         </div>
         <div className="row hero-actions">
           <button className="btn pill green" onClick={() => setAdding(true)}><Video size={16} /> Thêm Video</button>
-          <Link className="btn pill white" to="/gop-y"><MessageSquarePlus size={16} /> Chia sẻ và góp ý cho App</Link>
+          <Link className="btn pill white" to="/feedback"><MessageSquarePlus size={16} /> Chia sẻ và góp ý cho App</Link>
         </div>
       </header>
 
@@ -58,7 +58,7 @@ export default function Home() {
               <strong>Vào học từ mới bạn ơi!</strong>
               <p>Khám phá bộ từ và mở rộng vốn từ vựng</p>
             </div>
-            <Link className="btn outline" to="/tu-vung">Học từ mới</Link>
+            <Link className="btn outline" to="/vocabulary">Học từ mới</Link>
           </section>
         </div>
         <div className="col">

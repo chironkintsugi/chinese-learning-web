@@ -1,6 +1,7 @@
 import { registerLesson, unregisterLesson, type CustomLesson } from './custom'
 import { TRANSCRIPTS } from './transcripts'
 import type { Scenario } from './scenarios'
+import { renameIds } from './renamed-ids'
 import { EMPTY_CARD, review, type Card, type Rating } from './srs'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 
@@ -90,7 +91,7 @@ function clean(data: unknown): State {
     const x = from[k]
     if (x !== null && x !== undefined && typeof x === typeof v && Array.isArray(x) === Array.isArray(v)) out[k] = x
   }
-  const s = out as State
+  const s = renameIds(out as State)
   return { ...s, profile: { ...EMPTY.profile, ...s.profile } }
 }
 
@@ -229,7 +230,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
 export function useStore() {
   const v = useContext(Ctx)
-  if (!v) throw new Error('useStore phải nằm trong StoreProvider')
+  if (!v) throw new Error('useStore must be used inside StoreProvider')
   return v
 }
 

@@ -152,7 +152,7 @@ function Conversation({ scenario: s }: { scenario: Scenario }) {
     clearTimeout(timer.current)
     setWaiting(false)
     if (answers.length) finish(lines)
-    else navigate('/luyen-noi')
+    else navigate('/speaking')
   }
   const again = () => {
     speaker.stop()
@@ -164,7 +164,7 @@ function Conversation({ scenario: s }: { scenario: Scenario }) {
   return (
     <div className="wide talk">
       <header className="talk-head">
-        <Link className="icon-btn" to="/luyen-noi" aria-label="Quay lại"><ArrowLeft size={16} /></Link>
+        <Link className="icon-btn" to="/speaking" aria-label="Quay lại"><ArrowLeft size={16} /></Link>
         <span className="face on" lang="zh-CN">{s.partner[0]}</span>
         <div className="grow"><h1 lang="zh-CN">{s.partner}</h1><small><span className="tag-hsk">{hskLabel(s.hsk)}</span> {s.title}</small></div>
         <button className="btn outline" title="Đổi giọng đọc" aria-label={`Giọng ${voice.name}, nhấn để đổi`} onClick={() => setGender(gender === 'female' ? 'male' : 'female')}><Volume2 size={15} /> <small>CN</small> {voice.name}</button>
@@ -183,7 +183,7 @@ function Conversation({ scenario: s }: { scenario: Scenario }) {
           <div className="talk-end" role="status">
             <h2>Hoàn thành hội thoại! 🎉</h2>
             <p>{answers.length}/{s.turns.length} lượt nói{total > 0 && <> · dùng <b>{used}/{total}</b> từ gợi ý</>}</p>
-            <div className="row center-row"><Link className="btn outline tall" to="/luyen-noi">Kịch bản khác</Link><button className="btn white tall" onClick={again}>Luyện lại</button></div>
+            <div className="row center-row"><Link className="btn outline tall" to="/speaking">Kịch bản khác</Link><button className="btn white tall" onClick={again}>Luyện lại</button></div>
           </div>
         ) : !intro && (
           <>
@@ -214,7 +214,7 @@ function Conversation({ scenario: s }: { scenario: Scenario }) {
       </footer>
 
       {intro && (
-        <Modal label={s.title} onClose={() => navigate('/luyen-noi')} className="scene" closeButton={false}>
+        <Modal label={s.title} onClose={() => navigate('/speaking')} className="scene" closeButton={false}>
           <div className="scene-top">
             <Cover hue={s.hue} emoji={s.emoji} />
             <span className="round-icon white"><Sparkles size={22} /></span>

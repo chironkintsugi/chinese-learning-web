@@ -3,7 +3,7 @@
 import { chromium } from '@playwright/test'
 
 const BASE = process.argv[2] ?? 'http://localhost:5173'
-const PATH = '/danh-sach-tu'
+const PATH = '/word-lists'
 const DATA = {} // saved state to start with, see State in src/store.tsx
 const steps = async (_page) => {} // open a dialog, type something…
 

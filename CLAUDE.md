@@ -5,7 +5,7 @@ React 19, Vite, TypeScript, plain CSS. A NestJS and PostgreSQL backend is growin
 ## Language
 
 - Talk to the user in Vietnamese.
-- Everything that reaches GitHub is in English: code comments, commit messages, documents, tests.
+- Everything that reaches GitHub is in English: names in the code, ids, web addresses and their parameters, API paths, comments, commit messages, documents, tests.
 - Text in the interface is Vietnamese, with a Chinese translation in `src/i18n/zh.ts`.
 
 ## Commands

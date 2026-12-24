@@ -12,8 +12,8 @@ export default function Games() {
   const { best } = useStore()
   const [params] = useSearchParams()
   const [help, setHelp] = useState<Game | null>(null)
-  const set = findSet(params.get('bo'))
-  const link = (g: Game) => `/tro-choi/${g.id}${set ? `?bo=${set.key}` : ''}`
+  const set = findSet(params.get('set'))
+  const link = (g: Game) => `/games/${g.id}${set ? `?set=${set.key}` : ''}`
 
   return (
     <div className="wide games">

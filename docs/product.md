@@ -9,19 +9,19 @@ A Chinese learning app for Vietnamese speakers. Interface in Vietnamese or Chine
 | Home: weekly check-in, progress, suggestions | `/` | `src/pages/Home.tsx` |
 | Dictation: hear a sentence, type characters or pinyin | `/dictation`, `/dictation/:id` | `src/pages/PracticeLibrary.tsx`, `src/pages/PracticePage.tsx` |
 | Shadowing: record yourself, get a score | `/shadowing`, `/shadowing/:id` | the same two pages |
-| Speaking: scripted conversations, own scenarios | `/luyen-noi`, `/luyen-noi/:id` | `src/pages/Speaking.tsx`, `src/pages/Talk.tsx` |
-| Vocabulary by HSK level | `/tu-vung`, `/tu-vung/:slug` | `src/pages/Vocabulary.tsx`, `src/pages/VocabLevel.tsx` |
-| Practice a set (`hsk-1-3`, `on-tap` = due today, `ds-<list id>`) | `/tu-vung/:key/luyen` | `src/pages/VocabPractice.tsx` |
-| Learned words | `/tu-vung/da-hoc` | `src/pages/LearnedWords.tsx` |
-| Games (`?bo=hsk-1-2` picks a set) | `/tro-choi`, `/tro-choi/:game` | `src/pages/Games.tsx`, `src/pages/GamePage.tsx` |
+| Speaking: scripted conversations, own scenarios | `/speaking`, `/speaking/:id` | `src/pages/Speaking.tsx`, `src/pages/Talk.tsx` |
+| Vocabulary by HSK level | `/vocabulary`, `/vocabulary/:slug` | `src/pages/Vocabulary.tsx`, `src/pages/VocabLevel.tsx` |
+| Practice a set (`hsk-1-3`, `review` = due today, `list-<list id>`) | `/vocabulary/:key/practice` | `src/pages/VocabPractice.tsx` |
+| Learned words | `/vocabulary/learned` | `src/pages/LearnedWords.tsx` |
+| Games (`?set=hsk-1-2` picks a set) | `/games`, `/games/:game` | `src/pages/Games.tsx`, `src/pages/GamePage.tsx` |
 | My videos | `/video` | `src/pages/Videos.tsx` |
-| Word lists | `/danh-sach-tu`, `/danh-sach-tu/:id` | `src/pages/WordLists.tsx` |
-| Dictionary (`?q=`) | `/tu-dien` | `src/pages/Dictionary.tsx` |
-| Leaderboard | `/xep-hang` | `src/pages/LeaderboardPage.tsx` |
-| Statistics | `/thong-ke` | `src/pages/Stats.tsx` |
+| Word lists | `/word-lists`, `/word-lists/:id` | `src/pages/WordLists.tsx` |
+| Dictionary (`?q=`) | `/dictionary` | `src/pages/Dictionary.tsx` |
+| Leaderboard | `/leaderboard` | `src/pages/LeaderboardPage.tsx` |
+| Statistics | `/stats` | `src/pages/Stats.tsx` |
 | Plans | `/premium` | `src/pages/Billing.tsx` |
-| Profile, backup, erase | `/ho-so` | `src/pages/ProfilePage.tsx` |
-| Lesson details, category, changelog | `/bai-hoc/:id`, `/chu-de/:slug`, `/nhat-ky` | `src/pages/LessonPage.tsx`, `src/pages/CategoryPage.tsx`, `src/pages/Changelog.tsx` |
+| Profile, backup, erase | `/profile` | `src/pages/ProfilePage.tsx` |
+| Lesson details, category, changelog | `/lessons/:id`, `/topics/:slug`, `/changelog` | `src/pages/LessonPage.tsx`, `src/pages/CategoryPage.tsx`, `src/pages/Changelog.tsx` |
 
 Paths are Vietnamese without accents, in kebab-case.
 
@@ -45,6 +45,6 @@ Say plainly in the interface when something is not real. Never present sample da
 | Accounts | none; "sign out" only hides the app, the data stays |
 | HSK 1–2 | 150 + 151 words. HSK 3–6 show "Sắp có" |
 | Transcripts | only some lessons have one; `src/transcripts.ts` lists them |
-| `/cong-dong`, `/gop-y` | placeholder pages |
+| `/community`, `/feedback` | placeholder pages |
 
 Known limits: speech recognition and the microphone have been tested with simulated input only; recognition needs a supporting browser and a network connection.
