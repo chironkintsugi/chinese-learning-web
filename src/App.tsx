@@ -1,0 +1,104 @@
+import { useEffect, useState } from 'react'
+import { Menu } from 'lucide-react'
+import { Route, Routes, useLocation } from 'react-router-dom'
+import Sidebar from './components/Sidebar'
+import Home from './pages/Home'
+import Videos from './pages/Videos'
+import CategoryPage from './pages/CategoryPage'
+import Changelog from './pages/Changelog'
+import LessonPage from './pages/LessonPage'
+import PracticeLibrary from './pages/PracticeLibrary'
+import PracticePage from './pages/PracticePage'
+import ComingSoon from './pages/ComingSoon'
+import Vocabulary from './pages/Vocabulary'
+import VocabLevel from './pages/VocabLevel'
+import VocabPractice from './pages/VocabPractice'
+import LearnedWords from './pages/LearnedWords'
+import Speaking from './pages/Speaking'
+import Talk from './pages/Talk'
+import Games from './pages/Games'
+import GamePage from './pages/GamePage'
+import WordLists, { WordListPage } from './pages/WordLists'
+import Dictionary from './pages/Dictionary'
+import LeaderboardPage from './pages/LeaderboardPage'
+import Stats from './pages/Stats'
+import Billing from './pages/Billing'
+import ProfilePage from './pages/ProfilePage'
+import Welcome from './pages/Welcome'
+import { lang, tr } from './i18n'
+import { useStore } from './store'
+import { BRAND } from './data'
+
+export default function App() {
+  const [collapsed, setCollapsed] = useState(false)
+  const [drawer, setDrawer] = useState(false)
+  const { pathname } = useLocation()
+  const { signedOut } = useStore()
+
+  useEffect(() => {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'vi'
+    document.title = `${BRAND} – ${tr('Học tiếng Trung')}`
+  }, [])
+
+  useEffect(() => {
+    setDrawer(false)
+    window.scrollTo(0, 0)
+  }, [pathname])
+
+  useEffect(() => {
+    if (!drawer) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setDrawer(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [drawer])
+
+  if (signedOut) return <Welcome />
+  return (
+    <div className={`app ${collapsed ? 'is-collapsed' : ''} ${drawer ? 'is-open' : ''}`}>
+      <Sidebar
+        collapsed={collapsed}
+        onToggle={() => (drawer ? setDrawer(false) : setCollapsed((c) => !c))}
+      />
+      {drawer && <div className="scrim" onClick={() => setDrawer(false)} />}
+      <div className="main">
+        <div className="topbar">
+          <button className="icon-btn" aria-label="Mở menu" onClick={() => setDrawer(true)}>
+            <Menu size={22} />
+          </button>
+          <strong>{BRAND}</strong>
+        </div>
+        <main className="content">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/video" element={<Videos />} />
+            <Route path="/danh-sach-tu" element={<WordLists />} />
+            <Route path="/danh-sach-tu/:id" element={<WordListPage />} />
+            <Route path="/tu-dien" element={<Dictionary />} />
+            <Route path="/xep-hang" element={<LeaderboardPage />} />
+            <Route path="/thong-ke" element={<Stats />} />
+            <Route path="/ho-so" element={<ProfilePage />} />
+            {(['dictation', 'shadowing'] as const).flatMap((m) => [
+              <Route key={m} path={`/${m}`} element={<PracticeLibrary key={m} mode={m} />} />,
+              <Route key={`${m}-id`} path={`/${m}/:id`} element={<PracticePage mode={m} />} />,
+            ])}
+            <Route path="/luyen-noi" element={<Speaking />} />
+            <Route path="/luyen-noi/:id" element={<Talk />} />
+            <Route path="/tu-vung" element={<Vocabulary />} />
+            <Route path="/tu-vung/da-hoc" element={<LearnedWords />} />
+            <Route path="/tu-vung/:slug" element={<VocabLevel />} />
+            <Route path="/tu-vung/:key/luyen" element={<VocabPractice />} />
+            <Route path="/tro-choi" element={<Games />} />
+            <Route path="/tro-choi/:game" element={<GamePage />} />
+            <Route path="/chu-de/:slug" element={<CategoryPage />} />
+            <Route path="/bai-hoc/:id" element={<LessonPage />} />
+            <Route path="/nhat-ky" element={<Changelog />} />
+            <Route path="/cong-dong" element={<ComingSoon title="Cộng đồng" />} />
+            <Route path="/premium" element={<Billing />} />
+            <Route path="/gop-y" element={<ComingSoon title="Chia sẻ và góp ý" />} />
+            <Route path="*" element={<ComingSoon title="Không tìm thấy trang" missing />} />
+          </Routes>
+        </main>
+      </div>
+    </div>
+  )
+}

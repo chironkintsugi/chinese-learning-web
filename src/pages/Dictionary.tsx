@@ -1,0 +1,119 @@
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { BookOpen, ChevronDown, Search, SearchX, Volume2, X } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
+import SaveWord from '../components/SaveWord'
+import { antonymsOf, examplesOf, loadDictionary, search, synonymsOf, type Entry } from '../dictionary'
+import { useSpeaker, type Gender } from '../speech'
+import { LEVELS, WORDS } from '../vocab'
+
+const TRIES = [['Tra bằng chữ Hán', '你好'], ['Tra bằng pinyin', 'nihao'], ['Nghĩa & ví dụ', 'quả táo'], ['Lưu vào danh sách từ', '学习']]
+const levelOf = (w: string) => LEVELS.find((l) => l.words.some((x) => x.id === w))?.level
+
+function Detail({ e, go, say }: { e: Entry; go: (q: string) => void; say: (t: string, g?: Gender) => void }) {
+  const examples = useMemo(() => examplesOf(e.simp), [e.simp])
+  const related = [['Từ gần nghĩa', synonymsOf(e.simp)], ['Từ trái nghĩa', antonymsOf(e.simp)]] as const
+  return (
+    <div className="entry-body">
+      <div className="row wrap entry-tools">
+        <button className="btn outline" onClick={() => say(e.simp, 'female')}><Volume2 size={15} /> Giọng nữ</button>
+        <button className="btn outline" onClick={() => say(e.simp, 'male')}><Volume2 size={15} /> Giọng nam</button>
+        <SaveWord label word={{ id: e.simp, pinyin: e.pinyin, vi: WORDS.get(e.simp)?.vi ?? e.senses.slice(0, 2).join('; ') }} />
+        {e.trad && <span className="muted">Phồn thể: <span lang="zh-CN">{e.trad}</span></span>}
+      </div>
+      <h3>Nghĩa</h3>
+      <ol className="senses" translate="no">{e.senses.map((s, i) => <li key={i} translate="no">{s}</li>)}</ol>
+      {e.measures.length > 0 && <><h3>Lượng từ</h3><p className="tags" lang="zh-CN">{e.measures.map((m) => <button key={m} onClick={() => go(m)}>{m}</button>)}</p></>}
+      {examples.length > 0 && (
+        <><h3>Ví dụ</h3><ul className="examples">{examples.map((x) => (
+          <li key={x.zh}><button className="icon-btn" aria-label="Nghe câu ví dụ" onClick={() => say(x.zh)}><Volume2 size={14} /></button><div><p lang="zh-CN">{x.zh}</p><small translate="no">{x.vi}</small></div></li>
+        ))}</ul></>
+      )}
+      {related.map(([title, words]) => words.length > 0 && <div key={title}><h3>{title}</h3><p className="tags" lang="zh-CN">{words.map((w) => <button key={w} onClick={() => go(w)}>{w}</button>)}</p></div>)}
+    </div>
+  )
+}
+
+export default function Dictionary() {
+  const [params, setParams] = useSearchParams()
+  const urlQuery = params.get('q') ?? ''
+  // Ô nhập giữ chữ riêng: router cập nhật địa chỉ chậm hơn phím gõ, đọc thẳng từ URL sẽ mất chữ
+  const [query, setQuery] = useState(urlQuery)
+  const written = useRef(urlQuery)
+  const deferred = useDeferredValue(query)
+  const [data, setData] = useState<Entry[] | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const [open, setOpen] = useState<string | null>(null) // mục đang mở; null: mở mục đầu
+  const { speak } = useSpeaker(() => {})
+
+  useEffect(() => {
+    let live = true
+    setFailed(false)
+    loadDictionary().then((d) => live && setData(d), () => live && setFailed(true))
+    return () => { live = false }
+  }, [attempt])
+
+  useEffect(() => {
+    if (query === urlQuery) return
+    const t = setTimeout(() => {
+      written.current = query
+      setParams(query ? { q: query } : {}, { replace: true })
+    }, 250)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query])
+  useEffect(() => {
+    // Chỉ nhận địa chỉ đổi từ bên ngoài (nút lùi, bấm menu), không nhận lại chữ do chính ô này ghi
+    if (urlQuery !== written.current) setQuery(urlQuery)
+    written.current = urlQuery
+  }, [urlQuery])
+
+  const results = useMemo(() => (data ? search(data, deferred) : []), [data, deferred])
+  const go = (q: string) => {
+    setOpen(null)
+    setQuery(q)
+  }
+  const say = (t: string, g?: Gender) => speak(t, 0.8, g)
+
+  return (
+    <div className={`dictionary ${query ? 'has-query' : ''}`}>
+      <h1 className="sr-only">Từ điển Trung – Việt</h1>
+      <div className="search-box" role="search">
+        <Search size={18} />
+        <input autoFocus value={query} onChange={(e) => go(e.target.value)} aria-label="Tìm trong từ điển" autoComplete="off" spellCheck={false} placeholder="Tìm bằng chữ Hán hoặc pinyin (vd: 你好 hay nihao)…" />
+        {query && <button className="icon-btn" aria-label="Xóa ô tìm" onClick={() => go('')}><X size={16} /></button>}
+      </div>
+
+      {!query.trim() ? (
+        <section className="dict-intro">
+          <span className="round-icon white"><BookOpen size={22} /></span>
+          <h2>Từ điển Trung – Việt</h2>
+          <p>Tra cứu bằng chữ Hán, pinyin hoặc nghĩa tiếng Việt. Xem nghĩa, lượng từ, ví dụ cùng từ gần nghĩa và trái nghĩa.</p>
+          <div>{TRIES.map(([label, q]) => <button key={label} onClick={() => go(q)}>{label}</button>)}</div>
+        </section>
+      ) : failed ? (
+        <div className="empty"><p>Không tải được từ điển.</p><button className="btn outline" onClick={() => setAttempt(attempt + 1)}>Thử lại</button></div>
+      ) : !data ? <p className="muted center" role="status">Đang tải từ điển…</p>
+      : results.length ? (
+        <ul className="entries">
+          {results.map((e, i) => {
+            const id = `${e.simp}|${e.pinyin}`
+            const shown = open === null ? i === 0 : open === id
+            const level = levelOf(e.simp)
+            return (
+              <li key={`${id}|${e.trad}|${i}`}>
+                <button className="entry" aria-expanded={shown} onClick={() => setOpen(shown ? '' : id)}>
+                  <b lang="zh-CN">{e.simp}</b><span className="pinyin-text">{e.pinyin}</span>
+                  {level && <span className="tag-hsk">HSK{level}</span>}
+                  <span className="clip" translate="no">{shown ? '' : e.senses.join('; ')}</span><ChevronDown size={16} />
+                </button>
+                {shown && <Detail e={e} go={go} say={say} />}
+              </li>
+            )
+          })}
+        </ul>
+      ) : <div className="empty"><SearchX size={28} /><p>Không tìm thấy từ nào.</p></div>}
+      <p className="credit">Dữ liệu: <a href="https://github.com/ph0ngp/CVDICT" target="_blank" rel="noreferrer">CVDICT</a> của Phong Phan, dựa trên CC-CEDICT, giấy phép <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>. Nghĩa được dịch phần lớn bằng máy nên có thể có chỗ chưa chuẩn.</p>
+    </div>
+  )
+}

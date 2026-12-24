@@ -1,0 +1,236 @@
+import { registerLesson, unregisterLesson, type CustomLesson } from './custom'
+import { TRANSCRIPTS } from './transcripts'
+import type { Scenario } from './scenarios'
+import { EMPTY_CARD, review, type Card, type Rating } from './srs'
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+
+export type Skill = 'dictation' | 'shadowing' | 'vocab' | 'speaking'
+/** lesson: có khi người dùng kèm phụ đề, video trở thành bài luyện. */
+export type Video = { id: string; title: string; lesson?: CustomLesson }
+export type SavedWord = { id: string; pinyin: string; vi: string }
+export type WordList = { id: string; name: string; words: SavedWord[] }
+export type Profile = { first: string; last: string; email: string; avatar: string }
+
+/** Điểm tốt nhất theo số thứ tự câu; null = tự đánh giá là đạt. */
+export type LessonScores = Record<number, number | null>
+type Progress = Record<string, LessonScores>
+export type Mode = 'dictation' | 'shadowing'
+
+/** Một buổi luyện nói đã xong. used/total: số từ gợi ý đã dùng. */
+export type Talk = {
+  id: string; scenarioId: string; title: string; partner: string; at: number
+  used: number; total: number; lines: { me: boolean; text: string }[]
+}
+
+type State = {
+  checkins: string[] // yyyy-mm-dd
+  minutes: Record<string, Partial<Record<Skill, number>>> // theo ngày
+  lists: WordList[]
+  videos: Video[]
+  favorites: string[] // id bài học
+  dictation: Progress
+  shadowing: Progress
+  cards: Record<string, Card> // lịch ôn theo từ
+  talks: Talk[]
+  scenarios: Scenario[] // kịch bản tự tạo
+  best: Record<string, number> // kỷ lục từng trò chơi
+  skipClozeIntro: boolean
+  profile: Profile
+  premiumUntil: number // 0: gói miễn phí
+  signedOut: boolean
+}
+
+export const KEY = 'chinese-learning-web:v1'
+const EMPTY: State = {
+  checkins: [], minutes: {}, lists: [], videos: [], favorites: [], dictation: {}, shadowing: {}, cards: {}, talks: [], scenarios: [], best: {}, skipClozeIntro: false,
+  profile: { first: 'Richard', last: 'Nguyen', email: '', avatar: '' }, premiumUntil: 0, signedOut: false,
+}
+export const XP_PER_CHECKIN = 10
+export const XP_PER_LEVEL = 100
+export const PASS_SCORE = 60
+export const XP_PER_MINUTE = 2
+export const FREE_WORDS = 50
+export const FREE_VIDEOS = 3
+
+export const isPassed = (s: number | null | undefined) => s === null || (s !== undefined && s >= PASS_SCORE)
+
+/** Giữ kết quả tốt hơn giữa lần cũ và lần mới. */
+function better(old: number | null | undefined, next: number | null) {
+  if (old === undefined) return next
+  if (old === null || next === null) return isPassed(old) && !(old === null && isPassed(next)) ? old : next
+  return Math.max(old, next)
+}
+
+export function practiceStats(all: Progress) {
+  const lessons = Object.entries(all).filter(([id]) => id in TRANSCRIPTS)
+  const completed = lessons.filter(([id, s]) => TRANSCRIPTS[id].every((_, i) => isPassed(s[i]))).length
+  const scores = lessons.flatMap(([, s]) => Object.values(s)).filter((s) => s !== null)
+  return {
+    completed,
+    active: lessons.length - completed,
+    average: scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0,
+  }
+}
+
+/** XP của một ngày luyện: làm tròn theo từng kỹ năng để khớp với biểu đồ. */
+export const practiceXp = (m: Partial<Record<Skill, number>>) =>
+  Object.values(m).reduce((n, v) => n + Math.round(v * XP_PER_MINUTE), 0)
+
+export const dayKey = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+export const addDays = (d: Date, n: number) =>
+  new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)
+
+/** Chỉ nhận các trường đúng kiểu, để dữ liệu cũ hoặc file nhập bị hỏng không làm sập app. */
+function clean(data: unknown): State {
+  const out = { ...EMPTY } as Record<string, unknown>
+  const from = (data ?? {}) as Record<string, unknown>
+  for (const [k, v] of Object.entries(EMPTY)) {
+    const x = from[k]
+    if (x !== null && x !== undefined && typeof x === typeof v && Array.isArray(x) === Array.isArray(v)) out[k] = x
+  }
+  const s = out as State
+  return { ...s, profile: { ...EMPTY.profile, ...s.profile } }
+}
+
+function load(): State {
+  let s = EMPTY
+  try {
+    s = clean(JSON.parse(localStorage.getItem(KEY) ?? '{}'))
+  } catch {}
+  s.videos.forEach((v) => v.lesson && registerLesson(v.lesson))
+  return s
+}
+
+/** Chuỗi điểm danh dài nhất từ trước tới nay. */
+function longestStreak(checkins: string[]) {
+  const days = new Set(checkins)
+  let best = 0
+  for (const day of days) {
+    const [y, m, d] = day.split('-').map(Number)
+    let date = new Date(y, m - 1, d)
+    if (days.has(dayKey(addDays(date, -1)))) continue
+    let n = 0
+    for (; days.has(dayKey(date)); date = addDays(date, 1)) n++
+    best = Math.max(best, n)
+  }
+  return best
+}
+
+/** Chuỗi ngày liên tiếp; hôm nay chưa điểm danh thì vẫn giữ chuỗi tính đến hôm qua. */
+function countStreak(checkins: string[]) {
+  const days = new Set(checkins)
+  let day = new Date()
+  if (!days.has(dayKey(day))) day = addDays(day, -1)
+  let n = 0
+  while (days.has(dayKey(day))) {
+    n++
+    day = addDays(day, -1)
+  }
+  return n
+}
+
+function useStoreValue() {
+  const [state, setState] = useState(load)
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state))
+    } catch {
+      // Trình duyệt chặn lưu trữ: app vẫn chạy, chỉ không nhớ dữ liệu.
+    }
+  }, [state])
+
+  const totalMinutes = Object.values(state.minutes)
+    .flatMap((m) => Object.values(m))
+    .reduce((a, b) => a + b, 0)
+
+  const isPremium = state.premiumUntil > Date.now()
+  const savedIds = new Set(state.lists.flatMap((l) => l.words.map((w) => w.id)))
+  const editList = (id: string, f: (l: WordList) => WordList) =>
+    setState((s) => ({ ...s, lists: s.lists.map((l) => (l.id === id ? f(l) : l)) }))
+
+  return {
+    ...state,
+    name: `${state.profile.first} ${state.profile.last}`.trim() || 'Bạn',
+    isPremium,
+    savedIds,
+    canSave: (word: string) => isPremium || savedIds.has(word) || savedIds.size < FREE_WORDS,
+    canAddVideo: isPremium || state.videos.length < FREE_VIDEOS,
+    streak: countStreak(state.checkins),
+    longest: longestStreak(state.checkins),
+    totalMinutes,
+    xp: state.checkins.length * XP_PER_CHECKIN + Object.values(state.minutes).reduce((n, m) => n + practiceXp(m), 0),
+    addList: (id: string, name: string, words: SavedWord[] = []) => setState((s) => ({ ...s, lists: [...s.lists, { id, name, words }] })),
+    renameList: (id: string, name: string) => editList(id, (l) => ({ ...l, name })),
+    removeList: (id: string) => setState((s) => ({ ...s, lists: s.lists.filter((l) => l.id !== id) })),
+    toggleWord: (id: string, word: SavedWord) =>
+      editList(id, (l) => ({ ...l, words: l.words.some((w) => w.id === word.id) ? l.words.filter((w) => w.id !== word.id) : [word, ...l.words] })),
+    saveProfile: (p: Partial<Profile>) => setState((s) => ({ ...s, profile: { ...s.profile, ...p } })),
+    setPremium: (until: number) => setState((s) => ({ ...s, premiumUntil: until })),
+    setSignedOut: (signedOut: boolean) => setState((s) => ({ ...s, signedOut })),
+    replaceAll: (data: unknown) => {
+      state.videos.forEach((v) => v.lesson && unregisterLesson(v.lesson.id))
+      const next = clean(data)
+      next.videos.forEach((v) => v.lesson && registerLesson(v.lesson))
+      setState(next)
+    },
+    checkIn: () =>
+      setState((s) => {
+        const today = dayKey(new Date())
+        return s.checkins.includes(today) ? s : { ...s, checkins: [...s.checkins, today] }
+      }),
+    addVideo: (v: Video) => {
+      if (v.lesson) registerLesson(v.lesson)
+      setState((s) => ({ ...s, videos: [v, ...s.videos.filter((x) => x.id !== v.id)] }))
+    },
+    saveScore: (mode: Mode, id: string, sentence: number, score: number | null) =>
+      setState((s) => {
+        const mine = s[mode][id] ?? {}
+        return { ...s, [mode]: { ...s[mode], [id]: { ...mine, [sentence]: better(mine[sentence], score) } } }
+      }),
+    addPractice: (skill: Skill, minutes: number) =>
+      setState((s) => {
+        const day = dayKey(new Date())
+        const today = s.minutes[day] ?? {}
+        return { ...s, minutes: { ...s.minutes, [day]: { ...today, [skill]: (today[skill] ?? 0) + minutes } } }
+      }),
+    rateWord: (word: string, rating: Rating) =>
+      setState((s) => ({ ...s, cards: { ...s.cards, [word]: review(s.cards[word] ?? EMPTY_CARD, rating) } })),
+    saveTalk: (t: Talk) => setState((s) => ({ ...s, talks: [t, ...s.talks].slice(0, 50) })),
+    addScenario: (x: Scenario) => setState((s) => ({ ...s, scenarios: [x, ...s.scenarios] })),
+    removeScenario: (id: string) => setState((s) => ({ ...s, scenarios: s.scenarios.filter((x) => x.id !== id) })),
+    saveBest: (game: string, score: number) =>
+      setState((s) => (score > (s.best[game] ?? 0) ? { ...s, best: { ...s.best, [game]: score } } : s)),
+    hideClozeIntro: () => setState((s) => ({ ...s, skipClozeIntro: true })),
+    toggleFavorite: (id: string) =>
+      setState((s) => ({
+        ...s,
+        favorites: s.favorites.includes(id) ? s.favorites.filter((f) => f !== id) : [id, ...s.favorites],
+      })),
+    removeVideo: (id: string) => {
+      const lesson = state.videos.find((v) => v.id === id)?.lesson
+      if (lesson) unregisterLesson(lesson.id)
+      setState((s) => {
+        const { [lesson?.id ?? '']: _d, ...dictation } = s.dictation
+        const { [lesson?.id ?? '']: _s, ...shadowing } = s.shadowing
+        return { ...s, dictation, shadowing, videos: s.videos.filter((v) => v.id !== id), favorites: s.favorites.filter((f) => f !== lesson?.id) }
+      })
+    },
+  }
+}
+
+const Ctx = createContext<ReturnType<typeof useStoreValue> | null>(null)
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  return <Ctx.Provider value={useStoreValue()}>{children}</Ctx.Provider>
+}
+
+export function useStore() {
+  const v = useContext(Ctx)
+  if (!v) throw new Error('useStore phải nằm trong StoreProvider')
+  return v
+}
+
+export const formatMinutes = (m: number) => `${Math.floor(m / 60)}h ${Math.floor(m % 60)}m`

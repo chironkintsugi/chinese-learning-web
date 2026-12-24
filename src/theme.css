@@ -1,0 +1,172 @@
+/* Bảng màu. Tên --g-xxx là độ xám ở giao diện Tối; giao diện Sáng đảo độ sáng của chúng.
+   --h, --s nhuộm màu cho nền xám; --primary là màu nút chính và mục đang chọn. */
+:root {
+  color-scheme: dark;
+  --sidebar: 240px;
+  --green: #288558;
+  --orange: #f97316;
+  --blue: #2563eb;
+  --amber: #d08a11;
+  --h: 0;
+  --s: 0%;
+  --primary: #fff;
+  --on-primary: #171717;
+}
+:root[data-theme$='light'] { color-scheme: light; --primary: #171717; --on-primary: #fff; }
+:root[data-theme^='purple'] { --h: 262; --s: 22%; --primary: #a78bfa; }
+:root[data-theme^='pink'] { --h: 332; --s: 18%; --primary: #f472b6; }
+:root[data-theme^='blue'] { --h: 217; --s: 26%; --primary: #60a5fa; }
+:root[data-theme^='red'] { --h: 2; --s: 16%; --primary: #f87171; }
+:root[data-theme='purple-light'] { --s: 45%; --primary: #7c3aed; }
+:root[data-theme='pink-light'] { --s: 45%; --primary: #be185d; }
+:root[data-theme='blue-light'] { --s: 45%; --primary: #1d4ed8; }
+:root[data-theme='red-light'] { --s: 40%; --primary: #b91c1c; }
+
+/* Tối; phần nằm trên ảnh bìa luôn dùng bảng này */
+:root, .cover, .hsk, .fav, .screen, .scene-top, .space, .game-cover, .scenario > .icon-btn {
+  --bg: hsl(var(--h) var(--s) 3.9%);
+  --surface: hsl(var(--h) var(--s) 14.9%);
+  --hover: hsl(var(--h) var(--s) 10.2%);
+  --border: hsl(var(--h) var(--s) 14.9%);
+  --text: hsl(var(--h) var(--s) 98%);
+  --muted: hsl(var(--h) var(--s) 63.1%);
+  --g-0a0a0a: hsl(var(--h) var(--s) 3.9%);
+  --g-0e0e0e: hsl(var(--h) var(--s) 5.5%);
+  --g-0f0f0f: hsl(var(--h) var(--s) 5.9%);
+  --g-101010: hsl(var(--h) var(--s) 6.3%);
+  --g-111: hsl(var(--h) var(--s) 6.7%);
+  --g-121212: hsl(var(--h) var(--s) 7.1%);
+  --g-141414: hsl(var(--h) var(--s) 7.8%);
+  --g-161616: hsl(var(--h) var(--s) 8.6%);
+  --g-171717: hsl(var(--h) var(--s) 9.0%);
+  --g-1a1a1a: hsl(var(--h) var(--s) 10.2%);
+  --g-1c1c1c: hsl(var(--h) var(--s) 11.0%);
+  --g-1f1f1f: hsl(var(--h) var(--s) 12.2%);
+  --g-262626: hsl(var(--h) var(--s) 14.9%);
+  --g-2b2b2b: hsl(var(--h) var(--s) 16.9%);
+  --g-303030: hsl(var(--h) var(--s) 18.8%);
+  --g-333: hsl(var(--h) var(--s) 20.0%);
+  --g-3a3a3a: hsl(var(--h) var(--s) 22.7%);
+  --g-3f3f3f: hsl(var(--h) var(--s) 24.7%);
+  --g-404040: hsl(var(--h) var(--s) 25.1%);
+  --g-444: hsl(var(--h) var(--s) 26.7%);
+  --g-4a4a4a: hsl(var(--h) var(--s) 29.0%);
+  --g-525252: hsl(var(--h) var(--s) 32.2%);
+  --g-666: hsl(var(--h) var(--s) 40.0%);
+  --g-737373: hsl(var(--h) var(--s) 45.1%);
+  --g-777: hsl(var(--h) var(--s) 46.7%);
+  --g-7a7a7a: hsl(var(--h) var(--s) 47.8%);
+  --g-888: hsl(var(--h) var(--s) 53.3%);
+  --g-8f8f8f: hsl(var(--h) var(--s) 56.1%);
+  --g-999: hsl(var(--h) var(--s) 60.0%);
+  --g-a1a1a1: hsl(var(--h) var(--s) 63.1%);
+  --g-aaa: hsl(var(--h) var(--s) 66.7%);
+  --g-b5b5b5: hsl(var(--h) var(--s) 71.0%);
+  --g-c4c4c4: hsl(var(--h) var(--s) 76.9%);
+  --g-d4d4d4: hsl(var(--h) var(--s) 83.1%);
+  --g-d9d9d9: hsl(var(--h) var(--s) 85.1%);
+  --g-ddd: hsl(var(--h) var(--s) 86.7%);
+  --g-e5e5e5: hsl(var(--h) var(--s) 89.8%);
+  --g-f4f4f4: hsl(var(--h) var(--s) 95.7%);
+  --g-fff: hsl(var(--h) var(--s) 100.0%);
+  --ink-22c55e: #22c55e;
+  --ink-2fae72: #2fae72;
+  --ink-3b82f6: #3b82f6;
+  --ink-4ade80: #4ade80;
+  --ink-60a5fa: #60a5fa;
+  --ink-6b9bff: #6b9bff;
+  --ink-a9b4c6: #a9b4c6;
+  --ink-eab308: #eab308;
+  --ink-f87171: #f87171;
+  --ink-facc15: #facc15;
+  --ink-fbbf24: #fbbf24;
+  --tint-06281a: #06281a;
+  --tint-0a0f18: #0a0f18;
+  --tint-0a1210: #0a1210;
+  --tint-0b1733: #0b1733;
+  --tint-0b1a2c: #0b1a2c;
+  --tint-0b2016: #0b2016;
+  --tint-12382a: #12382a;
+  --tint-14532d: #14532d;
+  --tint-17100a: #17100a;
+  --tint-172a4a: #172a4a;
+  --tint-29160a: #29160a;
+  --tint-2a0d0d: #2a0d0d;
+  --tint-2a2107: #2a2107;
+  --tint-4a2a10: #4a2a10;
+  --green-ink: #35a06c;
+}
+:root[data-theme$='light'] {
+  --bg: hsl(var(--h) var(--s) 100.0%);
+  --surface: hsl(var(--h) var(--s) 92.1%);
+  --hover: hsl(var(--h) var(--s) 95.4%);
+  --border: hsl(var(--h) var(--s) 92.1%);
+  --text: hsl(var(--h) var(--s) 9.0%);
+  --muted: hsl(var(--h) var(--s) 39.9%);
+  --g-0a0a0a: hsl(var(--h) var(--s) 100.0%);
+  --g-0e0e0e: hsl(var(--h) var(--s) 98.7%);
+  --g-0f0f0f: hsl(var(--h) var(--s) 98.4%);
+  --g-101010: hsl(var(--h) var(--s) 98.1%);
+  --g-111: hsl(var(--h) var(--s) 97.7%);
+  --g-121212: hsl(var(--h) var(--s) 97.4%);
+  --g-141414: hsl(var(--h) var(--s) 97.0%);
+  --g-161616: hsl(var(--h) var(--s) 96.4%);
+  --g-171717: hsl(var(--h) var(--s) 96.2%);
+  --g-1a1a1a: hsl(var(--h) var(--s) 95.4%);
+  --g-1c1c1c: hsl(var(--h) var(--s) 94.8%);
+  --g-1f1f1f: hsl(var(--h) var(--s) 94.0%);
+  --g-262626: hsl(var(--h) var(--s) 92.1%);
+  --g-2b2b2b: hsl(var(--h) var(--s) 89.7%);
+  --g-303030: hsl(var(--h) var(--s) 87.4%);
+  --g-333: hsl(var(--h) var(--s) 86.0%);
+  --g-3a3a3a: hsl(var(--h) var(--s) 82.8%);
+  --g-3f3f3f: hsl(var(--h) var(--s) 80.4%);
+  --g-404040: hsl(var(--h) var(--s) 79.9%);
+  --g-444: hsl(var(--h) var(--s) 78.1%);
+  --g-4a4a4a: hsl(var(--h) var(--s) 75.4%);
+  --g-525252: hsl(var(--h) var(--s) 71.8%);
+  --g-666: hsl(var(--h) var(--s) 62.0%);
+  --g-737373: hsl(var(--h) var(--s) 54.7%);
+  --g-777: hsl(var(--h) var(--s) 52.4%);
+  --g-7a7a7a: hsl(var(--h) var(--s) 51.2%);
+  --g-888: hsl(var(--h) var(--s) 45.8%);
+  --g-8f8f8f: hsl(var(--h) var(--s) 44.1%);
+  --g-999: hsl(var(--h) var(--s) 41.8%);
+  --g-a1a1a1: hsl(var(--h) var(--s) 39.9%);
+  --g-aaa: hsl(var(--h) var(--s) 36.8%);
+  --g-b5b5b5: hsl(var(--h) var(--s) 33.1%);
+  --g-c4c4c4: hsl(var(--h) var(--s) 28.1%);
+  --g-d4d4d4: hsl(var(--h) var(--s) 21.9%);
+  --g-d9d9d9: hsl(var(--h) var(--s) 20.2%);
+  --g-ddd: hsl(var(--h) var(--s) 18.8%);
+  --g-e5e5e5: hsl(var(--h) var(--s) 16.1%);
+  --g-f4f4f4: hsl(var(--h) var(--s) 11.0%);
+  --g-fff: hsl(var(--h) var(--s) 4.0%);
+  --ink-22c55e: #199044;
+  --ink-2fae72: #248557;
+  --ink-3b82f6: #0954cd;
+  --ink-4ade80: #1a8e44;
+  --ink-60a5fa: #0761d0;
+  --ink-6b9bff: #0045d6;
+  --ink-a9b4c6: #556681;
+  --ink-eab308: #a37c06;
+  --ink-f87171: #a00808;
+  --ink-facc15: #a58404;
+  --ink-fbbf24: #a57803;
+  --tint-06281a: #ebfaf4;
+  --tint-0a0f18: #ebf0fa;
+  --tint-0a1210: #ebfaf6;
+  --tint-0b1733: #ebeffa;
+  --tint-0b1a2c: #ebf2fa;
+  --tint-0b2016: #ebfaf3;
+  --tint-12382a: #a5e9d0;
+  --tint-14532d: #a5e9c0;
+  --tint-17100a: #faf2eb;
+  --tint-172a4a: #a5bee9;
+  --tint-29160a: #faf1eb;
+  --tint-2a0d0d: #faebeb;
+  --tint-2a2107: #faf6eb;
+  --tint-4a2a10: #e9c3a5;
+  --green-ink: #1c7a4a;
+}
+.cover, .hsk, .fav, .screen, .scene-top, .space, .game-cover, .scenario > .icon-btn { color: var(--text); }

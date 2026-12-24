@@ -1,0 +1,50 @@
+import { Clock, Star } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import type { Lesson } from '../lessons'
+import { isPassed, useStore, type Mode } from '../store'
+import { TRANSCRIPTS } from '../transcripts'
+import Cover from './Cover'
+
+type Props = { lesson: Lesson; compact?: boolean; mode?: Mode }
+
+export default function LessonCard({ lesson, compact, mode }: Props) {
+  const store = useStore()
+  const saved = store.favorites.includes(lesson.id)
+  const total = TRANSCRIPTS[lesson.id]?.length ?? 0
+  const locked = mode && !total
+  const passed = (m: Mode) => Object.values(store[m][lesson.id] ?? {}).filter(isPassed).length
+  const started = (['dictation', 'shadowing'] as const).filter((m) => (!mode || m === mode) && store[m][lesson.id])
+
+  const status =
+    locked ? 'Sắp có'
+    : started.length ? started.map((m) => `${m === 'dictation' ? 'Dictation' : 'Shadowing'} ${passed(m)}/${total}`).join(' · ')
+    : mode ? `${total} câu · Chưa bắt đầu`
+    : 'Chưa bắt đầu'
+  const to = mode ? `/${mode}/${lesson.id}` : total ? `/dictation/${lesson.id}` : `/bai-hoc/${lesson.id}`
+
+  const body = (
+    <>
+      <Cover {...lesson}>
+        <span className={`hsk ${compact && !mode ? '' : `hsk-${lesson.hsk}`}`}>HSK {lesson.hsk}</span>
+        {!mode && <span className="duration"><Clock size={12} /> {lesson.minutes} phút</span>}
+      </Cover>
+      <div className="lesson-body">
+        <h3>{lesson.title}</h3>
+        <small>{status}</small>
+      </div>
+    </>
+  )
+
+  return (
+    <article className={`lesson ${compact ? 'compact' : ''} ${locked ? 'locked' : ''}`}>
+      {locked ? <div>{body}</div> : <Link to={to}>{body}</Link>}
+      <button
+        className="fav" aria-pressed={saved}
+        aria-label={`${saved ? 'Bỏ lưu' : 'Lưu'}: ${lesson.title}`}
+        onClick={() => store.toggleFavorite(lesson.id)}
+      >
+        <Star size={16} fill={saved ? 'currentColor' : 'none'} />
+      </button>
+    </article>
+  )
+}

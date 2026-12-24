@@ -1,0 +1,75 @@
+import { CATEGORIES, LESSONS, type Lesson } from './lessons'
+import { isHanzi } from './speech'
+import { TRANSCRIPTS, type Sentence } from './transcripts'
+
+/** Bài học người dùng tự thêm: được ghép vào kho bài để mọi màn hình luyện dùng như bài có sẵn. */
+export type CustomLesson = Lesson & { sentences: Sentence[] }
+
+export function unregisterLesson(id: string) {
+  delete TRANSCRIPTS[id]
+  const i = LESSONS.findIndex((l) => l.id === id)
+  if (i >= 0) LESSONS.splice(i, 1)
+}
+export function registerLesson({ sentences, ...lesson }: CustomLesson) {
+  unregisterLesson(lesson.id)
+  LESSONS.push(lesson)
+  TRANSCRIPTS[lesson.id] = sentences
+}
+export const siblingsOf = (lesson: Lesson) =>
+  CATEGORIES.find((c) => c.lessons.includes(lesson))?.lessons ?? LESSONS.filter((l) => l.id.startsWith('yt-'))
+
+type Cue = { start?: number; end?: number; lines: string[] }
+const TIME = String.raw`(?:(\d+):)?(\d{1,2}):(\d{2})(?:[.,](\d{1,3}))?`
+const seconds = (m: RegExpMatchArray, i: number) => +(m[i] ?? 0) * 3600 + +m[i + 1] * 60 + +m[i + 2] + +`0.${m[i + 3] ?? 0}`
+
+/** Đọc SRT, VTT, bản chép lời của YouTube ("0:05 你好") hoặc mỗi dòng một câu không có thời gian. */
+export function parseCues(text: string): Cue[] {
+  const range = new RegExp(`^${TIME}\\s*-->\\s*${TIME}`)
+  const stamp = new RegExp(`^\\[?${TIME}\\]?\\s*(.*)$`)
+  const cues: Cue[] = []
+  let timed = false
+  let open = false // cue hiện tại còn nhận thêm dòng
+  for (const raw of text.replace(/^\uFEFF/, '').split(/\r?\n/)) {
+    const line = raw.replace(/<[^>]+>/g, '').trim()
+    if (!line) {
+      if (cues.at(-1)?.end !== undefined) open = false
+      continue
+    }
+    const r = line.match(range)
+    if (r) {
+      cues.push({ start: seconds(r, 1), end: seconds(r, 5), lines: [] })
+      timed = open = true
+      continue
+    }
+    const s = line.match(stamp)
+    if (s) {
+      cues.push({ start: seconds(s, 1), lines: s[5] ? [s[5]] : [] })
+      timed = open = true
+      continue
+    }
+    if (timed && open) cues.at(-1)!.lines.push(line)
+    else if (!timed) {
+      // Không có thời gian: dòng không chứa chữ Hán là bản dịch của câu ngay trên
+      if (![...line].some(isHanzi) && cues.length) cues.at(-1)!.lines.push(line)
+      else cues.push({ lines: [line] })
+    }
+  }
+  return cues
+}
+
+/** Đổi phụ đề thành câu luyện, tự thêm phiên âm. Bỏ các đoạn không có chữ Hán. */
+export async function toSentences(text: string): Promise<Sentence[]> {
+  const { pinyin } = await import('pinyin-pro')
+  const cues = parseCues(text)
+  return cues.flatMap((c, i) => {
+    const zh = c.lines.filter((l) => [...l].some(isHanzi)).join('')
+    const han = [...zh].filter(isHanzi).join('')
+    if (!han) return []
+    const start = c.start
+    const end = start === undefined ? undefined : c.end ?? cues[i + 1]?.start ?? start + 5
+    return [{
+      hanzi: zh, pinyin: pinyin(han, { type: 'array' }), vi: c.lines.filter((l) => ![...l].some(isHanzi)).join(' '),
+      ...(start !== undefined && { start, end: Math.max(end!, start + 0.5) }),
+    }]
+  })
+}

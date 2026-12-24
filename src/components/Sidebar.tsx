@@ -1,0 +1,62 @@
+import { ArrowRight, Crown, PanelLeft } from 'lucide-react'
+import { Link, NavLink } from 'react-router-dom'
+import { BRAND, NAV } from '../data'
+import { useStore } from '../store'
+import UserMenu from './UserMenu'
+
+export function Logo() {
+  return (
+    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+      <path
+        d="M24 8C20.5 3.5 9 4 8.5 10.500S23.5 15 23.5 22 11 28 7.5 23.5"
+        fill="none" stroke="currentColor" strokeWidth="6.5" strokeLinecap="round"
+      />
+      <circle cx="27" cy="13.5" r="2" fill="currentColor" />
+      <circle cx="5" cy="18" r="2" fill="currentColor" />
+    </svg>
+  )
+}
+
+export default function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
+  const { savedIds } = useStore()
+  return (
+    <aside className="sidebar">
+      <div className="brand">
+        <Link to="/" className="brand-link" aria-label={`${BRAND} – Trang chủ`}>
+          <Logo />
+          <span className="label">{BRAND}</span>
+        </Link>
+        <button
+          className="icon-btn"
+          onClick={onToggle}
+          aria-label={collapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
+        >
+          <PanelLeft size={24} />
+        </button>
+      </div>
+
+      <nav className="nav" aria-label="Điều hướng chính">
+        {NAV.map((group) => (
+          <div key={group.title}>
+            <div className="nav-title"><span className="label">{group.title}</span></div>
+            {group.items.map(({ to, label, icon: Icon, badge }) => (
+              <NavLink key={to} to={to} end={to === '/'} className="nav-item" title={collapsed ? label : undefined}>
+                <Icon size={16} />
+                <span className="label">{label}</span>
+                {badge === 'words' && <span className="badge label">{savedIds.size}</span>}
+              </NavLink>
+            ))}
+          </div>
+        ))}
+      </nav>
+
+      <Link to="/premium" className="premium" title="Nâng cấp Premium">
+        <Crown size={14} />
+        <span className="label">Nâng cấp Premium</span>
+        <ArrowRight size={14} className="label" />
+      </Link>
+
+      <UserMenu />
+    </aside>
+  )
+}
