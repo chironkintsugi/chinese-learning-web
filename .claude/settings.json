@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(npm run check)", "Bash(npm run typecheck)", "Bash(npm run lint)", "Bash(npm run build)",
+      "Bash(npm test)", "Bash(npm run test:e2e)", "Bash(npx vitest run *)", "Bash(npx playwright test *)",
+      "PowerShell(npm run check)", "PowerShell(npm run typecheck)", "PowerShell(npm run lint)", "PowerShell(npm run build)",
+      "PowerShell(npm test)", "PowerShell(npm run test:e2e)", "PowerShell(npx vitest run *)", "PowerShell(npx playwright test *)"
+    ],
+    "ask": ["Bash(git push *)", "PowerShell(git push *)"],
+    "deny": ["Read(**/.env)", "Read(**/.env.local)", "Read(**/.env.production)"]
+  },
+  "hooks": {
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/check.mjs"], "timeout": 180 }] }
+    ]
+  }
+}
