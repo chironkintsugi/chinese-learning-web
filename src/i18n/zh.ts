@@ -1,4 +1,4 @@
-/** Bản dịch giao diện sang tiếng Trung. Khóa là chuỗi tiếng Việt viết trong JSX (đã bỏ khoảng trắng hai đầu). */
+/** Chinese translation of the interface. Keys are the Vietnamese strings written in JSX (trimmed). */
 export const ZH: Record<string, string> = {
   "Học tiếng Trung": "学中文",
   "· Newcomer": "· 新手",
@@ -738,7 +738,7 @@ export const ZH: Record<string, string> = {
   "Chủ nhật": "星期日",
 }
 
-/** Chuỗi có phần thay đổi. Mẫu đầu tiên khớp được dùng, nên mẫu hẹp đứng trước mẫu rộng. */
+/** Strings with variable parts. The first match wins, so narrow patterns come before broad ones. */
 export const PATTERNS: [RegExp, string][] = [
   [/^(\d+) thg (\d+)$/, "$2月$1日"],
   [/^(\d+) thg (\d+), (\d+)$/, "$3年$2月$1日"],

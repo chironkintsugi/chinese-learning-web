@@ -1,6 +1,6 @@
 import { HSK1, HSK2 } from './vocab-data'
 
-/** id là chính chữ Hán, vì tiến độ học được lưu theo id. */
+/** id is the Chinese word itself, because progress is stored by id. */
 export type Word = { id: string; pinyin: string; pos: string; vi: string; emoji: string; example: string; exampleVi: string }
 export type Part = { n: number; words: Word[] }
 export type Level = { level: number; slug: string; words: Word[]; parts: Part[]; planned: { sets: number; words: number } }
@@ -16,7 +16,7 @@ const parse = (raw: string): Word[] =>
     return { id, pinyin, pos: POS[pos], vi, emoji, example, exampleVi }
   })
 
-/** Chia đều thành các bộ khoảng 21 từ. */
+/** Splits evenly into sets of about 21 words. */
 function split(words: Word[]): Part[] {
   const n = Math.floor(words.length / 21)
   return Array.from({ length: n }, (_, i) => ({
@@ -25,7 +25,7 @@ function split(words: Word[]): Part[] {
   }))
 }
 
-// planned: số lượng theo chuẩn HSK 6 cấp, hiển thị cho cấp chưa có dữ liệu
+// planned: word count in the 6-level HSK standard, shown for levels without data yet
 export const LEVELS: Level[] = [
   { raw: HSK1, sets: 7, count: 150 },
   { raw: HSK2, sets: 7, count: 150 },
@@ -40,14 +40,14 @@ export const LEVELS: Level[] = [
 
 export const WORDS = new Map(LEVELS.flatMap((l) => l.words).map((w) => [w.id, w]))
 
-/** Từ trong bộ HSK cộng với từ người dùng tự lưu (loại sau có thể thiếu ví dụ). */
+/** Words in the HSK sets plus words saved by the user (the latter may lack examples). */
 export function allWords(lists: { words: { id: string; pinyin: string; vi: string }[] }[]): Map<string, Word> {
   const all = new Map(WORDS)
   for (const w of lists.flatMap((l) => l.words)) if (!all.has(w.id)) all.set(w.id, { ...w, pos: '', emoji: '', example: '', exampleVi: '' })
   return all
 }
 
-/** "hsk-1" là cả cấp, "hsk-1-3" là bộ số 3. */
+/** "hsk-1" is the whole level, "hsk-1-3" is set number 3. */
 export function findSet(key: string | null | undefined) {
   const m = key?.match(/^(hsk-\d)(?:-(\d+))?$/)
   const level = m && LEVELS.find((l) => l.slug === m[1] && l.words.length)
@@ -66,7 +66,7 @@ export function shuffle<T>(list: T[]): T[] {
   return a
 }
 
-/** Các đáp án sai: khác từ, khác nghĩa; ưu tiên cùng bộ rồi mới lấy từ cả cấp. */
+/** Wrong options: different word and meaning; taken from the same set first, then the whole level. */
 export function distractors(word: Word, pool: Word[], n: number): Word[] {
   const other = (w: Word) => w.id !== word.id && w.vi !== word.vi
   const near = shuffle(pool.filter(other))

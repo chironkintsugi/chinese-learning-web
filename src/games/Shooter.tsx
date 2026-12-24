@@ -16,7 +16,7 @@ export default function Shooter({ words, onEnd }: GameProps) {
   }
   const [n, setN] = useState(0)
   const [wave, setWave] = useState(() => deal(0))
-  const [shot, setShot] = useState<number | null>(null) // làn vừa bắn; -1: thiên thạch rơi xuống
+  const [shot, setShot] = useState<number | null>(null) // lane just shot; -1: the meteor hit the ground
   const [lives, setLives] = useState(LIVES)
   const [score, setScore] = useState(0)
   const [combo, setCombo] = useState(0)
@@ -51,7 +51,7 @@ export default function Shooter({ words, onEnd }: GameProps) {
     const t = setInterval(() => setLeft(Math.max(0, Math.ceil((until - performance.now()) / 1000))), 250)
     return () => clearInterval(t)
   }, [])
-  useEffect(() => { if (left === 0) end() }) // chạy sau khi điểm cuối đã cập nhật
+  useEffect(() => { if (left === 0) end() }) // runs after the final score has been updated
   useEffect(() => {
     if (shot === null) return
     const good = shot >= 0 && wave.rocks[shot].id === wave.word.id

@@ -76,7 +76,7 @@ function Conversation({ scenario: s }: { scenario: Scenario }) {
   const [gender, setGender] = useState<Gender>('female')
   const [rate, setRate] = useState(SPEEDS[1].rate)
   const [lines, setLines] = useState<Line[]>([])
-  const [waiting, setWaiting] = useState(false) // đối tác sắp trả lời
+  const [waiting, setWaiting] = useState(false) // the partner is about to reply
   const [ended, setEnded] = useState(false)
   const [typing, setTyping] = useState(!canRecognize)
   const [text, setText] = useState('')

@@ -12,7 +12,7 @@ export default function Quiz({ words, onEnd }: GameProps) {
     shuffle(words).slice(0, COUNT).map((word, i) => ({ word, options: shuffle([word, ...distractors(word, words, 3)]), toChinese: i % 2 === 1 })))
   const [at, setAt] = useState(0)
   const [score, setScore] = useState(0)
-  const [picked, setPicked] = useState<string | null>(null) // '' = hết giờ
+  const [picked, setPicked] = useState<string | null>(null) // '' = time ran out
   const [missed, setMissed] = useState<Word[]>([])
   const since = useRef(0)
   const q = questions[at]

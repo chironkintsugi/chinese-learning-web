@@ -18,13 +18,13 @@ h2 { font-size: 14px; line-height: 20px; font-weight: 700; }
 .icon-btn { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; }
 .icon-btn:hover { background: var(--hover); }
 
-/* Khung */
+/* Layout */
 .main { margin-left: var(--sidebar); }
 .is-collapsed { --sidebar: 68px; }
 .content { max-width: 1152px; margin: 0 auto; padding: 39px 24px 48px; }
 .topbar { display: none; }
 
-/* Thanh bên */
+/* Sidebar */
 .sidebar { position: fixed; inset: 0 auto 0 0; z-index: 20; width: var(--sidebar); padding: 16px 16px 15px; display: flex; flex-direction: column; background: var(--bg); }
 .brand { display: flex; align-items: center; justify-content: space-between; height: 38px; margin-bottom: 26px; padding: 0 4px 0 8px; }
 .brand-link { display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 700; letter-spacing: 1.2px; }
@@ -53,7 +53,7 @@ h2 { font-size: 14px; line-height: 20px; font-weight: 700; }
 .avatar.is-premium { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px #eab308; }
 .avatar i { position: absolute; top: -5px; right: -5px; display: grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; background: #eab308; color: #422006; }
 
-/* Đầu trang */
+/* Page header */
 .hero { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 20px; }
 .hero p { margin-top: 4px; color: var(--muted); }
 .hero-actions { gap: 8px; }
@@ -82,7 +82,7 @@ progress::-webkit-progress-bar { background: var(--surface); }
 progress::-webkit-progress-value { background: var(--green-ink); }
 progress::-moz-progress-bar { background: var(--green-ink); }
 
-/* Hai cột */
+/* Two columns */
 .columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .panel { padding: 20px; }
@@ -148,7 +148,7 @@ progress::-moz-progress-bar { background: var(--green-ink); }
 .score { padding: 0 10px; border-radius: 6px; background: var(--green); color: #fff; font-size: 11px; font-weight: 700; }
 .score.amber { background: var(--amber); color: #1a1000; }
 
-/* Trang phụ */
+/* Secondary pages */
 .empty { display: grid; justify-items: center; gap: 12px; padding: 96px 16px; border: 1px dashed var(--g-333); border-radius: 12px; color: var(--muted); text-align: center; }
 .empty .btn { color: var(--text); }
 .videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
@@ -164,7 +164,7 @@ progress::-moz-progress-bar { background: var(--green-ink); }
 .dialog input { height: 38px; padding: 0 12px; border: 1px solid var(--g-404040); border-radius: 8px; background: var(--bg); font-size: 14px; }
 .error { color: var(--ink-f87171); font-size: 12px; }
 
-/* Thu gọn (desktop) */
+/* Collapsed (desktop) */
 @media (min-width: 901px) {
   .is-collapsed .sidebar .label { display: none; }
   .is-collapsed .brand { flex-direction: column; gap: 8px; height: auto; padding: 0; margin-bottom: 12px; }

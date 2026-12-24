@@ -6,7 +6,7 @@ import Segmented from '../components/Segmented'
 import { locale, tr } from '../i18n'
 import { addDays, dayKey, formatMinutes, useStore, XP_PER_MINUTE, type Skill } from '../store'
 
-const LIMITS = [0, 5, 15, 30] // phút: mức 1 là trên 0, mức 2 từ 5 phút…
+const LIMITS = [0, 5, 15, 30] // minutes: level 1 is above 0, level 2 starts at 5 minutes…
 const levelOf = (m: number) => LIMITS.filter((l, i) => (i ? m >= l : m > 0)).length
 
 function Heatmap() {
@@ -17,7 +17,7 @@ function Heatmap() {
   const weeks = Math.ceil((Math.round((+new Date(today.getFullYear(), today.getMonth(), today.getDate()) - +sunday) / 864e5) + 1) / 7)
   const [picked, setPicked] = useState<string | null>(null)
   const scroller = useRef<HTMLDivElement>(null)
-  useEffect(() => { scroller.current!.scrollLeft = 9999 }, []) // màn hình hẹp: hiện phần mới nhất
+  useEffect(() => { scroller.current!.scrollLeft = 9999 }, []) // narrow screens: show the most recent part
 
   const total = (day: string) => Object.values(minutes[day] ?? {}).reduce((a, b) => a + b, 0)
   const text = (d: Date) => {

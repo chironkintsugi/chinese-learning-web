@@ -31,7 +31,7 @@ export default function SubtitlePanel({ lesson, mode, sentences, scores, index, 
   const passed = sentences.filter((_, i) => isPassed(scores[i])).length
   const percent = Math.round((passed / sentences.length) * 100)
 
-  // Chỉ cuộn trong khung phụ đề, không kéo cả trang.
+  // Scroll only inside the subtitle panel, not the whole page.
   useEffect(() => {
     const p = panel.current!
     const li = p.querySelector<HTMLElement>('[aria-current]')

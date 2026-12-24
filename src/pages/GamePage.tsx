@@ -10,7 +10,7 @@ export default function GamePage() {
   const { game: id } = useParams()
   const [params, setParams] = useSearchParams()
   const { best, saveBest, addPractice } = useStore()
-  const [run, setRun] = useState(0) // 0: chưa chơi; mỗi lượt chơi một số
+  const [run, setRun] = useState(0) // 0: not played yet; one number per round
   const [result, setResult] = useState<(Result & { record: boolean }) | null>(null)
   const startedAt = useRef(0)
   const game = GAMES.find((g) => g.id === id)

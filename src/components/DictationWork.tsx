@@ -67,7 +67,7 @@ function Exercise({ lessonId, index, sentence, isLast, onNext, onListen, options
   const actions = useRef({ revealNext, onListen })
   actions.current = { revealNext, onListen }
   useEffect(() => {
-    let ctrlAlone = false // Ctrl nhấn riêng, không phải Ctrl+C, Ctrl+V…
+    let ctrlAlone = false // Ctrl pressed on its own, not Ctrl+C, Ctrl+V…
     const down = (e: KeyboardEvent) => {
       ctrlAlone = e.key === 'Control'
       if (e.altKey && e.code === 'KeyR') {

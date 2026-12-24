@@ -6,14 +6,14 @@ const PAIRS = 6
 
 export default function Match({ words, onEnd }: GameProps) {
   const [left] = useState(() => {
-    // Không chọn hai từ trùng nghĩa trong cùng một lượt
+    // Never pick two words with the same meaning in one round
     const seen = new Set<string>()
     return shuffle(words).filter((w) => !seen.has(w.vi) && seen.add(w.vi)).slice(0, PAIRS)
   })
   const [right] = useState(() => shuffle(left))
   const [pick, setPick] = useState<{ side: 'l' | 'r'; id: string } | null>(null)
   const [done, setDone] = useState<string[]>([])
-  const [wrong, setWrong] = useState<string[]>([]) // [id trái, id phải] vừa nối sai
+  const [wrong, setWrong] = useState<string[]>([]) // [left id, right id] of the wrong pair just made
   const [missed, setMissed] = useState<Word[]>([])
   const [mistakes, setMistakes] = useState(0)
   const [seconds, setSeconds] = useState(0)

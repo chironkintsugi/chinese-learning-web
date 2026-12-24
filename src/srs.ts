@@ -1,9 +1,9 @@
-/** Lịch ôn của một từ. days = khoảng cách ôn hiện tại (0: còn trong ngày). */
+/** Review schedule of a word. days = current interval (0: still within today). */
 export type Card = { due: number; days: number; ease: number }
 export type Rating = 1 | 2 | 3 | 4
 
 export const EMPTY_CARD: Card = { due: 0, days: 0, ease: 2.5 }
-/** Khoảng cách ôn từ 21 ngày trở lên thì coi là đã thuộc. */
+/** An interval of 21 days or more counts as mastered. */
 export const MASTERED_DAYS = 21
 
 export const RATINGS: { value: Rating; label: string; tone: string }[] = [
@@ -13,7 +13,7 @@ export const RATINGS: { value: Rating; label: string; tone: string }[] = [
   { value: 4, label: 'Dễ', tone: 'easy' },
 ]
 
-/** Khoảng cách mới (ngày): rút gọn từ thuật toán SM-2 mà Anki dùng. */
+/** New interval in days: a simplified version of the SM-2 algorithm used by Anki. */
 function nextDays({ days, ease }: Card, r: Rating) {
   if (r === 1) return 0
   if (!days) return { 2: 0, 3: 1, 4: 4 }[r]
@@ -24,7 +24,7 @@ function nextDays({ days, ease }: Card, r: Rating) {
 export function review(card: Card, r: Rating, now = Date.now()): Card {
   const days = nextDays(card, r)
   const ease = Math.max(1.3, card.ease + { 1: -0.2, 2: -0.15, 3: 0, 4: 0.15 }[r])
-  // Ôn theo ngày: đến hạn từ đầu ngày đó, không phụ thuộc giờ học hôm nay
+  // Reviews are per day: due from the start of that day, whatever time you studied today
   const d = new Date(now)
   const due = days ? new Date(d.getFullYear(), d.getMonth(), d.getDate() + days).getTime() : now + (r === 1 ? 1 : 10) * 60_000
   return { due, days, ease }
@@ -37,7 +37,7 @@ export const intervalLabel = (card: Card | undefined, r: Rating) => {
 
 export const isMastered = (c?: Card) => !!c && c.days >= MASTERED_DAYS
 
-/** Đến hạn trong hôm nay. */
+/** Due today. */
 export const isDue = (c: Card | undefined, now = Date.now()) => !!c && c.due <= new Date(now).setHours(23, 59, 59, 999)
 
 export function progressOf(words: { id: string }[], cards: Record<string, Card>) {

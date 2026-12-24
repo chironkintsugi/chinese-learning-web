@@ -1,16 +1,16 @@
-/** Từ gợi ý kèm nghĩa. */
+/** Hint word with its meaning. */
 export type Hint = [hanzi: string, vi: string]
-/** Một lượt: đối tác nói `say`, người học trả lời. sample là câu trả lời mẫu. */
+/** One turn: the partner says `say`, the learner replies. sample is a model answer. */
 export type Turn = { say: string; vi: string; hints: Hint[]; sample: string }
 export type Scenario = {
   id: string; title: string; context: string; hsk: number; emoji: string; hue: number
   partner: string; role: string; turns: Turn[]
-  /** Câu kết của đối tác. */
+  /** The partner's closing line. */
   close: [say: string, vi: string]
   custom?: boolean
 }
 
-// Lời đối tác được viết để vẫn hợp lý dù người học trả lời theo nhiều cách khác nhau.
+// Partner lines are written to make sense however the learner answers.
 export const SCENARIOS: Scenario[] = [
   {
     id: 'chao-hoi', title: 'Chào hỏi và làm quen bạn mới', hsk: 1, emoji: '👋', hue: 25,

@@ -4,7 +4,7 @@ import MyAvatar from '../components/MyAvatar'
 import { tr } from '../i18n'
 import { dayKey, KEY, useStore } from '../store'
 
-/** Cắt vuông giữa ảnh và thu nhỏ, để vừa chỗ lưu của trình duyệt. */
+/** Center-crops the photo to a square and shrinks it to fit in browser storage. */
 async function shrink(file: File) {
   const img = await createImageBitmap(file)
   const side = Math.min(img.width, img.height)

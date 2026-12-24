@@ -36,14 +36,14 @@ function Detail({ e, go, say }: { e: Entry; go: (q: string) => void; say: (t: st
 export default function Dictionary() {
   const [params, setParams] = useSearchParams()
   const urlQuery = params.get('q') ?? ''
-  // Ô nhập giữ chữ riêng: router cập nhật địa chỉ chậm hơn phím gõ, đọc thẳng từ URL sẽ mất chữ
+  // The input keeps its own text: the router updates the URL slower than typing, so reading from the URL would drop characters
   const [query, setQuery] = useState(urlQuery)
   const written = useRef(urlQuery)
   const deferred = useDeferredValue(query)
   const [data, setData] = useState<Entry[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
-  const [open, setOpen] = useState<string | null>(null) // mục đang mở; null: mở mục đầu
+  const [open, setOpen] = useState<string | null>(null) // open entry; null: open the first one
   const { speak } = useSpeaker(() => {})
 
   useEffect(() => {
@@ -63,7 +63,7 @@ export default function Dictionary() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query])
   useEffect(() => {
-    // Chỉ nhận địa chỉ đổi từ bên ngoài (nút lùi, bấm menu), không nhận lại chữ do chính ô này ghi
+    // Only accept URL changes from outside (back button, menu clicks), never the text this input wrote itself
     if (urlQuery !== written.current) setQuery(urlQuery)
     written.current = urlQuery
   }, [urlQuery])

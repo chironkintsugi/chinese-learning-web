@@ -5,18 +5,18 @@ import { EMPTY_CARD, review, type Card, type Rating } from './srs'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 
 export type Skill = 'dictation' | 'shadowing' | 'vocab' | 'speaking'
-/** lesson: có khi người dùng kèm phụ đề, video trở thành bài luyện. */
+/** lesson: present when the user attached subtitles, which makes the video a practice lesson. */
 export type Video = { id: string; title: string; lesson?: CustomLesson }
 export type SavedWord = { id: string; pinyin: string; vi: string }
 export type WordList = { id: string; name: string; words: SavedWord[] }
 export type Profile = { first: string; last: string; email: string; avatar: string }
 
-/** Điểm tốt nhất theo số thứ tự câu; null = tự đánh giá là đạt. */
+/** Best score by sentence index; null = self-assessed as passed. */
 export type LessonScores = Record<number, number | null>
 type Progress = Record<string, LessonScores>
 export type Mode = 'dictation' | 'shadowing'
 
-/** Một buổi luyện nói đã xong. used/total: số từ gợi ý đã dùng. */
+/** A finished speaking session. used/total: number of hint words used. */
 export type Talk = {
   id: string; scenarioId: string; title: string; partner: string; at: number
   used: number; total: number; lines: { me: boolean; text: string }[]
@@ -24,19 +24,19 @@ export type Talk = {
 
 type State = {
   checkins: string[] // yyyy-mm-dd
-  minutes: Record<string, Partial<Record<Skill, number>>> // theo ngày
+  minutes: Record<string, Partial<Record<Skill, number>>> // by day
   lists: WordList[]
   videos: Video[]
-  favorites: string[] // id bài học
+  favorites: string[] // lesson ids
   dictation: Progress
   shadowing: Progress
-  cards: Record<string, Card> // lịch ôn theo từ
+  cards: Record<string, Card> // review schedule by word
   talks: Talk[]
-  scenarios: Scenario[] // kịch bản tự tạo
-  best: Record<string, number> // kỷ lục từng trò chơi
+  scenarios: Scenario[] // user-created scenarios
+  best: Record<string, number> // high score of each game
   skipClozeIntro: boolean
   profile: Profile
-  premiumUntil: number // 0: gói miễn phí
+  premiumUntil: number // 0: free plan
   signedOut: boolean
 }
 
@@ -54,7 +54,7 @@ export const FREE_VIDEOS = 3
 
 export const isPassed = (s: number | null | undefined) => s === null || (s !== undefined && s >= PASS_SCORE)
 
-/** Giữ kết quả tốt hơn giữa lần cũ và lần mới. */
+/** Keeps the better of the old and new results. */
 function better(old: number | null | undefined, next: number | null) {
   if (old === undefined) return next
   if (old === null || next === null) return isPassed(old) && !(old === null && isPassed(next)) ? old : next
@@ -72,7 +72,7 @@ export function practiceStats(all: Progress) {
   }
 }
 
-/** XP của một ngày luyện: làm tròn theo từng kỹ năng để khớp với biểu đồ. */
+/** XP for one day of practice: rounded per skill to match the charts. */
 export const practiceXp = (m: Partial<Record<Skill, number>>) =>
   Object.values(m).reduce((n, v) => n + Math.round(v * XP_PER_MINUTE), 0)
 
@@ -82,7 +82,7 @@ export const dayKey = (d: Date) =>
 export const addDays = (d: Date, n: number) =>
   new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)
 
-/** Chỉ nhận các trường đúng kiểu, để dữ liệu cũ hoặc file nhập bị hỏng không làm sập app. */
+/** Accepts only fields of the right type, so old data or a broken import cannot crash the app. */
 function clean(data: unknown): State {
   const out = { ...EMPTY } as Record<string, unknown>
   const from = (data ?? {}) as Record<string, unknown>
@@ -103,7 +103,7 @@ function load(): State {
   return s
 }
 
-/** Chuỗi điểm danh dài nhất từ trước tới nay. */
+/** Longest check-in streak so far. */
 function longestStreak(checkins: string[]) {
   const days = new Set(checkins)
   let best = 0
@@ -118,7 +118,7 @@ function longestStreak(checkins: string[]) {
   return best
 }
 
-/** Chuỗi ngày liên tiếp; hôm nay chưa điểm danh thì vẫn giữ chuỗi tính đến hôm qua. */
+/** Current streak; if today is not checked in yet, the streak up to yesterday still counts. */
 function countStreak(checkins: string[]) {
   const days = new Set(checkins)
   let day = new Date()
@@ -138,7 +138,7 @@ function useStoreValue() {
     try {
       localStorage.setItem(KEY, JSON.stringify(state))
     } catch {
-      // Trình duyệt chặn lưu trữ: app vẫn chạy, chỉ không nhớ dữ liệu.
+      // Storage is blocked by the browser: the app still works, it just does not remember data.
     }
   }, [state])
 

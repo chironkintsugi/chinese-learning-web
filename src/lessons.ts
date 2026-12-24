@@ -1,5 +1,5 @@
-// Kho bài học mẫu. Để gắn video thật, thêm youtubeId (11 ký tự sau "v=") vào cuối dòng của bài:
-//   [3, 4, '丢狗', '🐶', 'Tên bài', 'xxxxxxxxxxx'],
+// Sample lesson library. To attach a real video, append its youtubeId (the 11 characters after "v=") to the lesson's row:
+//   [3, 4, '丢狗', '🐶', 'Lesson title', 'xxxxxxxxxxx'],
 export type Lesson = {
   id: string
   hsk: number

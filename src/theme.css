@@ -1,5 +1,5 @@
-/* Bảng màu. Tên --g-xxx là độ xám ở giao diện Tối; giao diện Sáng đảo độ sáng của chúng.
-   --h, --s nhuộm màu cho nền xám; --primary là màu nút chính và mục đang chọn. */
+/* Color palette. --g-xxx is named after its gray level in the Dark theme; the Light theme inverts their lightness.
+   --h and --s tint the grays; --primary colors main buttons and selected items. */
 :root {
   color-scheme: dark;
   --sidebar: 240px;
@@ -22,7 +22,7 @@
 :root[data-theme='blue-light'] { --s: 45%; --primary: #1d4ed8; }
 :root[data-theme='red-light'] { --s: 40%; --primary: #b91c1c; }
 
-/* Tối; phần nằm trên ảnh bìa luôn dùng bảng này */
+/* Dark; anything placed on a cover image always uses this palette */
 :root, .cover, .hsk, .fav, .screen, .scene-top, .space, .game-cover, .scenario > .icon-btn {
   --bg: hsl(var(--h) var(--s) 3.9%);
   --surface: hsl(var(--h) var(--s) 14.9%);

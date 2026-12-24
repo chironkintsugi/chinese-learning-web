@@ -1,4 +1,4 @@
-/* Dùng chung: luyện nói, từ vựng, trò chơi */
+/* Shared by speaking, vocabulary and games */
 i { font-style: normal; }
 .btn.tall { height: 36px; padding: 0 16px; font-size: 14px; }
 .btn.dashed { border: 1px dashed var(--g-525252); }
@@ -41,7 +41,7 @@ i { font-style: normal; }
 .wide-modal fieldset input { min-width: 0; width: 100%; }
 .wide-modal fieldset .icon-btn { position: absolute; top: -20px; right: 8px; background: var(--g-141414); }
 
-/* Từ vựng: tổng quan */
+/* Vocabulary: overview */
 .vocab-hero h1 { display: flex; align-items: center; gap: 10px; font-size: 30px; line-height: 40px; }
 .vocab-hero p { font-size: 16px; line-height: 24px; }
 .vocab-hero .btn.outline { font-size: 13px; }
@@ -71,7 +71,7 @@ a.level-card:hover { border-color: var(--g-666); }
 .guide { display: grid; gap: 10px; }
 .guide b { display: inline-block; min-width: 34px; }
 
-/* Từ vựng: một cấp */
+/* Vocabulary: one level */
 .level-head { display: flex; align-items: flex-start; gap: 16px; margin: 16px 0 24px; }
 .level-head .tile { width: 52px; height: 52px; }
 .level-head p { font-size: 15px; line-height: 24px; color: var(--muted); }
@@ -89,7 +89,7 @@ a.level-card:hover { border-color: var(--g-666); }
 .word-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 8px 4px; border-bottom: 1px solid var(--border); }
 .word-list b { font-size: 18px; }
 
-/* Từ vựng: luyện */
+/* Vocabulary: practice */
 .choose, .drill { max-width: 480px; margin: 0 auto; }
 .choose h1, .choose > p { text-align: center; }
 .modes { display: grid; gap: 12px; margin: 24px 0; }
@@ -138,7 +138,7 @@ a.level-card:hover { border-color: var(--g-666); }
 .middle .voices button { height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; }
 .pos { padding: 0 10px; border-radius: 99px; background: var(--surface); color: var(--muted); font-size: 12px; line-height: 20px; }
 .flip { margin-top: auto; align-self: center; color: var(--muted); font-size: 13px; }
-/* Cả thẻ đều bấm lật được; các nút loa nằm trên lớp này */
+/* The whole card is clickable to flip; the speaker buttons sit above that layer */
 .flip::after { content: ''; position: absolute; inset: 0; border-radius: 12px; }
 .voices, .big-sound { position: relative; z-index: 1; }
 .big-sound { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; background: var(--g-333); color: var(--g-ddd); }
@@ -167,7 +167,7 @@ a.level-card:hover { border-color: var(--g-666); }
 .ratings button:hover { background: var(--hover); }
 .ratings .suggested { border-color: currentColor; background: var(--g-171717); }
 
-/* Luyện nói: danh sách */
+/* Speaking: list */
 .speaking-hero { align-items: center; margin-bottom: 28px; }
 .speaking-hero p { margin: 0; }
 .speaking-hero .seg > * { height: 30px; font-size: 13px; }
@@ -195,7 +195,7 @@ a.level-card:hover { border-color: var(--g-666); }
 .talks summary > small b { display: inline; color: var(--text); }
 .talk-log { display: grid; gap: 6px; padding: 12px 16px 16px; border-top: 1px solid var(--border); font-size: 15px; line-height: 24px; }
 
-/* Luyện nói: hội thoại */
+/* Speaking: conversation */
 .talk { display: flex; flex-direction: column; width: min(672px, 100%); height: 100dvh; margin: 0 auto; }
 .talk-head { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
 .talk-head h1 { font-size: 15px; line-height: 20px; letter-spacing: 0; }
@@ -279,7 +279,7 @@ a.level-card:hover { border-color: var(--g-666); }
 .picks [aria-pressed='true'] { border-color: var(--g-fff); background: var(--surface); }
 .scene-foot { position: sticky; bottom: 0; display: grid; justify-items: center; gap: 8px; padding: 14px 24px; border-top: 1px solid var(--border); background: var(--g-0f0f0f); text-align: center; }
 
-/* Trò chơi */
+/* Games */
 .games { padding: 40px 32px 48px; }
 .games h1 { font-size: 24px; }
 .notice { display: flex; align-items: center; gap: 8px; margin: 24px 0; padding: 10px 12px; border: 1px solid var(--tint-172a4a); border-radius: 8px; background: var(--tint-0a0f18); font-size: 13px; color: var(--ink-a9b4c6); }

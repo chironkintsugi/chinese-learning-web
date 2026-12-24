@@ -30,7 +30,7 @@ function Exercise({ lessonId, index, sentences, player, speed, onSpeed, span, on
   const words = useMemo(() => toWords(target), [target])
   const [take, setTake] = useState<Take | null>(null)
   const [rated, setRated] = useState(false)
-  const [mine, setMine] = useState(false) // đang phát bản ghi
+  const [mine, setMine] = useState(false) // playing back the recording
   const audio = useRef<HTMLAudioElement>(null)
   const wordSpeaker = useSpeaker(() => {})
   const maxSpan = Math.min(2, sentences.length - 1 - index)

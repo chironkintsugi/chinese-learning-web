@@ -2,7 +2,7 @@ import { CATEGORIES, LESSONS, type Lesson } from './lessons'
 import { isHanzi } from './speech'
 import { TRANSCRIPTS, type Sentence } from './transcripts'
 
-/** Bài học người dùng tự thêm: được ghép vào kho bài để mọi màn hình luyện dùng như bài có sẵn. */
+/** Lessons added by the user: merged into the lesson library so every practice screen treats them like built-in ones. */
 export type CustomLesson = Lesson & { sentences: Sentence[] }
 
 export function unregisterLesson(id: string) {
@@ -22,13 +22,13 @@ type Cue = { start?: number; end?: number; lines: string[] }
 const TIME = String.raw`(?:(\d+):)?(\d{1,2}):(\d{2})(?:[.,](\d{1,3}))?`
 const seconds = (m: RegExpMatchArray, i: number) => +(m[i] ?? 0) * 3600 + +m[i + 1] * 60 + +m[i + 2] + +`0.${m[i + 3] ?? 0}`
 
-/** Đọc SRT, VTT, bản chép lời của YouTube ("0:05 你好") hoặc mỗi dòng một câu không có thời gian. */
+/** Reads SRT, VTT, a YouTube transcript ("0:05 你好"), or one untimed sentence per line. */
 export function parseCues(text: string): Cue[] {
   const range = new RegExp(`^${TIME}\\s*-->\\s*${TIME}`)
   const stamp = new RegExp(`^\\[?${TIME}\\]?\\s*(.*)$`)
   const cues: Cue[] = []
   let timed = false
-  let open = false // cue hiện tại còn nhận thêm dòng
+  let open = false // the current cue still accepts more lines
   for (const raw of text.replace(/^\uFEFF/, '').split(/\r?\n/)) {
     const line = raw.replace(/<[^>]+>/g, '').trim()
     if (!line) {
@@ -49,7 +49,7 @@ export function parseCues(text: string): Cue[] {
     }
     if (timed && open) cues.at(-1)!.lines.push(line)
     else if (!timed) {
-      // Không có thời gian: dòng không chứa chữ Hán là bản dịch của câu ngay trên
+      // Untimed: a line without Chinese characters is the translation of the sentence right above it
       if (![...line].some(isHanzi) && cues.length) cues.at(-1)!.lines.push(line)
       else cues.push({ lines: [line] })
     }
@@ -57,7 +57,7 @@ export function parseCues(text: string): Cue[] {
   return cues
 }
 
-/** Đổi phụ đề thành câu luyện, tự thêm phiên âm. Bỏ các đoạn không có chữ Hán. */
+/** Turns subtitles into practice sentences and adds pinyin. Drops cues without Chinese characters. */
 export async function toSentences(text: string): Promise<Sentence[]> {
   const { pinyin } = await import('pinyin-pro')
   const cues = parseCues(text)

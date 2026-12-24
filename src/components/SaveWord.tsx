@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { FREE_WORDS, useStore, type SavedWord } from '../store'
 import Modal from './Modal'
 
-/** Nút lưu một từ vào một hoặc nhiều danh sách. */
+/** Button that saves a word to one or more lists. */
 export default function SaveWord({ word, label }: { word: SavedWord; label?: boolean }) {
   const { lists, savedIds, canSave, addList, toggleWord } = useStore()
   const [open, setOpen] = useState(false)

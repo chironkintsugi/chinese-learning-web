@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 type Props = { hue: number; emoji: string; hanzi?: string; youtubeId?: string; children?: ReactNode }
 
-/** Ảnh bìa: dùng thumbnail YouTube nếu có, không thì vẽ nền màu với chữ Hán. */
+/** Cover image: the YouTube thumbnail if there is one, otherwise a colored background with Chinese characters. */
 export default function Cover({ hue, emoji, hanzi, youtubeId, children }: Props) {
   return (
     <div

@@ -3,7 +3,7 @@ import { X } from 'lucide-react'
 
 type Props = { label: string; onClose: () => void; className?: string; closeButton?: boolean; children: ReactNode }
 
-/** Hộp thoại dùng <dialog> của trình duyệt: tự khóa nền và nhận phím Esc. */
+/** Dialog built on the native <dialog>: locks the background and handles Esc by itself. */
 export default function Modal({ label, onClose, className = '', closeButton = true, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {

@@ -34,7 +34,7 @@ export default function PracticeLibrary({ mode }: { mode: Mode }) {
     window.scrollTo(0, 0)
   }
 
-  // Bài đã có lời thoại đứng trước
+  // Lessons that already have a transcript come first
   const ready = (id: string) => Number(id in TRANSCRIPTS)
   const sections = CATEGORIES.filter((c) => !slug || c.slug === slug)
     .map((c) => ({

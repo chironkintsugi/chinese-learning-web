@@ -4,7 +4,7 @@ import { addDays, dayKey, formatMinutes, practiceXp, useStore, XP_PER_CHECKIN } 
 
 export type Ranked = Leader & { rank: number; me?: boolean }
 
-/** Bảng xếp hạng gồm người học mẫu và kết quả thật của bạn. */
+/** Leaderboard made of sample learners plus your real results. */
 export function useRanking(period: Period, metric: Metric) {
   const { minutes, checkins, name, streak, isPremium } = useStore()
   const now = new Date()

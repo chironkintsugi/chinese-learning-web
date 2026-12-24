@@ -4,7 +4,7 @@ import MyAvatar from '../components/MyAvatar'
 import { BRAND } from '../data'
 import { useStore } from '../store'
 
-/** Màn hình sau khi đăng xuất. Chưa có máy chủ tài khoản nên chỉ có hồ sơ trên máy này. */
+/** Screen shown after signing out. There is no account server yet, so only the profile on this device exists. */
 export default function Welcome() {
   const { name, setSignedOut } = useStore()
   return (

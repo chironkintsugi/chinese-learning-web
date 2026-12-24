@@ -20,8 +20,8 @@ function loadYouTube() {
 }
 
 /**
- * Phát từng câu. Bài có youtubeId và đủ mốc thời gian thì phát đoạn video tương ứng,
- * còn lại dùng giọng đọc của trình duyệt.
+ * Plays sentence by sentence. Lessons with a youtubeId and full timestamps play the matching video segment;
+ * the rest use the browser's speech synthesis.
  */
 export function usePlayer(lesson: Lesson, sentences: Sentence[], rate: number, loop: boolean, onPlayed: (seconds: number) => void) {
   const isVideo = !!lesson.youtubeId && sentences.every((s) => s.start !== undefined && s.end !== undefined && s.end > s.start)

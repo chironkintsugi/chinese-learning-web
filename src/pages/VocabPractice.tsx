@@ -21,7 +21,7 @@ const MODES: { key: Mode; label: string; text: string; icon: LucideIcon }[] = [
   { key: 'mixed', label: 'Hỗn hợp', text: 'Chế độ ngẫu nhiên để tối đa thách thức', icon: Shuffle },
 ]
 
-/** Từ đến hạn trước, rồi từ mới; nếu đã học hết và chưa đến hạn thì ôn sớm từ sắp đến hạn. */
+/** Due words first, then new ones; if everything is learned and nothing is due, review the soonest words early. */
 function buildQueue(words: Word[], cards: Record<string, Card>): Word[] {
   const due = words.filter((w) => isDue(cards[w.id])).sort((a, b) => cards[a.id].due - cards[b.id].due)
   const list = [...due, ...words.filter((w) => !cards[w.id])]
@@ -53,7 +53,7 @@ function Session({ words, back }: { words: Word[]; back: string }) {
   const { cards, rateWord, addPractice, skipClozeIntro, hideClozeIntro } = useStore()
   const [mode, setMode] = useState<Mode>('flashcard')
   const [started, setStarted] = useState(false)
-  const [asking, setAsking] = useState(false) // hộp giới thiệu Điền từ
+  const [asking, setAsking] = useState(false) // the Fill in the blank intro box
   const [queue, setQueue] = useState<Word[]>([])
   const [at, setAt] = useState(0)
   const [ratings, setRatings] = useState<Rating[]>([])
@@ -88,7 +88,7 @@ function Session({ words, back }: { words: Word[]; back: string }) {
     const word = queue[at]
     rateWord(word.id, r)
     addPractice('vocab', Math.min(60, (performance.now() - since.current) / 1000) / 60)
-    if (r === 1) setQueue((q) => [...q, word]) // chưa nhớ: gặp lại cuối buổi
+    if (r === 1) setQueue((q) => [...q, word]) // forgotten: comes back at the end of the session
     setRatings((x) => [...x, r])
     setAt(at + 1)
   }
@@ -142,7 +142,7 @@ function Session({ words, back }: { words: Word[]; back: string }) {
     picks.current[at] = pool[Math.floor(Math.random() * pool.length)]
   }
   const wanted = mode === 'mixed' ? picks.current[at] : mode
-  const cardMode = wanted === 'cloze' && !word.example ? 'type' : wanted // từ tự lưu có thể không có câu ví dụ
+  const cardMode = wanted === 'cloze' && !word.example ? 'type' : wanted // words saved by the user may have no example sentence
 
   return (
     <div className="drill" ref={root}>
@@ -167,7 +167,7 @@ function Session({ words, back }: { words: Word[]; back: string }) {
 export default function VocabPractice() {
   const { key } = useParams()
   const { cards, lists } = useStore()
-  // Chốt danh sách ôn khi mở trang, để từ vừa chấm không biến mất giữa buổi
+  // Freeze the review list when the page opens so a word just rated does not disappear mid-session
   const [due] = useState(() => [...allWords(lists).values()].filter((w) => isDue(cards[w.id])))
   if (key === 'on-tap') {
     if (due.length) return <Session words={due} back="/tu-vung" />

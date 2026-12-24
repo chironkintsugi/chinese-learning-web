@@ -11,7 +11,7 @@ export const THEMES = [
   { id: 'red-dark', label: 'Đỏ Tối', color: '#f87171' },
 ]
 
-// index.html đọc cùng khóa này trước khi vẽ trang để không bị nháy màu
+// index.html reads the same key before first paint to avoid a color flash
 export const currentTheme = () => document.documentElement.dataset.theme ?? 'dark'
 export function setTheme(id: string) {
   document.documentElement.dataset.theme = id

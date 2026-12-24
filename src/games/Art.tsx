@@ -1,4 +1,4 @@
-/** Hình minh họa đơn sắc cho từng trò chơi. */
+/** Monochrome illustration for each game. */
 const star = (x: number, y: number, r = 5) => <path key={`${x}-${y}`} d={`M${x} ${y - r}q${r * 0.2} ${r * 0.8} ${r} ${r}q-${r * 0.8} ${r * 0.2}-${r} ${r}q-${r * 0.2}-${r * 0.8}-${r}-${r}q${r * 0.8}-${r * 0.2} ${r}-${r}z`} fill="#fff" />
 const card = (x: number, y: number, w = 40, h = 26, rot = 0) => (
   <g key={`${x}-${y}`} transform={`translate(${x} ${y}) rotate(${rot})`}>

@@ -1,7 +1,7 @@
-// Lời thoại từng câu: [chữ Hán, pinyin (mỗi âm tiết cách nhau một dấu cách, không ghi dấu câu), nghĩa]
-// Bài có youtubeId trong lessons.ts: thêm giây bắt đầu và kết thúc vào cuối mỗi câu để phát đúng đoạn video, ví dụ
+// Transcript per sentence: [characters, pinyin (syllables separated by one space, no punctuation), meaning]
+// For lessons with a youtubeId in lessons.ts: append start and end seconds to each sentence to play the right segment, e.g.
 //   ['你好！', 'nǐ hǎo', 'Xin chào!', 3.2, 4.8],
-// Số âm tiết pinyin phải bằng số chữ Hán trong câu.
+// The number of pinyin syllables must equal the number of Chinese characters in the sentence.
 export type Sentence = { hanzi: string; pinyin: string[]; vi: string; start?: number; end?: number }
 
 const RAW: Record<string, [hanzi: string, pinyin: string, vi: string, start?: number, end?: number][]> = {

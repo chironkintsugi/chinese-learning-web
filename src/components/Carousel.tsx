@@ -7,7 +7,7 @@ export default function Carousel({ label, perView, children }: { label: string; 
 
   const update = useCallback(() => {
     const t = track.current
-    if (!t) return // ResizeObserver có thể chạy ngay sau khi rời trang
+    if (!t) return // ResizeObserver may still fire right after leaving the page
     setEdge({ start: t.scrollLeft < 2, end: t.scrollLeft + t.clientWidth > t.scrollWidth - 2 })
   }, [])
 

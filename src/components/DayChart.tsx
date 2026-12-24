@@ -7,7 +7,7 @@ const PAD = { top: 8, right: 27, bottom: 28, left: 37 }
 
 const shortDate = (d: Date) => `${d.getDate()} thg ${d.getMonth() + 1}`
 
-/** Đỉnh trục y: bội số của 4, tối thiểu 4, để các mốc luôn là số nguyên. */
+/** Top of the y axis: a multiple of 4, at least 4, so that every tick is an integer. */
 function niceMax(max: number) {
   const step = Math.max(1, max / 4)
   const mag = 10 ** Math.floor(Math.log10(step))
@@ -17,7 +17,7 @@ function niceMax(max: number) {
 
 type Props = { range: number; unit: string; label: string; valueOf: (day: string) => number }
 
-/** Biểu đồ đường theo ngày, kết thúc ở hôm nay. Rê chuột hoặc dùng phím mũi tên để xem từng ngày. */
+/** Daily line chart ending today. Hover or use the arrow keys to inspect each day. */
 export default function DayChart({ range, unit, label, valueOf }: Props) {
   const [hover, setHover] = useState<number | null>(null)
   const [width, setWidth] = useState(500)

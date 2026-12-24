@@ -1,7 +1,7 @@
 import { isHanzi } from './speech'
 import type { Sentence } from './transcripts'
 
-/** Một từ (from = vị trí chữ Hán đầu tiên trong câu) hoặc một dấu câu (from = -1). */
+/** A word (from = index of its first Chinese character in the sentence) or a punctuation mark (from = -1). */
 export type Word = { text: string; from: number; pinyin: string[] }
 
 const segmenter = 'Segmenter' in Intl ? new Intl.Segmenter('zh', { granularity: 'word' }) : null
@@ -18,48 +18,48 @@ export function toWords(s: Sentence): Word[] {
 }
 
 const TONES = ['\u0304', '\u0301', '\u030c', '\u0300']
-/** Thanh 1–4, hoặc 5 nếu là thanh nhẹ. */
+/** Tone 1–4, or 5 for the neutral tone. */
 export const toneOf = (syllable: string) => {
   const marks = syllable.normalize('NFD')
   return TONES.findIndex((t) => marks.includes(t)) + 1 || 5
 }
 
-/** Bỏ dấu, ü thành v. Chịu được bộ gõ tiếng Việt: "w" bị đổi thành "ư", "dd" thành "đ". */
+/** Strips diacritics, ü becomes v. Tolerates Vietnamese input methods: "w" turned into "ư", "dd" into "đ". */
 export const plain = (s: string) =>
   s.toLowerCase().normalize('NFD')
     .replace(/u\u0308/g, 'v').replace(/u\u031b/g, 'w').replace(/đ/g, 'dd')
     .replace(/[\u0300-\u036f]/g, '')
 
-// Đọc giống hệt nhau nên khi nghe chép không thể phân biệt.
+// Pronounced identically, so they cannot be told apart in dictation.
 const HE: Record<string, string> = { 她: '他', 它: '他' }
 const same = (a: string, b: string) => (HE[a] ?? a) === (HE[b] ?? b)
 
-/** Phần gõ không khớp, đặt trước chữ thứ `at`. pending: có thể đúng, đang gõ dở. */
+/** Typed text that does not match, placed before character number `at`. pending: may be right, still being typed. */
 export type Extra = { text: string; at: number; pending: boolean }
 
 /**
- * So phần đã gõ với câu mẫu. Chấp nhận Hán tự, pinyin có hoặc không dấu ("nǐ hǎo", "nihao", "ni3hao3").
- * Có thể bỏ qua chữ chưa nghe ra. Mọi thứ đã gõ đều được trả về: khớp (hit) hoặc không (extras).
+ * Compares what was typed with the model sentence. Accepts characters and pinyin with or without tones ("nǐ hǎo", "nihao", "ni3hao3").
+ * Characters you could not hear may be skipped. Everything typed is returned: matched (hit) or not (extras).
  */
 export function matchInput(input: string, sentence: Sentence) {
   const target = [...sentence.hanzi].filter(isHanzi)
   const syllables = sentence.pinyin.map(plain)
-  // Mỗi chữ Hán hoặc mỗi cụm chữ cái liền nhau là một phần
+  // Each Chinese character or run of consecutive letters is one part
   const runs = plain(input).replace(/['’0-5]/g, '').match(/\p{Script=Han}|[a-z]+/gu) ?? []
 
-  /** Độ dài khớp với chữ thứ j tính từ vị trí p của cụm, 0 nếu không khớp. */
+  /** Length matched against character j starting at position p of the run, 0 if none. */
   const take = (run: string, p: number, j: number): number => {
     if (isHanzi(run)) return same(run, target[j]) ? run.length : 0
     const s = syllables[j]
     if (!run.startsWith(s, p)) return 0
     const rest = run.slice(p + s.length)
     const next = syllables[j + 1]
-    // "xiang" không được tính là "xi" + "ang"; phần sau phải là âm tiết mới (n, g, r có thể là đuôi âm tiết)
+    // "xiang" must not count as "xi" + "ang"; what follows has to be a new syllable (n, g, r can end a syllable)
     const ok = !rest || /^[bpmfdtlkhjqxzcsyw]/.test(rest) || (next && (next.startsWith(rest) || take(run, p + s.length, j + 1) > 0))
     return ok ? s.length : 0
   }
 
-  // Số chữ khớp nhiều nhất từ cụm r, vị trí p, chữ thứ j trở đi
+  // Most characters matched from run r, position p, character j onward
   const memo = new Map<string, number>()
   const best = (r: number, p: number, j: number): number => {
     if (r >= runs.length || j >= target.length) return 0
@@ -75,7 +75,7 @@ export function matchInput(input: string, sentence: Sentence) {
 
   const hit = target.map(() => false)
   const extras: Extra[] = []
-  const open = /[^\s\p{P}]$/u.test(input) // chưa gõ dấu cách sau cụm cuối
+  const open = /[^\s\p{P}]$/u.test(input) // no space typed after the last run yet
   let r = 0
   let p = 0
   let j = 0
@@ -103,10 +103,10 @@ export function matchInput(input: string, sentence: Sentence) {
 
 const letters = (s: string) => plain(s).replace(/[^a-z\p{Script=Han}]/gu, '')
 
-/** Trả lời đúng một từ: gõ Hán tự hoặc pinyin, có hoặc không dấu, có hoặc không cách. */
+/** Checks the answer for a single word: characters or pinyin, with or without tones or spaces. */
 export function isAnswer(input: string, word: { id: string; pinyin: string }) {
   const typed = letters(input)
   const accepted = [word.id, letters(word.pinyin)]
-  if (word.id === '谁') accepted.push('shui') // hai cách đọc đều chuẩn
+  if (word.id === '谁') accepted.push('shui') // both pronunciations are standard
   return accepted.includes(typed)
 }

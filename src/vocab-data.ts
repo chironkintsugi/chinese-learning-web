@@ -1,6 +1,6 @@
-// Mỗi dòng: từ | pinyin | loại từ | nghĩa | emoji (có thể trống) | câu ví dụ | dịch câu ví dụ
-// Câu ví dụ phải chứa đúng từ đó (dùng cho chế độ Điền vào chỗ trống).
-// Loại từ: d danh, v động, a tính, r đại, m số, q lượng, p giới, c liên, u trợ, f phó, e cụm/thán từ
+// Each line: word | pinyin | part of speech | meaning | emoji (may be empty) | example sentence | example translation
+// The example must contain the exact word (used by the Fill in the blank mode).
+// Parts of speech: d noun, v verb, a adjective, r pronoun, m numeral, q measure word, p preposition, c conjunction, u particle, f adverb, e phrase/interjection
 
 export const HSK1 = `
 爱|ài|v|yêu|❤️|我爱你。|Tôi yêu bạn.

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-/* ---------- Đọc mẫu ---------- */
+/* ---------- Model speech ---------- */
 
 const isMandarin = (v: SpeechSynthesisVoice) => /^(zh|cmn)([-_](CN|Hans))?/i.test(v.lang) && !/HK|TW|yue/i.test(v.lang)
 
@@ -14,7 +14,7 @@ function mandarinVoice(gender?: Gender) {
   return voices.find((v) => /natural|google/i.test(v.name)) ?? voices[0]
 }
 
-/** true/false khi đã biết máy có giọng tiếng Trung hay không; null khi đang tải. */
+/** true/false once we know whether the device has a Chinese voice; null while loading. */
 export function useMandarinVoice() {
   const [has, setHas] = useState<boolean | null>(null)
   useEffect(() => {
@@ -33,10 +33,10 @@ export function useMandarinVoice() {
   return has
 }
 
-/** onDone nhận số giây đã phát. */
+/** onDone receives the number of seconds played. */
 export function useSpeaker(onDone: (seconds: number) => void) {
   const [speaking, setSpeaking] = useState(false)
-  const current = useRef<SpeechSynthesisUtterance | null>(null) // giữ tham chiếu để Chrome không thu hồi sớm
+  const current = useRef<SpeechSynthesisUtterance | null>(null) // keep a reference so Chrome does not garbage-collect it too early
   const done = useRef(onDone)
   done.current = onDone
 
@@ -53,7 +53,7 @@ export function useSpeaker(onDone: (seconds: number) => void) {
     u.lang = 'zh-CN'
     u.rate = rate
     u.voice = mandarinVoice(gender) ?? null
-    // Máy không có giọng nam: hạ cao độ của giọng sẵn có
+    // No male voice on this device: lower the pitch of the available one
     if (gender === 'male' && !MALE.test(u.voice?.name ?? '')) u.pitch = 0.6
     let started = 0
     u.onstart = () => (started = performance.now())
@@ -72,7 +72,7 @@ export function useSpeaker(onDone: (seconds: number) => void) {
   return { speaking, speak, stop }
 }
 
-/* ---------- Ghi âm + nhận diện ---------- */
+/* ---------- Recording + recognition ---------- */
 
 type Recognition = {
   lang: string
@@ -90,7 +90,7 @@ const RecognitionClass: (new () => Recognition) | undefined =
 
 export const canRecognize = !!RecognitionClass
 
-/** text: null nghĩa là không nhận diện được (tắt, không hỗ trợ hoặc lỗi dịch vụ). */
+/** text: null means recognition was not possible (off, unsupported or service error). */
 export type Take = { url: string; text: string | null; seconds: number }
 export const MAX_SECONDS = 30
 
@@ -193,11 +193,11 @@ export function useRecorder(onTake: (t: Take) => void) {
   return { status, error, start, stop: () => stopRef.current() }
 }
 
-/* ---------- Chấm điểm ---------- */
+/* ---------- Scoring ---------- */
 
 export const isHanzi = (c: string) => /\p{Script=Han}/u.test(c)
 
-// Chữ đồng âm mà máy nhận diện hay viết lẫn: không tính là đọc sai.
+// Homophones that recognizers often mix up: not counted as mispronounced.
 const SAME: Record<string, string> = { 她: '他', 它: '他', 得: '的', 地: '的', 哪: '那', 做: '作', 您: '你' }
 const DIGITS = '零一二三四五六七八九'
 
@@ -210,7 +210,7 @@ function numberToHanzi(n: number): string {
 const normalize = (s: string) =>
   [...s.replace(/\d+/g, (d) => numberToHanzi(+d))].filter(isHanzi).map((c) => SAME[c] ?? c)
 
-/** So câu mẫu với câu nghe được bằng dãy con chung dài nhất; trả về đúng/sai cho từng chữ Hán. */
+/** Compares the model sentence with the recognized one by longest common subsequence; returns right/wrong for each Chinese character. */
 export function compare(target: string, heard: string) {
   const a = normalize(target)
   const b = normalize(heard)

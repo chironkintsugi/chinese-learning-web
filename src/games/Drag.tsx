@@ -4,7 +4,7 @@ import type { GameProps } from './index'
 
 const PER_ROUND = 5
 
-/** Vòng 2 ưu tiên từ nhiều chữ: ít khi có hai từ cùng hợp một chỗ trống. */
+/** Round 2 prefers multi-character words: two of them rarely fit the same blank. */
 function deal(words: Word[]) {
   const first = shuffle(words).slice(0, PER_ROUND)
   const rest = shuffle(words.filter((w) => !first.includes(w))).sort((a, b) => Number(b.id.length > 1) - Number(a.id.length > 1))

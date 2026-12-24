@@ -10,7 +10,7 @@ export type CardMode = 'flashcard' | 'type' | 'listen' | 'reverse' | 'cloze'
 
 type Props = { word: Word; mode: CardMode; card?: Card; onRate: (r: Rating) => void }
 
-/** Câu ví dụ, có thể che từ đang học (chỉ che lần xuất hiện đầu tiên). */
+/** Example sentence, optionally hiding the current word (first occurrence only). */
 function Example({ word, blank }: { word: Word; blank?: boolean }) {
   const at = word.example.indexOf(word.id)
   return (
@@ -27,7 +27,7 @@ export default function WordCard({ word, mode, card, onRate }: Props) {
   const [shown, setShown] = useState(false)
   const [input, setInput] = useState('')
   const [hint, setHint] = useState(false)
-  const [right, setRight] = useState<boolean | null>(null) // null: tự xem đáp án
+  const [right, setRight] = useState<boolean | null>(null) // null: the user revealed the answer
   const { speak, speaking } = useSpeaker(() => {})
   const say = (g?: Gender) => speak(word.id, 0.8, g)
   const suggested: Rating = right ? (hint ? 2 : 3) : 1
@@ -51,7 +51,7 @@ export default function WordCard({ word, mode, card, onRate }: Props) {
     const el = e.target as HTMLElement
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || el.closest('input, dialog')) return
     if (shown && '1234'.includes(e.key)) return onRate(Number(e.key) as Rating)
-    if (el.closest('button, a')) return // để nút đang chọn tự xử lý
+    if (el.closest('button, a')) return // let the focused button handle it
     if (e.key === ' ' || e.key === 'Enter') {
       e.preventDefault()
       if (!shown) reveal()

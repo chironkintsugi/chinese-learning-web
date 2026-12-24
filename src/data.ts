@@ -1,4 +1,4 @@
-// Dữ liệu mẫu và cấu hình. Thay bằng API thật khi có backend.
+// Sample data and configuration. Replace with a real API once there is a backend.
 import {
   BookOpen, ChartNoAxesColumn, Gamepad2, Headphones, House, ListChecks,
   Mic, BookA, Speech, Star, Trophy, type LucideIcon,
@@ -41,8 +41,8 @@ export type Period = 'week' | 'month'
 export type Metric = 'time' | 'points'
 export type Leader = { name: string; color: string; streak: number; premium?: boolean; value: number }
 
-// Người học mẫu (tên hư cấu) để bảng xếp hạng có nội dung khi chưa có máy chủ.
-// [tên, màu, chuỗi ngày, premium, phút tuần, phút tháng, điểm tuần, điểm tháng]
+// Sample learners (fictional names) so the leaderboard has content until there is a server.
+// [name, color, streak in days, premium, minutes this week, minutes this month, points this week, points this month]
 const PEOPLE: [string, string, number, boolean, number, number, number, number][] = [
   ['Minh An', '#e0b83c', 1, false, 163, 903, 885, 4870],
   ['Thu Hà', '#b0568f', 2, true, 141, 987, 940, 5915],
@@ -62,7 +62,7 @@ export const leaders = (period: Period, metric: Metric): Leader[] =>
     name, color, streak, premium, value: v[(metric === 'time' ? 0 : 2) + (period === 'week' ? 0 : 1)],
   }))
 
-// Giá mẫu, sửa lại theo giá thật của bạn (đồng)
+// Sample prices in VND; replace with your real ones
 export const PLANS = [
   { months: 1, label: '1 Tháng', price: 80_000 },
   { months: 3, label: '3 Tháng', price: 200_000 },

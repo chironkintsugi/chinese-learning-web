@@ -33,7 +33,7 @@ export default function UserMenu() {
     }
   }, [open])
 
-  // Chuột: rê vào là mở; cảm ứng và bàn phím: nhấn để mở/đóng
+  // Mouse: hover to open; touch and keyboard: press to toggle
   const parent = (id: 'theme' | 'lang') => ({
     'aria-expanded': sub === id,
     onClick: (e: React.MouseEvent) => {
@@ -41,7 +41,7 @@ export default function UserMenu() {
       setSub(sub === id && (e.nativeEvent as PointerEvent).pointerType !== 'mouse' ? null : id)
     },
   })
-  // Đang mở menu con thì chờ một nhịp mới đổi: rê chéo sang menu con thường lướt qua mục bên cạnh
+  // With a submenu open, wait a beat before switching: a diagonal move to the submenu often crosses the neighboring item
   const hover = (id: 'theme' | 'lang' | null) => (e: React.PointerEvent) => {
     if (e.pointerType !== 'mouse') return
     clearTimeout(pending.current)
