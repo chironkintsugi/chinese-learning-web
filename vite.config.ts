@@ -12,6 +12,7 @@ const liveI18n: Plugin = {
 }
 
 export default defineConfig({
+  cacheDir: process.env.VITE_CACHE_DIR, // unset: the default, node_modules/.vite
   // Same origin as in production, so the session cookie works and no CORS is needed. The server compares Origin with
   // Host, so Host must stay as the browser sent it; Vite would change it if only the address were given here.
   server: { proxy: { '/api': { target: 'http://127.0.0.1:3000', changeOrigin: false } } },
