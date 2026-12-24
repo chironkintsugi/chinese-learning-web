@@ -1,0 +1,44 @@
+# Data model
+
+The planned PostgreSQL tables. Once `server/prisma/schema.prisma` exists it is the source of truth; this file then only explains the reasons.
+
+## Conventions
+
+- Tables and columns in `snake_case`, mapped to camelCase in Prisma. Times are `timestamptz` in UTC.
+- **A practice day is a `date` sent by the client**: the learner's local day. Never derive it from a server time. Reject days more than one day ahead.
+- Everything belonging to a user has `user_id` with `ON DELETE CASCADE`.
+- Synced tables have `rev bigint` (see the sync protocol) and an index on `(user_id, rev)`.
+- Tables whose rows can be edited or deleted also have `updated_at` (client time of the change) and `deleted_at`.
+- Ids created by the client (lists, talks, scenarios) are only unique per user, so the key is `(user_id, id)`.
+
+## Tables
+
+| Table | Key | Columns | `State` field |
+|---|---|---|---|
+| `users` | `id` uuid | `email` unique in lower case, `password_hash`, `first`, `last`, `avatar`, `profile_updated_at`, `skip_cloze_intro`, `premium_until`, `epoch`, `rev`, `created_at` | `profile`, `skipClozeIntro`, `premiumUntil` |
+| `sessions` | `token_hash` | `user_id`, `created_at`, `last_used_at`, `expires_at`, `user_agent` | |
+| `check_ins` | `user_id, day` | `rev` | `checkins` |
+| `practice_minutes` | `user_id, device_id, day, skill` | `minutes` double, `rev` | `minutes` |
+| `sentence_scores` | `user_id, mode, lesson_id, sentence` | `score` smallint, null = self-assessed; `rev` | `dictation`, `shadowing` |
+| `cards` | `user_id, word` | `due`, `days`, `ease`, `reviewed_at`, `rev` | `cards` |
+| `word_lists` | `user_id, id` | `name`, `updated_at`, `deleted_at`, `rev` | `lists` |
+| `list_words` | `user_id, list_id, word` | `pinyin`, `vi`, `added_at`, `updated_at`, `deleted_at`, `rev` | `lists[].words` |
+| `favorites` | `user_id, lesson_id` | `updated_at`, `deleted_at`, `rev` | `favorites` |
+| `videos` | `user_id, id` | `title`, `lesson` jsonb, `updated_at`, `deleted_at`, `rev` | `videos` |
+| `talks` | `user_id, id` | `scenario_id`, `title`, `partner`, `at`, `used`, `total`, `lines` jsonb, `rev` | `talks` |
+| `scenarios` | `user_id, id` | `data` jsonb, `updated_at`, `deleted_at`, `rev` | `scenarios` |
+| `game_bests` | `user_id, game` | `score`, `rev` | `best` |
+
+`due` and `at` are epoch milliseconds in the app and `timestamptz` in the database; convert in one place.
+
+## Reasons
+
+- `lesson`, `lines` and `data` are `jsonb` because they are always read and written whole. Their shape is checked with Zod.
+- Lessons, vocabulary and transcripts are **not** in the database. They ship with the web app, and `lesson_id`, `word` and `game` are plain text without foreign keys. That is why those ids must never change.
+- `practice_minutes` is per device so that repeating a sync cannot add time twice.
+- `avatar` holds a data URL today. Limit it to 200 KB in the schema; moving pictures to file storage is a later step.
+- Streak, XP and level are computed, not stored, with the same rules as `src/store.tsx`.
+
+## Migrations
+
+Created with Prisma and committed. Never edit one that has been merged. Removing or renaming a column takes two releases: first stop using it, then drop it.

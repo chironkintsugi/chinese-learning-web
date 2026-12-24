@@ -1,0 +1,84 @@
+# Design system
+
+The look: quiet, dark first, almost colorless. Gray surfaces and thin borders do the structure; color marks meaning. Plain CSS with global class names, no CSS framework. Copy an existing page before inventing a new pattern.
+
+## Color
+
+All colors come from tokens in `src/theme.css`. There are 10 themes: light and dark in neutral, purple, pink, blue and red.
+
+| Token | Use |
+|---|---|
+| `--bg` `--surface` `--hover` `--border` | page, raised or selected areas, hover, separators |
+| `--text` `--muted` | main and secondary text |
+| `--primary` with `--on-primary` | main button and selected item; white in Dark, black in Light, colored in the color themes |
+| `--g-xxx` | a gray, named after its value in Dark; Light flips its lightness |
+| `--ink-xxx` | colored text and icons |
+| `--tint-xxx` | faint colored backgrounds |
+| `--green` `--orange` `--amber` `--blue` | solid fills; the same in every theme |
+| `--green-ink` | green text and progress bars |
+
+Rules:
+
+- No raw gray or raw text color in new CSS: it breaks one of the 10 themes. Prefer the first four rows and reach for `--g-xxx` only when they do not fit.
+- A new `--g-`, `--ink-` or `--tint-` token needs a value in both the dark and the `light` block.
+- On a solid `--green` or `--orange` fill write `color: #fff` (or the dark brown already used on orange), because `--text` turns dark in Light.
+- Anything drawn on a cover image keeps the dark palette. Reuse a class from the "Dark; anything placed on a cover image" selector list, or add yours to both that list and the last rule of the file.
+
+Meaning of colors: green = success, progress, listening actions; orange = streaks and check-in; blue = charts, information; amber = Premium and points; red (`--ink-f87171`) = errors and deletion.
+
+## Type and size
+
+Quicksand, 14px/20px, weight 500. Weights used: 500 body, 600 controls, 700 headings and numbers.
+
+| Element | Size |
+|---|---|
+| `h1` | 24/32, one per page (`.sr-only` if the design shows none) |
+| `h2` | 14/20; 18 in dialogs |
+| `small` | 12/16, muted |
+| Panel radius / button radius / pill | 12px / 8px / 99px |
+| Gaps | 4, 8, 12, 16, 20, 24px |
+
+## Layout
+
+- `.content`: 1152px at most, padding 39/24/48px. This is what a page gets by default.
+- `.mid` as the root element of a page: a 864px reading column.
+- `.wide` as the root element: full width with no padding; the page adds its own.
+- Sidebar: 240px, 68px collapsed, a drawer below 900px.
+
+Breakpoints: 1180 (two columns become one), 900 (drawer), 700 (compact), 560 (phone). Pages must not scroll sideways at 375px.
+
+## Components: reuse before writing
+
+| Need | Use |
+|---|---|
+| Dialog | `src/components/Modal.tsx` with a `<form>` inside |
+| Choice between 2–4 options | `src/components/Segmented.tsx`; filters use `.pills` |
+| On/off | `src/components/Toggle.tsx` |
+| Lesson tile, cover | `src/components/LessonCard.tsx`, `src/components/Cover.tsx` |
+| Horizontal list | `src/components/Carousel.tsx` |
+| Line chart by day | `src/components/DayChart.tsx` |
+| Save a word | `src/components/SaveWord.tsx` |
+| Practice speed | `src/components/SpeedPicker.tsx` |
+| The learner's picture | `src/components/MyAvatar.tsx` |
+| Not found, not built yet | `src/pages/ComingSoon.tsx` (`missing` for not found) |
+
+Classes: `.btn` with one look (`.white` main action, `.outline` secondary, `.green` check, `.gray`, `.dashed` add) and one size (none 32px, `.tall` 36px, `.big` 40px, `.pill`); `.icon-btn`; `.tile`; `.tag-hsk`; `.chip`; `.notice`; `.nothing` (empty state: icon, title, one sentence, one action); `.hero` (title, subtitle, actions); `.level-head` (detail page header); `.back`; `.row .between .end .grow .wrap .clip`; `.muted`; `.error`.
+
+Icons come from `lucide-react`: 14px in small buttons, 16px in normal ones, 20px in tiles.
+
+## Page skeletons
+
+`src/pages/WordLists.tsx` is the best model: a full-width list page, a detail page, a dialog, an empty state and a not-found state in one file.
+
+## Adding styles
+
+- Put rules in the file of that area: `src/styles.css` layout, shared, home; `src/library.css` lesson library; `src/practice.css` dictation and shadowing; `src/learn.css` vocabulary, speaking, games; `src/account.css` lists, dictionary, ranking, stats, billing, profile.
+- Class names are global. Search all CSS files for a name before using it; generic names such as `.level`, `.line` and `.blank` have collided before. Scope with a page class: `.lists .foo`.
+
+## Behavior and wording
+
+- Every control works by keyboard, shows `:focus-visible`, and has a name (`aria-label` on icon buttons). Toggle buttons use `aria-pressed`.
+- State is never shown by color alone.
+- Hover effects need a touch alternative (`@media (hover: none)`), and motion respects `prefers-reduced-motion`.
+- Deleting asks with `confirm(tr(…))`.
+- Interface text is short Vietnamese in sentence case, addressing the learner as "bạn". An error says what to do next.

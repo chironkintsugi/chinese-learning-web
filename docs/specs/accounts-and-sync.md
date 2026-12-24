@@ -1,0 +1,94 @@
+# Accounts and sync
+
+**Status:** draft; the backend milestones are in [../backend/roadmap.md](../backend/roadmap.md)
+
+## Problem and goal
+
+Progress lives in one browser: clearing it or changing device loses everything. A learner can create an account, sign in on another device and find the same progress there. People without an account keep using the app as today.
+
+## Behavior
+
+**Signed out.** Nothing changes. No feature asks for an account except those that need a server.
+
+**Register / sign in.** Email and password. Register needs a password of at least 10 characters. Wrong email and wrong password give the same message.
+
+**First sign-in on a device.** Local progress is merged into the account with the rules below, then the merged result replaces the local copy. Nothing is asked, because merging never discards progress.
+
+**While signed in.** Changes appear at once and are saved locally first. They are sent 2 seconds after the last change, when the tab is hidden, when the connection returns, and at startup. Offline use works; pending changes stay on the device.
+
+**Sign out.** Sends pending changes, ends the session, then clears account data from the browser, since the device may be shared. If changes cannot be sent, ask before discarding them. This replaces today's `signedOut` flag, which only hides the app.
+
+**Erase all data / restore a backup.** Signed in, both apply to the account and every device (see *Epoch*). The confirmation says so.
+
+**Session expired.** The app keeps working locally, shows "sign in again to sync", and keeps pending changes for that account.
+
+## What syncs and how it merges
+
+Merging the same data twice, or in another order, must give the same result.
+
+| `State` field | Rule |
+|---|---|
+| `checkins` | union of days |
+| `minutes` | each device sends its own total per day and skill; the server keeps the highest total per device and sums over devices |
+| `dictation`, `shadowing` | per sentence, the better result by `better()` |
+| `cards` | the newest review wins; needs a new `reviewedAt` |
+| `best` | highest score per game |
+| `lists` (name) and their `words` | per list and per word in a list, the newest change wins; deletion is a change |
+| `favorites` | per lesson, the newest change wins; deletion is a change |
+| `videos`, `scenarios` | per id, the newest change wins; deletion is a change. Deleting a video deletes its scores |
+| `talks` | union by id; never edited; the app shows the newest 50 |
+| `skipClozeIntro` | true once true anywhere |
+| `profile` first, last, avatar | newest change wins. The email comes from the account and is not synced |
+| `premiumUntil` | **server to client only**; a value sent by a client is ignored |
+| `signedOut`, theme, language | stay on the device |
+
+`better()` ranks a passing number above `null` (self-assessed), and `null` above a failing number; between two numbers the higher wins. That is a total order, so the merge is safe. Move it to `shared/` and use one implementation on both sides.
+
+**Minutes need care.** After a pull `minutes` holds the sum over all devices. Sending that sum back would count it twice. The device therefore keeps its own totals separately and sends only those.
+
+**Clocks.** "Newest" uses the client time of the change. The server lowers times in the future to its own time. An equal time is settled by comparing the values, so that the result does not depend on order.
+
+**Deletions** are kept as rows with `deletedAt`. Otherwise an old device would bring deleted items back.
+
+## Protocol
+
+One request does both directions: `POST /api/sync`.
+
+```jsonc
+// request
+{ "deviceId": "uuid", "epoch": 1, "since": 41, "changes": { "checkins": ["2026-01-05"], "minutes": [ … ], "cards": [ … ] } }
+// response
+{ "epoch": 1, "rev": 57, "changes": { … everything of this user changed after rev 41 … } }
+```
+
+- `rev` is a counter per user. A sync locks the user row, raises the counter once and stamps the changed rows with it. The lock guarantees that no smaller number appears later, so `since` never skips a change.
+- Sending the same changes again has no effect, so a request can simply be retried after a network error.
+- A request holds at most 1,000 changes; the client sends larger sets in several requests.
+- **Epoch.** Erasing or restoring raises `epoch`. A device with an older epoch gets `409 stale_epoch`, drops its local copy and pending changes, and pulls again from 0.
+
+## Client design
+
+- `useStore()` keeps its current functions, so pages do not change.
+- `src/sync.ts` (planned) finds changes by comparing the state with the last synced copy, talks to the API and hands merged data back to the store.
+- `localStorage['clw:sync']` holds `{ userId, deviceId, epoch, since, ownMinutes, pending }`. Data of one user is never merged into another account: if `userId` differs, local account data is dropped first.
+- New timestamps (`reviewedAt`, `updatedAt`) are missing in old data. Treat a missing time as 0, which means any dated change wins.
+- Incoming data is checked with the Zod schemas before it reaches the store.
+
+## Interface
+
+- `/dang-nhap`, `/dang-ky` (planned routes) in the style of `src/pages/Welcome.tsx`.
+- Profile page: sync state (up to date, waiting, error), change password, sign out everywhere, delete account.
+- The account menu shows "Đăng nhập" when signed out.
+
+## Out of scope here
+
+Email confirmation, password reset, Google sign-in, payments, a real leaderboard. All are later milestones in the roadmap. Password reset is required before the public can register.
+
+## Acceptance
+
+1. Two browsers with different local progress sign in to the same account; both end with the merged result, whatever the order.
+2. Practicing 5 minutes on each of two devices shows 10 minutes on both, also after repeated syncs.
+3. A word deleted on A while B is offline and unchanged is gone on B after B reconnects.
+4. Losing the connection during a sync loses nothing and counts nothing twice.
+5. After signing out and in as another user, nothing of the first user is visible or uploaded.
+6. Signed out, and with the server stopped, the app works as today with no console errors.

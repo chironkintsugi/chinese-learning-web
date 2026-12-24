@@ -1,0 +1,74 @@
+# Architecture
+
+A single-page React app with no backend yet. Everything a learner does is kept in `localStorage`. The planned server is described in [backend/architecture.md](backend/architecture.md).
+
+## Startup
+
+1. An inline script in `index.html` puts the saved theme on `<html data-theme>` before first paint.
+2. `src/main.tsx` loads the font, then the six stylesheets in a fixed order: theme, styles, library, practice, learn, account. Later files may override earlier ones, so the order matters.
+3. `StoreProvider` (`src/store.tsx`) reads saved data; `src/App.tsx` draws the sidebar and the routes. When `signedOut` is true it draws `src/pages/Welcome.tsx` instead of any route.
+
+## Where things live
+
+| Area | Files |
+|---|---|
+| Routes, page frame | `src/App.tsx`; menu entries are `NAV` in `src/data.ts` |
+| Pages, one per route | `src/pages/` |
+| Shared components | `src/components/` |
+| Saved state and its actions | `src/store.tsx` |
+| Translation | `src/i18n/` |
+| Themes | `src/theme.css`, `src/theme.ts` |
+| Speech, recording, pronunciation scoring | `src/speech.ts` |
+| Lesson playback | `src/player.ts` |
+| Word splitting, pinyin input matching | `src/words.ts`, `src/pinyin.ts` |
+| Spaced repetition | `src/srs.ts` |
+| Vocabulary sets | `src/vocab.ts` (logic), `src/vocab-data.ts` (data) |
+| Lessons and transcripts | `src/lessons.ts`, `src/transcripts.ts` |
+| Lessons made from a user's video | `src/custom.ts` |
+| Speaking scenarios | `src/scenarios.ts` |
+| Games | `src/games/`, registry in `src/games/index.ts` |
+| Dictionary | `src/dictionary.ts`, data in `public/cvdict.txt` |
+| Leaderboard | `src/ranking.ts`; sample learners in `src/data.ts` |
+
+## State
+
+`useStore()` returns the saved fields, values derived from them (`streak`, `xp`, `isPremium`, `savedIds`…) and the only functions that may change them.
+
+- Every change is written to `localStorage['chinese-learning-web:v1']`.
+- `clean()` runs on load and on restoring a backup. For each key of `EMPTY` it keeps the saved value only if its basic type matches. It does not look inside objects or arrays.
+- Two settings live outside the store because they are needed before React starts: `clw:theme` and `clw:lang`.
+- Dates are local calendar days written `yyyy-mm-dd`; use `dayKey()` and `addDays()`, never `toISOString()`, which would shift the day in Vietnam.
+- Sentence scores are a number, or `null` when the learner marked the sentence as passed without automatic scoring. `better()` decides which of two results to keep.
+
+Identifiers are part of the saved data. Changing any of these silently detaches progress:
+
+| Identifier | Built from |
+|---|---|
+| Lesson `hoat-hinh-1` | category slug + position in `src/lessons.ts`; add rows at the end only |
+| Sentence `0` | position in the transcript |
+| Word `爱` | the characters themselves |
+| Scenario, game | `id` in `src/scenarios.ts`, `src/games/index.ts` |
+| User lesson `yt-<videoId>` | YouTube id |
+
+Vocabulary sets (`hsk-1-3`) are computed by dividing a level evenly, so adding words moves words between sets. This is safe: progress is stored per word.
+
+## User lessons
+
+A video with subtitles becomes a lesson. `registerLesson()` adds it to the shared `LESSONS` and `TRANSCRIPTS` at run time, so practice screens treat it like a built-in one. Read those two at the time of use; a copy made at import misses user lessons.
+
+## Playback
+
+`usePlayer()` hides two engines behind one interface. A lesson with a `youtubeId` and timed sentences plays through the YouTube player; anything else is read out by the browser's Mandarin voice.
+
+## Speech
+
+- Speaking uses `speechSynthesis`, listening uses `SpeechRecognition` (Chrome, Edge, Safari). `canRecognize` is false elsewhere, and screens then offer typing or self-assessment.
+- `src/speech.ts` reads `window` when imported. Unit tests define it in `tests/unit/setup.ts`; server code must not import this file.
+
+## Dictionary
+
+`public/cvdict.txt` is about 10 MB, fetched on first use, not bundled. Its CC BY-SA 4.0 license requires the credit shown on the dictionary page. Despite the "Từ điển AI" label no AI is involved.
+
+## Interface language
+
+Read [decisions/0001-translation-in-jsx-runtime.md](decisions/0001-translation-in-jsx-runtime.md) before touching `src/i18n/` or `vite.config.ts`.
