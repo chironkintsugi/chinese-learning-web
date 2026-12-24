@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Menu } from 'lucide-react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import Sidebar from './components/Sidebar'
@@ -29,11 +29,63 @@ import { lang, tr } from './i18n'
 import { useStore } from './store'
 import { BRAND } from './data'
 
+// Created once, so that opening the sidebar does not render the whole page again
+const PAGES = (
+  <Routes>
+    <Route path="/" element={<Home />} />
+    <Route path="/video" element={<Videos />} />
+    <Route path="/danh-sach-tu" element={<WordLists />} />
+    <Route path="/danh-sach-tu/:id" element={<WordListPage />} />
+    <Route path="/tu-dien" element={<Dictionary />} />
+    <Route path="/xep-hang" element={<LeaderboardPage />} />
+    <Route path="/thong-ke" element={<Stats />} />
+    <Route path="/ho-so" element={<ProfilePage />} />
+    {(['dictation', 'shadowing'] as const).flatMap((m) => [
+      <Route key={m} path={`/${m}`} element={<PracticeLibrary key={m} mode={m} />} />,
+      <Route key={`${m}-id`} path={`/${m}/:id`} element={<PracticePage mode={m} />} />,
+    ])}
+    <Route path="/luyen-noi" element={<Speaking />} />
+    <Route path="/luyen-noi/:id" element={<Talk />} />
+    <Route path="/tu-vung" element={<Vocabulary />} />
+    <Route path="/tu-vung/da-hoc" element={<LearnedWords />} />
+    <Route path="/tu-vung/:slug" element={<VocabLevel />} />
+    <Route path="/tu-vung/:key/luyen" element={<VocabPractice />} />
+    <Route path="/tro-choi" element={<Games />} />
+    <Route path="/tro-choi/:game" element={<GamePage />} />
+    <Route path="/chu-de/:slug" element={<CategoryPage />} />
+    <Route path="/bai-hoc/:id" element={<LessonPage />} />
+    <Route path="/nhat-ky" element={<Changelog />} />
+    <Route path="/cong-dong" element={<ComingSoon title="Cộng đồng" />} />
+    <Route path="/premium" element={<Billing />} />
+    <Route path="/gop-y" element={<ComingSoon title="Chia sẻ và góp ý" />} />
+    <Route path="*" element={<ComingSoon title="Không tìm thấy trang" missing />} />
+  </Routes>
+)
+
 export default function App() {
   const [collapsed, setCollapsed] = useState(false)
   const [drawer, setDrawer] = useState(false)
   const { pathname } = useLocation()
   const { signedOut } = useStore()
+  const content = useRef<HTMLElement>(null)
+  const oldLeft = useRef<number | null>(null)
+
+  const toggleSidebar = () => {
+    if (drawer) return setDrawer(false)
+    oldLeft.current = content.current!.getBoundingClientRect().left
+    setCollapsed((c) => !c)
+  }
+
+  // The page takes its new width at once and then slides over from its old position.
+  // Animating the margin or width instead would lay out the whole page on every frame.
+  useLayoutEffect(() => {
+    const el = content.current
+    if (!el || oldLeft.current === null || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    el.getAnimations().forEach((a) => a.cancel())
+    const shift = oldLeft.current - el.getBoundingClientRect().left
+    oldLeft.current = null
+    el.animate([{ transform: `translateX(${shift}px)` }, { transform: 'none' }], { duration: 250, easing: 'cubic-bezier(.2, 0, 0, 1)' })
+  }, [collapsed])
 
   useEffect(() => {
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'vi'
@@ -56,8 +108,8 @@ export default function App() {
   return (
     <div className={`app ${collapsed ? 'is-collapsed' : ''} ${drawer ? 'is-open' : ''}`}>
       <Sidebar
-        collapsed={collapsed}
-        onToggle={() => (drawer ? setDrawer(false) : setCollapsed((c) => !c))}
+        collapsed={collapsed && !drawer}
+        onToggle={toggleSidebar}
       />
       {drawer && <div className="scrim" onClick={() => setDrawer(false)} />}
       <div className="main">
@@ -67,36 +119,8 @@ export default function App() {
           </button>
           <strong>{BRAND}</strong>
         </div>
-        <main className="content">
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/video" element={<Videos />} />
-            <Route path="/danh-sach-tu" element={<WordLists />} />
-            <Route path="/danh-sach-tu/:id" element={<WordListPage />} />
-            <Route path="/tu-dien" element={<Dictionary />} />
-            <Route path="/xep-hang" element={<LeaderboardPage />} />
-            <Route path="/thong-ke" element={<Stats />} />
-            <Route path="/ho-so" element={<ProfilePage />} />
-            {(['dictation', 'shadowing'] as const).flatMap((m) => [
-              <Route key={m} path={`/${m}`} element={<PracticeLibrary key={m} mode={m} />} />,
-              <Route key={`${m}-id`} path={`/${m}/:id`} element={<PracticePage mode={m} />} />,
-            ])}
-            <Route path="/luyen-noi" element={<Speaking />} />
-            <Route path="/luyen-noi/:id" element={<Talk />} />
-            <Route path="/tu-vung" element={<Vocabulary />} />
-            <Route path="/tu-vung/da-hoc" element={<LearnedWords />} />
-            <Route path="/tu-vung/:slug" element={<VocabLevel />} />
-            <Route path="/tu-vung/:key/luyen" element={<VocabPractice />} />
-            <Route path="/tro-choi" element={<Games />} />
-            <Route path="/tro-choi/:game" element={<GamePage />} />
-            <Route path="/chu-de/:slug" element={<CategoryPage />} />
-            <Route path="/bai-hoc/:id" element={<LessonPage />} />
-            <Route path="/nhat-ky" element={<Changelog />} />
-            <Route path="/cong-dong" element={<ComingSoon title="Cộng đồng" />} />
-            <Route path="/premium" element={<Billing />} />
-            <Route path="/gop-y" element={<ComingSoon title="Chia sẻ và góp ý" />} />
-            <Route path="*" element={<ComingSoon title="Không tìm thấy trang" missing />} />
-          </Routes>
+        <main className="content" ref={content}>
+          {PAGES}
         </main>
       </div>
     </div>

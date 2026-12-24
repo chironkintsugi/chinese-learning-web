@@ -19,15 +19,15 @@ h2 { font-size: 14px; line-height: 20px; font-weight: 700; }
 .icon-btn:hover { background: var(--hover); }
 
 /* Layout */
-.main { margin-left: var(--sidebar); }
-.is-collapsed { --sidebar: 68px; }
+.main { margin-left: var(--sidebar); overflow-x: clip; } /* clip: the page slides when the sidebar opens or closes */
+.is-collapsed { --sidebar: 76px; } /* keeps the menu icons where they are when expanded */
 .content { max-width: 1152px; margin: 0 auto; padding: 39px 24px 48px; }
 .topbar { display: none; }
 
 /* Sidebar */
 .sidebar { position: fixed; inset: 0 auto 0 0; z-index: 20; width: var(--sidebar); padding: 16px 16px 15px; display: flex; flex-direction: column; background: var(--bg); }
-.brand { display: flex; align-items: center; justify-content: space-between; height: 38px; margin-bottom: 26px; padding: 0 4px 0 8px; }
-.brand-link { display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 700; letter-spacing: 1.2px; }
+.brand { display: flex; align-items: center; justify-content: space-between; height: 38px; margin-bottom: 26px; padding: 0 4px 0 6px; }
+.brand-link { display: flex; align-items: center; min-width: 0; overflow: hidden; white-space: nowrap; gap: 12px; font-size: 16px; font-weight: 700; letter-spacing: 1.2px; }
 .nav { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; }
 .nav-title { display: flex; align-items: center; gap: 8px; height: 18px; padding: 0 12px; font-size: 10px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); }
 .nav-title::after { content: ''; flex: 1; border-top: 1px dashed var(--border); }
@@ -37,7 +37,7 @@ h2 { font-size: 14px; line-height: 20px; font-weight: 700; }
 .nav-item.active { background: var(--surface); }
 .nav-item:focus-visible { outline-offset: -2px; }
 .badge { margin-left: auto; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 6px; background: var(--surface); font-size: 11px; font-weight: 700; text-align: center; }
-.premium { display: flex; align-items: center; justify-content: center; gap: 6px; height: 30px; margin: 8px 0; border: 1px solid var(--g-404040); border-radius: 8px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.premium { overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 6px; height: 30px; margin: 8px 0; border: 1px solid var(--g-404040); border-radius: 8px; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .premium:hover { background: var(--hover); }
 .user { position: relative; border: 1px solid var(--border); border-radius: 8px; }
 .user-button { width: 100%; text-align: left; display: flex; align-items: center; gap: 8px; height: 68px; padding: 0 12px; cursor: pointer; list-style: none; border-radius: 8px; }
@@ -167,11 +167,20 @@ progress::-moz-progress-bar { background: var(--green-ink); }
 /* Collapsed (desktop) */
 @media (min-width: 901px) {
   .is-collapsed .sidebar .label { display: none; }
-  .is-collapsed .brand { flex-direction: column; gap: 8px; height: auto; padding: 0; margin-bottom: 12px; }
-  .is-collapsed .nav-item { justify-content: center; padding: 0; }
-  .is-collapsed .nav-title { padding: 0 4px; }
+  .sidebar { transition: width .25s cubic-bezier(.2, 0, 0, 1); }
+  .is-collapsed .brand { padding: 0 2px; }
+  .is-collapsed .brand-link, .is-collapsed .nav-title { display: none; }
+  .is-collapsed .side-toggle { width: 40px; height: 40px; border-radius: 50%; transition: background .2s; }
+  .is-collapsed .side-toggle > svg { grid-area: 1 / 1; transition: opacity .2s, transform .2s; }
+  .is-collapsed .side-toggle:not(:hover, :focus-visible) > .side-icon, .is-collapsed .side-toggle:is(:hover, :focus-visible) > svg:first-child { opacity: 0; transform: scale(.8); }
   .is-collapsed .user-button { justify-content: center; height: 48px; padding: 0; }
   .is-collapsed .user { border-color: transparent; }
+}
+
+/* Touch cannot hover, so the open button is always shown there */
+@media (min-width: 901px) and (hover: none) {
+  .is-collapsed .side-toggle > svg:first-child { display: none; }
+  .is-collapsed .side-toggle:not(:hover, :focus-visible) > .side-icon { opacity: 1; transform: none; }
 }
 
 @media (max-width: 1180px) {

@@ -43,7 +43,7 @@ Quicksand, 14px/20px, weight 500. Weights used: 500 body, 600 controls, 700 head
 - `.content`: 1152px at most, padding 39/24/48px. This is what a page gets by default.
 - `.mid` as the root element of a page: a 864px reading column.
 - `.wide` as the root element: full width with no padding; the page adds its own.
-- Sidebar: 240px, 68px collapsed, a drawer below 900px.
+- Sidebar: 240px, a drawer below 900px. Collapsed it is 76px with icons only; the logo becomes the open button on hover.
 
 Breakpoints: 1180 (two columns become one), 900 (drawer), 700 (compact), 560 (phone). Pages must not scroll sideways at 375px.
 
@@ -80,5 +80,6 @@ Icons come from `lucide-react`: 14px in small buttons, 16px in normal ones, 20px
 - Every control works by keyboard, shows `:focus-visible`, and has a name (`aria-label` on icon buttons). Toggle buttons use `aria-pressed`.
 - State is never shown by color alone.
 - Hover effects need a touch alternative (`@media (hover: none)`), and motion respects `prefers-reduced-motion`.
+- Animate only `transform` and `opacity` on anything that holds a page. Animating width or margins lays out the whole page on every frame and stutters.
 - Deleting asks with `confirm(tr(…))`.
 - Interface text is short Vietnamese in sentence case, addressing the learner as "bạn". An error says what to do next.

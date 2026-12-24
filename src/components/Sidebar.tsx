@@ -27,11 +27,14 @@ export default function Sidebar({ collapsed, onToggle }: { collapsed: boolean; o
           <span className="label">{BRAND}</span>
         </Link>
         <button
-          className="icon-btn"
+          className="icon-btn side-toggle"
           onClick={onToggle}
-          aria-label={collapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
+          aria-expanded={!collapsed}
+          aria-label={collapsed ? 'Mở thanh bên' : 'Đóng thanh bên'}
         >
-          <PanelLeft size={24} />
+          {/* Collapsed: the logo is the button and fades into the panel icon on hover, see styles.css */}
+          {collapsed && <Logo />}
+          <PanelLeft className="side-icon" size={24} />
         </button>
       </div>
 
