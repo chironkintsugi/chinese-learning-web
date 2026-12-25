@@ -134,3 +134,10 @@ export const SyncResponse = z.object({
   changes: z.object(lists((row) => z.array(row).optional())) as unknown as z.ZodType<Changes>,
 })
 export type SyncResponse = z.infer<typeof SyncResponse>
+
+/** userId as in SyncRequest: an old tab must not erase the data of somebody else. */
+export const EraseData = z.object({ userId: z.uuid() })
+export type EraseData = z.infer<typeof EraseData>
+/** Devices that still have a smaller epoch start over. */
+export const Erased = z.object({ epoch: z.number().int() })
+export type Erased = z.infer<typeof Erased>

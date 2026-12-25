@@ -1,13 +1,13 @@
 import { better, isPassed, type Profile as AccountProfile, type ProfileChange } from '@schinese/shared'
 import { useAccount } from './account'
-import { ApiFailure, postSync } from './api'
+import { ApiFailure, deleteData, postSync } from './api'
 import { tr } from './i18n'
 import { registerLesson, unregisterLesson, type CustomLesson } from './custom'
 import { TRANSCRIPTS } from './transcripts'
 import type { Scenario } from './scenarios'
 import { renameIds } from './renamed-ids'
 import { EMPTY_CARD, review, type Card, type Rating } from './srs'
-import { addBackup, forgetLocal, prepare, receive, startSync, SYNC_KEY, track, type Local, type Sync } from './sync'
+import { prepare, receive, startOver, startSync, SYNC_KEY, track, type Local, type Sync } from './sync'
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
 export { isPassed }
@@ -125,15 +125,19 @@ function loadLocal(): Local {
 /** Unsent changes of somebody who used this browser before; sent when they sign in here again. */
 const unsentKey = (userId: string) => `clw:unsent:${userId}`
 
-/** The data of one person never goes into the account of another. */
+/** The data of one person never goes into the account of another. What belongs to nobody yet goes to whoever signs in. */
 function switchUser(old: Local, userId: string): Local {
+  const unsent = Object.keys(old.sync.pending).length > 0
+  const taken: Local = { ...old, sync: { ...old.sync, userId } }
+  // Changes set aside for this person wait until the browser is empty
+  if (!old.sync.userId && unsent) return taken
   try {
-    if (Object.keys(old.sync.pending).length) localStorage.setItem(unsentKey(old.sync.userId!), JSON.stringify(old))
+    if (unsent) localStorage.setItem(unsentKey(old.sync.userId!), JSON.stringify(old))
     const mine = JSON.parse(localStorage.getItem(unsentKey(userId)) ?? 'null')
     localStorage.removeItem(unsentKey(userId))
     if (mine) return { state: clean(mine.state), sync: mine.sync }
   } catch {}
-  return { state: EMPTY, sync: startSync(EMPTY, userId) }
+  return old.sync.userId ? { state: EMPTY, sync: startSync(EMPTY, userId) } : taken
 }
 
 /** Makes the lessons of added videos known to the lesson library, and those of removed ones unknown. */
@@ -188,7 +192,7 @@ const SYNC_DELAY = 2000
 const savedNow = (w: SavedWord): SavedWord => ({ ...w, addedAt: Date.now(), updatedAt: Date.now() })
 
 function useStoreValue() {
-  const { user, profile: known, confirmed, refresh } = useAccount()
+  const { user, profile: known, confirmed, refresh, logout } = useAccount()
   const [local, setLocal] = useState(() => {
     const loaded = loadLocal()
     registerVideos([], loaded.state.videos)
@@ -199,7 +203,9 @@ function useStoreValue() {
 
   /** Always the newest, also for requests that began before the last render. */
   const latest = useRef(local)
+  const left = useRef(false)
   const commit = useCallback((next: Local) => {
+    if (left.current) return // signed out: nothing may be saved here any more
     registerVideos(latest.current.state.videos, next.state.videos)
     latest.current = next
     setLocal(next)
@@ -211,6 +217,7 @@ function useStoreValue() {
   }
 
   useEffect(() => {
+    if (left.current) return // a late run must not write back what signing out has removed
     try {
       // Together and in this order: if only the first fits, the next sync just brings some things once more
       localStorage.setItem(KEY, JSON.stringify(state))
@@ -222,15 +229,14 @@ function useStoreValue() {
 
   const userId = user?.id
   useLayoutEffect(() => {
-    const { state, sync } = latest.current
-    if (!userId || sync.userId === userId) return
-    commit(sync.userId ? switchUser(latest.current, userId) : { state, sync: { ...sync, userId } })
+    if (userId && latest.current.sync.userId !== userId) commit(switchUser(latest.current, userId))
   }, [userId, commit])
 
   // Another tab has saved something: go on from there instead of overwriting it
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
-      if (e.key !== SYNC_KEY || !e.newValue) return
+      if (e.key !== SYNC_KEY) return
+      if (!e.newValue) return location.reload() // signed out there
       const next = loadLocal()
       if (!next.sync.userId) return
       if (next.sync.userId === latest.current.sync.userId) commit(next)
@@ -240,29 +246,42 @@ function useStoreValue() {
     return () => window.removeEventListener('storage', onStorage)
   }, [commit])
 
-  const busy = useRef(false)
+  const running = useRef<Promise<void> | null>(null)
   /** Sends what is pending and brings what other devices changed. If it fails, everything waits for the next occasion. */
-  const syncNow = useCallback(async () => {
-    if (busy.current) return
-    busy.current = true
-    try {
-      do {
+  const syncNow = useCallback(() => {
+    const run = async () => {
+      for (;;) {
         const { changes, sent } = prepare(latest.current)
         const { userId, deviceId, epoch, since } = latest.current.sync
-        if (!userId) return
-        const answer = await postSync({ userId, deviceId, epoch, since, changes })
+        if (!userId || left.current) return
+        const answer = await postSync({ userId, deviceId, epoch, since, changes }).catch((e) => {
+          if (e instanceof ApiFailure && e.code === 'stale_epoch') return null
+          throw e
+        })
         const now = latest.current
         if (now.sync.userId !== userId) return
-        // Erased meanwhile: what was just sent must not come back
-        commit(now.sync.deviceId === deviceId ? receive(now, sent, answer) : { ...now, sync: { ...now.sync, epoch: answer.epoch, since: answer.rev } })
-      } while (Object.keys(latest.current.sync.pending).length)
-    } catch (e) {
+        // Erased or restored here meanwhile: the answer is about the old data, so ask again
+        if (now.sync.deviceId !== deviceId) continue
+        // Erased or restored on another device
+        commit(answer ? receive(now, sent, answer) : startOver(now, EMPTY))
+        if (answer && !Object.keys(latest.current.sync.pending).length) return
+      }
+    }
+    return running.current ??= run().catch((e) => {
       // The session has ended or belongs to somebody else: find out who is signed in
       if (e instanceof ApiFailure && ['unauthorized', 'other_account'].includes(e.code)) refresh().catch(() => {})
-    } finally {
-      busy.current = false
-    }
+    }).finally(() => { running.current = null })
   }, [commit, refresh])
+
+  /** Replaces the data of the account and of every device. Changes nothing if the server cannot be reached. */
+  const replaceAll = async (content: State) => {
+    const { userId } = latest.current.sync
+    if (!userId) return
+    const { epoch } = await deleteData(userId)
+    if (latest.current.sync.userId !== userId) return
+    commit(startOver(latest.current, content, epoch))
+    void syncNow()
+  }
 
   /** Only after the server has said who is signed in; asking it leads here again. */
   const trySync = useCallback(() => {
@@ -329,12 +348,21 @@ function useStoreValue() {
       change((s) => ({ ...s, profile: { ...s.profile, ...shownProfile(account, s.profile), ...typed, updatedAt: Date.now() } }))
     },
     setPremium: (until: number) => change((s) => ({ ...s, premiumUntil: until })),
-    /** Adds a backup to what is there. */
-    restore: (data: unknown) => change((s) => addBackup(s, clean(data))),
-    /** Empties this device only; the account and other devices keep everything. */
-    erase: () => {
-      const { state, sync } = latest.current
-      commit({ state: { ...EMPTY, profile: state.profile }, sync: forgetLocal(sync) })
+    restore: (data: unknown) => replaceAll(clean(data)),
+    erase: () => replaceAll(EMPTY),
+    /** Leaves nothing of the account in this browser, which others may use too. False: the learner decided to stay. */
+    signOut: async (everywhere = false) => {
+      const unsent = () => Object.keys(latest.current.sync.pending).length > 0
+      if (unsent()) await syncNow()
+      if (unsent() && !confirm(tr('Một số thay đổi chưa gửi được lên tài khoản và sẽ mất nếu bạn đăng xuất. Vẫn đăng xuất?'))) return false
+      await logout(everywhere, () => {
+        left.current = true
+        try {
+          // The last one tells other tabs
+          for (const key of [KEY, SYNC_KEY]) localStorage.removeItem(key)
+        } catch {}
+      })
+      return true
     },
     checkIn: () =>
       change((s) => {

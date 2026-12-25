@@ -18,30 +18,32 @@ async function shrink(file: File) {
 }
 
 export default function ProfilePage() {
-  const { profile, saveProfile, restore: addBackup, erase: eraseHere } = useStore()
+  const { profile, saveProfile, restore: replaceAll, erase: eraseAll } = useStore()
   const { user } = useAccount()
   // Only what was typed: the profile itself may still arrive from the server
   const [typed, setTyped] = useState<{ first?: string; last?: string }>({})
   const [busy, setBusy] = useState(false)
-  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null)
+  const [note, setNote] = useState<{ ok: boolean; text: string; data?: boolean } | null>(null) // data: about the learning data, shown there
   const form = { first: profile.first, last: profile.last, ...typed }
   const changed = (['first', 'last'] as const).some((k) => form[k].trim() !== profile[k])
   const edit = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => { setTyped({ ...typed, [k]: e.target.value }); setNote(null) }
 
-  const send = async (change: Parameters<typeof saveProfile>[0], done: string) => {
+  const run = async (action: () => Promise<void>, done: string, data = false) => {
     setBusy(true)
     setNote(null)
     try {
-      await saveProfile(change)
-      setNote({ ok: true, text: done })
+      await action()
+      setNote({ ok: true, text: done, data })
       return true
     } catch (e) {
-      setNote({ ok: false, text: explainFailure(e) })
+      setNote({ ok: false, text: explainFailure(e), data })
       return false
     } finally {
       setBusy(false)
     }
   }
+
+  const send = (change: Parameters<typeof saveProfile>[0], done: string) => run(() => saveProfile(change), done)
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -65,20 +67,14 @@ export default function ProfilePage() {
   }
   const restore = async (file?: File) => {
     if (!file) return
-    try {
-      const data = JSON.parse(await file.text())
-      if (!data || typeof data !== 'object' || !Array.isArray(data.checkins)) throw new Error('format')
-      if (!confirm(tr('Thêm dữ liệu trong file vào tài khoản? Những gì đang có vẫn được giữ, và mọi thiết bị của bạn đều nhận được.'))) return
-      addBackup(data)
-      setNote({ ok: true, text: 'Đã khôi phục dữ liệu.' })
-    } catch {
-      setNote({ ok: false, text: 'File này không phải bản sao lưu của app.' })
-    }
+    const data = await file.text().then(JSON.parse).catch(() => null)
+    if (!Array.isArray(data?.checkins)) return setNote({ ok: false, text: 'File này không phải bản sao lưu của app.', data: true })
+    if (!confirm(tr('Thay toàn bộ dữ liệu học bằng dữ liệu trong file? Những gì đang có trong tài khoản và trên mọi thiết bị của bạn sẽ bị thay thế.'))) return
+    await run(() => replaceAll(data), 'Đã khôi phục dữ liệu.', true)
   }
-  const erase = () => {
-    if (!confirm(tr('Xóa tiến độ, từ đã lưu và video khỏi trình duyệt này? Những gì đã đồng bộ vẫn còn trong tài khoản và trên các thiết bị khác.'))) return
-    eraseHere()
-    setNote({ ok: true, text: 'Đã xóa dữ liệu khỏi trình duyệt này.' })
+  const erase = async () => {
+    if (!confirm(tr('Xóa toàn bộ tiến độ, từ đã lưu và video khỏi tài khoản và mọi thiết bị của bạn? Không thể hoàn tác, trừ khi bạn có bản sao lưu.'))) return
+    await run(eraseAll, 'Đã xóa dữ liệu học tập.', true)
   }
 
   return (
@@ -102,7 +98,7 @@ export default function ProfilePage() {
           <label className="full">Email<span className="field"><Mail size={16} /><input type="email" value={user?.email ?? ''} readOnly aria-describedby="email-hint" /></span><small id="email-hint" className="muted">Email của tài khoản, chưa thể thay đổi.</small></label>
           <label>Tên<span className="field"><UserRound size={16} /><input value={form.first} onChange={edit('first')} maxLength={40} autoComplete="given-name" /></span></label>
           <label>Họ<span className="field"><UserRound size={16} /><input value={form.last} onChange={edit('last')} maxLength={40} autoComplete="family-name" /></span></label>
-          <div className="full row between"><span role="status" className={note?.ok ? 'good' : 'error'}>{note?.text}</span><button className="btn white tall" disabled={!changed || busy}>Cập nhật</button></div>
+          <div className="full row between"><span role="status" className={note?.ok ? 'good' : 'error'}>{!note?.data && note?.text}</span><button className="btn white tall" disabled={!changed || busy}>Cập nhật</button></div>
         </form>
       </section>
       <SignInMethods />
@@ -111,9 +107,10 @@ export default function ProfilePage() {
         <p className="muted">Tiến độ được lưu trong trình duyệt này và tự đồng bộ với tài khoản của bạn khi có mạng.</p>
         <div className="row wrap data-actions">
           <button className="btn outline tall" onClick={backup}><Download size={14} /> Tải bản sao lưu</button>
-          <label className="btn outline tall file-pick"><Upload size={14} /> Khôi phục từ file<input type="file" accept=".json,application/json" className="sr-only" onChange={(e) => { void restore(e.target.files?.[0]); e.target.value = '' }} /></label>
-          <button className="btn outline tall danger" onClick={erase}><Trash2 size={14} /> Xóa dữ liệu trên máy này</button>
+          <label className="btn outline tall file-pick"><Upload size={14} /> Khôi phục từ file<input type="file" accept=".json,application/json" className="sr-only" disabled={busy} onChange={(e) => { void restore(e.target.files?.[0]); e.target.value = '' }} /></label>
+          <button className="btn outline tall danger" disabled={busy} onClick={erase}><Trash2 size={14} /> Xóa toàn bộ dữ liệu</button>
         </div>
+        <p role="status" className={note?.ok ? 'good' : 'error'}>{note?.data && note.text}</p>
       </section>
     </div>
   )

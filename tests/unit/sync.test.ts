@@ -1,7 +1,7 @@
-import { SyncRequest } from '@schinese/shared'
+import { KINDS, SyncRequest } from '@schinese/shared'
 import { describe, expect, it } from 'vitest'
 import type { State } from '../../src/store'
-import { addBackup, forgetLocal, prepare, receive, startSync, track, type Local } from '../../src/sync'
+import { prepare, receive, startOver, startSync, track, type Local } from '../../src/sync'
 import { fakeSync } from '../fake-sync'
 
 const EMPTY: State = {
@@ -156,23 +156,42 @@ it('premium comes only from the server, and a local trial stays', () => {
   expect(prepare(edit(device(), (s) => ({ ...s, premiumUntil: 99 }))).sent.size).toBe(0)
 })
 
-describe('erasing and backups', () => {
-  it('erasing one device deletes nothing in the account', () => {
-    const sync = fakeServer()
-    const a = sync(device(FULL))
-    const erased = sync({ state: EMPTY, sync: forgetLocal(a.sync) })
-    expect([erased.state.lists, erased.state.cards]).toEqual([[], {}])
-    expect(sync(device()).state).toEqual(FULL)
-  })
-  it('a backup brings back what was deleted, keeps what is newer and counts no minutes twice', () => {
-    const sync = fakeServer()
-    let a = sync(device(FULL))
-    a = sync(edit(a, (s) => ({ ...s, favorites: [], lists: [{ ...s.lists[1], name: 'new', updatedAt: 50 }], best: { quiz: 99 }, checkins: [...s.checkins, '2026-01-07'], profile: { ...s.profile, first: 'Bình', updatedAt: 60 } }), 60))
-    a = sync(track(a, addBackup(a.state, FULL)))
-    for (const { state } of [a, sync(device())]) {
-      expect(state.lists.map((l) => [l.id, l.name, l.words.map((w) => w.id)])).toEqual([['2', 'new', []], ['1', 'A', ['爱', '好']]].sort((x, y) => state.lists.findIndex((l) => l.id === x[0]) - state.lists.findIndex((l) => l.id === y[0])))
-      expect(state).toMatchObject({ favorites: ['a-2', 'a-1'], best: { quiz: 99 }, minutes: FULL.minutes, checkins: [day, '2026-01-07'], profile: { first: 'Bình' } })
-    }
-    expect(prepare(track(a, addBackup(a.state, FULL))).sent.size).toBe(0)
-  })
+it('starting over drops everything unsent except the name, and sends the new content as a new device', () => {
+  let a = fakeServer()(device(FULL))
+  a = edit(a, (s) => ({ ...s, favorites: [], premiumUntil: 5, profile: { ...s.profile, first: 'Bình', updatedAt: 60 } }), 60)
+  const erased = startOver(a, EMPTY)
+  expect(erased.state).toEqual({ ...EMPTY, premiumUntil: 5, profile: a.state.profile })
+  expect(prepare(erased).changes).toEqual({ profile: [{ first: 'Bình', last: '', avatar: '', updatedAt: 60 }] })
+  expect(erased.sync).toMatchObject({ since: 0, own: {}, epoch: undefined })
+  expect(erased.sync.deviceId).not.toBe(a.sync.deviceId)
+
+  const restored = startOver(a, FULL, 7)
+  expect(restored.sync).toMatchObject({ epoch: 7, since: 0, own: { [`${day}\tvocab`]: 5 } })
+  const sync = fakeServer()
+  sync(restored)
+  expect(sync(device()).state).toEqual({ ...FULL, profile: { ...FULL.profile, first: 'Bình', updatedAt: 60 } })
 })
+
+it('a year of daily practice is imported in requests that the server accepts', () => {
+  const days = Array.from({ length: 365 }, (_, i) => new Date(Date.UTC(2025, 0, 1 + i)).toISOString().slice(0, 10))
+  const many = <T,>(n: number, f: (i: number) => [string, T]) => Object.fromEntries(Array.from({ length: n }, (_, i) => f(i)))
+  const year: State = {
+    ...FULL,
+    checkins: days, minutes: Object.fromEntries(days.map((d) => [d, { dictation: 5.5, shadowing: 3.25, vocab: 10, speaking: 2 }])),
+    cards: many(2000, (i) => [`字${i}`, { due: i, days: 1, ease: 2.5, reviewedAt: i }]),
+    dictation: many(150, (i) => [`a-${i}`, many(40, (n) => [`${n}`, 80])]),
+    videos: Array.from({ length: 30 }, (_, i) => ({ id: `v${i}`, title: 'A', updatedAt: 100 - i, lesson: { ...lesson, id: `yt-v${i}`, sentences: Array.from({ length: 800 }, () => ({ hanzi: '你好你好', pinyin: ['nǐ', 'hǎo', 'nǐ', 'hǎo'], vi: 'Xin chào' })) } })),
+  }
+  const server = fakeSync()
+  let a = device(year)
+  let requests = 0
+  while (Object.keys(a.sync.pending).length) {
+    const { changes, sent } = prepare(a)
+    const body = { userId: '00000000-0000-4000-8000-000000000001', deviceId: a.sync.deviceId, since: a.sync.since, changes }
+    expect(new TextEncoder().encode(JSON.stringify(body)).length).toBeLessThan(1024 * 1024)
+    a = receive(a, sent, server.sync(body))
+    expect(++requests).toBeLessThan(120) // the limit per minute
+  }
+  expect(a.state).toEqual({ ...year, dictation: year.dictation })
+  expect(KINDS.reduce((n, kind) => n + server.all(kind).length, 0)).toBeGreaterThan(9800)
+}, 30_000)

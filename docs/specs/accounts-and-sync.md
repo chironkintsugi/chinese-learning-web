@@ -1,6 +1,6 @@
 # Accounts and sync
 
-**Status:** built up to milestone 4; the rest is planned in [../backend/roadmap.md](../backend/roadmap.md)
+**Status:** built up to milestone 5; the rest is planned in [../backend/roadmap.md](../backend/roadmap.md)
 
 ## Problem and goal
 
@@ -25,9 +25,11 @@ Progress lives in one browser: clearing it or changing device loses everything. 
 
 **While signed in.** Changes appear at once and are saved locally first. They are sent 2 seconds after the last change, when the tab is hidden, when the connection returns, and at startup. Offline use works; pending changes stay on the device.
 
-**Sign out.** Sends pending changes, ends the session, then clears account data from the browser, since the device may be shared. If changes cannot be sent, ask before discarding them. Until milestone 5 it only ends the session and leaves the data. If somebody else signs in, the data of the first person is dropped from the browser; with unsent changes it is set aside under `clw:unsent:<user id>` and continued when they return.
+**Sign out.** Sends pending changes, ends the session, then clears account data from the browser, since the device may be shared. If changes cannot be sent, ask before discarding them. Other open tabs of the browser leave too. Theme and language stay. "Sign out everywhere" ends the sessions of other browsers but cannot empty them; they ask to sign in again.
 
-**Erase all data / restore a backup.** Signed in, both apply to the account and every device (see *Epoch*). The confirmation says so. Until milestone 5 erasing empties only this browser, and a backup is added to the account: missing things come back, of the rest the newer or better stays, and minutes take the higher total.
+**Somebody else signs in** after a session has ended by itself: the data of the first person is dropped from the browser; with unsent changes it is set aside under `clw:unsent:<user id>` and continued when they return.
+
+**Erase all data / restore a backup.** Signed in, both apply to the account and every device (see *Epoch*). The confirmation says so. A backup replaces everything that was learned. Name, picture and Premium are not part of either. Both need the server; without it nothing changes. A restore erases first and then sends the backup like a first import, so if the connection breaks in between, the rest follows from this browser.
 
 **Delete account.** Needs the password, or signing in with Google again if there is none. Removes everything the server has about the person. The progress in the browser stays, and the dialog says so. The next account that signs in there takes it over.
 
@@ -77,7 +79,7 @@ One request does both directions: `POST /api/sync`.
 - A change that loses is not stored, but the stored row gets the new `rev`, so the answer tells the sender what won.
 - `userId` is only compared with the session: an old tab must not send the data of one person into the account of another (`409 other_account`). `epoch` is missing until the server has answered once.
 - A request holds at most 1,000 changes and 900 KB; the client sends larger sets in several requests.
-- **Epoch.** Erasing or restoring raises `epoch`. A device with an older epoch gets `409 stale_epoch`, drops its local copy and pending changes, and pulls again from 0.
+- **Epoch.** Erasing or restoring raises `epoch`. A device with an older epoch gets `409 stale_epoch`, drops its local copy and pending changes, takes a new `deviceId`, and pulls again from 0. Only an unsent change of name or picture is kept. `DELETE /api/me/data` answers the new `epoch`, so that a restore interrupted by a later erase on another device loses against it.
 
 ## Client design
 

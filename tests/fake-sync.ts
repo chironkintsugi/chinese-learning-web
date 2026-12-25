@@ -4,6 +4,7 @@ import { keyOf, KINDS, merge, SyncRequest, type Changes, type Kind, type Row, ty
 export function fakeSync() {
   const rows = new Map<string, { kind: Kind; row: Row; rev: number; device: string }>()
   let rev = 0
+  let epoch = 1
   /** Newest changes of one kind, deletions included. */
   const all = <K extends Kind>(kind: K) => [...rows.values()].filter((r) => r.kind === kind).map((r) => r.row as Row<K>)
   const put = (kind: Kind, row: Row, device = '') => {
@@ -19,6 +20,13 @@ export function fakeSync() {
     all,
     /** A change that some other device has already sent. */
     put: (kind: Kind, row: Row) => { rev++; put(kind, row) },
+    /** Whether the request comes from a device that has not heard of an erase yet. */
+    stale: (body: unknown) => (SyncRequest.parse(body).epoch ?? epoch) !== epoch,
+    erase() {
+      for (const [id, { kind }] of rows) if (kind !== 'profile') rows.delete(id)
+      rev++
+      return { epoch: ++epoch }
+    },
     sync(body: unknown): SyncResponse {
       const { deviceId, since, changes } = SyncRequest.parse(body)
       rev++
@@ -31,7 +39,7 @@ export function fakeSync() {
           if (device !== deviceId) others.set(keyOf(kind, m), { ...m, minutes: m.minutes + (others.get(keyOf(kind, m))?.minutes ?? 0) })
         } else if (at > since) ((out[kind] ??= []) as Row[]).push(row)
       }
-      return { epoch: 1, rev, premiumUntil: null, changes: { ...out, minutes: [...others.values()] } }
+      return { epoch, rev, premiumUntil: null, changes: { ...out, minutes: [...others.values()] } }
     },
   }
 }

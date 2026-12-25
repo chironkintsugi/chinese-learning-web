@@ -1,4 +1,4 @@
-import { keyOf, KINDS, MAX_BYTES, MAX_CHANGES, merge, ROWS, type Changes, type Kind, type Row, type SyncResponse } from '@schinese/shared'
+import { keyOf, KINDS, MAX_BYTES, MAX_CHANGES, ROWS, type Changes, type Kind, type Row, type SyncResponse } from '@schinese/shared'
 import type { Mode, Skill, State, WordList } from './store'
 
 export const SYNC_KEY = 'clw:sync'
@@ -97,8 +97,14 @@ export function startSync(state: State, userId: string | null = null): Sync {
   return { userId, deviceId: newDeviceId(), since: 0, own: Object.fromEntries([...index('minutes', state)].map(([key, r]) => [key, r.minutes])), pending }
 }
 
-/** After erasing this device: the account keeps its data, and what was erased here is not sent as deleted. */
-export const forgetLocal = (sync: Sync): Sync => ({ ...sync, deviceId: newDeviceId(), own: {}, pending: {} })
+/**
+ * After the account was erased or restored: goes on with that content instead, as a new device, and gets the rest from
+ * the server. Name, picture and a Premium trial are not part of what is erased. epoch is missing if it is not known yet.
+ */
+export function startOver({ state, sync }: Local, content: State, epoch?: number): Local {
+  const next = { ...content, profile: state.profile, premiumUntil: Math.max(state.premiumUntil, content.premiumUntil) }
+  return { state: next, sync: { ...startSync(next, sync.userId), epoch } }
+}
 
 /** Takes over a changed state and notes what the server has to be told. */
 export function track({ state, sync }: Local, next: State, now = Date.now()): Local {
@@ -154,21 +160,6 @@ export function receive(local: Local, sent: Map<string, string>, answer: SyncRes
     state: { ...apply(state, changes), premiumUntil: answer.premiumUntil ?? state.premiumUntil },
     sync: { ...sync, epoch: answer.epoch, since: answer.rev, pending },
   }
-}
-
-/** Adds a backup to the state: what is missing comes back, of the rest the better or newer stays. The name belongs to the account. */
-export function addBackup(state: State, backup: State, now = Date.now()): State {
-  const changes: Record<string, Row[]> = {}
-  for (const kind of KINDS) {
-    if (kind === 'profile') continue
-    const here = index(kind, state)
-    changes[kind] = [...index(kind, backup)].map(([key, row], i): Row => {
-      const mine = here.get(key)
-      // Newer than a deletion the account may remember; the order stays
-      return mine ? merge(kind, mine as never, row as never) : 'updatedAt' in row ? { ...row, updatedAt: now - i } : row
-    })
-  }
-  return { ...apply(state, changes as Changes), premiumUntil: Math.max(state.premiumUntil, backup.premiumUntil) }
 }
 
 /** Replaces the entries that arrived and drops the deleted ones; new ones go to the front. */

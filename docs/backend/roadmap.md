@@ -10,7 +10,7 @@ One milestone per chat, in order. Each leaves the app working and ends with: `np
 | 2c | Confirm the email when registering | done |
 | 3 | Profile and account | done |
 | 4 | Sync | done |
-| 5 | Erase, restore, first import | not started |
+| 5 | Erase, restore, first import | done |
 | 6 | Offline and trouble | not started |
 
 ## 1. Server skeleton
@@ -74,8 +74,6 @@ Name and picture belong to the account and are remembered in `clw:account`. `Sta
 Done. Merge rules in `shared/src/sync.ts`, the endpoint in `server/src/sync/`, finding and applying changes in `src/sync.ts`, when to sync in `src/store.tsx`. `State.profile` is synced like everything else and works offline.
 
 Left for later on purpose:
-- "Erase" empties only the browser, and a backup is added to the account instead of replacing it. The interface says so; milestone 5 makes both apply to the account.
-- The server already refuses an old `epoch`, but nothing raises it, and the web app does not handle `stale_epoch` yet (milestone 5).
 - After a failed sync the app waits for the next change, reload or reconnection; there is no retry by itself and no sync state on the screen (milestone 6).
 
 **Done when**
@@ -85,9 +83,9 @@ Left for later on purpose:
 
 ## 5. Erase, restore, first import
 
-Large data is already sent in parts, and switching accounts keeps unsent changes under `clw:unsent:<user id>`; clearing on sign-out has to remove or replace that.
+Done. `DELETE /api/me/data` in `server/src/users/`, with the rule in `server/src/sync/`; `startOver()` in `src/sync.ts` for every device that has to begin again; `replaceAll()` and `signOut()` in `src/store.tsx`. No migration was needed.
 
-`epoch`; erase and restore while signed in; importing large local data in parts; clearing on sign-out; switching accounts.
+Left for later on purpose: a device that was emptied by an erase elsewhere does not say why (the sync state of milestone 6 is the place for it).
 
 **Done when**
 - Acceptance point 5 passes.

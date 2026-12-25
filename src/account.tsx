@@ -75,12 +75,10 @@ function useAccountValue() {
     login: async (body: Login) => enter((await postLogin(body)).user),
     /** Last step of registering; the first, postRegister(), signs nobody in. */
     confirm: async (body: ConfirmEmail) => enter((await postConfirm(body)).user),
-    logout: async () => {
-      await postLogout()
-      leave()
-    },
-    logoutAll: async () => {
-      await postLogoutAll()
+    /** Pages use signOut() of the store, which sends unsent changes first. forget removes the data from this browser. */
+    logout: async (everywhere: boolean, forget: () => void) => {
+      await (everywhere ? postLogoutAll() : postLogout())
+      forget()
       leave()
     },
     remove: async (body: DeleteAccount) => {

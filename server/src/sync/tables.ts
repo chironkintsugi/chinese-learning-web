@@ -87,6 +87,8 @@ const TABLES = {
   } as Table<Row<'best'>>,
 }
 
+export const TABLE_KINDS = Object.keys(TABLES) as TableKind[]
+
 export function tableOf<K extends keyof typeof TABLES>(kind: K) {
   return TABLES[kind] as unknown as Table<Row<K>>
 }

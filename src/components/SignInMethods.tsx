@@ -5,13 +5,15 @@ import type { Session } from '@schinese/shared'
 import { useAccount } from '../account'
 import { deleteGoogle, explain, explainFailure, GOOGLE_LINK, googleConfirm } from '../api'
 import { tr } from '../i18n'
+import { useStore } from '../store'
 import DeleteAccountDialog from './DeleteAccountDialog'
 import GoogleLogo from './GoogleLogo'
 import PasswordDialog from './PasswordDialog'
 
 /** Two sections of the profile page: ways to sign in, and leaving. Only the server knows the answer, so nothing shows while it cannot be reached. */
 export default function SignInMethods() {
-  const { refresh, logoutAll } = useAccount()
+  const { refresh } = useAccount()
+  const { signOut } = useStore()
   const [params, setParams] = useSearchParams()
   const [session, setSession] = useState<Session | null>(null)
   const [busy, setBusy] = useState(false)
@@ -59,7 +61,7 @@ export default function SignInMethods() {
     setBusy(true)
     setLeaveError('')
     try {
-      await logoutAll()
+      if (!await signOut(true)) setBusy(false)
     } catch (e) {
       setLeaveError(explainFailure(e))
       setBusy(false)

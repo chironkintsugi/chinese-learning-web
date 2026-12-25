@@ -1,4 +1,4 @@
-import { ApiError, SyncResponse, type Changes, type Row } from '@schinese/shared'
+import { ApiError, Erased, SyncResponse, type Changes, type Row } from '@schinese/shared'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { PrismaService } from '../src/prisma/prisma.service.js'
 import { startApp, type TestApp } from './app.js'
@@ -200,13 +200,73 @@ it('takes the largest request, twice', async () => {
   expect([got.length, got.every((w) => w.vi === 'khác')]).toEqual([1000, true])
 })
 
-it('refuses a device from before the data was erased', async () => {
-  const a = await device()
-  await a.sync(EVERYTHING)
-  await db.user.updateMany({ data: { epoch: 2 } })
-  expect(code(await a.send({ best: [{ game: 'new', score: 1 }] }))).toEqual([409, 'stale_epoch'])
-  expect(await db.gameBest.count()).toBe(1)
+describe('erasing', () => {
+  const erase = (d: Awaited<ReturnType<typeof device>>, userId = d.userId) => d.browser.send('DELETE', '/me/data', { userId })
+  const TABLES = () => [db.checkIn, db.practiceMinutes, db.sentenceScore, db.card, db.wordList, db.listWord, db.favorite, db.video, db.talk, db.scenario, db.gameBest]
+  const counts = (userId: string) => Promise.all(TABLES().map((t) => (t as typeof db.card).count({ where: { userId } })))
+
+  it('empties the account but keeps the name, and other people keep everything', async () => {
+    const [a, other] = [await device(), await device('binh@example.com')]
+    await a.sync(EVERYTHING)
+    await other.sync(EVERYTHING)
+    const before = await counts(other.userId)
+    const res = await erase(a)
+    expect([res.status, Erased.parse(JSON.parse(res.text))]).toEqual([200, { epoch: a.epoch! + 1 }])
+    expect(await counts(a.userId)).toEqual(TABLES().map(() => 0))
+    expect(await counts(other.userId)).toEqual(before)
+    expect(before).not.toContain(0)
+    expect(await (await device()).sync()).toEqual({ profile: EVERYTHING.profile })
+    expect(await other.sync()).toEqual({})
+  })
+  it('a device from before is refused, starts over and takes nothing old along', async () => {
+    const [a, b] = [await device(), await device()]
+    await a.sync(EVERYTHING)
+    await b.sync()
+    a.epoch = Erased.parse(JSON.parse((await erase(a)).text)).epoch
+    a.since = 0
+    // A restored backup may hold older times than what was deleted
+    await a.sync({ lists: [list('backup', 0)] })
+    expect(code(await b.send({ best: [{ game: 'new', score: 1 }] }))).toEqual([409, 'stale_epoch'])
+    expect(await db.gameBest.count()).toBe(0)
+    b.epoch = undefined
+    b.since = 0
+    expect(await b.sync()).toEqual({ lists: [list('backup', 0)], profile: EVERYTHING.profile })
+  })
+  it('needs a session, the right account and a body', async () => {
+    const [a, other] = [await device(), await device('binh@example.com')]
+    await a.sync(EVERYTHING)
+    expect(code(await openBrowser(server, google).send('DELETE', '/me/data', { userId: a.userId }))).toEqual([401, 'unauthorized'])
+    expect(code(await erase(other, a.userId))).toEqual([409, 'other_account'])
+    expect(code(await a.browser.send('DELETE', '/me/data', {}))).toEqual([400, 'invalid_input'])
+    expect(await db.gameBest.count()).toBe(1)
+  })
+  it('twice and during syncs leaves nothing half done', async () => {
+    const a = await device()
+    await a.sync(EVERYTHING)
+    const all = await Promise.all([a.send(EVERYTHING), erase(a), a.send(EVERYTHING), erase(a), a.send(EVERYTHING)])
+    expect(all.filter((r) => ![200, 409].includes(r.status))).toEqual([])
+    expect(await counts(a.userId)).toEqual(TABLES().map(() => 0))
+    expect((await db.user.findFirstOrThrow()).epoch).toBe(a.epoch! + 2)
+  })
 })
+
+it('takes a year of daily practice in parts', async () => {
+  const [a, b] = [await device(), await device()]
+  const days = Array.from({ length: 365 }, (_, i) => new Date(Date.UTC(2025, 0, 1 + i)).toISOString().slice(0, 10))
+  const rows: [keyof Changes, Row][] = [
+    ...days.map((day): [keyof Changes, Row] => ['checkins', { day }]),
+    ...days.flatMap((day) => (['dictation', 'shadowing', 'vocab', 'speaking'] as const).map((skill): [keyof Changes, Row] => ['minutes', { day, skill, minutes: 5.5 }])),
+    ...Array.from({ length: 6000 }, (_, i): [keyof Changes, Row] => ['scores', score(`a-${Math.floor(i / 40)}`, i % 40, 80)]),
+    ...Array.from({ length: 2000 }, (_, i): [keyof Changes, Row] => ['cards', { word: `字${i}`, due: NOW, days: 3, ease: 2.5, reviewedAt: NOW - i }]),
+  ]
+  for (let i = 0; i < rows.length; i += 1000) {
+    const changes: Record<string, Row[]> = {}
+    for (const [kind, row] of rows.slice(i, i + 1000)) (changes[kind] ??= []).push(row)
+    await a.sync(changes as Changes)
+  }
+  const got = await b.sync()
+  expect([got.checkins, got.minutes, got.scores, got.cards].map((r) => r!.length)).toEqual([365, 1460, 6000, 2000])
+}, 60_000)
 
 it('never takes premium from the client, and tells what the account has', async () => {
   const a = await device()

@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common'
-import { fingerprint, keyOf, merge, type Changes, type Row, type SyncRequest, type SyncResponse } from '@schinese/shared'
+import { fingerprint, keyOf, merge, type Changes, type Row, type EraseData, type Erased, type SyncRequest, type SyncResponse } from '@schinese/shared'
 import { AppError } from '../common/app-error.js'
 import type { Prisma } from '../generated/prisma/client.js'
 import { PrismaService } from '../prisma/prisma.service.js'
-import { fromDay, tableOf, toDay, type TableKind } from './tables.js'
+import { fromDay, TABLE_KINDS, tableOf, toDay, type TableKind } from './tables.js'
 
 const DAY = 24 * 3_600_000
 /** The app shows no more than this. */
@@ -15,13 +15,17 @@ type Own = Prisma.UserGetPayload<{ select: typeof OWN }>
 type Step = { tx: Prisma.TransactionClient; userId: string; deviceId: string; rev: bigint; now: number }
 type Dated = { deleted: boolean }
 
+/** Somebody else has signed in with this browser, and an old tab still acts for the first person. */
+const checkOwner = (id: string, userId: string) => {
+  if (userId !== id) throw new AppError(409, 'other_account', 'The session belongs to another account')
+}
+
 @Injectable()
 export class SyncService {
   constructor(private readonly prisma: PrismaService) {}
 
   sync(id: string, { userId, deviceId, epoch, since, changes }: SyncRequest): Promise<SyncResponse> {
-    // Somebody else has signed in with this browser, and an old tab still sends what belongs to the first person
-    if (userId !== id) throw new AppError(409, 'other_account', 'The session belongs to another account')
+    checkOwner(id, userId)
     return this.prisma.$transaction(async (tx) => {
       // Locks the user first: syncs of one person run one after the other, so that no smaller rev can appear later
       const [me] = await tx.user.updateManyAndReturn({ where: { id }, data: { rev: { increment: 1 } }, select: OWN })
@@ -34,6 +38,20 @@ export class SyncService {
         epoch: me.epoch, rev: Number(me.rev), premiumUntil: me.premiumUntil?.getTime() ?? null,
         changes: { ...(await this.changedSince(step, since)), ...(own.ownRev > since && ownRows(own)) },
       }
+    }, { timeout: 20_000, maxWait: 10_000 })
+  }
+
+  /** Removes everything that was learned. The new epoch keeps devices from bringing it back; name, picture and Premium stay. */
+  erase(id: string, { userId }: EraseData): Promise<Erased> {
+    checkOwner(id, userId)
+    return this.prisma.$transaction(async (tx) => {
+      // Locks the user first, like a sync does
+      const [me] = await tx.user.updateManyAndReturn({
+        where: { id }, data: { epoch: { increment: 1 }, rev: { increment: 1 }, skipClozeIntro: false }, select: { epoch: true },
+      })
+      if (!me) throw new AppError(401, 'unauthorized', 'Sign in first')
+      for (const kind of TABLE_KINDS) await tableOf(kind).model(tx).deleteMany({ where: { userId: id } })
+      return me
     }, { timeout: 20_000, maxWait: 10_000 })
   }
 

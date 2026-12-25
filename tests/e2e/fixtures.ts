@@ -114,6 +114,7 @@ async function fakeApi(page: Page, visitor: boolean, synced = new Map<string, Fa
         if (!api.session) return fail(401, 'unauthorized')
         if (req.postDataJSON().userId !== idOf(api.session)) return fail(409, 'other_account')
         const data = api.data(api.session)
+        if (data.stale(req.postDataJSON())) return fail(409, 'stale_epoch')
         const { saved, ...profile } = api.profile
         if (saved && !data.all('profile').length) data.put('profile', { ...profile, updatedAt: 1 })
         const answer = data.sync(req.postDataJSON())
@@ -121,6 +122,10 @@ async function fakeApi(page: Page, visitor: boolean, synced = new Map<string, Fa
         if (now) api.profile = { first: now.first, last: now.last, avatar: now.avatar, saved: true }
         return route.fulfill({ json: answer })
       }
+      case 'DELETE /me/data':
+        if (!api.session) return fail(401, 'unauthorized')
+        if (req.postDataJSON().userId !== idOf(api.session)) return fail(409, 'other_account')
+        return route.fulfill({ json: api.data(api.session).erase() })
       case 'POST /me/password': {
         const no = unproven(rest.current)
         if (no) return no

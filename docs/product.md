@@ -44,7 +44,7 @@ Say plainly in the interface when something is not real. Never present sample da
 | Other people on the leaderboard | sample data in `src/data.ts`; only your own row is real |
 | Premium | a local trial, only in this browser; no payment is taken and the screen says so. 80,000đ and 600,000đ are sample prices |
 | "Từ điển AI", speaking partner | no AI: a dictionary file and written scripts |
-| Accounts | real when the server runs. Progress syncs between devices; it stays in the browser after signing out. Erasing empties only this browser, and a backup is added to what is there. Registering needs a code from the email. A lost password cannot be reset. Google is offered only if the server is set up for it. Name and picture are saved in the account and show on every device; the name from Google is shown until another one is saved. The email cannot be changed |
+| Accounts | real when the server runs. Progress syncs between devices; signing out removes it from the browser. Erasing and restoring a backup apply to the account and all devices. Registering needs a code from the email. A lost password cannot be reset. Google is offered only if the server is set up for it. Name and picture are saved in the account and show on every device; the name from Google is shown until another one is saved. The email cannot be changed |
 | HSK 1–2 | 150 + 151 words. HSK 3–6 show "Sắp có" |
 | Transcripts | only some lessons have one; `src/transcripts.ts` lists them |
 | `/community`, `/feedback` | placeholder pages |

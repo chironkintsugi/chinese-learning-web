@@ -8,7 +8,7 @@ test('progress saved under the old Vietnamese ids is kept', async ({ page }) => 
   await expect.poll(() => stored(page)).toMatchObject({ favorites: ['animation-1'], dictation: { 'daily-life-5': { 0: 86 } }, best: { quiz: 70 } })
 })
 
-test('profile: edit, back up, erase, restore', async ({ page }) => {
+test('profile: edit, back up, erase, restore', async ({ page, api }) => {
   page.on('dialog', (d) => d.accept())
   await seed(page, { checkins: ['2026-01-05'] })
   await page.goto('/profile')
@@ -17,10 +17,11 @@ test('profile: edit, back up, erase, restore', async ({ page }) => {
   await expect(page.locator('.user-text')).toContainText('An')
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Tải bản sao lưu' }).click()])
   const backup = { name: 'backup.json', mimeType: 'application/json', buffer: await readFile(await file.path()) }
-  await page.getByRole('button', { name: 'Xóa dữ liệu trên máy này' }).click()
-  await expect(page.getByText('Đã xóa dữ liệu khỏi trình duyệt này.')).toBeVisible()
+  await page.getByRole('button', { name: 'Xóa toàn bộ dữ liệu' }).click()
+  await expect(page.getByText('Đã xóa dữ liệu học tập.')).toBeVisible()
+  expect(api.data().all('checkins')).toEqual([])
   await expect.poll(async () => (await stored(page)).checkins).toEqual([])
-  // The name belongs to the account, not to this browser
+  // The name belongs to the account and is not erased
   await expect(page.locator('.user-text')).toContainText('An')
   await page.getByLabel('Khôi phục từ file').setInputFiles(backup)
   await expect.poll(async () => (await stored(page)).checkins).toEqual(['2026-01-05'])
@@ -58,7 +59,7 @@ test('language and theme switch with real mouse movement', async ({ page }) => {
 test.describe('signed out', () => {
   test.use({ visitor: true })
 
-  test('register, reload, sign out and sign in, with local progress untouched', async ({ page, api }) => {
+  test('register, reload, sign out and sign in, with the progress kept in the account', async ({ page, api }) => {
     await seed(page, { checkins: ['2026-01-05'], cards: { 爱: { due: 1, days: 3, ease: 2.5 } } })
     await page.goto('/')
     const before = await stored(page)
@@ -78,13 +79,14 @@ test.describe('signed out', () => {
     await expect(page.locator('.landing')).toBeVisible()
     await expect(page).toHaveURL('/')
     expect(api.session).toBeNull()
+    expect(await stored(page)).toMatchObject({ checkins: [], cards: {} })
 
     await page.getByRole('link', { name: 'Đăng nhập' }).click()
     await page.getByLabel('Email').fill('an@example.com')
     await page.getByRole('textbox', { name: 'Mật khẩu' }).fill('0123456789')
     await page.keyboard.press('Enter')
     await expect(page.locator('.sidebar')).toBeVisible()
-    expect(await stored(page)).toMatchObject(before)
+    await expect.poll(() => stored(page)).toMatchObject({ checkins: before.checkins, cards: before.cards })
     expect(before.checkins).toEqual(['2026-01-05'])
   })
 
@@ -254,7 +256,8 @@ test('profile: sign out everywhere', async ({ page, api }) => {
   await page.getByRole('button', { name: 'Đăng xuất khỏi mọi thiết bị' }).click()
   await expect(page.locator('.landing')).toBeVisible()
   expect(api.session).toBeNull()
-  expect((await stored(page)).checkins).toEqual(['2026-01-05'])
+  expect((await stored(page)).checkins).toEqual([])
+  expect(api.data().all('checkins')).toEqual([{ day: '2026-01-05' }])
 })
 
 test('profile: delete the account, with the progress in this browser kept', async ({ page, api }) => {
@@ -373,6 +376,7 @@ test.describe('when the server refuses', () => {
     await expect(page.locator('.user-text')).toContainText('An')
     await page.reload()
     await expect(page.getByRole('heading', { name: 'Cách đăng nhập' })).toBeVisible()
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('clw:sync')!).pending)).toEqual({})
     api.down = true
     page.once('dialog', (d) => d.accept())
     await page.getByRole('button', { name: 'Đăng xuất khỏi mọi thiết bị' }).click()

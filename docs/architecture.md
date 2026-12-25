@@ -41,7 +41,8 @@ A single-page React app. Everything a learner does is kept in `localStorage` fir
 - `clean()` runs on load and on restoring a backup. For each key of `EMPTY` it keeps the saved value only if its basic type matches. It does not look inside objects or arrays.
 - Two settings live outside the store because they are needed before React starts: `clw:theme` and `clw:lang`. `clw:account` remembers the signed-in account with its name and picture, so that they show while offline; without it the app shows only the start page and the sign-in pages, and only the latter contact the server. This gate is in the browser only: lessons ship with the web app, so it keeps nothing secret.
 - Name and picture sync like everything else. A `profile` without `updatedAt` is from before that; `shownProfile()` decides what to show until the first sync. `saveProfile()` fails only if this device has never seen the profile of the account.
-- `clw:unsent:<user id>` holds the data of somebody who had unsent changes when another account signed in here.
+- `clw:unsent:<user id>` holds the data of somebody whose session had ended with unsent changes when another account signed in here.
+- `signOut()` sends what is pending and then removes the learning data from the browser. Erasing and restoring a backup go through the server, and every device starts over with `startOver()` when it learns of the new `epoch`.
 - Dates are local calendar days written `yyyy-mm-dd`; use `dayKey()` and `addDays()`, never `toISOString()`, which would shift the day in Vietnam.
 - Sentence scores are a number, or `null` when the learner marked the sentence as passed without automatic scoring. `better()` decides which of two results to keep.
 

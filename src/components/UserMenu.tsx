@@ -10,8 +10,8 @@ import MyAvatar from './MyAvatar'
 const LANGS = [{ id: 'vi', code: 'VN', label: 'Tiếng Việt' }, { id: 'zh', code: 'CN', label: 'Tiếng Trung' }] as const
 
 export default function UserMenu() {
-  const { ownName, isPremium } = useStore()
-  const { user, logout } = useAccount()
+  const { ownName, isPremium, signOut } = useStore()
+  const { user } = useAccount()
   const shown = ownName || user?.email || ''
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
@@ -57,7 +57,7 @@ export default function UserMenu() {
   const leave = async () => {
     setLeaving('busy')
     try {
-      await logout()
+      if (!await signOut()) setLeaving(null)
     } catch {
       setLeaving('failed')
     }

@@ -16,7 +16,7 @@ server/
     common/             AppError, error filter, Origin check, rate limit
     prisma/             PrismaService
     auth/               accounts, sessions and Google; SessionGuard and CurrentUser for every signed-in route
-    users/              /api/me: profile, password, sign out everywhere, delete
+    users/              /api/me: profile, password, sign out everywhere, erase, delete
     sync/               POST /api/sync; tables.ts maps the rows of the protocol to the tables
     health/             one folder per feature
   test/                 tests against a real PostgreSQL

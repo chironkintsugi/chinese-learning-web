@@ -1,4 +1,4 @@
-import { SyncResponse, type ApiError, type ChangePassword, type Confirming, type ConfirmEmail, type DeleteAccount, type Login, type Register, type Registration, type ResendCode, type Session, type SyncRequest } from '@schinese/shared'
+import { Erased, SyncResponse, type ApiError, type ChangePassword, type Confirming, type ConfirmEmail, type DeleteAccount, type Login, type Register, type Registration, type ResendCode, type Session, type SyncRequest } from '@schinese/shared'
 
 /** A failed request. code comes from the server, or is 'unreachable' when it gave no usable answer. */
 export class ApiFailure extends Error {
@@ -22,6 +22,7 @@ export function explain(code: string, fields: string[] = []) {
       if (fields.includes('avatar')) return 'Không dùng được ảnh này. Hãy chọn ảnh khác.'
       if (fields.includes('first') || fields.includes('last')) return 'Tên và họ chỉ được dài tối đa 40 ký tự.'
       return fields.includes('email') ? 'Email chưa đúng. Hãy kiểm tra lại.' : 'Mật khẩu cần từ 10 đến 200 ký tự.'
+    case 'other_account':
     case 'unauthorized': return 'Phiên đăng nhập đã hết. Hãy đăng nhập lại.'
     case 'wrong_password': return 'Mật khẩu hiện tại không đúng.'
     case 'confirmation_needed': return 'Đã quá 10 phút từ lần xác nhận với Google. Hãy xác nhận lại.'
@@ -73,6 +74,11 @@ export async function postSync(body: SyncRequest) {
   // Lets the request finish when the tab is closed; browsers allow that only up to 64 KB
   const small = JSON.stringify(body).length < 20_000
   const answer = SyncResponse.safeParse(await call<unknown>('POST', '/sync', body, small))
+  if (!answer.success) throw new ApiFailure('unreachable')
+  return answer.data
+}
+export async function deleteData(userId: string) {
+  const answer = Erased.safeParse(await call<unknown>('DELETE', '/me/data', { userId }))
   if (!answer.success) throw new ApiFailure('unreachable')
   return answer.data
 }
