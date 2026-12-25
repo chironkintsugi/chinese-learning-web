@@ -344,12 +344,13 @@ test('the sample name of older versions is replaced by the email', async ({ page
   expect((await stored(page)).checkins).toEqual(['2026-01-05'])
 })
 
-test('a session that ended elsewhere closes the app after a reload', async ({ page, api }) => {
+test('a session that ended elsewhere asks to sign in again, also at the start page', async ({ page, api }) => {
   api.session = null
   await page.goto('/profile')
   await expect(page).toHaveURL('/login')
   await page.goto('/')
-  await expect(page.locator('.landing')).toBeVisible()
+  await expect(page).toHaveURL('/login')
+  await expect(page.getByText('Phiên đăng nhập đã hết.')).toBeVisible()
 })
 
 test('data saved while the old version hid the app opens normally', async ({ page }) => {

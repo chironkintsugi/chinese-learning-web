@@ -11,7 +11,7 @@ One milestone per chat, in order. Each leaves the app working and ends with: `np
 | 3 | Profile and account | done |
 | 4 | Sync | done |
 | 5 | Erase, restore, first import | done |
-| 6 | Offline and trouble | not started |
+| 6 | Offline and trouble | done |
 
 ## 1. Server skeleton
 
@@ -73,9 +73,6 @@ Name and picture belong to the account and are remembered in `clw:account`. `Sta
 
 Done. Merge rules in `shared/src/sync.ts`, the endpoint in `server/src/sync/`, finding and applying changes in `src/sync.ts`, when to sync in `src/store.tsx`. `State.profile` is synced like everything else and works offline.
 
-Left for later on purpose:
-- After a failed sync the app waits for the next change, reload or reconnection; there is no retry by itself and no sync state on the screen (milestone 6).
-
 **Done when**
 - Acceptance points 1–4 of the spec pass, with two browser contexts in Playwright.
 - Merge tests cover every field: twice the same, both orders.
@@ -85,8 +82,6 @@ Left for later on purpose:
 
 Done. `DELETE /api/me/data` in `server/src/users/`, with the rule in `server/src/sync/`; `startOver()` in `src/sync.ts` for every device that has to begin again; `replaceAll()` and `signOut()` in `src/store.tsx`. No migration was needed.
 
-Left for later on purpose: a device that was emptied by an erase elsewhere does not say why (the sync state of milestone 6 is the place for it).
-
 **Done when**
 - Acceptance point 5 passes.
 - Erasing on A empties B, even if B was offline with pending changes.
@@ -94,7 +89,9 @@ Left for later on purpose: a device that was emptied by an erase elsewhere does 
 
 ## 6. Offline and trouble
 
-Sync state on the profile page; retry with growing pauses; expired session; server errors; full `localStorage`.
+Done. Only the web app changed. When to retry is decided in `src/store.tsx`, with `retryPause()` in `src/sync.ts`; `save()` and `fallBack()` deal with a full `localStorage`; `src/components/SyncStatus.tsx` is the sync state on the profile page.
+
+Left for later on purpose: trouble shows only on the profile page. With a full `localStorage`, changes that were not sent yet are lost when the tab is closed.
 
 **Done when**
 - Acceptance points 4 and 6 pass.

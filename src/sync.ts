@@ -15,6 +15,8 @@ export type Sync = {
   own: Record<string, number>
   /** Time of every change the server does not know yet, by "kind\tkey". A pending thing that is not in the state was deleted. */
   pending: Record<string, number>
+  /** When the data here was replaced because the account had been erased or restored elsewhere. */
+  replacedAt?: number
 }
 export type Local = { state: State; sync: Sync }
 
@@ -103,8 +105,19 @@ export function startSync(state: State, userId: string | null = null): Sync {
  */
 export function startOver({ state, sync }: Local, content: State, epoch?: number): Local {
   const next = { ...content, profile: state.profile, premiumUntil: Math.max(state.premiumUntil, content.premiumUntil) }
-  return { state: next, sync: { ...startSync(next, sync.userId), epoch } }
+  return { state: next, sync: { ...startSync(next, sync.userId), epoch, replacedAt: epoch === undefined ? Date.now() : undefined } }
 }
+
+/**
+ * What to remember when the browser has no room for the newest data, although the server has all of it: the older state
+ * that is still saved, as a new device that gets everything again. The old deviceId would report too few minutes.
+ */
+export function fallBack({ userId, epoch, replacedAt }: Sync): Sync {
+  return { userId, deviceId: newDeviceId(), epoch, since: 0, own: {}, pending: {}, replacedAt }
+}
+
+/** Pause in ms after so many failures in a row. Partly random, so that not everybody returns at once after an outage. */
+export const retryPause = (failures: number, random = Math.random()) => Math.min(5000 * 2 ** (failures - 1), 300_000) * (0.75 + random / 4)
 
 /** Takes over a changed state and notes what the server has to be told. */
 export function track({ state, sync }: Local, next: State, now = Date.now()): Local {

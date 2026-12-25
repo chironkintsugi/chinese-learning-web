@@ -71,7 +71,7 @@ One module per feature. No repository layer over Prisma, no CQRS, no event bus u
 - PostgreSQL is a local installation. `npm run db:setup` creates a user, separate databases for development and tests, and `server/.env`. The owner runs it, because it asks for the administrator password.
 - Create a migration with `npx prisma migrate dev --name <what>` in `server/`, apply existing ones with `npm run db:migrate`.
 - The server also starts while the database is down; `GET /api/health` then answers `503 database_unavailable`.
-- **No console errors when signed out.** `GET /api/session` answers `200 { "user": null }`, not 401, because Chrome logs failed requests and the browser tests fail on any console error. The web app asks when `clw:account` remembers a sign-in, and on `/login` and `/register`, which show the Google button only if the server offers it and are where the way through Google ends. The start page never asks, so it stays quiet while the server is stopped. Browser tests of the web app answer `/api/**` themselves in `tests/e2e/fixtures.ts`.
+- **No console errors when signed out.** `GET /api/session` answers `200 { "user": null }`, not 401, because Chrome logs failed requests and the browser tests fail on any console error. The web app asks when `clw:account` remembers a sign-in (in `src/store.tsx`), and on `/login` and `/register`, which show the Google button only if the server offers it and are where the way through Google ends. The start page never asks, so it stays quiet while the server is stopped. Browser tests of the web app answer `/api/**` themselves in `tests/e2e/fixtures.ts`.
 
 ## Tests
 

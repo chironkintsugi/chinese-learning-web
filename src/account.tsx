@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react'
 import type { ConfirmEmail, DeleteAccount, Login, Profile, User } from '@schinese/shared'
 import { SYNC_KEY } from './sync'
 import { deleteMe, getSession, postConfirm, postLogin, postLogout, postLogoutAll } from './api'
@@ -56,16 +56,8 @@ function useAccountValue() {
     return session
   }, [change])
 
-  // Without a remembered account only the sign-in pages ask the server, so the start page also works while it is stopped
-  useEffect(() => {
-    if (remembered().user) refresh().catch(() => {}) // offline: keep showing the remembered account
-  }, [refresh])
-
-  /** Signing in answers with the person only; the profile follows. */
-  const enter = (next: User | null) => {
-    change({ user: next })
-    refresh().catch(() => {})
-  }
+  /** Signing in answers with the person only. The store asks for the rest, as it does for a remembered account. */
+  const enter = (next: User | null) => change({ user: next })
 
   return {
     user,

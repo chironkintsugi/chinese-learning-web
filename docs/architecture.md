@@ -43,6 +43,8 @@ A single-page React app. Everything a learner does is kept in `localStorage` fir
 - Name and picture sync like everything else. A `profile` without `updatedAt` is from before that; `shownProfile()` decides what to show until the first sync. `saveProfile()` fails only if this device has never seen the profile of the account.
 - `clw:unsent:<user id>` holds the data of somebody whose session had ended with unsent changes when another account signed in here.
 - `signOut()` sends what is pending and then removes the learning data from the browser. Erasing and restoring a backup go through the server, and every device starts over with `startOver()` when it learns of the new `epoch`.
+- `save()` writes the state and `clw:sync` together or not at all. `syncing` tells the profile page how syncing goes; after a failure the store tries again with growing pauses.
+- `sessionEnded` means that the browser holds the data of somebody whose session is over; `/` then leads to signing in instead of the start page.
 - Dates are local calendar days written `yyyy-mm-dd`; use `dayKey()` and `addDays()`, never `toISOString()`, which would shift the day in Vietnam.
 - Sentence scores are a number, or `null` when the learner marked the sentence as passed without automatic scoring. `better()` decides which of two results to keep.
 

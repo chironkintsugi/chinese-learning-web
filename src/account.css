@@ -210,6 +210,12 @@
 .field:focus-within { border-color: var(--g-777); }
 .field input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--text); }
 .data-actions { gap: 8px; margin-top: 16px; }
+.sync-status { display: grid; gap: 8px; margin-top: 16px; }
+.sync-status .row { gap: 8px 12px; }
+.sync-status p { align-items: flex-start; gap: 8px; font-size: 14px; }
+.sync-status svg { flex: none; margin-top: 2px; }
+.sync-status .done svg { color: var(--green-ink); }
+.sync-status .failed { color: var(--ink-f87171); }
 .sign-in-methods { margin: 16px 0; }
 .sign-in-methods li { gap: 12px; min-height: 60px; padding: 12px 0; border-bottom: 1px solid var(--border); }
 

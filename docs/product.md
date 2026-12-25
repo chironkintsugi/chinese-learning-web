@@ -21,7 +21,7 @@ A Chinese learning app for Vietnamese speakers. Interface in Vietnamese or Chine
 | Leaderboard | `/leaderboard` | `src/pages/LeaderboardPage.tsx` |
 | Statistics | `/stats` | `src/pages/Stats.tsx` |
 | Plans | `/premium` | `src/pages/Billing.tsx` |
-| Profile, ways to sign in, password, sign out everywhere, delete account, backup, erase | `/profile` | `src/pages/ProfilePage.tsx` |
+| Profile, sync state, ways to sign in, password, sign out everywhere, delete account, backup, erase | `/profile` | `src/pages/ProfilePage.tsx` |
 | Sign in, register, with a password or Google | `/login`, `/register` | `src/pages/SignIn.tsx` |
 | Lesson details, category, changelog | `/lessons/:id`, `/topics/:slug`, `/changelog` | `src/pages/LessonPage.tsx`, `src/pages/CategoryPage.tsx`, `src/pages/Changelog.tsx` |
 

@@ -1,6 +1,6 @@
 # Accounts and sync
 
-**Status:** built up to milestone 5; the rest is planned in [../backend/roadmap.md](../backend/roadmap.md)
+**Status:** built (milestones 1–6 of [../backend/roadmap.md](../backend/roadmap.md))
 
 ## Problem and goal
 
@@ -23,7 +23,7 @@ Progress lives in one browser: clearing it or changing device loses everything. 
 
 **First sign-in on a device.** Local progress is merged into the account with the rules below, then the merged result replaces the local copy. Nothing is asked, because merging never discards progress.
 
-**While signed in.** Changes appear at once and are saved locally first. They are sent 2 seconds after the last change, when the tab is hidden, when the connection returns, and at startup. Offline use works; pending changes stay on the device.
+**While signed in.** Changes appear at once and are saved locally first. They are sent 2 seconds after the last change, when the tab is hidden, when the connection returns, and at startup. Offline use works; pending changes stay on the device. After a failure the app tries again by itself, first after about 5 seconds and then with pauses that double up to 5 minutes; a returning connection, hiding the tab with unsent changes, or the button on the profile page tries at once. A request without an answer counts as failed after 60 seconds.
 
 **Sign out.** Sends pending changes, ends the session, then clears account data from the browser, since the device may be shared. If changes cannot be sent, ask before discarding them. Other open tabs of the browser leave too. Theme and language stay. "Sign out everywhere" ends the sessions of other browsers but cannot empty them; they ask to sign in again.
 
@@ -33,7 +33,7 @@ Progress lives in one browser: clearing it or changing device loses everything. 
 
 **Delete account.** Needs the password, or signing in with Google again if there is none. Removes everything the server has about the person. The progress in the browser stays, and the dialog says so. The next account that signs in there takes it over.
 
-**Session expired.** While the server cannot be reached, the app keeps working for the remembered account. Once the server says that the session has ended, the app asks to sign in again and keeps pending changes for that account.
+**Session expired.** While the server cannot be reached, the app keeps working for the remembered account. Once the server says that the session has ended, the app asks to sign in again, also at `/`, says why, and keeps pending changes for that account. Afterwards it returns to the same page.
 
 ## What syncs and how it merges
 
@@ -87,13 +87,14 @@ One request does both directions: `POST /api/sync`.
 - `src/sync.ts` compares the state before and after every change and remembers which things are pending, with the time. It needs no copy of the last synced state, builds the request and applies the answer; the store sends it. Pending things keep their local value until the server has decided.
 - `localStorage['clw:sync']` holds `{ userId, deviceId, epoch, since, own, pending }`, where `own` are the minutes of this device. Data of one user is never merged into another account: if `userId` differs, local account data is dropped first.
 - New timestamps (`reviewedAt`, `updatedAt`) are missing in old data. Treat a missing time as 0, which means any dated change wins. Where the order of a list matters, old entries get the numbers 1, 2, 3… instead.
+- **Full `localStorage`.** State and `clw:sync` are saved both or not at all; otherwise a change could be saved without being marked as pending. If they do not fit, the app goes on in memory and syncs as usual. Once everything is sent, the older saved state is marked as a new device that starts from 0, so that a reload gets everything back and minutes stay right.
 - What does not pass the schemas, such as damaged old data, stays on the device and does not hold up the rest.
 - Incoming data is checked with the Zod schemas before it reaches the store.
 
 ## Interface
 
 - `/login`, `/register`: `src/pages/SignIn.tsx`; the code is asked for on `/register`.
-- Profile page: sync state (up to date, waiting, error), change password, sign out everywhere, delete account.
+- Profile page: sync state (up to date, waiting, error with a retry button; no room in the browser; for 7 days, that an erase or restore elsewhere replaced the data here), change password, sign out everywhere, delete account.
 
 ## Out of scope here
 

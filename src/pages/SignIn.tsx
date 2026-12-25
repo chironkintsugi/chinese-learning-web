@@ -8,6 +8,7 @@ import GoogleLogo from '../components/GoogleLogo'
 import PasswordField from '../components/PasswordField'
 import { Logo } from '../components/Sidebar'
 import { BRAND } from '../data'
+import { useStore } from '../store'
 
 /** The page somebody wanted has to survive the way through Google, which loads the app anew. */
 const FROM = 'clw:from'
@@ -39,6 +40,7 @@ function readWaiting(): Waiting | null {
 
 export default function SignIn({ mode }: { mode: 'login' | 'register' }) {
   const { user, login, refresh } = useAccount()
+  const { sessionEnded } = useStore()
   const [form, setForm] = useState({ email: '', password: '' })
   const [busy, setBusy] = useState(false)
   const [params] = useSearchParams()
@@ -101,7 +103,7 @@ export default function SignIn({ mode }: { mode: 'login' | 'register' }) {
     <main className="sign-in">
       <Link to="/" className="brand-link"><Logo /> {BRAND}</Link>
       <h1>{isNew ? 'Tạo tài khoản' : 'Đăng nhập'}</h1>
-      <p className="muted">Tiến độ học được đồng bộ giữa các thiết bị bạn đăng nhập.</p>
+      <p className="muted">{sessionEnded && !isNew ? 'Phiên đăng nhập đã hết. Hãy đăng nhập lại để học tiếp; tiến độ vẫn còn trong trình duyệt này.' : 'Tiến độ học được đồng bộ giữa các thiết bị bạn đăng nhập.'}</p>
       <form onSubmit={submit}>
         <label>Email<span className="field"><Mail size={16} /><input type="email" value={form.email} onChange={edit('email')} required maxLength={254} autoComplete="username" /></span></label>
         <PasswordField id="password" label="Mật khẩu" value={form.password} onChange={edit('password')} isNew={isNew} />

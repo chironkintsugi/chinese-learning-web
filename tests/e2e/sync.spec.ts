@@ -121,6 +121,38 @@ test('two tabs of one browser do not overwrite each other', async ({ page, api, 
   expect((await stored(page)).checkins).toEqual([day(-1)])
 })
 
+/** Leaves no room in localStorage, not even for one more character. */
+const fillStorage = (page: Page) => page.evaluate(() => {
+  let text = ''
+  for (let size = 4_000_000; size >= 1; size = Math.floor(size / 2)) {
+    for (;;) {
+      try {
+        localStorage.setItem('filler', text + 'x'.repeat(size))
+        text += 'x'.repeat(size)
+      } catch { break }
+    }
+  }
+})
+
+test('with a full browser storage the app goes on, says so, and finds everything again after a reload', async ({ page, api }) => {
+  await seed(page, { minutes: { [day()]: { vocab: 5 } } })
+  await syncs(page, '/dictation')
+  await expect.poll(() => pending(page)).toBe(0)
+  await fillStorage(page)
+  await page.getByRole('button', { name: /Lưu|yêu thích/ }).first().click()
+  await expect.poll(() => api.data().all('favorites')).toHaveLength(1)
+  await page.locator('.user-button').click()
+  await page.getByRole('link', { name: 'Hồ sơ' }).click()
+  await expect(page.getByText('Đã đồng bộ với tài khoản.')).toBeVisible()
+  await expect(page.getByRole('alert')).toContainText('Trình duyệt không còn chỗ')
+  expect((await stored(page)).favorites).toEqual([])
+
+  await page.evaluate(() => localStorage.removeItem('filler'))
+  await syncs(page, '/profile')
+  await expect.poll(() => stored(page)).toMatchObject({ favorites: [expect.any(String)], minutes: { [day()]: { vocab: 5 } } })
+  await expect(page.getByRole('alert')).toHaveCount(0)
+})
+
 test.describe('when the connection breaks', () => {
   test.use({ failures: [401, 409, 500] })
 
@@ -169,6 +201,67 @@ test.describe('when the connection breaks', () => {
     await expect.poll(async () => (await stored(page)).favorites).toHaveLength(1)
   })
 
+  test('a device emptied by an erase elsewhere says why, but not after erasing here', async ({ page, api }) => {
+    page.on('dialog', (d) => d.accept())
+    await seed(page, { checkins: [day(-1)] })
+    await syncs(page, '/profile')
+    await expect.poll(() => pending(page)).toBe(0)
+    api.data().erase()
+    await syncs(page, '/profile')
+    const why = page.getByText(/dữ liệu học ở đây đã được thay/)
+    await expect(why).toBeVisible()
+    await page.getByRole('button', { name: 'Xóa toàn bộ dữ liệu' }).click()
+    await expect(why).toHaveCount(0)
+    await expect(page.getByText('Đã đồng bộ với tài khoản.')).toBeVisible()
+  })
+
+  test('the server stops in the middle of practice: nothing is disturbed, and the changes arrive by themselves', async ({ page, api }) => {
+    await syncs(page, '/dictation')
+    await expect.poll(() => pending(page)).toBe(0)
+    api.down = true
+    const save = page.getByRole('button', { name: /Lưu|yêu thích/ })
+    await save.first().click()
+    await expect.poll(() => api.calls.at(-1)).toBe('POST /sync')
+    await save.nth(1).click()
+    await page.locator('.sidebar').getByRole('link', { name: 'Từ vựng' }).click()
+    await expect(page.locator('h1')).toBeVisible()
+    await page.locator('.user-button').click()
+    await page.getByRole('link', { name: 'Hồ sơ' }).click()
+    await expect(page.getByText('Chưa đồng bộ được với tài khoản.')).toBeVisible()
+    await page.getByRole('button', { name: 'Thử lại ngay' }).click()
+    await expect(page.getByRole('button', { name: 'Thử lại ngay' })).toBeEnabled()
+    api.down = false
+    await expect(page.getByText('Đã đồng bộ với tài khoản.')).toBeVisible({ timeout: 25_000 })
+    expect(api.data().all('favorites')).toHaveLength(2)
+    expect(await pending(page)).toBe(0)
+  })
+
+  test('the app opened while the server is stopped connects by itself later', async ({ page, api }) => {
+    await seed(page, { checkins: [day()] })
+    api.down = true
+    await page.goto('/profile')
+    await expect(page.getByText('Chưa đồng bộ được với tài khoản.')).toBeVisible()
+    api.down = false
+    await expect(page.getByText('Đã đồng bộ với tài khoản.')).toBeVisible({ timeout: 25_000 })
+    expect(api.data().all('checkins')).toEqual([{ day: day() }])
+  })
+
+  test('a session that ends during practice asks to sign in, returns to the page and sends what was pending', async ({ page, api }) => {
+    await syncs(page, '/dictation')
+    await expect.poll(() => pending(page)).toBe(0)
+    api.session = null
+    await page.getByRole('button', { name: /Lưu|yêu thích/ }).first().click()
+    await expect(page).toHaveURL('/login')
+    await expect(page.getByText('Phiên đăng nhập đã hết.')).toBeVisible()
+    expect(await pending(page)).toBe(1)
+    await page.getByLabel('Email').fill('learner@example.com')
+    await page.getByRole('textbox', { name: 'Mật khẩu' }).fill('password of the learner')
+    await page.getByRole('button', { name: 'Đăng nhập' }).click()
+    await expect(page).toHaveURL('/dictation')
+    await expect.poll(() => api.data().all('favorites')).toHaveLength(1)
+    await expect.poll(() => pending(page)).toBe(0)
+  })
+
   test('erasing and restoring change nothing while the server cannot be reached', async ({ page, api }) => {
     page.on('dialog', (d) => d.accept())
     await seed(page, { checkins: [day()] })
@@ -181,6 +274,26 @@ test.describe('when the connection breaks', () => {
     await expect.poll(() => api.calls.filter((c) => c === 'DELETE /me/data').length).toBe(2)
     await expect(page.getByText('Không kết nối được máy chủ.')).toBeVisible()
     expect((await stored(page)).checkins).toEqual([day()])
+  })
+
+  test('the unsent changes of one person are set aside for them even if the storage is full', async ({ page, api }) => {
+    await seed(page, { checkins: [day()], talks: [{ id: 't', scenarioId: 's', title: 'x'.repeat(5000), partner: '', at: 1, used: 0, total: 0, lines: [] }] })
+    await syncs(page)
+    await expect.poll(() => pending(page)).toBe(0)
+    await page.route('**/blank', (r) => r.fulfill({ contentType: 'text/html', body: '' }))
+    await page.goto('/blank') // same storage without the app
+    await page.evaluate(() => {
+      const sync = JSON.parse(localStorage.getItem('clw:sync')!)
+      localStorage.setItem('clw:sync', JSON.stringify({ ...sync, pending: { 'best\tquiz': 1 } }))
+      localStorage.setItem('clw:account', JSON.stringify({ id: '00000000-0000-4000-8000-000000000002', email: 'b@example.com' }))
+    })
+    await fillStorage(page)
+    // A little room, but not for a second copy
+    await page.evaluate(() => localStorage.setItem('filler', localStorage.getItem('filler')!.slice(200)))
+    api.down = true
+    await page.goto('/')
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('clw:unsent:00000000-0000-4000-8000-000000000001') ?? 'null')?.state.checkins)).toEqual([day()])
+    expect((await stored(page)).checkins ?? []).toEqual([]) // may not even fit empty
   })
 
   test('signing out asks before unsent changes are lost', async ({ page, api }) => {
@@ -220,7 +333,7 @@ test.describe('when the connection breaks', () => {
       await Promise.all([page.waitForResponse('**/api/sync'), page.getByRole('button', { name: 'Đăng nhập' }).click()])
     }
     await page.reload()
-    await expect(page.locator('.landing')).toBeVisible()
+    await expect(page).toHaveURL('/login')
     await signIn('binh@example.com', '0123456789')
     await expect.poll(() => stored(page)).toMatchObject({ checkins: [], best: {} })
     expect([api.data('binh@example.com').all('checkins'), api.data('binh@example.com').all('best')]).toEqual([[], []])

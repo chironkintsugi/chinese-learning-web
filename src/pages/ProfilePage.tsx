@@ -4,6 +4,7 @@ import { useAccount } from '../account'
 import { explainFailure } from '../api'
 import MyAvatar from '../components/MyAvatar'
 import SignInMethods from '../components/SignInMethods'
+import SyncStatus from '../components/SyncStatus'
 import { tr } from '../i18n'
 import { dayKey, KEY, useStore } from '../store'
 
@@ -105,6 +106,7 @@ export default function ProfilePage() {
       <section>
         <h2>Dữ liệu học tập</h2>
         <p className="muted">Tiến độ được lưu trong trình duyệt này và tự đồng bộ với tài khoản của bạn khi có mạng.</p>
+        <SyncStatus />
         <div className="row wrap data-actions">
           <button className="btn outline tall" onClick={backup}><Download size={14} /> Tải bản sao lưu</button>
           <label className="btn outline tall file-pick"><Upload size={14} /> Khôi phục từ file<input type="file" accept=".json,application/json" className="sr-only" disabled={busy} onChange={(e) => { void restore(e.target.files?.[0]); e.target.value = '' }} /></label>

@@ -7,7 +7,7 @@ import { TRANSCRIPTS } from './transcripts'
 import type { Scenario } from './scenarios'
 import { renameIds } from './renamed-ids'
 import { EMPTY_CARD, review, type Card, type Rating } from './srs'
-import { prepare, receive, startOver, startSync, SYNC_KEY, track, type Local, type Sync } from './sync'
+import { fallBack, prepare, receive, retryPause, startOver, startSync, SYNC_KEY, track, type Local, type Sync } from './sync'
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
 export { isPassed }
@@ -132,12 +132,33 @@ function switchUser(old: Local, userId: string): Local {
   // Changes set aside for this person wait until the browser is empty
   if (!old.sync.userId && unsent) return taken
   try {
-    if (unsent) localStorage.setItem(unsentKey(old.sync.userId!), JSON.stringify(old))
+    if (unsent) {
+      // Makes room first: there may not be enough for a second copy
+      for (const key of [KEY, SYNC_KEY]) localStorage.removeItem(key)
+      localStorage.setItem(unsentKey(old.sync.userId!), JSON.stringify(old))
+    }
     const mine = JSON.parse(localStorage.getItem(unsentKey(userId)) ?? 'null')
     localStorage.removeItem(unsentKey(userId))
     if (mine) return { state: clean(mine.state), sync: mine.sync }
   } catch {}
   return old.sync.userId ? { state: EMPTY, sync: startSync(EMPTY, userId) } : taken
+}
+
+/** Both parts or neither: a state newer than its pending changes would never be sent. False: the browser has no room or refuses. */
+function save({ state, sync }: Local) {
+  let before: string | null = null
+  try {
+    before = localStorage.getItem(KEY)
+    localStorage.setItem(KEY, JSON.stringify(state))
+    localStorage.setItem(SYNC_KEY, JSON.stringify(sync))
+    return true
+  } catch {}
+  try {
+    if (before === null) localStorage.removeItem(KEY)
+    else localStorage.setItem(KEY, before)
+    if (sync.userId && !Object.keys(sync.pending).length) localStorage.setItem(SYNC_KEY, JSON.stringify(fallBack(sync)))
+  } catch {}
+  return false
 }
 
 /** Makes the lessons of added videos known to the lesson library, and those of removed ones unknown. */
@@ -204,6 +225,7 @@ function useStoreValue() {
   /** Always the newest, also for requests that began before the last render. */
   const latest = useRef(local)
   const left = useRef(false)
+  const [saved, setSaved] = useState(true)
   const commit = useCallback((next: Local) => {
     if (left.current) return // signed out: nothing may be saved here any more
     registerVideos(latest.current.state.videos, next.state.videos)
@@ -218,13 +240,7 @@ function useStoreValue() {
 
   useEffect(() => {
     if (left.current) return // a late run must not write back what signing out has removed
-    try {
-      // Together and in this order: if only the first fits, the next sync just brings some things once more
-      localStorage.setItem(KEY, JSON.stringify(state))
-      localStorage.setItem(SYNC_KEY, JSON.stringify(sync))
-    } catch {
-      // Storage is blocked by the browser: the app still works, it just does not remember data.
-    }
+    setSaved(save({ state, sync }))
   }, [state, sync])
 
   const userId = user?.id
@@ -246,8 +262,11 @@ function useStoreValue() {
     return () => window.removeEventListener('storage', onStorage)
   }, [commit])
 
+  /** Failed attempts in a row; null: nothing has been synced yet since the page was loaded or somebody signed in. */
+  const [failures, setFailures] = useState<number | null>(null)
+  const fail = useCallback(() => setFailures((n) => (n ?? 0) + 1), [])
   const running = useRef<Promise<void> | null>(null)
-  /** Sends what is pending and brings what other devices changed. If it fails, everything waits for the next occasion. */
+  /** Sends what is pending and brings what other devices changed. If it fails, everything waits for the next attempt. */
   const syncNow = useCallback(() => {
     const run = async () => {
       for (;;) {
@@ -259,7 +278,7 @@ function useStoreValue() {
           throw e
         })
         const now = latest.current
-        if (now.sync.userId !== userId) return
+        if (now.sync.userId !== userId) continue // somebody else has signed in: now it is their turn
         // Erased or restored here meanwhile: the answer is about the old data, so ask again
         if (now.sync.deviceId !== deviceId) continue
         // Erased or restored on another device
@@ -267,11 +286,13 @@ function useStoreValue() {
         if (answer && !Object.keys(latest.current.sync.pending).length) return
       }
     }
-    return running.current ??= run().catch((e) => {
+    return running.current ??= run().then(() => setFailures(0), (e) => {
+      if (!(e instanceof ApiFailure && ['unauthorized', 'other_account'].includes(e.code))) return fail()
       // The session has ended or belongs to somebody else: find out who is signed in
-      if (e instanceof ApiFailure && ['unauthorized', 'other_account'].includes(e.code)) refresh().catch(() => {})
+      const { userId } = latest.current.sync
+      refresh().then(({ user }) => (user?.id === userId ? fail() : setFailures(null)), fail)
     }).finally(() => { running.current = null })
-  }, [commit, refresh])
+  }, [commit, refresh, fail])
 
   /** Replaces the data of the account and of every device. Changes nothing if the server cannot be reached. */
   const replaceAll = async (content: State) => {
@@ -283,26 +304,35 @@ function useStoreValue() {
     void syncNow()
   }
 
-  /** Only after the server has said who is signed in; asking it leads here again. */
+  const asking = useRef<Promise<void> | null>(null)
+  /** Only after the server has said who is signed in; its answer changes confirmed, which leads here again. */
   const trySync = useCallback(() => {
-    if (confirmed) void syncNow()
-    else refresh().catch(() => {})
-  }, [confirmed, refresh, syncNow])
+    if (confirmed) return syncNow()
+    return asking.current ??= refresh().then(() => {}, fail).finally(() => { asking.current = null })
+  }, [confirmed, refresh, syncNow, fail])
 
+  // At startup and after signing in. Without an account nothing asks the server, so the start page also works while it is stopped
   useEffect(() => {
-    if (userId && confirmed) void syncNow()
-  }, [userId, confirmed, syncNow])
+    if (userId) void trySync()
+  }, [userId, trySync])
 
   const { pending } = sync
+  const unsent = Object.keys(pending).length > 0
   useEffect(() => {
-    if (!userId || !Object.keys(pending).length) return
+    if (!userId || failures || !unsent) return // after a failure the next effect decides when
     const timer = setTimeout(trySync, SYNC_DELAY)
     return () => clearTimeout(timer)
-  }, [userId, pending, trySync])
+  }, [userId, failures, unsent, pending, trySync])
+
+  useEffect(() => {
+    if (!userId || !failures) return
+    const timer = setTimeout(trySync, retryPause(failures))
+    return () => clearTimeout(timer)
+  }, [userId, failures, trySync])
 
   useEffect(() => {
     if (!userId) return
-    const onHide = () => document.hidden && Object.keys(latest.current.sync.pending).length && trySync()
+    const onHide = () => { if (document.hidden && Object.keys(latest.current.sync.pending).length) void trySync() }
     document.addEventListener('visibilitychange', onHide)
     window.addEventListener('online', trySync)
     return () => {
@@ -329,6 +359,11 @@ function useStoreValue() {
     ownName,
     name: ownName || tr('Bạn'),
     isPremium,
+    /** What the profile page says about syncing. saved: false when the browser could not store the newest data. */
+    syncing: { status: failures ? 'failed' : unsent || failures === null ? 'waiting' : 'done', saved, replacedAt: sync.replacedAt } as const,
+    trySync,
+    /** This browser still holds the data of somebody whose session has ended; signing out would have removed it. */
+    sessionEnded: !user && !!sync.userId,
     savedIds,
     canSave: (word: string) => isPremium || savedIds.has(word) || savedIds.size < FREE_WORDS,
     canAddVideo: isPremium || state.videos.length < FREE_VIDEOS,

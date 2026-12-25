@@ -1,7 +1,7 @@
 import { KINDS, SyncRequest } from '@schinese/shared'
 import { describe, expect, it } from 'vitest'
 import type { State } from '../../src/store'
-import { prepare, receive, startOver, startSync, track, type Local } from '../../src/sync'
+import { fallBack, prepare, receive, retryPause, startOver, startSync, track, type Local } from '../../src/sync'
 import { fakeSync } from '../fake-sync'
 
 const EMPTY: State = {
@@ -43,6 +43,23 @@ it('everything reaches another device as it was, in the same order', () => {
   expect(a.state).toEqual({ ...FULL, talks: a.state.talks })
   expect(sync(device()).state).toEqual(FULL)
   expect(prepare(a).sent.size).toBe(0)
+})
+
+it('a browser without room for the newest data gets it back and counts no minute wrongly', () => {
+  const sync = fakeServer()
+  const practice = (minutes: number) => (s: State): State => ({ ...s, minutes: { [day]: { vocab: (s.minutes[day]?.vocab ?? 0) + minutes } } })
+  const saved = sync(device({ ...EMPTY, minutes: { [day]: { vocab: 5 } }, favorites: ['a-1'] }))
+  const full = sync(edit(saved, (s) => ({ ...practice(3)(s), favorites: [] }))) // sent, but not stored here
+  const reloaded = sync({ state: saved.state, sync: fallBack(full.sync) })
+  expect(reloaded.state).toMatchObject({ minutes: { [day]: { vocab: 8 } }, favorites: [] })
+  sync(edit(reloaded, practice(1)))
+  expect(sync(device()).state.minutes).toEqual({ [day]: { vocab: 9 } })
+})
+
+it('waits longer after every failure, but never more than five minutes', () => {
+  expect([1, 2, 3, 4].map((n) => retryPause(n, 1))).toEqual([5000, 10_000, 20_000, 40_000])
+  expect(retryPause(1, 0)).toBe(3750)
+  expect(retryPause(5000, 1)).toBe(300_000)
 })
 
 it('two devices with different data end the same, whoever comes first', () => {

@@ -27,6 +27,7 @@ import ProfilePage from './pages/ProfilePage'
 import Landing from './pages/Landing'
 import SignIn from './pages/SignIn'
 import { useAccount } from './account'
+import { useStore } from './store'
 import { lang, tr } from './i18n'
 import { BRAND } from './data'
 
@@ -70,6 +71,7 @@ export default function App() {
   const [drawer, setDrawer] = useState(false)
   const { pathname, search } = useLocation()
   const { user } = useAccount()
+  const { sessionEnded } = useStore()
   const content = useRef<HTMLElement>(null)
   const oldLeft = useRef<number | null>(null)
 
@@ -110,7 +112,7 @@ export default function App() {
   // The sign-in pages fill the screen, without the sidebar
   if (/^\/(login|register)\/?$/i.test(pathname)) return PAGES
   // Everything else needs an account; SignIn leads back to the page that was asked for
-  if (!user) return pathname === '/' ? <Landing /> : <Navigate to="/login" replace state={{ from: pathname + search }} />
+  if (!user) return pathname === '/' && !sessionEnded ? <Landing /> : <Navigate to="/login" replace state={{ from: pathname + search }} />
   return (
     <div className={`app ${collapsed ? 'is-collapsed' : ''} ${drawer ? 'is-open' : ''}`}>
       <Sidebar

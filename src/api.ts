@@ -40,12 +40,15 @@ export function explain(code: string, fields: string[] = []) {
 }
 export const explainFailure = (e: unknown) => (e instanceof ApiFailure ? explain(e.code, e.fields) : explain('unreachable'))
 
+/** After this long a server that accepts requests but never answers counts as unreachable. Slow connections need time for large syncs. */
+const TIMEOUT = 60_000
+
 async function call<T>(method: string, path: string, body?: unknown, keepalive = false): Promise<T> {
   let res: Response
   let data: unknown
   try {
     res = await fetch(`/api${path}`, {
-      method, keepalive,
+      method, keepalive, signal: AbortSignal.timeout(TIMEOUT),
       headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
     })
