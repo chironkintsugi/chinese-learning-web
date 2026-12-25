@@ -8,6 +8,8 @@ export type Scenario = {
   /** The partner's closing line. */
   close: [say: string, vi: string]
   custom?: boolean
+  /** Of own scenarios; missing in old data. */
+  updatedAt?: number
 }
 
 // Partner lines are written to make sense however the learner answers.

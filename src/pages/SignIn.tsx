@@ -101,7 +101,7 @@ export default function SignIn({ mode }: { mode: 'login' | 'register' }) {
     <main className="sign-in">
       <Link to="/" className="brand-link"><Logo /> {BRAND}</Link>
       <h1>{isNew ? 'Tạo tài khoản' : 'Đăng nhập'}</h1>
-      <p className="muted">Tài khoản chưa đồng bộ tiến độ. Dữ liệu học vẫn chỉ nằm trên máy này.</p>
+      <p className="muted">Tiến độ học được đồng bộ giữa các thiết bị bạn đăng nhập.</p>
       <form onSubmit={submit}>
         <label>Email<span className="field"><Mail size={16} /><input type="email" value={form.email} onChange={edit('email')} required maxLength={254} autoComplete="username" /></span></label>
         <PasswordField id="password" label="Mật khẩu" value={form.password} onChange={edit('password')} isNew={isNew} />

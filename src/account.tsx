@@ -1,12 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import type { ConfirmEmail, DeleteAccount, Login, Profile, ProfileChange, User } from '@schinese/shared'
-import { deleteMe, getSession, patchMe, postConfirm, postLogin, postLogout, postLogoutAll } from './api'
+import type { ConfirmEmail, DeleteAccount, Login, Profile, User } from '@schinese/shared'
+import { SYNC_KEY } from './sync'
+import { deleteMe, getSession, postConfirm, postLogin, postLogout, postLogoutAll } from './api'
 
 /** The account last signed in on this device. The session itself is a cookie that scripts cannot read. */
 const KEY = 'clw:account'
 
-/** profile is unknown until the server has answered once. */
-type Account = { user: User | null; profile?: Profile }
+/** profile is unknown until the server has answered once. confirmed: the server has said so since the page was loaded. */
+type Account = { user: User | null; profile?: Profile; confirmed?: boolean }
 
 function remembered(): Account {
   try {
@@ -38,7 +39,7 @@ function leave() {
 }
 
 function useAccountValue() {
-  const [{ user, profile }, setAccount] = useState(remembered)
+  const [{ user, profile, confirmed = false }, setAccount] = useState(remembered)
   const changes = useRef(0) // counts everything that makes an answer on its way outdated
 
   const change = useCallback((next: Account) => {
@@ -51,7 +52,7 @@ function useAccountValue() {
   const refresh = useCallback(async () => {
     const before = changes.current
     const session = await getSession()
-    if (changes.current === before) change(session)
+    if (changes.current === before) change({ ...session, confirmed: true })
     return session
   }, [change])
 
@@ -69,6 +70,7 @@ function useAccountValue() {
   return {
     user,
     profile,
+    confirmed,
     refresh,
     login: async (body: Login) => enter((await postLogin(body)).user),
     /** Last step of registering; the first, postRegister(), signs nobody in. */
@@ -83,10 +85,10 @@ function useAccountValue() {
     },
     remove: async (body: DeleteAccount) => {
       await deleteMe(body)
+      // The progress here belongs to nobody now; the next account to sign in takes it over
+      try { localStorage.removeItem(SYNC_KEY) } catch {}
       leave()
     },
-    /** Pages use saveProfile() of the store, which knows what this device had before. */
-    changeProfile: async (body: ProfileChange) => change({ user, profile: await patchMe(body) }),
   }
 }
 

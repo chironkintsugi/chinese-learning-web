@@ -1,6 +1,6 @@
 # Backend architecture
 
-Built so far: the skeleton, accounts with email and password or Google, and their profile; [roadmap.md](roadmap.md) shows the rest. Decision record: [../decisions/0003-backend-stack.md](../decisions/0003-backend-stack.md). Behavior: [../specs/accounts-and-sync.md](../specs/accounts-and-sync.md). Order of work: [roadmap.md](roadmap.md).
+Built so far: the skeleton, accounts with email and password or Google, their profile, and sync; [roadmap.md](roadmap.md) shows the rest. Decision record: [../decisions/0003-backend-stack.md](../decisions/0003-backend-stack.md). Behavior: [../specs/accounts-and-sync.md](../specs/accounts-and-sync.md). Order of work: [roadmap.md](roadmap.md).
 
 ## Layout
 
@@ -17,7 +17,8 @@ server/
     prisma/             PrismaService
     auth/               accounts, sessions and Google; SessionGuard and CurrentUser for every signed-in route
     users/              /api/me: profile, password, sign out everywhere, delete
-    health/  sync/ (planned)   one folder per feature
+    sync/               POST /api/sync; tables.ts maps the rows of the protocol to the tables
+    health/             one folder per feature
   test/                 tests against a real PostgreSQL
   scripts/setup-db.mjs  creates the databases and server/.env
 ```

@@ -1,6 +1,6 @@
 # Architecture
 
-A single-page React app. Everything a learner does is kept in `localStorage`; the server in `server/` so far only knows accounts. It is described in [backend/architecture.md](backend/architecture.md).
+A single-page React app. Everything a learner does is kept in `localStorage` first and then synced with the account on the server in `server/`, described in [backend/architecture.md](backend/architecture.md).
 
 ## Startup
 
@@ -17,6 +17,7 @@ A single-page React app. Everything a learner does is kept in `localStorage`; th
 | Shared components | `src/components/` |
 | Saved state and its actions | `src/store.tsx` |
 | Account: who is signed in; requests to the server | `src/account.tsx`, `src/api.ts` |
+| Sync: finding changes, applying answers | `src/sync.ts`; merge rules in `shared/src/sync.ts` |
 | Translation | `src/i18n/` |
 | Themes | `src/theme.css`, `src/theme.ts` |
 | Speech, recording, pronunciation scoring | `src/speech.ts` |
@@ -36,9 +37,11 @@ A single-page React app. Everything a learner does is kept in `localStorage`; th
 `useStore()` returns the saved fields, values derived from them (`streak`, `xp`, `isPremium`, `savedIds`…) and the only functions that may change them.
 
 - Every change is written to `localStorage['chinese-learning-web:v1']`.
+- Every change goes through `change()`, where `track()` compares the state before and after and notes in `clw:sync` what the server has to be told. A function that changes data needs no code for syncing, but sets `updatedAt` on things that can be edited. When requests are sent is decided in `src/store.tsx`; `prepare()` and `receive()` build a request and apply the answer. The server decides every conflict.
 - `clean()` runs on load and on restoring a backup. For each key of `EMPTY` it keeps the saved value only if its basic type matches. It does not look inside objects or arrays.
 - Two settings live outside the store because they are needed before React starts: `clw:theme` and `clw:lang`. `clw:account` remembers the signed-in account with its name and picture, so that they show while offline; without it the app shows only the start page and the sign-in pages, and only the latter contact the server. This gate is in the browser only: lessons ship with the web app, so it keeps nothing secret.
-- Name and picture belong to the account: `saveProfile()` sends them to the server and fails without it. The `profile` in saved data is from before that; `shownProfile()` shows it until the account has one, and it is never changed.
+- Name and picture sync like everything else. A `profile` without `updatedAt` is from before that; `shownProfile()` decides what to show until the first sync. `saveProfile()` fails only if this device has never seen the profile of the account.
+- `clw:unsent:<user id>` holds the data of somebody who had unsent changes when another account signed in here.
 - Dates are local calendar days written `yyyy-mm-dd`; use `dayKey()` and `addDays()`, never `toISOString()`, which would shift the day in Vietnam.
 - Sentence scores are a number, or `null` when the learner marked the sentence as passed without automatic scoring. `better()` decides which of two results to keep.
 

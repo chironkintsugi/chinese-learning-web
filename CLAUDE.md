@@ -1,6 +1,6 @@
 # SCHINESE: Chinese learning app for Vietnamese speakers
 
-React 19, Vite, TypeScript, plain CSS. A NestJS and PostgreSQL backend is growing in `server/`, one milestone at a time (`docs/backend/roadmap.md`). So far it only holds accounts: all learning data is in `localStorage`.
+React 19, Vite, TypeScript, plain CSS. A NestJS and PostgreSQL backend is growing in `server/`, one milestone at a time (`docs/backend/roadmap.md`). It holds accounts and synced learning data; the web app works on `localStorage` and syncs in the background.
 
 ## Language
 
@@ -26,7 +26,7 @@ The user may have a dev server open. Never stop a process you did not start; if 
 
 - `src/App.tsx` routes · `src/pages/` one file per page · `src/components/` shared parts
 - `src/account.tsx` who is signed in · `src/api.ts` requests to the server
-- `src/store.tsx` all saved state and the functions that change it
+- `src/store.tsx` all saved state and the functions that change it · `src/sync.ts` what is sent to and taken from the account
 - `src/theme.css` color tokens for 10 themes
 - `src/i18n/` translation built into the JSX runtime
 - `src/lessons.ts`, `src/transcripts.ts`, `src/vocab-data.ts`, `src/scenarios.ts` learning content

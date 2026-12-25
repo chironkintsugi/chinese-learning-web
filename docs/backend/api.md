@@ -30,9 +30,9 @@ Conventions and the planned endpoints. The exact shapes live in `shared/`.
 | 3 | `POST /api/me/password` | yes | `current` and the new `password`; without a password so far, a Google sign-in of the last 10 minutes instead of `current`; ends other sessions; `400 wrong_password`, `403 confirmation_needed` |
 | 3 | `POST /api/me/logout-all` | yes | end every session |
 | 3 | `DELETE /api/me` | yes | delete the account; needs `password`, or the same Google sign-in; same errors |
-| 4 | `POST /api/sync` | yes | send and receive changes |
+| 4 | `POST /api/sync` | yes | send and receive changes, always `200`; `409 other_account` if `userId` is not the one of the session, `409 stale_epoch`; at most 1,000 changes and 1 MB, 120 requests a minute |
 | 5 | `DELETE /api/me/data` | yes | erase progress, raise `epoch` |
 
-After milestone 4 the client changes the profile through sync, so it also works offline; `PATCH /api/me` remains and writes the same fields.
+The web app changes the profile through sync, so it also works offline; `PATCH /api/me` remains for old tabs and writes the same fields.
 
 Later: password reset, `GET /api/leaderboard`, payments, AI features.

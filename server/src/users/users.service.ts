@@ -14,9 +14,12 @@ export class UsersService {
   constructor(private readonly prisma: PrismaService, private readonly auth: AuthService) {}
 
   async changeProfile(id: string, change: ProfileChange): Promise<Profile> {
-    const [user] = await this.prisma.user.updateManyAndReturn({ where: { id }, data: { ...change, profileUpdatedAt: new Date() }, select: PROFILE })
-    if (!user) throw new AppError(401, 'unauthorized', 'Sign in first')
-    return toProfile(user)
+    return this.prisma.$transaction(async (tx) => {
+      // A new rev, so that the next sync of every device brings the change
+      const [user] = await tx.user.updateManyAndReturn({ where: { id }, data: { rev: { increment: 1 } }, select: { rev: true } })
+      if (!user) throw new AppError(401, 'unauthorized', 'Sign in first')
+      return toProfile(await tx.user.update({ where: { id }, data: { ...change, profileUpdatedAt: new Date(), ownRev: user.rev }, select: PROFILE }))
+    })
   }
 
   /** Also sets the first password of an account that has none. Ends every session except the one that asks. */

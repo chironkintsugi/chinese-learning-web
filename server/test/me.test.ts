@@ -76,7 +76,7 @@ describe('profile', () => {
     const before = await db.user.findFirstOrThrow()
     expect(before.profileUpdatedAt).toBeNull()
     await a.send('PATCH', '/me', { first: 'An', email: 'new@example.com', premiumUntil: '2099-01-01T00:00:00Z', id: before.id })
-    expect(await db.user.findFirstOrThrow()).toEqual({ ...before, first: 'An', profileUpdatedAt: expect.any(Date) })
+    expect(await db.user.findFirstOrThrow()).toEqual({ ...before, first: 'An', profileUpdatedAt: expect.any(Date), rev: 1n, ownRev: 1n })
   })
   it('gives the name from Google, marked as not saved yet', async () => {
     const a = browser()

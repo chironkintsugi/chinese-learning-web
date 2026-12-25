@@ -23,6 +23,6 @@ export default defineConfig({
   webServer: {
     command: `npx vite --port ${PORT} --strictPort`, url: `http://localhost:${PORT}`, reuseExistingServer: false,
     // Own cache: sharing it with an open dev server makes each rebuild the other's, and the first tests time out
-    env: { VITE_CACHE_DIR: 'node_modules/.vite-e2e' },
+    env: { VITE_CACHE_DIR: 'node_modules/.vite-e2e', API_PROXY: 'off' },
   },
 })

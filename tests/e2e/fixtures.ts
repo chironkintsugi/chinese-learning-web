@@ -1,5 +1,6 @@
-import { expect, test as base, type Page } from '@playwright/test'
+import { expect, test as base, type Browser, type Page } from '@playwright/test'
 import type { ApiError, Profile, Registration, Session } from '@schinese/shared'
+import { fakeSync, type FakeSync } from '../fake-sync'
 
 export { expect }
 export const KEY = 'chinese-learning-web:v1'
@@ -51,8 +52,11 @@ function mockSpeech(supported: boolean) {
   for (const name of ['SpeechRecognition', 'webkitSpeechRecognition']) Object.defineProperty(window, name, { value: supported ? Recognition : undefined })
 }
 
+/** Every email has its own user id; LEARNER has the one that the pages start with. */
+const idOf = (email: string) => `00000000-0000-4000-8000-${(email === LEARNER ? '1' : [...email].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 1e9, 7).toString()).padStart(12, '0')}`
+
 /** Stands in for the server, with accounts that live as long as the page object. */
-async function fakeApi(page: Page, visitor: boolean) {
+async function fakeApi(page: Page, visitor: boolean, synced = new Map<string, FakeSync>()) {
   /** Passwords by email. */
   const accounts = new Map<string, string>()
   const waiting = new Map<string, { email: string; password: string }>()
@@ -71,6 +75,12 @@ async function fakeApi(page: Page, visitor: boolean) {
     /** Whether an account without a password was confirmed at Google a moment ago. */
     confirmed: false,
     accounts,
+    /** The synced data of an account; devices opened with openDevice() share it. */
+    data: (email = LEARNER!) => {
+      if (!synced.has(email)) synced.set(email, fakeSync())
+      return synced.get(email)!
+    },
+    synced,
     /** What happens at Google; returns the page the server sends the browser back to. */
     atGoogle: (_link: boolean, _confirm: string | null): string => '/login?error=google_cancelled',
   }
@@ -82,7 +92,7 @@ async function fakeApi(page: Page, visitor: boolean) {
     api.calls.push(`${req.method()} ${path}`)
     if (api.down) return route.fulfill({ status: 500, body: '' }) // what Vite answers when the server is stopped
     const fail = (status: number, code: string) => route.fulfill({ status, json: { error: { code, message: code } } satisfies ApiError })
-    const user = () => (api.session ? { id: '00000000-0000-4000-8000-000000000001', email: api.session } : null)
+    const user = () => (api.session ? { id: idOf(api.session), email: api.session } : null)
     const session = (status = 200) => route.fulfill({ status, json: { user: user() } satisfies Session })
     const { email = '', password = '', code = '', ...rest } = req.postData() ? req.postDataJSON() : {}
     let id: string = rest.id ?? ''
@@ -100,10 +110,17 @@ async function fakeApi(page: Page, visitor: boolean) {
       case 'GET /auth/google': return route.fulfill({
         contentType: 'text/html', body: `<script>location.replace(${JSON.stringify(api.atGoogle(searchParams.has('link'), searchParams.get('confirm')))})</script>`,
       })
-      case 'PATCH /me':
+      case 'POST /sync': {
         if (!api.session) return fail(401, 'unauthorized')
-        api.profile = { ...api.profile, ...req.postDataJSON(), saved: true }
-        return route.fulfill({ json: api.profile })
+        if (req.postDataJSON().userId !== idOf(api.session)) return fail(409, 'other_account')
+        const data = api.data(api.session)
+        const { saved, ...profile } = api.profile
+        if (saved && !data.all('profile').length) data.put('profile', { ...profile, updatedAt: 1 })
+        const answer = data.sync(req.postDataJSON())
+        const [now] = data.all('profile')
+        if (now) api.profile = { first: now.first, last: now.last, avatar: now.avatar, saved: true }
+        return route.fulfill({ json: answer })
+      }
       case 'POST /me/password': {
         const no = unproven(rest.current)
         if (no) return no
@@ -162,7 +179,12 @@ type Options = {
   /** Statuses the test provokes on purpose. Chrome reports every failed request in the console, and the app cannot prevent it. */
   failures: number[]
 }
-type Fixtures = { api: Awaited<ReturnType<typeof fakeApi>> }
+type Api = Awaited<ReturnType<typeof fakeApi>>
+type Fixtures = {
+  api: Api
+  /** Another browser of the same person, with its own storage. */
+  openDevice: () => Promise<{ page: Page; api: Api }>
+}
 
 const apis = new WeakMap<Page, Fixtures['api']>()
 
@@ -173,23 +195,43 @@ export const test = base.extend<Options & Fixtures>({
   // Only tests that ask for it get the object, but every page needs the answers
   api: async ({ page }, use) => use(apis.get(page)!),
   page: async ({ page, recognition, visitor, failures }, use) => {
-    apis.set(page, await fakeApi(page, visitor))
-    const problems: string[] = []
-    page.on('pageerror', (e) => problems.push(e.message))
-    const expected = (text: string) => failures.some((s) => text.startsWith(`Failed to load resource: the server responded with a status of ${s} `))
-    page.on('console', (m) => ['error', 'warning'].includes(m.type()) && !expected(m.text()) && problems.push(m.text()))
-    await page.addInitScript(mockSpeech, recognition)
-    if (!visitor) await page.addInitScript((email) => {
-      if (sessionStorage.signedIn) return
-      sessionStorage.signedIn = '1'
-      localStorage.setItem('clw:account', JSON.stringify({ id: '00000000-0000-4000-8000-000000000001', email }))
-    }, LEARNER)
-    // Tests never depend on YouTube being reachable
-    await page.route(/youtube(-nocookie)?\.com|ytimg\.com/, (r) => r.fulfill({ status: 200, body: '' }))
+    const problems = await prepare(page, { recognition, visitor, failures })
     await use(page)
     expect(problems, 'errors and warnings in the browser console').toEqual([])
   },
+  openDevice: async ({ browser, page, contextOptions, baseURL, recognition, visitor, failures }, use) => {
+    const opened: { context: Awaited<ReturnType<Browser['newContext']>>; problems: string[] }[] = []
+    await use(async () => {
+      const context = await browser.newContext({ ...contextOptions, baseURL })
+      const other = await context.newPage()
+      const problems = await prepare(other, { recognition, visitor, failures }, apis.get(page)!.synced)
+      opened.push({ context, problems })
+      return { page: other, api: apis.get(other)! }
+    })
+    for (const { context, problems } of opened) {
+      await context.close()
+      expect(problems, 'errors and warnings in the console of another device').toEqual([])
+    }
+  },
 })
+
+/** Gives a page its fake server, voice and account. Returns the list that collects console errors. */
+async function prepare(page: Page, { recognition, visitor, failures }: Options, synced?: Api['synced']) {
+  apis.set(page, await fakeApi(page, visitor, synced))
+  const problems: string[] = []
+  page.on('pageerror', (e) => problems.push(e.message))
+  const expected = (text: string) => failures.some((s) => text.startsWith(`Failed to load resource: the server responded with a status of ${s} `))
+  page.on('console', (m) => ['error', 'warning'].includes(m.type()) && !expected(m.text()) && problems.push(m.text()))
+  await page.addInitScript(mockSpeech, recognition)
+  if (!visitor) await page.addInitScript((email) => {
+    if (sessionStorage.signedIn) return
+    sessionStorage.signedIn = '1'
+    localStorage.setItem('clw:account', JSON.stringify({ id: '00000000-0000-4000-8000-000000000001', email }))
+  }, LEARNER)
+  // Tests never depend on YouTube being reachable
+  await page.route(/youtube(-nocookie)?\.com|ytimg\.com/, (r) => r.fulfill({ status: 200, body: '' }))
+  return problems
+}
 
 /** Prepares localStorage before the first load; later reloads keep whatever the app saved. */
 export async function seed(page: Page, state: object, other: { theme?: string; lang?: 'vi' | 'zh' } = {}) {

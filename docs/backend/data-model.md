@@ -1,21 +1,21 @@
 # Data model
 
-The PostgreSQL tables. `users`, `registrations`, `identities` and `sessions` exist, and `server/prisma/schema.prisma` is the source of truth for them; the others are planned.
+The PostgreSQL tables. `server/prisma/schema.prisma` is the source of truth.
 
 ## Conventions
 
 - Tables and columns in `snake_case`, mapped to camelCase in Prisma. Times are `timestamptz` in UTC.
-- **A practice day is a `date` sent by the client**: the learner's local day. Never derive it from a server time. Reject days more than one day ahead.
+- **A practice day is a `date` sent by the client**: the learner's local day. Never derive it from a server time. Sync ignores days more than one day ahead; refusing the request would block a device with a wrong clock for ever.
 - Everything belonging to a user has `user_id` with `ON DELETE CASCADE`.
 - Synced tables have `rev bigint` (see the sync protocol) and an index on `(user_id, rev)`.
-- Tables whose rows can be edited or deleted also have `updated_at` (client time of the change) and `deleted_at`.
+- Tables whose rows can be edited or deleted also have `updated_at` (client time of the change) and `deleted_at`. A deleted row keeps no content.
 - Ids created by the client (lists, talks, scenarios) are only unique per user, so the key is `(user_id, id)`.
 
 ## Tables
 
 | Table | Key | Columns | `State` field |
 |---|---|---|---|
-| `users` | `id` uuid | `email` unique in lower case, `password_hash` null without a password, `first`, `last`, `avatar`, `profile_updated_at`, `skip_cloze_intro`, `premium_until`, `epoch`, `rev`, `created_at` | `profile`, `skipClozeIntro`, `premiumUntil` |
+| `users` | `id` uuid | `email` unique in lower case, `password_hash` null without a password, `first`, `last`, `avatar`, `profile_updated_at`, `skip_cloze_intro`, `premium_until`, `epoch`, `rev`, `own_rev` (last change of profile or `skip_cloze_intro`), `created_at` | `profile`, `skipClozeIntro`, `premiumUntil` |
 | `identities` | `provider, subject` | `user_id`, `email` as last reported, `created_at`; unique `(user_id, provider)` | |
 | `registrations` | `id` uuid | `email` not unique, `password_hash`, `code_hash`, `attempts`, `expires_at` of the code, `created_at` | |
 | `sessions` | `token_hash` | `user_id`, `created_at`, `last_used_at`, `expires_at`, `user_agent` | |

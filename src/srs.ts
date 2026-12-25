@@ -1,5 +1,5 @@
-/** Review schedule of a word. days = current interval (0: still within today). */
-export type Card = { due: number; days: number; ease: number }
+/** Review schedule of a word. days = current interval (0: still within today). reviewedAt is missing in old data. */
+export type Card = { due: number; days: number; ease: number; reviewedAt?: number }
 export type Rating = 1 | 2 | 3 | 4
 
 export const EMPTY_CARD: Card = { due: 0, days: 0, ease: 2.5 }
@@ -27,7 +27,7 @@ export function review(card: Card, r: Rating, now = Date.now()): Card {
   // Reviews are per day: due from the start of that day, whatever time you studied today
   const d = new Date(now)
   const due = days ? new Date(d.getFullYear(), d.getMonth(), d.getDate() + days).getTime() : now + (r === 1 ? 1 : 10) * 60_000
-  return { due, days, ease }
+  return { due, days, ease, reviewedAt: now }
 }
 
 export const intervalLabel = (card: Card | undefined, r: Rating) => {

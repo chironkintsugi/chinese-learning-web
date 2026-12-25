@@ -28,7 +28,7 @@ const FAQ = [
   ['Video YouTube nào cũng học được à?', 'Được, nếu bạn có phụ đề tiếng Trung của video. Dán phụ đề vào là video thành bài Dictation và Shadowing.'],
   ['Dictation và Shadowing là gì?', 'Dictation là nghe rồi gõ lại câu vừa nghe. Shadowing là nghe rồi nói lại, app so lời bạn nói với câu mẫu.'],
   ['Có cần tài khoản không?', 'Có. Tài khoản miễn phí, chỉ cần email và mật khẩu.'],
-  ['Tiến độ học lưu ở đâu?', 'Trong trình duyệt trên máy này, vì đồng bộ chưa có. Bạn có thể tải bản sao lưu ở trang Hồ sơ.'],
+  ['Tiến độ học lưu ở đâu?', 'Trong tài khoản của bạn và trong trình duyệt bạn đang dùng. Đăng nhập trên máy khác là thấy lại tiến độ.'],
   ['Có app trên điện thoại không?', 'Chưa có app riêng. Bạn mở trang này bằng trình duyệt trên điện thoại là học được.'],
 ]
 const LINKS: { title: string; items: [to: string, label: string][] }[] = [
@@ -291,8 +291,8 @@ export default function Landing() {
                 {['Dictation, Shadowing và luyện nói', 'Từ vựng HSK, danh sách từ và trò chơi', 'Từ điển Trung – Việt', 'Thống kê và chuỗi ngày học'].map((t) => <li key={t}><CircleCheck size={16} /> <span>{t}</span></li>)}
               </ul>
             </div>
-            <div className="land-card soon">
-              <div className="row land-way"><span className="tile gray"><RefreshCw size={20} /></span><div><h3>Đồng bộ nhiều máy</h3><small>Đang xây dựng</small></div><span className="chip">Sắp có</span></div>
+            <div className="land-card">
+              <div className="row land-way"><span className="tile gray"><RefreshCw size={20} /></span><div><h3>Đồng bộ nhiều máy</h3><small>Dùng được ngay</small></div></div>
               <ul className="land-ticks">
                 {['Một tài khoản cho mọi thiết bị', 'Học tiếp trên điện thoại phần đang dở', 'Đổi máy không mất tiến độ'].map((t) => <li key={t}><CircleCheck size={16} /> <span>{t}</span></li>)}
               </ul>
@@ -300,7 +300,7 @@ export default function Landing() {
           </div>
           <div className="land-card land-free">
             <h3><Zap size={18} /> <span>Một tài khoản miễn phí cho mọi cách luyện</span></h3>
-            <p><span><CircleCheck size={16} /> <span>Tiến độ lưu trên máy này</span></span><span><BookOpen size={16} /> <span>Tải được bản sao lưu để đổi máy</span></span></p>
+            <p><span><CircleCheck size={16} /> <span>Tiến độ lưu trong tài khoản</span></span><span><BookOpen size={16} /> <span>Tải được bản sao lưu</span></span></p>
           </div>
           <div className="land-more"><Link className="btn white land-btn" to="/register">Bắt đầu học miễn phí</Link></div>
         </section>

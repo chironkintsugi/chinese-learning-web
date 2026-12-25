@@ -11,7 +11,7 @@ const FAQ = [
   ['App chạy được trên trình duyệt và thiết bị nào?', 'App chạy trên các trình duyệt mới ở máy tính và điện thoại. Chấm điểm giọng nói cần Chrome hoặc Edge; giọng đọc mẫu cần máy có giọng tiếng Trung.'],
   ['Gói Free và Premium khác gì nhau?', `Gói Free lưu được ${FREE_WORDS} từ và thêm được ${FREE_VIDEOS} video. Premium bỏ cả hai giới hạn này. Các bài luyện, từ vựng và trò chơi đều dùng được ở cả hai gói.`],
   ['Hết hạn Premium thì dữ liệu có mất không?', 'Không. Từ và video đã lưu vẫn còn, bạn chỉ không thêm mới được khi đã vượt giới hạn của gói Free.'],
-  ['Dữ liệu học của tôi nằm ở đâu?', 'Trong trình duyệt trên máy này. Bạn có thể tải bản sao lưu ở trang Hồ sơ để chuyển sang máy khác.'],
+  ['Dữ liệu học của tôi nằm ở đâu?', 'Trong tài khoản của bạn và trong trình duyệt bạn đang dùng. Đăng nhập trên máy khác là thấy lại tiến độ.'],
 ]
 
 export default function Billing() {

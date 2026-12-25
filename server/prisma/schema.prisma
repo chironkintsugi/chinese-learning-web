@@ -22,11 +22,26 @@ model User {
   skipClozeIntro   Boolean   @default(false) @map("skip_cloze_intro")
   premiumUntil     DateTime? @map("premium_until") @db.Timestamptz(3)
   epoch            Int       @default(1)
+  /// Raised by every sync; synced rows remember the value of their last change
   rev              BigInt    @default(0)
+  /// rev of the profile and skip_cloze_intro
+  ownRev           BigInt    @default(0) @map("own_rev")
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
 
   identities Identity[]
   sessions   Session[]
+
+  checkIns        CheckIn[]
+  practiceMinutes PracticeMinutes[]
+  sentenceScores  SentenceScore[]
+  cards           Card[]
+  wordLists       WordList[]
+  listWords       ListWord[]
+  favorites       Favorite[]
+  videos          Video[]
+  talks           Talk[]
+  scenarios       Scenario[]
+  gameBests       GameBest[]
 
   @@map("users")
 }
@@ -75,4 +90,176 @@ model Session {
 
   @@index([userId])
   @@map("sessions")
+}
+
+// Synced data. Rows are written only by SyncService, see docs/specs/accounts-and-sync.md
+
+model CheckIn {
+  userId String   @map("user_id") @db.Uuid
+  day    DateTime @db.Date
+  rev    BigInt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, day])
+  @@index([userId, rev])
+  @@map("check_ins")
+}
+
+model PracticeMinutes {
+  userId   String   @map("user_id") @db.Uuid
+  deviceId String   @map("device_id") @db.Uuid
+  day      DateTime @db.Date
+  skill    String
+  minutes  Float
+  rev      BigInt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, deviceId, day, skill])
+  @@index([userId, rev])
+  @@map("practice_minutes")
+}
+
+model SentenceScore {
+  userId   String @map("user_id") @db.Uuid
+  mode     String
+  lessonId String @map("lesson_id")
+  sentence Int
+  /// Null: self-assessed as passed
+  score    Int?   @db.SmallInt
+  rev      BigInt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, mode, lessonId, sentence])
+  @@index([userId, rev])
+  @@map("sentence_scores")
+}
+
+model Card {
+  userId     String   @map("user_id") @db.Uuid
+  word       String
+  due        DateTime @db.Timestamptz(3)
+  days       Int
+  ease       Float
+  reviewedAt DateTime @map("reviewed_at") @db.Timestamptz(3)
+  rev        BigInt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, word])
+  @@index([userId, rev])
+  @@map("cards")
+}
+
+model WordList {
+  userId    String    @map("user_id") @db.Uuid
+  id        String
+  name      String
+  updatedAt DateTime  @map("updated_at") @db.Timestamptz(3)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+  rev       BigInt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, id])
+  @@index([userId, rev])
+  @@map("word_lists")
+}
+
+model ListWord {
+  userId    String    @map("user_id") @db.Uuid
+  listId    String    @map("list_id")
+  word      String
+  pinyin    String
+  vi        String
+  addedAt   DateTime  @map("added_at") @db.Timestamptz(3)
+  updatedAt DateTime  @map("updated_at") @db.Timestamptz(3)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+  rev       BigInt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, listId, word])
+  @@index([userId, rev])
+  @@map("list_words")
+}
+
+model Favorite {
+  userId    String    @map("user_id") @db.Uuid
+  lessonId  String    @map("lesson_id")
+  updatedAt DateTime  @map("updated_at") @db.Timestamptz(3)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+  rev       BigInt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, lessonId])
+  @@index([userId, rev])
+  @@map("favorites")
+}
+
+model Video {
+  userId    String    @map("user_id") @db.Uuid
+  id        String
+  title     String
+  lesson    Json?
+  updatedAt DateTime  @map("updated_at") @db.Timestamptz(3)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+  rev       BigInt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, id])
+  @@index([userId, rev])
+  @@map("videos")
+}
+
+model Talk {
+  userId     String   @map("user_id") @db.Uuid
+  id         String
+  scenarioId String   @map("scenario_id")
+  title      String
+  partner    String
+  at         DateTime @db.Timestamptz(3)
+  used       Int
+  total      Int
+  lines      Json
+  rev        BigInt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, id])
+  @@index([userId, rev])
+  @@map("talks")
+}
+
+model Scenario {
+  userId    String    @map("user_id") @db.Uuid
+  id        String
+  /// Null when deleted
+  data      Json?
+  updatedAt DateTime  @map("updated_at") @db.Timestamptz(3)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+  rev       BigInt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, id])
+  @@index([userId, rev])
+  @@map("scenarios")
+}
+
+model GameBest {
+  userId String @map("user_id") @db.Uuid
+  game   String
+  score  Int
+  rev    BigInt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, game])
+  @@index([userId, rev])
+  @@map("game_bests")
 }

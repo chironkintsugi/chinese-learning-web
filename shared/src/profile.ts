@@ -1,8 +1,8 @@
 import { z } from 'zod'
 
-const Name = z.string().trim().max(40)
+export const Name = z.string().trim().max(40)
 /** A small picture as a data URL, '' for none. 200 KB is far more than the 192 px square the web app makes. */
-const Avatar = z.string().max(200 * 1024).regex(/^(data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*)?$/)
+export const Avatar = z.string().max(200 * 1024).regex(/^(data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*)?$/)
 
 export const Profile = z.object({
   first: z.string(),

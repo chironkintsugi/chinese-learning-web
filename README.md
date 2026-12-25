@@ -2,7 +2,7 @@
 
 A web app for Vietnamese speakers learning Chinese: dictation, shadowing, scripted speaking practice, HSK 1–2 vocabulary with spaced repetition, word games, a Chinese–Vietnamese dictionary, and progress statistics. The interface is available in Vietnamese and Chinese, with ten color themes.
 
-Your progress is stored in your browser; the profile page can save and restore a backup file. A server for accounts and sync is being built in `server/`. Using the app needs an account, so the server has to run; progress is not synced yet.
+Your progress is stored in your browser and synced with your account; the profile page can save and restore a backup file. Using the app needs an account, so the server in `server/` has to run.
 
 ## Run it
 

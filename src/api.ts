@@ -1,4 +1,4 @@
-import type { ApiError, ChangePassword, Confirming, ConfirmEmail, DeleteAccount, Login, Profile, ProfileChange, Register, Registration, ResendCode, Session } from '@schinese/shared'
+import { SyncResponse, type ApiError, type ChangePassword, type Confirming, type ConfirmEmail, type DeleteAccount, type Login, type Register, type Registration, type ResendCode, type Session, type SyncRequest } from '@schinese/shared'
 
 /** A failed request. code comes from the server, or is 'unreachable' when it gave no usable answer. */
 export class ApiFailure extends Error {
@@ -39,12 +39,12 @@ export function explain(code: string, fields: string[] = []) {
 }
 export const explainFailure = (e: unknown) => (e instanceof ApiFailure ? explain(e.code, e.fields) : explain('unreachable'))
 
-async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
+async function call<T>(method: string, path: string, body?: unknown, keepalive = false): Promise<T> {
   let res: Response
   let data: unknown
   try {
     res = await fetch(`/api${path}`, {
-      method,
+      method, keepalive,
       headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
     })
@@ -64,11 +64,18 @@ export const postRegister = (body: Register) => call<Registration>('POST', '/aut
 export const postResend = (body: ResendCode) => call<void>('POST', '/auth/register/resend', body)
 export const postConfirm = (body: ConfirmEmail) => call<Session>('POST', '/auth/register/confirm', body)
 export const postLogout = () => call<void>('POST', '/auth/logout')
-export const patchMe = (body: ProfileChange) => call<Profile>('PATCH', '/me', body)
 export const postPassword = (body: ChangePassword) => call<void>('POST', '/me/password', body)
 export const postLogoutAll = () => call<void>('POST', '/me/logout-all')
 export const deleteMe = (body: DeleteAccount) => call<void>('DELETE', '/me', body)
 export const deleteGoogle = () => call<void>('DELETE', '/me/identities/google')
+/** The answer goes into saved data, so it is checked first. */
+export async function postSync(body: SyncRequest) {
+  // Lets the request finish when the tab is closed; browsers allow that only up to 64 KB
+  const small = JSON.stringify(body).length < 20_000
+  const answer = SyncResponse.safeParse(await call<unknown>('POST', '/sync', body, small))
+  if (!answer.success) throw new ApiFailure('unreachable')
+  return answer.data
+}
 /** Pages to visit, not to fetch: the server sends the browser on to Google. */
 export const GOOGLE_SIGN_IN = '/api/auth/google'
 export const GOOGLE_LINK = '/api/auth/google?link=1'

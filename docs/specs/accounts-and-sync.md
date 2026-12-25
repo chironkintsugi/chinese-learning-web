@@ -1,6 +1,6 @@
 # Accounts and sync
 
-**Status:** draft; the backend milestones are in [../backend/roadmap.md](../backend/roadmap.md)
+**Status:** built up to milestone 4; the rest is planned in [../backend/roadmap.md](../backend/roadmap.md)
 
 ## Problem and goal
 
@@ -25,11 +25,11 @@ Progress lives in one browser: clearing it or changing device loses everything. 
 
 **While signed in.** Changes appear at once and are saved locally first. They are sent 2 seconds after the last change, when the tab is hidden, when the connection returns, and at startup. Offline use works; pending changes stay on the device.
 
-**Sign out.** Sends pending changes, ends the session, then clears account data from the browser, since the device may be shared. If changes cannot be sent, ask before discarding them. Until milestone 5 it only ends the session and leaves the data.
+**Sign out.** Sends pending changes, ends the session, then clears account data from the browser, since the device may be shared. If changes cannot be sent, ask before discarding them. Until milestone 5 it only ends the session and leaves the data. If somebody else signs in, the data of the first person is dropped from the browser; with unsent changes it is set aside under `clw:unsent:<user id>` and continued when they return.
 
-**Erase all data / restore a backup.** Signed in, both apply to the account and every device (see *Epoch*). The confirmation says so.
+**Erase all data / restore a backup.** Signed in, both apply to the account and every device (see *Epoch*). The confirmation says so. Until milestone 5 erasing empties only this browser, and a backup is added to the account: missing things come back, of the rest the newer or better stays, and minutes take the higher total.
 
-**Delete account.** Needs the password, or signing in with Google again if there is none. Removes everything the server has about the person. The progress in the browser stays, and the dialog says so.
+**Delete account.** Needs the password, or signing in with Google again if there is none. Removes everything the server has about the person. The progress in the browser stays, and the dialog says so. The next account that signs in there takes it over.
 
 **Session expired.** While the server cannot be reached, the app keeps working for the remembered account. Once the server says that the session has ended, the app asks to sign in again and keeps pending changes for that account.
 
@@ -50,16 +50,16 @@ Merging the same data twice, or in another order, must give the same result.
 | `talks` | union by id; never edited; the app shows the newest 50 |
 | `skipClozeIntro` | true once true anywhere |
 | `profile` first, last, avatar | newest change wins. The email comes from the account and is not synced |
-| `premiumUntil` | **server to client only**; a value sent by a client is ignored |
+| `premiumUntil` | **server to client only**; a value sent by a client is ignored. While the account has none, the local trial of a browser stays there |
 | theme, language, `clw:account` | stay on the device |
 
-`better()` ranks a passing number above `null` (self-assessed), and `null` above a failing number; between two numbers the higher wins. That is a total order, so the merge is safe. Move it to `shared/` and use one implementation on both sides.
+`better()` ranks a passing number above `null` (self-assessed), and `null` above a failing number; between two numbers the higher wins. That is a total order, so the merge is safe. It is in `shared/src/score.ts`, for both sides.
 
-**Minutes need care.** After a pull `minutes` holds the sum over all devices. Sending that sum back would count it twice. The device therefore keeps its own totals separately and sends only those.
+**Minutes need care.** After a pull `minutes` holds the sum over all devices. Sending that sum back would count it twice. The device therefore keeps its own totals separately and sends only those; the server answers with the sum of all *other* devices, and the device adds its own.
 
-**Clocks.** "Newest" uses the client time of the change. The server lowers times in the future to its own time. An equal time is settled by comparing the values, so that the result does not depend on order.
+**Clocks.** "Newest" uses the client time of the change. The server lowers times in the future to its own time. An equal time is settled by comparing the values, so that the result does not depend on order. For cards without a time, the later due date wins.
 
-**Deletions** are kept as rows with `deletedAt`. Otherwise an old device would bring deleted items back.
+**Deletions** are kept as rows with `deletedAt`. Otherwise an old device would bring deleted items back. Words of a deleted list are not deleted one by one, so that they are still there if a later renaming keeps the list. The scores of a deleted video are really removed; scores another device sends for it afterwards are ignored. Known gap: if the video is added again, a device that was offline all the time keeps its old scores for itself.
 
 ## Protocol
 
@@ -67,22 +67,25 @@ One request does both directions: `POST /api/sync`.
 
 ```jsonc
 // request
-{ "deviceId": "uuid", "epoch": 1, "since": 41, "changes": { "checkins": ["2026-01-05"], "minutes": [ … ], "cards": [ … ] } }
+{ "userId": "uuid", "deviceId": "uuid", "epoch": 1, "since": 41, "changes": { "checkins": [{ "day": "2026-01-05" }], "minutes": [ … ], "cards": [ … ] } }
 // response
-{ "epoch": 1, "rev": 57, "changes": { … everything of this user changed after rev 41 … } }
+{ "epoch": 1, "rev": 57, "premiumUntil": null, "changes": { … everything of this user changed after rev 41 … } }
 ```
 
 - `rev` is a counter per user. A sync locks the user row, raises the counter once and stamps the changed rows with it. The lock guarantees that no smaller number appears later, so `since` never skips a change.
 - Sending the same changes again has no effect, so a request can simply be retried after a network error.
-- A request holds at most 1,000 changes; the client sends larger sets in several requests.
+- A change that loses is not stored, but the stored row gets the new `rev`, so the answer tells the sender what won.
+- `userId` is only compared with the session: an old tab must not send the data of one person into the account of another (`409 other_account`). `epoch` is missing until the server has answered once.
+- A request holds at most 1,000 changes and 900 KB; the client sends larger sets in several requests.
 - **Epoch.** Erasing or restoring raises `epoch`. A device with an older epoch gets `409 stale_epoch`, drops its local copy and pending changes, and pulls again from 0.
 
 ## Client design
 
 - `useStore()` keeps its current functions, so pages do not change.
-- `src/sync.ts` (planned) finds changes by comparing the state with the last synced copy, talks to the API and hands merged data back to the store.
-- `localStorage['clw:sync']` holds `{ userId, deviceId, epoch, since, ownMinutes, pending }`. Data of one user is never merged into another account: if `userId` differs, local account data is dropped first.
-- New timestamps (`reviewedAt`, `updatedAt`) are missing in old data. Treat a missing time as 0, which means any dated change wins.
+- `src/sync.ts` compares the state before and after every change and remembers which things are pending, with the time. It needs no copy of the last synced state, builds the request and applies the answer; the store sends it. Pending things keep their local value until the server has decided.
+- `localStorage['clw:sync']` holds `{ userId, deviceId, epoch, since, own, pending }`, where `own` are the minutes of this device. Data of one user is never merged into another account: if `userId` differs, local account data is dropped first.
+- New timestamps (`reviewedAt`, `updatedAt`) are missing in old data. Treat a missing time as 0, which means any dated change wins. Where the order of a list matters, old entries get the numbers 1, 2, 3… instead.
+- What does not pass the schemas, such as damaged old data, stays on the device and does not hold up the rest.
 - Incoming data is checked with the Zod schemas before it reaches the store.
 
 ## Interface

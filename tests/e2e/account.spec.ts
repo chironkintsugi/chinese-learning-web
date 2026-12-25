@@ -17,8 +17,8 @@ test('profile: edit, back up, erase, restore', async ({ page }) => {
   await expect(page.locator('.user-text')).toContainText('An')
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Tải bản sao lưu' }).click()])
   const backup = { name: 'backup.json', mimeType: 'application/json', buffer: await readFile(await file.path()) }
-  await page.getByRole('button', { name: 'Xóa toàn bộ dữ liệu' }).click()
-  await expect(page.getByText('Đã xóa dữ liệu.')).toBeVisible()
+  await page.getByRole('button', { name: 'Xóa dữ liệu trên máy này' }).click()
+  await expect(page.getByText('Đã xóa dữ liệu khỏi trình duyệt này.')).toBeVisible()
   await expect.poll(async () => (await stored(page)).checkins).toEqual([])
   // The name belongs to the account, not to this browser
   await expect(page.locator('.user-text')).toContainText('An')
@@ -84,7 +84,7 @@ test.describe('signed out', () => {
     await page.getByRole('textbox', { name: 'Mật khẩu' }).fill('0123456789')
     await page.keyboard.press('Enter')
     await expect(page.locator('.sidebar')).toBeVisible()
-    expect(await stored(page)).toEqual(before)
+    expect(await stored(page)).toMatchObject(before)
     expect(before.checkins).toEqual(['2026-01-05'])
   })
 
@@ -196,28 +196,27 @@ test('profile: name and picture come from the account and are saved there', asyn
   })
   await page.getByLabel('Đổi ảnh').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: Buffer.from(picture, 'base64') })
   await expect(page.getByText('Đã đổi ảnh.')).toBeVisible()
-  expect(api.profile).toMatchObject({ first: 'Bình', last: 'Lê', avatar: expect.stringMatching(/^data:image\/jpeg;base64,/) })
+  await expect.poll(() => api.profile).toMatchObject({ first: 'Bình', last: 'Lê', avatar: expect.stringMatching(/^data:image\/jpeg;base64,/) })
 
   // Another browser changes the name; a reload shows it here
-  api.profile = { ...api.profile, first: 'Bảo' }
+  api.data().put('profile', { ...api.data().all('profile')[0], first: 'Bảo', updatedAt: Date.now() })
   await page.reload()
   await expect(shown).toContainText('Bảo Lê')
   await page.getByRole('button', { name: 'Gỡ ảnh' }).click()
   await expect(page.getByText('Đã gỡ ảnh.')).toBeVisible()
-  expect(api.profile).toEqual({ first: 'Bảo', last: 'Lê', avatar: '', saved: true })
-  // What this browser had before stays as it was
-  expect((await stored(page)).profile).toMatchObject({ first: 'Old', last: 'Name' })
+  await expect.poll(() => api.profile).toEqual({ first: 'Bảo', last: 'Lê', avatar: '', saved: true })
 })
 
-test('profile: a name from before profiles were in the account is shown, and moves there with the first change', async ({ page, api }) => {
+test('profile: a name from before profiles were in the account is shown, and moves there by itself', async ({ page, api }) => {
   api.profile.first = 'Google'
   const avatar = 'data:image/jpeg;base64,/9j/4A=='
   await seed(page, { profile: { first: 'An', last: 'Nguyễn', email: 'old@example.com', avatar } })
   await page.goto('/profile')
   await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('An')
+  await expect.poll(() => api.profile).toEqual({ first: 'An', last: 'Nguyễn', avatar, saved: true })
   await page.getByRole('button', { name: 'Gỡ ảnh' }).click()
   await expect(page.getByText('Đã gỡ ảnh.')).toBeVisible()
-  expect(api.profile).toEqual({ first: 'An', last: 'Nguyễn', avatar: '', saved: true })
+  await expect.poll(() => api.profile).toEqual({ first: 'An', last: 'Nguyễn', avatar: '', saved: true })
 })
 
 test('profile: the name from Google is shown until another one is saved', async ({ page, api }) => {
@@ -361,20 +360,24 @@ test.describe('when the server refuses', () => {
   test.use({ failures: [400, 401, 403, 409, 500, 503] })
 
   test('profile: keeps what was typed when saving fails, and explains wrong passwords', async ({ page, api }) => {
-    await page.goto('/profile')
-    await expect(page.getByRole('heading', { name: 'Cách đăng nhập' })).toBeVisible()
+    // The profile of the account is not known yet, so saving would overwrite it unseen
     api.down = true
+    await page.goto('/profile')
     await page.getByLabel('Tên', { exact: true }).fill('An')
     await page.getByRole('button', { name: 'Cập nhật' }).click()
     await expect(page.getByText('Không kết nối được máy chủ.')).toBeVisible()
     await expect(page.getByLabel('Tên', { exact: true })).toHaveValue('An')
     await expect(page.locator('.user-text')).toContainText(LEARNER!)
+    api.down = false
+    await page.getByRole('button', { name: 'Cập nhật' }).click()
+    await expect(page.locator('.user-text')).toContainText('An')
+    await page.reload()
+    await expect(page.getByRole('heading', { name: 'Cách đăng nhập' })).toBeVisible()
+    api.down = true
     page.once('dialog', (d) => d.accept())
     await page.getByRole('button', { name: 'Đăng xuất khỏi mọi thiết bị' }).click()
     await expect(page.getByRole('alert')).toContainText('Không kết nối được máy chủ.')
     api.down = false
-    await page.getByRole('button', { name: 'Cập nhật' }).click()
-    await expect(page.locator('.user-text')).toContainText('An')
 
     await page.getByRole('button', { name: 'Đổi mật khẩu' }).click()
     await page.getByRole('textbox', { name: 'Mật khẩu hiện tại' }).fill('wrong')
@@ -387,6 +390,21 @@ test.describe('when the server refuses', () => {
     await page.keyboard.press('Enter')
     await expect(page.getByRole('dialog').getByRole('alert')).toHaveText('Mật khẩu hiện tại không đúng.')
     expect(api.accounts.get(LEARNER!)).toBe(PASSWORD)
+  })
+
+  test('profile: a name saved while the server is stopped reaches the account later', async ({ page, api }) => {
+    await page.goto('/profile')
+    await expect(page.getByRole('heading', { name: 'Cách đăng nhập' })).toBeVisible()
+    api.down = true
+    await page.getByLabel('Tên', { exact: true }).fill('An')
+    await page.getByRole('button', { name: 'Cập nhật' }).click()
+    await expect(page.getByText('Đã cập nhật hồ sơ.')).toBeVisible()
+    await page.reload()
+    await expect(page.locator('.user-text')).toContainText('An')
+    expect(api.profile.saved).toBe(false)
+    api.down = false
+    await page.reload()
+    await expect.poll(() => api.profile).toMatchObject({ first: 'An', saved: true })
   })
 
   test('profile: a confirmation at Google that is too old has to be repeated', async ({ page, api }) => {

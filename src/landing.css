@@ -101,8 +101,6 @@
 .land-way { gap: 12px; }
 .land-way .chip { margin-left: auto; }
 .land-ways .land-ticks { margin-bottom: 0; }
-.land-card.soon { color: var(--muted); }
-.land-card.soon .land-ticks svg { color: inherit; }
 .land-numbers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .land-numbers div { display: grid; gap: 6px; padding: 24px 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg); text-align: center; }
 .land-numbers dd { margin: 0; font-size: 34px; line-height: 42px; font-weight: 700; }

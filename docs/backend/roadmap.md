@@ -9,7 +9,7 @@ One milestone per chat, in order. Each leaves the app working and ends with: `np
 | 2b | Sign in with Google | done |
 | 2c | Confirm the email when registering | done |
 | 3 | Profile and account | done |
-| 4 | Sync | not started |
+| 4 | Sync | done |
 | 5 | Erase, restore, first import | not started |
 | 6 | Offline and trouble | not started |
 
@@ -71,7 +71,12 @@ Name and picture belong to the account and are remembered in `clw:account`. `Sta
 
 ## 4. Sync
 
-Read [../specs/accounts-and-sync.md](../specs/accounts-and-sync.md) in full first. Start in a chat of its own with the merge rules and their tests in `shared/`, then the endpoint, then `src/sync.ts` (planned). Adds `reviewedAt` and `updatedAt` to saved data; old data and old backups must still load.
+Done. Merge rules in `shared/src/sync.ts`, the endpoint in `server/src/sync/`, finding and applying changes in `src/sync.ts`, when to sync in `src/store.tsx`. `State.profile` is synced like everything else and works offline.
+
+Left for later on purpose:
+- "Erase" empties only the browser, and a backup is added to the account instead of replacing it. The interface says so; milestone 5 makes both apply to the account.
+- The server already refuses an old `epoch`, but nothing raises it, and the web app does not handle `stale_epoch` yet (milestone 5).
+- After a failed sync the app waits for the next change, reload or reconnection; there is no retry by itself and no sync state on the screen (milestone 6).
 
 **Done when**
 - Acceptance points 1–4 of the spec pass, with two browser contexts in Playwright.
@@ -79,6 +84,8 @@ Read [../specs/accounts-and-sync.md](../specs/accounts-and-sync.md) in full firs
 - Two simultaneous syncs of one user lose nothing.
 
 ## 5. Erase, restore, first import
+
+Large data is already sent in parts, and switching accounts keeps unsent changes under `clw:unsent:<user id>`; clearing on sign-out has to remove or replace that.
 
 `epoch`; erase and restore while signed in; importing large local data in parts; clearing on sign-out; switching accounts.
 

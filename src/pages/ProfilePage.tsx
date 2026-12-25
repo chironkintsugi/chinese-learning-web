@@ -18,7 +18,7 @@ async function shrink(file: File) {
 }
 
 export default function ProfilePage() {
-  const { profile, saveProfile, replaceAll } = useStore()
+  const { profile, saveProfile, restore: addBackup, erase: eraseHere } = useStore()
   const { user } = useAccount()
   // Only what was typed: the profile itself may still arrive from the server
   const [typed, setTyped] = useState<{ first?: string; last?: string }>({})
@@ -68,19 +68,17 @@ export default function ProfilePage() {
     try {
       const data = JSON.parse(await file.text())
       if (!data || typeof data !== 'object' || !Array.isArray(data.checkins)) throw new Error('format')
-      if (!confirm(tr('Thay toàn bộ dữ liệu hiện tại bằng dữ liệu trong file?'))) return
-      replaceAll(data)
-      setTyped({})
+      if (!confirm(tr('Thêm dữ liệu trong file vào tài khoản? Những gì đang có vẫn được giữ, và mọi thiết bị của bạn đều nhận được.'))) return
+      addBackup(data)
       setNote({ ok: true, text: 'Đã khôi phục dữ liệu.' })
     } catch {
       setNote({ ok: false, text: 'File này không phải bản sao lưu của app.' })
     }
   }
   const erase = () => {
-    if (!confirm(tr('Xóa toàn bộ tiến độ, từ đã lưu và video trên máy này? Tài khoản của bạn vẫn còn. Không thể hoàn tác.'))) return
-    replaceAll({})
-    setTyped({})
-    setNote({ ok: true, text: 'Đã xóa dữ liệu.' })
+    if (!confirm(tr('Xóa tiến độ, từ đã lưu và video khỏi trình duyệt này? Những gì đã đồng bộ vẫn còn trong tài khoản và trên các thiết bị khác.'))) return
+    eraseHere()
+    setNote({ ok: true, text: 'Đã xóa dữ liệu khỏi trình duyệt này.' })
   }
 
   return (
@@ -110,11 +108,11 @@ export default function ProfilePage() {
       <SignInMethods />
       <section>
         <h2>Dữ liệu học tập</h2>
-        <p className="muted">Tiến độ được lưu trong trình duyệt này. Hãy tải bản sao lưu trước khi đổi máy hoặc xóa dữ liệu duyệt web.</p>
+        <p className="muted">Tiến độ được lưu trong trình duyệt này và tự đồng bộ với tài khoản của bạn khi có mạng.</p>
         <div className="row wrap data-actions">
           <button className="btn outline tall" onClick={backup}><Download size={14} /> Tải bản sao lưu</button>
           <label className="btn outline tall file-pick"><Upload size={14} /> Khôi phục từ file<input type="file" accept=".json,application/json" className="sr-only" onChange={(e) => { void restore(e.target.files?.[0]); e.target.value = '' }} /></label>
-          <button className="btn outline tall danger" onClick={erase}><Trash2 size={14} /> Xóa toàn bộ dữ liệu</button>
+          <button className="btn outline tall danger" onClick={erase}><Trash2 size={14} /> Xóa dữ liệu trên máy này</button>
         </div>
       </section>
     </div>
