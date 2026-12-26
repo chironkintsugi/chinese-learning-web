@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { Login, Register } from './auth.ts'
+import { ConfirmReset, Login, Register } from './auth.ts'
 
 const email = 'an@example.com'
 
@@ -13,6 +13,11 @@ describe('Register', () => {
   it('keeps spaces in the password and drops unknown fields', () =>
     expect(Register.parse({ email, password: ' 12345678 ', premiumUntil: 9 })).toEqual({ email, password: ' 12345678 ' }))
   it('refuses something that is no email', () => expect(Register.safeParse({ email: 'an', password: '0123456789' }).success).toBe(false))
+})
+
+it('ConfirmReset needs a new password that is long enough', () => {
+  const ok = (password: string) => ConfirmReset.safeParse({ id: '00000000-0000-4000-8000-000000000001', code: '012345', password }).success
+  expect(['x'.repeat(9), 'x'.repeat(10)].map(ok)).toEqual([false, true])
 })
 
 it('Login accepts a short password, so that the answer is "wrong" and not "too short"', () =>

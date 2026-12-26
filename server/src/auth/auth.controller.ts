@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, Post, Req, Res } from '@nestjs/common'
-import { ConfirmEmail, Login, Register, ResendCode, type Registration, type Session } from '@schinese/shared'
+import { AskReset, ConfirmEmail, ConfirmReset, Login, Register, ResendCode, type PasswordReset, type Registration, type Session } from '@schinese/shared'
 import type { Request, Response } from 'express'
 import { ipKey, RateLimit } from '../common/rate-limit.js'
 import { AuthService } from './auth.service.js'
@@ -16,6 +16,10 @@ export class AuthController {
   private readonly confirmByIp = new RateLimit(50, 15 * MINUTE)
   private readonly loginByIp = new RateLimit(50, 15 * MINUTE)
   private readonly loginByEmail = new RateLimit(10, 15 * MINUTE)
+  private readonly resetByIp = new RateLimit(20, 60 * MINUTE)
+  /** Every code allows five guesses, so this keeps guessing hopeless. */
+  private readonly resetByUser = new RateLimit(5, 24 * 60 * MINUTE)
+  private readonly confirmResetByIp = new RateLimit(50, 15 * MINUTE)
 
   constructor(private readonly auth: AuthService, private readonly cookie: SessionCookie, private readonly google: GoogleClient) {}
 
@@ -50,6 +54,25 @@ export class AuthController {
     this.loginByEmail.hit(body.email)
     const { user, token } = await this.auth.login(body, this.cookie.client(req))
     this.loginByEmail.clear(body.email)
+    this.cookie.write(res, token)
+    return { user }
+  }
+
+  @Post('auth/password/reset')
+  async askReset(@Body({ schema: AskReset }) { email }: AskReset, @Req() req: Request): Promise<PasswordReset> {
+    this.resetByIp.hit(ipKey(req.ip))
+    const user = await this.auth.findAccount(email)
+    this.resetByUser.hit(user.id)
+    return this.auth.askReset(user)
+  }
+
+  @Post('auth/password/reset/confirm')
+  @HttpCode(200)
+  async confirmReset(@Body({ schema: ConfirmReset }) body: ConfirmReset, @Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<Session> {
+    this.confirmResetByIp.hit(ipKey(req.ip))
+    const { user, token } = await this.auth.confirmReset(body, this.cookie.client(req))
+    this.resetByUser.clear(user.id)
+    this.loginByEmail.clear(user.email)
     this.cookie.write(res, token)
     return { user }
   }

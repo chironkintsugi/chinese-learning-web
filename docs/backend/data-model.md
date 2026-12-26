@@ -18,6 +18,7 @@ The PostgreSQL tables. `server/prisma/schema.prisma` is the source of truth.
 | `users` | `id` uuid | `email` unique in lower case, `password_hash` null without a password, `first`, `last`, `avatar`, `profile_updated_at`, `skip_cloze_intro`, `premium_until`, `epoch`, `rev`, `own_rev` (last change of profile or `skip_cloze_intro`), `created_at` | `profile`, `skipClozeIntro`, `premiumUntil` |
 | `identities` | `provider, subject` | `user_id`, `email` as last reported, `created_at`; unique `(user_id, provider)` | |
 | `registrations` | `id` uuid | `email` not unique, `password_hash`, `code_hash`, `attempts`, `expires_at` of the code, `created_at` | |
+| `password_resets` | `id` uuid | `user_id`, `code_hash`, `attempts`, `expires_at`, `created_at` | |
 | `sessions` | `token_hash` | `user_id`, `created_at`, `last_used_at`, `expires_at`, `user_agent` | |
 | `check_ins` | `user_id, day` | `rev` | `checkins` |
 | `practice_minutes` | `user_id, device_id, day, skill` | `minutes` double, `rev` | `minutes` |
@@ -36,6 +37,7 @@ The PostgreSQL tables. `server/prisma/schema.prisma` is the source of truth.
 ## Reasons
 
 - `registrations` is apart from `users`, so that every row in `users` has a confirmed email and an unconfirmed request blocks nobody.
+- `password_resets` is apart from `registrations`, which belong to an email without an account and must hold a password hash. An account may have several, so that a stranger who asks for a code does not cancel the owner's.
 - `identities` holds the outside ways to sign in: `provider` is `google`, `subject` its permanent id for the person. Another provider is a new value, not a new column. Provider tokens are not stored, because nothing needs them after signing in.
 - `lesson`, `lines` and `data` are `jsonb` because they are always read and written whole. Their shape is checked with Zod.
 - Lessons, vocabulary and transcripts are **not** in the database. They ship with the web app, and `lesson_id`, `word` and `game` are plain text without foreign keys. That is why those ids must never change.

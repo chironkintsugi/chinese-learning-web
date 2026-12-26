@@ -1,7 +1,6 @@
-/**
- * The mail with the confirmation code. Mail programs ignore style sheets and many block pictures, so the layout is a
- * table with inline styles and the logo is text. The plain text says the same for programs that show no HTML.
- */
+type Words = { title: string; intro: string; valid: string; ignore: string }
+
+/** The mail that confirms the address of a new account. */
 export function codeMail(code: string) {
   const vi = {
     title: 'Xác nhận email của bạn',
@@ -15,10 +14,35 @@ export function codeMail(code: string) {
     valid: '验证码 15 分钟内有效。',
     ignore: '如果你没有注册 SCHINESE，请忽略此邮件，不要把验证码告诉任何人。',
   }
+  return layout(`Mã xác nhận SCHINESE: ${code}`, code, vi, zh)
+}
+
+/** The mail for somebody who forgot the password. */
+export function resetMail(code: string) {
+  const vi = {
+    title: 'Đặt lại mật khẩu',
+    intro: 'Nhập mã này ở trang đặt lại mật khẩu của SCHINESE:',
+    valid: 'Mã có hiệu lực trong 15 phút.',
+    ignore: 'Nếu bạn không yêu cầu, hãy bỏ qua email này; mật khẩu của bạn không thay đổi. Đừng đưa mã cho ai.',
+  }
+  const zh = {
+    title: '重置密码',
+    intro: `请在 SCHINESE 重置密码页面输入验证码 ${code}。`,
+    valid: '验证码 15 分钟内有效。',
+    ignore: '如果不是你本人操作，请忽略此邮件，你的密码不会改变。不要把验证码告诉任何人。',
+  }
+  return layout(`Mã đặt lại mật khẩu SCHINESE: ${code}`, code, vi, zh)
+}
+
+/**
+ * Mail programs ignore style sheets and many block pictures, so the layout is a table with inline styles and the logo
+ * is text. The plain text says the same for programs that show no HTML.
+ */
+function layout(subject: string, code: string, vi: Words, zh: Words) {
   const p = (text: string, style: string, lang = 'vi') => `<p lang="${lang}" style="margin:0;${style}">${text}</p>`
   const small = 'font-size:13px;line-height:20px;color:#6b6b6b;'
   return {
-    subject: `Mã xác nhận SCHINESE: ${code}`,
+    subject,
     text: [vi.title, '', vi.intro, code, '', vi.valid, vi.ignore, '', '---', '', zh.title, zh.intro, zh.valid, zh.ignore].join('\n'),
     html: `<!doctype html>
 <html lang="vi">

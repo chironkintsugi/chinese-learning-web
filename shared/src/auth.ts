@@ -20,6 +20,17 @@ export type ResendCode = Registration
 export const ConfirmEmail = z.object({ id: z.uuid(), code: z.string().trim().regex(/^\d{6}$/) })
 export type ConfirmEmail = z.infer<typeof ConfirmEmail>
 
+/** Asks for a code to set a new password. */
+export const AskReset = z.object({ email: Email })
+export type AskReset = z.infer<typeof AskReset>
+
+/** Answer to AskReset: the code from the email works only together with this id. */
+export const PasswordReset = z.object({ id: z.uuid() })
+export type PasswordReset = z.infer<typeof PasswordReset>
+
+export const ConfirmReset = ConfirmEmail.extend({ password: NewPassword })
+export type ConfirmReset = z.infer<typeof ConfirmReset>
+
 /** No minimum here, so that a short password is simply a wrong one. */
 export const Login = z.object({ email: Email, password: z.string().min(1).max(200) })
 export type Login = z.infer<typeof Login>

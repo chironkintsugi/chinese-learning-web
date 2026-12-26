@@ -23,15 +23,15 @@ export class Mailer {
     })
   }
 
-  async sendCode(to: string, code: string) {
+  async sendCode(to: string, code: string, write = codeMail) {
     if (!this.transport) {
       if (this.env.NODE_ENV === 'production') throw new AppError(503, 'mail_failed', 'No mail server is set up')
-      // Only while developing, so that registering works without a mail server
+      // Only while developing, so that codes work without a mail server
       this.log.warn(`No mail server is set up. Code for ${to}: ${code}`)
       return
     }
     try {
-      await this.transport.sendMail({ from: this.from, to, ...codeMail(code) })
+      await this.transport.sendMail({ from: this.from, to, ...write(code) })
     } catch (e) {
       // The message of the error may hold the address, so only its codes are logged
       const { code: reason, responseCode } = e as { code?: string; responseCode?: number }

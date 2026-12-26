@@ -1,6 +1,6 @@
 # Password reset
 
-**Status:** approved, not built yet
+**Status:** milestone 1 (server) done, milestone 2 (web app) open
 
 ## Problem and goal
 

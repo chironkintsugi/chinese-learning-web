@@ -1,9 +1,10 @@
 import { createHash, randomBytes, randomInt } from 'node:crypto'
 import { Injectable, type OnModuleInit } from '@nestjs/common'
-import { Email, type ConfirmEmail, type Login, type Register, type Registration, type Session, type User } from '@schinese/shared'
+import { Email, type ConfirmEmail, type ConfirmReset, type Login, type PasswordReset, type Register, type Registration, type Session, type User } from '@schinese/shared'
 import { AppError } from '../common/app-error.js'
 import { Prisma } from '../generated/prisma/client.js'
 import { PrismaService } from '../prisma/prisma.service.js'
+import { resetMail } from './code-mail.js'
 import type { GoogleProfile } from './google-client.js'
 import { Mailer } from './mailer.js'
 import { hashPassword, verifyPassword } from './password.js'
@@ -24,6 +25,10 @@ const RECENT = 10 * 60 * 1000
 const USER = { id: true, email: true } satisfies Prisma.UserSelect
 const GOOGLE = 'google'
 const isDuplicate = (e: unknown) => e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002'
+/** The row that a new one points to is gone. */
+const isOrphan = (e: unknown) => e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2003'
+const codeExpired = () => new AppError(400, 'code_expired', 'The code is too old, was used, or was guessed too often')
+const noAccount = () => new AppError(404, 'no_account', 'No account has this email')
 const hashToken = (token: string) => new Uint8Array(createHash('sha256').update(token).digest())
 
 /** What the browser sent along: its current token, if any, and its name. */
@@ -75,18 +80,17 @@ export class AuthService implements OnModuleInit {
   }
 
   async confirm({ id, code }: ConfirmEmail, client: Client) {
-    const over = () => new AppError(400, 'code_expired', 'The code is too old, was used, or was guessed too often')
     // Counts before comparing, so that many guesses at once get no extra tries
     const { count } = await this.prisma.registration.updateMany({
       where: { id, attempts: { lt: CODE_ATTEMPTS }, expiresAt: { gt: new Date() } }, data: { attempts: { increment: 1 } },
     })
     const waiting = count ? await this.prisma.registration.findUnique({ where: { id } }) : null
-    if (!waiting) throw over()
+    if (!waiting) throw codeExpired()
     if (!await verifyPassword(waiting.codeHash, code)) throw new AppError(400, 'wrong_code', 'Wrong code')
     const { email, passwordHash } = waiting
     try {
       return await this.prisma.$transaction(async (tx) => {
-        if (!(await tx.registration.deleteMany({ where: { id } })).count) throw over()
+        if (!(await tx.registration.deleteMany({ where: { id } })).count) throw codeExpired()
         const user = await tx.user.create({ data: { email, passwordHash }, select: USER })
         await tx.registration.deleteMany({ where: { email } })
         return { user, token: await this.startSession(tx, user.id, client) }
@@ -111,6 +115,54 @@ export class AuthService implements OnModuleInit {
       return this.startSession(tx, found.id, client)
     })
     return { user: { id: found.id, email: found.email }, token }
+  }
+
+  async findAccount(email: string): Promise<User> {
+    const user = await this.prisma.user.findUnique({ where: { email }, select: USER })
+    if (!user) throw noAccount()
+    return user
+  }
+
+  /** Sends a code for a new password. Earlier codes keep working, so that a stranger who asks does not cancel the owner's. */
+  async askReset({ id: userId, email }: User): Promise<PasswordReset> {
+    const { code, data } = await newCode()
+    await this.prisma.passwordReset.deleteMany({ where: { expiresAt: { lte: new Date() } } })
+    // First the mail: if it fails, no request is left behind
+    await this.mailer.sendCode(email, code, resetMail)
+    try {
+      return await this.prisma.passwordReset.create({ data: { userId, ...data }, select: { id: true } })
+    } catch (e) {
+      // The account was deleted while the mail was on its way
+      if (isOrphan(e)) throw noAccount()
+      throw e
+    }
+  }
+
+  /** Sets the new password, also the first one of an account that only used Google, and signs in here and nowhere else. */
+  async confirmReset({ id, code, password }: ConfirmReset, client: Client) {
+    // Counts before comparing, as in confirm()
+    const { count } = await this.prisma.passwordReset.updateMany({
+      where: { id, attempts: { lt: CODE_ATTEMPTS }, expiresAt: { gt: new Date() } }, data: { attempts: { increment: 1 } },
+    })
+    const waiting = count ? await this.prisma.passwordReset.findUnique({ where: { id }, include: { user: { select: USER } } }) : null
+    if (!waiting) throw codeExpired()
+    if (!await verifyPassword(waiting.codeHash, code)) throw new AppError(400, 'wrong_code', 'Wrong code')
+    const { user } = waiting
+    const passwordHash = await hashPassword(password)
+    const token = await this.prisma.$transaction(async (tx) => {
+      // Locks the account first, so that of two resets at once the second finds its request gone
+      const { count } = await tx.user.updateMany({ where: { id: user.id }, data: { passwordHash } })
+      if (!count || !(await tx.passwordReset.deleteMany({ where: { id } })).count) throw codeExpired()
+      await this.endResets(tx, user.id)
+      await this.endSessions(tx, user.id)
+      return this.startSession(tx, user.id, client)
+    })
+    return { user, token }
+  }
+
+  /** A changed password makes every code that was sent before useless. */
+  async endResets(tx: Prisma.TransactionClient, userId: string) {
+    await tx.passwordReset.deleteMany({ where: { userId } })
   }
 
   /**

@@ -29,6 +29,7 @@ export class UsersService {
     await this.prisma.$transaction(async (tx) => {
       const { count } = await tx.user.updateMany({ where: { id, passwordHash: old }, data: { passwordHash } })
       if (!count) throw outdated()
+      await this.auth.endResets(tx, id)
       await this.auth.endSessions(tx, id, token)
     })
   }

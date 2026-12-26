@@ -26,6 +26,8 @@ Conventions and the planned endpoints. The exact shapes live in `shared/`.
 | 2b | `GET /api/auth/google` | no | send the browser to Google; `?link=1` links to the current account, `?confirm=password` or `?confirm=delete` only proves who is there; both need a session |
 | 2b | `GET /api/auth/google/callback` | no | Google sends the browser back here; always ends with a redirect: `/login`, `/profile?google=linked`, `/profile?confirmed=…`, or one of the two pages with `?error=<code>` |
 | 2b | `DELETE /api/me/identities/google` | yes | unlink, also `204` when nothing is linked; `409 last_sign_in_method` |
+| reset | `POST /api/auth/password/reset` | no | `email`: send a code for a new password, `201 { "id" }`; earlier codes keep working; `404 no_account`, `503 mail_failed`; 5 codes per account in 24 hours |
+| reset | `POST /api/auth/password/reset/confirm` | no | `id`, `code`, `password`: set the password, end every session and sign in, `200` like signing in; `400 wrong_code`, `400 code_expired` |
 | 3 | `PATCH /api/me` | yes | first name, last name, picture; only what is sent changes; answers the whole profile |
 | 3 | `POST /api/me/password` | yes | `current` and the new `password`; without a password so far, a Google sign-in of the last 10 minutes instead of `current`; ends other sessions; `400 wrong_password`, `403 confirmation_needed` |
 | 3 | `POST /api/me/logout-all` | yes | end every session |
@@ -35,4 +37,6 @@ Conventions and the planned endpoints. The exact shapes live in `shared/`.
 
 The web app changes the profile through sync, so it also works offline; `PATCH /api/me` remains for old tabs and writes the same fields.
 
-Later: password reset, `GET /api/leaderboard`, payments, AI features.
+The endpoints marked "reset" belong to [password-reset.md](../specs/password-reset.md); no page uses them yet.
+
+Later: `GET /api/leaderboard`, payments, AI features.
