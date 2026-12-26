@@ -3,6 +3,10 @@
 :root {
   color-scheme: dark;
   --sidebar: 240px;
+  --fast: 120ms;
+  --normal: 200ms;
+  --slow: 300ms;
+  --ease: cubic-bezier(.2, 0, 0, 1);
   --green: #288558;
   --orange: #f97316;
   --blue: #2563eb;

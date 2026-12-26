@@ -1,5 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Check, X } from 'lucide-react'
+import { appear } from './motion'
 
 export type Toast = {
   /** What has happened, with a line in zh.ts. */
@@ -19,6 +20,9 @@ const Ctx = createContext<((t: Toast) => void) | null>(null)
 
 function Item({ toast, held, close }: { toast: Shown; held: boolean; close: (id: number) => void }) {
   const { id, text, item, undo } = toast
+  const box = useRef<HTMLLIElement>(null)
+  // Not in CSS: putting the messages above a dialog would start all of them again
+  useLayoutEffect(() => appear(box.current, { opacity: 0, translate: '0 8px' }), [])
   const rest = useRef(undo ? TIME_TO_UNDO : TIME)
   useEffect(() => {
     if (held) return
@@ -30,7 +34,7 @@ function Item({ toast, held, close }: { toast: Shown; held: boolean; close: (id:
     }
   }, [held, id, close])
   return (
-    <li className="toast">
+    <li ref={box} className="toast">
       <Check size={16} />
       <p className="grow"><span>{text}</span>{item && <> <b translate="no" lang={/\p{Script=Han}/u.test(item) ? 'zh-CN' : undefined}>{item}</b></>}</p>
       {undo && <button className="btn outline" onClick={() => { undo(); close(id) }}>Hoàn tác</button>}

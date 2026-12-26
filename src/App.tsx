@@ -30,6 +30,7 @@ import ResetPassword from './pages/ResetPassword'
 import { useAccount } from './account'
 import { useStore } from './store'
 import { lang, tr } from './i18n'
+import { appear } from './motion'
 import { BRAND } from './data'
 
 // Created once, so that opening the sidebar does not render the whole page again
@@ -93,6 +94,9 @@ export default function App() {
     oldLeft.current = null
     el.animate([{ transform: `translateX(${shift}px)` }, { transform: 'none' }], { duration: 250, easing: 'cubic-bezier(.2, 0, 0, 1)' })
   }, [collapsed])
+
+  // Only another page: a search or a filter changes the address too. No movement, which would make a scrollbar flash
+  useLayoutEffect(() => appear(content.current, { opacity: 0 }), [pathname])
 
   useEffect(() => {
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'vi'

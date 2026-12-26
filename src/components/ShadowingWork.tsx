@@ -149,7 +149,7 @@ function Exercise({ lessonId, index, sentences, player, speed, onSpeed, span, on
         {recorder.error ? <p className="error">{recorder.error}</p>
           : result ? (
             <>
-              <strong className={result.score >= PASS_SCORE ? 'good' : 'low'}>{result.score}%</strong>
+              <strong key={take!.url} className={result.score >= PASS_SCORE ? 'good' : 'low'}>{result.score}%</strong>
               <p>{feedback(result.score)} <small>Máy nghe được: <span lang="zh-CN">{take!.text}</span></small></p>
             </>
           ) : take?.text === '' ? <p>Không nghe rõ giọng bạn. Hãy nói to hơn hoặc lại gần micro.</p>

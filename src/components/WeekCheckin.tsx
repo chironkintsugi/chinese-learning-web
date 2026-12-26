@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Check, Flame } from 'lucide-react'
 import { addDays, dayKey, useStore } from '../store'
 
@@ -6,6 +7,7 @@ const NAMES = ['Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu',
 
 export default function WeekCheckin() {
   const { checkins, checkIn } = useStore()
+  const [just, setJust] = useState(false) // checked in a moment ago, not on an earlier visit
   const today = new Date()
   const todayKey = dayKey(today)
   const monday = addDays(today, -((today.getDay() + 6) % 7))
@@ -22,7 +24,7 @@ export default function WeekCheckin() {
             return (
               <li key={i} aria-label={`${NAMES[i]}: ${done ? 'đã điểm danh' : 'chưa điểm danh'}`}
                 aria-current={key === todayKey ? 'date' : undefined}>
-                <span className={`day ${done ? 'done' : ''}`}>{done ? <Check size={16} /> : letter}</span>
+                <span className={`day ${done ? 'done' : ''} ${just && key === todayKey ? 'just' : ''}`}>{done ? <Check size={16} /> : letter}</span>
                 <small>{letter}</small>
               </li>
             )
@@ -30,7 +32,7 @@ export default function WeekCheckin() {
         </ol>
       </div>
       <div className="claim">
-        <button onClick={checkIn} disabled={claimed}>
+        <button onClick={() => { checkIn(); setJust(true) }} disabled={claimed}>
           {claimed ? <Check size={20} /> : <Flame size={20} />}
           {claimed ? 'ĐÃ NHẬN' : 'NHẬN'}
         </button>

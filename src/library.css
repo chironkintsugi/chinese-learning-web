@@ -51,7 +51,7 @@
 .mini progress { height: 6px; margin: 0; }
 
 .lessons { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-.lesson { position: relative; transition: transform .15s, border-color .15s; }
+.lesson { position: relative; transition: transform .15s, border-color .15s, scale var(--fast); }
 .lesson > a { display: block; height: 100%; }
 .lesson > a:focus-visible { outline-offset: -2px; border-radius: 12px; }
 .lesson:hover { border-color: var(--g-777); }

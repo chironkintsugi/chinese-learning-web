@@ -1,6 +1,6 @@
 # Interface polish
 
-**Status:** approved; milestones 1 and 2 done, 3–5 open
+**Status:** approved; milestones 1–3 done, 4 and 5 open
 
 ## Problem and goal
 

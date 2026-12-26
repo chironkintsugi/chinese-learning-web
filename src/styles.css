@@ -236,3 +236,37 @@ progress::-moz-progress-bar { background: var(--green-ink); }
 }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Motion. Things appear softly and leave at once, so that nobody waits. Always `translate` and `scale`: `transform` belongs to the elements. */
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .icon-btn, .nav-item, .level-card, .claim button { transition: scale var(--fast), transform .15s, filter var(--fast), background-color var(--fast), border-color var(--fast); }
+  .btn:active, .claim button:active { scale: .97; }
+  .icon-btn:active { scale: .92; }
+  a.level-card:active, .lesson:active { scale: .985; }
+
+  .dialog, .menu, .user-menu, .submenu { animation: unfold var(--normal) var(--ease); }
+  .dialog::backdrop, .scrim { animation: fade var(--normal); }
+  .entry-body, .parts, .answer, .talk-end { animation: rise var(--normal) var(--ease); }
+
+  :is(.lessons, .list-grid, .levels) > :nth-child(-n + 8), .finish-stats li { animation: rise var(--slow) var(--ease) backwards; }
+  :is(.lessons, .list-grid, .levels, .finish-stats) > :nth-child(2) { animation-delay: 40ms; }
+  :is(.lessons, .list-grid, .levels, .finish-stats) > :nth-child(3) { animation-delay: 80ms; }
+  :is(.lessons, .list-grid, .levels) > :nth-child(4) { animation-delay: 120ms; }
+  :is(.lessons, .list-grid, .levels) > :nth-child(5) { animation-delay: 160ms; }
+  :is(.lessons, .list-grid, .levels) > :nth-child(6) { animation-delay: 200ms; }
+  :is(.lessons, .list-grid, .levels) > :nth-child(7) { animation-delay: 240ms; }
+  :is(.lessons, .list-grid, .levels) > :nth-child(8) { animation-delay: 280ms; }
+
+  progress::-webkit-progress-value { transition: width var(--slow) var(--ease); }
+  progress::-moz-progress-bar { transition: width var(--slow) var(--ease); }
+
+  /* Small celebrations */
+  .day.just svg, .answer .good, .shadow-result .good, .verdict.good, .finish .round-icon, .game-result > .tile { animation: pop .45s var(--ease); }
+  .day.just { position: relative; }
+  .day.just::after { content: ''; position: absolute; inset: 0; border: 2px solid var(--orange); border-radius: 50%; opacity: 0; animation: halo .7s ease-out; }
+}
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; translate: 0 8px; } }
+@keyframes unfold { from { opacity: 0; scale: .97; translate: 0 6px; } }
+@keyframes pop { from { scale: .5; } 55% { scale: 1.15; } }
+@keyframes halo { from { opacity: .9; } to { opacity: 0; scale: 1.9; } }

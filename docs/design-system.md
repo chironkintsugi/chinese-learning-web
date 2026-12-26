@@ -85,7 +85,8 @@ Icons come from `lucide-react`: 14px in small buttons, 16px in normal ones, 20px
 - Every control works by keyboard, shows `:focus-visible`, and has a name (`aria-label` on icon buttons). Toggle buttons use `aria-pressed`.
 - State is never shown by color alone.
 - Hover effects need a touch alternative (`@media (hover: none)`), and motion respects `prefers-reduced-motion`.
-- Animate only `transform` and `opacity` on anything that holds a page. Animating width or margins lays out the whole page on every frame and stutters.
+- Motion is at the end of `src/styles.css`: `--fast` for pressing, `--normal` for what opens, `--slow` for lists and progress, always with `--ease`. Things appear softly and disappear at once. New effects go inside its `prefers-reduced-motion: no-preference` block; never switch off all animations, because games measure time with theirs. Use `appear()` from `src/motion.ts` only where CSS would start at the wrong moment.
+- Animate only `transform`, `translate`, `scale` and `opacity` on anything that holds a page. Animating width or margins lays out the whole page on every frame and stutters.
 - What deletes something or is hard to take back asks with `src/components/ConfirmDialog.tsx`: `danger` when something is lost, `typed` when it cannot be brought back. The boxes of the browser are forbidden by ESLint.
 - What was done is said with `useToast()`: `text`, the name in `item`, and `undo` if the store has a function that brings it back. A problem is never a toast: it stays next to the field or button that caused it.
 - Whatever waits for the server shows it: `aria-busy` on the button that was pressed (a ring appears by itself), `.skeleton` for content. If several buttons can wait, only the pressed one gets `aria-busy`. A failure must end the waiting and say what to do.
