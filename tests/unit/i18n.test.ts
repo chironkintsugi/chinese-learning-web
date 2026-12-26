@@ -20,7 +20,7 @@ const translated = (text: string) => text in ZH || PATTERNS.some(([re]) => re.te
 it('every interface string has a Chinese translation in src/i18n/zh.ts', () => {
   const missing = uiStrings().filter((s) => !translated(s.text) && !SAME.has(s.text)).map((s) => `${s.file}: ${s.text}`)
   expect([...new Set(missing)]).toEqual([])
-})
+}, 30_000) // reads the whole source, slow while the browser tests run
 
 it('the exception list has no leftovers', () => {
   const used = new Set(uiStrings().map((s) => s.text))
