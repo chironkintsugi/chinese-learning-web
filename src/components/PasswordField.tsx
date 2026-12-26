@@ -28,7 +28,7 @@ export default function PasswordField({ id, label, value, onChange, isNew = fals
         />
         <button type="button" className="icon-btn" aria-label="Hiện mật khẩu" aria-pressed={visible} onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={16} /> : <Eye size={16} />}</button>
       </span>
-      {isNew && <small id={`${id}-hint`} className="muted">Ít nhất 10 ký tự. Hiện chưa có cách lấy lại mật khẩu, nên hãy cất mật khẩu cẩn thận.</small>}
+      {isNew && <small id={`${id}-hint`} className="muted">Ít nhất 10 ký tự.</small>}
     </div>
   )
 }

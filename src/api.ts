@@ -1,4 +1,4 @@
-import { Erased, SyncResponse, type ApiError, type ChangePassword, type Confirming, type ConfirmEmail, type DeleteAccount, type Login, type Register, type Registration, type ResendCode, type Session, type SyncRequest } from '@schinese/shared'
+import { Erased, SyncResponse, type ApiError, type AskReset, type CheckReset, type ChangePassword, type Confirming, type ConfirmEmail, type ConfirmReset, type DeleteAccount, type Login, type PasswordReset, type Register, type Registration, type ResendCode, type Session, type SyncRequest } from '@schinese/shared'
 
 /** A failed request. code comes from the server, or is 'unreachable' when it gave no usable answer. */
 export class ApiFailure extends Error {
@@ -12,6 +12,7 @@ export function explain(code: string, fields: string[] = []) {
   switch (code) {
     case 'invalid_credentials': return 'Email hoặc mật khẩu không đúng.'
     case 'email_taken': return 'Email này đã có tài khoản. Hãy đăng nhập.'
+    case 'no_account': return 'Chưa có tài khoản nào dùng email này. Hãy kiểm tra lại hoặc tạo tài khoản.'
     case 'wrong_code': return 'Mã chưa đúng. Hãy kiểm tra lại.'
     case 'code_expired': return 'Mã đã hết hạn hoặc bị nhập sai quá nhiều lần. Hãy lấy mã mới.'
     case 'registration_over': return 'Lượt đăng ký này đã quá 24 giờ. Hãy nhập lại thông tin.'
@@ -67,6 +68,9 @@ export const postLogin = (body: Login) => call<Session>('POST', '/auth/login', b
 export const postRegister = (body: Register) => call<Registration>('POST', '/auth/register', body)
 export const postResend = (body: ResendCode) => call<void>('POST', '/auth/register/resend', body)
 export const postConfirm = (body: ConfirmEmail) => call<Session>('POST', '/auth/register/confirm', body)
+export const postReset = (body: AskReset) => call<PasswordReset>('POST', '/auth/password/reset', body)
+export const postCheckReset = (body: CheckReset) => call<void>('POST', '/auth/password/reset/check', body)
+export const postConfirmReset = (body: ConfirmReset) => call<Session>('POST', '/auth/password/reset/confirm', body)
 export const postLogout = () => call<void>('POST', '/auth/logout')
 export const postPassword = (body: ChangePassword) => call<void>('POST', '/me/password', body)
 export const postLogoutAll = () => call<void>('POST', '/me/logout-all')

@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, Post, Req, Res } from '@nestjs/common'
-import { AskReset, ConfirmEmail, ConfirmReset, Login, Register, ResendCode, type PasswordReset, type Registration, type Session } from '@schinese/shared'
+import { AskReset, CheckReset, ConfirmEmail, ConfirmReset, Login, Register, ResendCode, type PasswordReset, type Registration, type Session } from '@schinese/shared'
 import type { Request, Response } from 'express'
 import { ipKey, RateLimit } from '../common/rate-limit.js'
 import { AuthService } from './auth.service.js'
@@ -64,6 +64,13 @@ export class AuthController {
     const user = await this.auth.findAccount(email)
     this.resetByUser.hit(user.id)
     return this.auth.askReset(user)
+  }
+
+  @Post('auth/password/reset/check')
+  @HttpCode(204)
+  async checkReset(@Body({ schema: CheckReset }) body: CheckReset, @Req() req: Request) {
+    this.confirmResetByIp.hit(ipKey(req.ip))
+    await this.auth.checkReset(body)
   }
 
   @Post('auth/password/reset/confirm')

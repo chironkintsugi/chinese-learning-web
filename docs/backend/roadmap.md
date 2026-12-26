@@ -99,7 +99,7 @@ Left for later on purpose: trouble shows only on the profile page. With a full `
 
 ## Later, each with its own spec first
 
-1. **Before opening to the public:** Google's consent screen set to production with a privacy page, password reset ([spec](../specs/password-reset.md), server done, web app open), a mail service made for many recipients instead of a private mailbox, privacy text, backups with a tested restore, deployment, monitoring. Delete the accounts from before email confirmation existed; the spec says why.
+1. **Before opening to the public:** Google's consent screen set to production with a privacy page, password reset ([spec](../specs/password-reset.md), done), a mail service made for many recipients instead of a private mailbox, privacy text, backups with a tested restore, deployment, monitoring. Delete the accounts from before email confirmation existed; the spec says why.
 2. Limits on the server: 50 words and 3 videos on the free plan. Decide first what happens to accounts already above the limit.
 3. A real leaderboard. Practice time comes from the client and can be faked, so decide on limits, and ask learners before showing their names.
 4. Payments: Premium changes only after a verified notification from the payment provider.

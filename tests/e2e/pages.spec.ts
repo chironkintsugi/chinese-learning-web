@@ -1,4 +1,4 @@
-import { enterCode, expect, expectNoOverflow, seed, test } from './fixtures'
+import { CODE, enterCode, expect, expectNoOverflow, seed, test } from './fixtures'
 
 /** Every route of the app. Add new pages here: they get checked at phone width and in Chinese for free. */
 const PAGES = [
@@ -6,7 +6,7 @@ const PAGES = [
   '/dictation', '/dictation/animation-1', '/shadowing', '/shadowing/animation-1', '/speaking', '/speaking/greetings',
   '/vocabulary', '/vocabulary/hsk-1', '/vocabulary/hsk-1-1/practice', '/vocabulary/learned', '/vocabulary/review/practice',
   '/games', '/games/word-shooter', '/games/quiz', '/games/matching', '/games/drag-and-drop',
-  '/topics/shopping', '/lessons/journey-to-the-west-3', '/changelog', '/community', '/feedback', '/does-not-exist',
+  '/topics/shopping', '/lessons/journey-to-the-west-3', '/changelog', '/community', '/feedback', '/reset-password', '/does-not-exist',
 ]
 /** Interface text left in Vietnamese; study content marked translate="no" is meant to stay. */
 const VIETNAMESE = /[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i
@@ -45,7 +45,7 @@ for (const [name, heading] of [['修改密码', '修改密码'], ['删除账号'
 
 test.describe('start page', () => {
   test.use({ visitor: true })
-  for (const path of ['/', '/login', '/register', '/login?error=google_email_taken']) check(path)
+  for (const path of ['/', '/login', '/register', '/reset-password', '/login?error=google_email_taken']) check(path)
 
   test('the page for the code fits a phone and is fully translated', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 740 })
@@ -55,6 +55,23 @@ test.describe('start page', () => {
     await expect(page.getByRole('heading', { name: '输入验证码' })).toBeVisible()
     await expectNoOverflow(page)
     expect((await page.locator('main').innerText()).match(VIETNAMESE)).toBeNull()
+  })
+
+  test('the page for the new password fits a phone and is fully translated', async ({ page, api }) => {
+    api.accounts.set('an@example.com', '0123456789')
+    api.resets.set('x', 'an@example.com')
+    await page.setViewportSize({ width: 375, height: 740 })
+    await seed(page, {}, { lang: 'zh' })
+    await page.addInitScript(() => sessionStorage.setItem('clw:resetting', JSON.stringify({ id: 'x', email: `${'long'.repeat(15)}@example.com` })))
+    await page.goto('/reset-password')
+    for (const [button, next] of [['确认', '修改密码并登录'], ['修改密码并登录', '']]) {
+      await expect(page.getByRole('button', { name: button })).toBeVisible()
+      await expectNoOverflow(page)
+      expect((await page.locator('main').innerText()).match(VIETNAMESE)).toBeNull()
+      if (!next) break
+      await page.getByLabel('验证码').fill(CODE)
+      await page.getByRole('button', { name: button }).click()
+    }
   })
 
   test('leads to registering, signing in, and through a lesson to that lesson', async ({ page }) => {

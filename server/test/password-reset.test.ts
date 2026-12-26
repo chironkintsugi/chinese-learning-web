@@ -49,6 +49,7 @@ const ask = async (email = AN) => {
   return { id: PasswordReset.parse(JSON.parse(res.text)).id, code: server.codes.get(email)! }
 }
 const confirm = (body: object, b = browser()) => b.send('POST', '/auth/password/reset/confirm', { password: next, ...body })
+const check = (body: object, b = browser()) => b.send('POST', '/auth/password/reset/check', body)
 const wrong = (code: string) => (code === '000000' ? '000001' : '000000')
 
 describe('asking for a code', () => {
@@ -168,6 +169,42 @@ describe('setting the new password', () => {
   })
 })
 
+describe('checking the code before the password is chosen', () => {
+  beforeEach(() => registered())
+
+  it('says whether the code is right, signs nobody in, and changes nothing', async () => {
+    const { id, code } = await ask()
+    const b = browser()
+    expect(result(await check({ id, code: wrong(code) }, b))).toEqual([400, 'wrong_code'])
+    const res = await check({ id, code }, b)
+    expect([res.status, res.set, res.text]).toEqual([204, [], ''])
+    expect(await signedIn(b)).toBe(false)
+    expect(result(await signIn(password))).toEqual([200])
+    expect(result(await confirm({ id, code }))).toEqual([200])
+    expect(result(await check({ id, code }))).toEqual([400, 'code_expired'])
+  })
+  it('a right code works for the password also after four wrong ones, and when it was checked often', async () => {
+    const { id, code } = await ask()
+    for (let i = 0; i < 4; i++) await check({ id, code: wrong(code) })
+    for (let i = 0; i < 3; i++) expect(result(await check({ id, code }))).toEqual([204])
+    expect(result(await confirm({ id, code }))).toEqual([200])
+  })
+  it('shares the five guesses with setting the password, also when they arrive at once', async () => {
+    const { id, code } = await ask()
+    const all = await Promise.all(Array.from({ length: 8 }, (_, i) => (i % 2 ? check : confirm)({ id, code: wrong(code) })))
+    expect(all.map((r) => result(r)[1]).sort()).toEqual([...Array(3).fill('code_expired'), ...Array(5).fill('wrong_code')])
+    expect(result(await check({ id, code }))).toEqual([400, 'code_expired'])
+    expect(result(await confirm({ id, code }))).toEqual([400, 'code_expired'])
+  })
+  it('refuses a code that is too old, malformed or for another request', async () => {
+    const { id, code } = await ask()
+    expect(result(await check({ id, code: '12345' }))).toEqual([400, 'invalid_input'])
+    expect(result(await check({ id: '00000000-0000-4000-8000-000000000001', code }))).toEqual([400, 'code_expired'])
+    await db.passwordReset.updateMany({ data: { expiresAt: new Date(Date.now() - 1000) } })
+    expect(result(await check({ id, code }))).toEqual([400, 'code_expired'])
+  })
+})
+
 describe('the code', () => {
   beforeEach(() => registered())
 
@@ -245,7 +282,7 @@ describe('limits', () => {
     const asks = await Promise.all(Array.from({ length: 21 }, (_, i) => request(`x${i}@example.com`, a)))
     expect(asks.filter((r) => r.status === 429)).toHaveLength(1)
     const body = { id: '00000000-0000-4000-8000-000000000001', code: '000000' }
-    const guesses = await Promise.all(Array.from({ length: 51 }, () => confirm(body, a)))
+    const guesses = await Promise.all(Array.from({ length: 51 }, (_, i) => (i % 2 ? check : confirm)(body, a)))
     expect(guesses.filter((r) => r.status === 429)).toHaveLength(1)
   })
 })

@@ -17,6 +17,7 @@ A single-page React app. Everything a learner does is kept in `localStorage` fir
 | Shared components | `src/components/` |
 | Saved state and its actions | `src/store.tsx` |
 | Account: who is signed in; requests to the server | `src/account.tsx`, `src/api.ts` |
+| What the sign-in pages keep in `sessionStorage` while somebody waits for a code | `src/sign-in.ts` |
 | Sync: finding changes, applying answers | `src/sync.ts`; merge rules in `shared/src/sync.ts` |
 | Translation | `src/i18n/` |
 | Themes | `src/theme.css`, `src/theme.ts` |

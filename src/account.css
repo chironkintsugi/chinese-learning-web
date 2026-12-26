@@ -34,13 +34,14 @@
 .user-menu p { padding: 6px 10px; }
 .user-email { color: var(--muted); font-size: 12px; line-height: 16px; }
 
-/* Sign in, register */
+/* Sign in, register, reset the password */
 .sign-in { min-height: 100dvh; display: grid; justify-items: center; align-content: center; gap: 14px; padding: 24px; text-align: center; }
 .sign-in .brand-link { margin-bottom: 28px; }
 .sign-in form { display: grid; gap: 16px; width: 100%; max-width: 360px; margin-top: 12px; text-align: left; }
 .sign-in label, .sign-in form > div, .password-field { display: grid; gap: 8px; }
 .dialog .field input { height: auto; padding: 0; border: 0; background: none; }
 .delete-email { overflow-wrap: anywhere; }
+.sign-in form > .link, .dialog form > .link { justify-self: start; }
 .sign-in > p { max-width: 360px; }
 .code-input { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .code-input input { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; cursor: text; }

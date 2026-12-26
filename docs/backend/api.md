@@ -27,6 +27,7 @@ Conventions and the planned endpoints. The exact shapes live in `shared/`.
 | 2b | `GET /api/auth/google/callback` | no | Google sends the browser back here; always ends with a redirect: `/login`, `/profile?google=linked`, `/profile?confirmed=…`, or one of the two pages with `?error=<code>` |
 | 2b | `DELETE /api/me/identities/google` | yes | unlink, also `204` when nothing is linked; `409 last_sign_in_method` |
 | reset | `POST /api/auth/password/reset` | no | `email`: send a code for a new password, `201 { "id" }`; earlier codes keep working; `404 no_account`, `503 mail_failed`; 5 codes per account in 24 hours |
+| reset | `POST /api/auth/password/reset/check` | no | `id`, `code`: whether the code is right, `204`; changes nothing, and only a wrong code uses up a guess; errors as below |
 | reset | `POST /api/auth/password/reset/confirm` | no | `id`, `code`, `password`: set the password, end every session and sign in, `200` like signing in; `400 wrong_code`, `400 code_expired` |
 | 3 | `PATCH /api/me` | yes | first name, last name, picture; only what is sent changes; answers the whole profile |
 | 3 | `POST /api/me/password` | yes | `current` and the new `password`; without a password so far, a Google sign-in of the last 10 minutes instead of `current`; ends other sessions; `400 wrong_password`, `403 confirmation_needed` |

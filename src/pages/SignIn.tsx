@@ -8,35 +8,8 @@ import GoogleLogo from '../components/GoogleLogo'
 import PasswordField from '../components/PasswordField'
 import { Logo } from '../components/Sidebar'
 import { BRAND } from '../data'
+import { forgetWaiting, FROM, read, readWaiting, RESETTING, sameEmail, WAITING, write, type Waiting } from '../sign-in'
 import { useStore } from '../store'
-
-/** The page somebody wanted has to survive the way through Google, which loads the app anew. */
-const FROM = 'clw:from'
-/** Who waits for a code: phones often reload the page while somebody reads the mail. */
-const WAITING = 'clw:waiting'
-type Waiting = { id: string; email: string }
-
-const read = (key: string) => {
-  try {
-    return sessionStorage.getItem(key)
-  } catch {
-    return null
-  }
-}
-const write = (key: string, value: string | null) => {
-  try {
-    if (value) sessionStorage.setItem(key, value)
-    else sessionStorage.removeItem(key)
-  } catch {}
-}
-function readWaiting(): Waiting | null {
-  try {
-    const w = JSON.parse(read(WAITING) ?? 'null')
-    return typeof w?.id === 'string' && typeof w.email === 'string' ? w : null
-  } catch {
-    return null
-  }
-}
 
 export default function SignIn({ mode }: { mode: 'login' | 'register' }) {
   const { user, login, refresh } = useAccount()
@@ -49,7 +22,7 @@ export default function SignIn({ mode }: { mode: 'login' | 'register' }) {
   const [google, setGoogle] = useState(false)
   const { state } = useLocation() // { from }: the page somebody wanted before being sent here
   const [from] = useState<string | null>(() => state?.from ?? read(FROM))
-  const [waiting, setWaiting] = useState(readWaiting)
+  const [waiting, setWaiting] = useState(() => readWaiting(WAITING))
   const isNew = mode === 'register'
   const edit = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => { setForm({ ...form, [k]: e.target.value }); setError('') }
 
@@ -60,9 +33,7 @@ export default function SignIn({ mode }: { mode: 'login' | 'register' }) {
     return () => { left = true }
   }, [refresh])
   useEffect(() => {
-    if (!user) return
-    write(FROM, null)
-    write(WAITING, null)
+    if (user) forgetWaiting()
   }, [user])
 
   const wait = (next: Waiting | null) => {
@@ -72,6 +43,12 @@ export default function SignIn({ mode }: { mode: 'login' | 'register' }) {
   const register = async () => {
     const { id } = await postRegister(form)
     wait({ id, email: form.email.trim() })
+  }
+
+  /** A code that waits is for another address than the one typed here: start over with this one. */
+  const forgot = () => {
+    const asked = readWaiting(RESETTING)
+    if (asked && form.email.trim() && !sameEmail(asked.email, form.email)) write(RESETTING, null)
   }
 
   const submit = async (e: React.FormEvent) => {
@@ -107,6 +84,7 @@ export default function SignIn({ mode }: { mode: 'login' | 'register' }) {
       <form onSubmit={submit}>
         <label>Email<span className="field"><Mail size={16} /><input type="email" value={form.email} onChange={edit('email')} required maxLength={254} autoComplete="username" /></span></label>
         <PasswordField id="password" label="Mật khẩu" value={form.password} onChange={edit('password')} isNew={isNew} />
+        {!isNew && <Link className="link" to="/reset-password" state={{ from, email: form.email.trim() }} onClick={forgot}>Quên mật khẩu?</Link>}
         {error && <p className="error" role="alert">{error}</p>}
         <button className="btn white big" disabled={busy}>{isNew ? 'Tạo tài khoản' : 'Đăng nhập'}</button>
       </form>

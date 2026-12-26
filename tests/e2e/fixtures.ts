@@ -1,5 +1,5 @@
 import { expect, test as base, type Browser, type Page } from '@playwright/test'
-import type { ApiError, Profile, Registration, Session } from '@schinese/shared'
+import type { ApiError, PasswordReset, Profile, Registration, Session } from '@schinese/shared'
 import { fakeSync, type FakeSync } from '../fake-sync'
 
 export { expect }
@@ -60,6 +60,9 @@ async function fakeApi(page: Page, visitor: boolean, synced = new Map<string, Fa
   /** Passwords by email. */
   const accounts = new Map<string, string>()
   const waiting = new Map<string, { email: string; password: string }>()
+  /** Requests for a new password; the emails by id. */
+  const resets = new Map<string, string>()
+  let asked = 0
   const api = {
     /** Email of the open session. */
     session: visitor ? null : LEARNER,
@@ -75,6 +78,7 @@ async function fakeApi(page: Page, visitor: boolean, synced = new Map<string, Fa
     /** Whether an account without a password was confirmed at Google a moment ago. */
     confirmed: false,
     accounts,
+    resets,
     /** The synced data of an account; devices opened with openDevice() share it. */
     data: (email = LEARNER!) => {
       if (!synced.has(email)) synced.set(email, fakeSync())
@@ -167,6 +171,23 @@ async function fakeApi(page: Page, visitor: boolean, synced = new Map<string, Fa
         if (accounts.get(email) !== password) return fail(401, 'invalid_credentials')
         api.session = email
         return session()
+      case 'POST /auth/password/reset':
+        if (!accounts.has(email)) return fail(404, 'no_account')
+        if (!api.mail) return fail(503, 'mail_failed')
+        id = `00000000-0000-4000-9000-${String(asked++).padStart(12, '0')}`
+        resets.set(id, email)
+        return route.fulfill({ status: 201, json: { id } satisfies PasswordReset })
+      case 'POST /auth/password/reset/check':
+      case 'POST /auth/password/reset/confirm': {
+        const owner = resets.get(id)
+        if (!owner || !accounts.has(owner)) return fail(400, 'code_expired')
+        if (code !== CODE) return fail(400, 'wrong_code')
+        if (path.endsWith('/check')) return route.fulfill({ status: 204 })
+        for (const [other, email] of resets) if (email === owner) resets.delete(other)
+        accounts.set(owner, password)
+        api.session = owner
+        return session()
+      }
       case 'POST /auth/logout':
         api.session = null
         return route.fulfill({ status: 204 })
@@ -253,7 +274,7 @@ export const stored = (page: Page) => page.evaluate((k) => JSON.parse(localStora
 export const spoken = (page: Page) => page.evaluate(() => window.__spoken.map((x) => x.text))
 export const hear = (page: Page, text: string) => page.evaluate((t) => { window.__heard = t }, text)
 
-/** Second step of registering. */
+/** Second step of registering and of resetting the password. */
 export async function enterCode(page: Page, code = CODE) {
   await page.getByLabel('Mã xác nhận').fill(code)
   await page.getByRole('button', { name: 'Xác nhận' }).click()

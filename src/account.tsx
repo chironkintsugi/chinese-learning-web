@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react'
-import type { ConfirmEmail, DeleteAccount, Login, Profile, User } from '@schinese/shared'
+import type { ConfirmEmail, ConfirmReset, DeleteAccount, Login, Profile, User } from '@schinese/shared'
 import { SYNC_KEY } from './sync'
-import { deleteMe, getSession, postConfirm, postLogin, postLogout, postLogoutAll } from './api'
+import { deleteMe, getSession, postConfirm, postConfirmReset, postLogin, postLogout, postLogoutAll } from './api'
 
 /** The account last signed in on this device. The session itself is a cookie that scripts cannot read. */
 const KEY = 'clw:account'
@@ -67,6 +67,8 @@ function useAccountValue() {
     login: async (body: Login) => enter((await postLogin(body)).user),
     /** Last step of registering; the first, postRegister(), signs nobody in. */
     confirm: async (body: ConfirmEmail) => enter((await postConfirm(body)).user),
+    /** Last step of a forgotten password; before it come postReset() and postCheckReset(). Every other session of the account ends. */
+    reset: async (body: ConfirmReset) => enter((await postConfirmReset(body)).user),
     /** Pages use signOut() of the store, which sends unsent changes first. forget removes the data from this browser. */
     logout: async (everywhere: boolean, forget: () => void) => {
       await (everywhere ? postLogoutAll() : postLogout())

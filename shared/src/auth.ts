@@ -28,6 +28,10 @@ export type AskReset = z.infer<typeof AskReset>
 export const PasswordReset = z.object({ id: z.uuid() })
 export type PasswordReset = z.infer<typeof PasswordReset>
 
+/** Asks whether a code is right before a password is chosen. It stays valid for ConfirmReset. */
+export const CheckReset = ConfirmEmail
+export type CheckReset = ConfirmEmail
+
 export const ConfirmReset = ConfirmEmail.extend({ password: NewPassword })
 export type ConfirmReset = z.infer<typeof ConfirmReset>
 

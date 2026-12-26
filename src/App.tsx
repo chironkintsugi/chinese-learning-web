@@ -26,6 +26,7 @@ import Billing from './pages/Billing'
 import ProfilePage from './pages/ProfilePage'
 import Landing from './pages/Landing'
 import SignIn from './pages/SignIn'
+import ResetPassword from './pages/ResetPassword'
 import { useAccount } from './account'
 import { useStore } from './store'
 import { lang, tr } from './i18n'
@@ -61,6 +62,7 @@ const PAGES = (
     <Route path="/premium" element={<Billing />} />
     <Route path="/login" element={<SignIn key="login" mode="login" />} />
     <Route path="/register" element={<SignIn key="register" mode="register" />} />
+    <Route path="/reset-password" element={<ResetPassword />} />
     <Route path="/feedback" element={<ComingSoon title="Chia sẻ và góp ý" />} />
     <Route path="*" element={<ComingSoon title="Không tìm thấy trang" missing />} />
   </Routes>
@@ -110,7 +112,7 @@ export default function App() {
   }, [drawer])
 
   // The sign-in pages fill the screen, without the sidebar
-  if (/^\/(login|register)\/?$/i.test(pathname)) return PAGES
+  if (/^\/(login|register|reset-password)\/?$/i.test(pathname)) return PAGES
   // Everything else needs an account; SignIn leads back to the page that was asked for
   if (!user) return pathname === '/' && !sessionEnded ? <Landing /> : <Navigate to="/login" replace state={{ from: pathname + search }} />
   return (

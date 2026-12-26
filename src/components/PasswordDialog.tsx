@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useAccount } from '../account'
 import { ApiFailure, explainFailure, googleConfirm, postPassword } from '../api'
 import Modal from './Modal'
@@ -40,6 +41,7 @@ export default function PasswordDialog({ hasPassword, onClose, onDone }: Props) 
         {/* Tells password managers which account this is */}
         <input type="text" className="sr-only" value={user?.email ?? ''} readOnly tabIndex={-1} autoComplete="username" aria-hidden="true" />
         {hasPassword && <PasswordField id="current-password" label="Mật khẩu hiện tại" value={current} onChange={(e) => { setCurrent(e.target.value); setFailure(null) }} autoFocus />}
+        {hasPassword && <Link className="link" to="/reset-password" state={{ from: '/profile' }}>Quên mật khẩu?</Link>}
         <PasswordField id="new-password" label="Mật khẩu mới" value={password} onChange={(e) => { setPassword(e.target.value); setFailure(null) }} isNew autoFocus={!hasPassword} />
         {failure !== null && <p className="error" role="alert">{explainFailure(failure)}</p>}
         <div className="row end">

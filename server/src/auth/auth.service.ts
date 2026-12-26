@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomInt } from 'node:crypto'
 import { Injectable, type OnModuleInit } from '@nestjs/common'
-import { Email, type ConfirmEmail, type ConfirmReset, type Login, type PasswordReset, type Register, type Registration, type Session, type User } from '@schinese/shared'
+import { Email, type CheckReset, type ConfirmEmail, type ConfirmReset, type Login, type PasswordReset, type Register, type Registration, type Session, type User } from '@schinese/shared'
 import { AppError } from '../common/app-error.js'
 import { Prisma } from '../generated/prisma/client.js'
 import { PrismaService } from '../prisma/prisma.service.js'
@@ -138,8 +138,8 @@ export class AuthService implements OnModuleInit {
     }
   }
 
-  /** Sets the new password, also the first one of an account that only used Google, and signs in here and nowhere else. */
-  async confirmReset({ id, code, password }: ConfirmReset, client: Client) {
+  /** The request and its account if the code is right; every call counts as a guess. */
+  private async guessReset({ id, code }: CheckReset) {
     // Counts before comparing, as in confirm()
     const { count } = await this.prisma.passwordReset.updateMany({
       where: { id, attempts: { lt: CODE_ATTEMPTS }, expiresAt: { gt: new Date() } }, data: { attempts: { increment: 1 } },
@@ -147,7 +147,19 @@ export class AuthService implements OnModuleInit {
     const waiting = count ? await this.prisma.passwordReset.findUnique({ where: { id }, include: { user: { select: USER } } }) : null
     if (!waiting) throw codeExpired()
     if (!await verifyPassword(waiting.codeHash, code)) throw new AppError(400, 'wrong_code', 'Wrong code')
-    const { user } = waiting
+    return waiting
+  }
+
+  /** Changes nothing. confirmReset() checks the code again, because this answer reaches only the browser. */
+  async checkReset(body: CheckReset) {
+    await this.guessReset(body)
+    // A right code is no guess: it has to work again with the password, also after four wrong ones
+    await this.prisma.passwordReset.updateMany({ where: { id: body.id, attempts: { gt: 0 } }, data: { attempts: { decrement: 1 } } })
+  }
+
+  /** Sets the new password, also the first one of an account that only used Google, and signs in here and nowhere else. */
+  async confirmReset({ id, code, password }: ConfirmReset, client: Client) {
+    const { user } = await this.guessReset({ id, code })
     const passwordHash = await hashPassword(password)
     const token = await this.prisma.$transaction(async (tx) => {
       // Locks the account first, so that of two resets at once the second finds its request gone

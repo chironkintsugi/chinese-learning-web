@@ -1,6 +1,6 @@
 # Password reset
 
-**Status:** milestone 1 (server) done, milestone 2 (web app) open
+**Status:** milestone 1 (server) done, milestone 2 (web app) done
 
 ## Problem and goal
 
@@ -12,14 +12,15 @@ A learner who forgets the password and has not linked Google can never open the 
 
 1. "Quên mật khẩu?" under the password field on `/login` opens `/reset-password`, with the email already typed there filled in.
 2. The learner enters the email. The server sends a 6-digit code to it.
-3. The next step asks for the code and the new password together.
-4. The password is changed, **every** session of the account ends, and this browser is signed in with a new one. It continues to the page that was asked for before signing in, otherwise to `/`.
+3. The next step asks for the code. The server checks it, and only a right code leads on.
+4. The last step asks for the new password. The code is sent along and checked again.
+5. The password is changed, **every** session of the account ends, and this browser is signed in with a new one. It continues to the page that was asked for before signing in, otherwise to `/`.
 
 It is a code and not a link for the same reason as when registering: the owner of an address might click a link that a stranger caused.
 
 **The code** is valid for 15 minutes, five guesses and one use. "Gửi lại mã" makes a new request, and the page then accepts only the newest code. Several requests for one account may wait side by side, so that a stranger who asks for a code does not cancel the owner's. A successful reset removes all of them, and so does changing the password on the profile page.
 
-**Limits.** One account gets at most 5 codes in 24 hours, which allows 25 guesses among a million possible codes. Per network address: 20 requests an hour, and 50 confirmations in 15 minutes. A successful reset clears the limit of the account and its limit for failed sign-ins. Known weakness: a stranger can use up the 5 codes of somebody else. The owner can still sign in with the password or Google, and tries again a day later.
+**Limits.** One account gets at most 5 codes in 24 hours, which allows 25 guesses among a million possible codes. Per network address: 20 requests an hour, and 50 checks and confirmations together in 15 minutes. A successful reset clears the limit of the account and its limit for failed sign-ins. Known weakness: a stranger can use up the 5 codes of somebody else. The owner can still sign in with the password or Google, and tries again a day later.
 
 | Case | What happens |
 |---|---|
@@ -27,10 +28,11 @@ It is a code and not a link for the same reason as when registering: the owner o
 | Account that only uses Google | Works, and gives the account its first password. Google stays linked. This also helps somebody who lost the Google account |
 | Google linked to the account | Stays linked. Whoever suspects a stranger checks it on the profile page |
 | Wrong code, code too old or guessed too often | The same messages as when registering |
+| Code becomes too old while the password is chosen | Back to the step for the code, which offers a new one; the typed password stays |
 | New password too short | Refused before a guess is counted |
 | Mail cannot be sent | Error, and no request is stored |
 | Server cannot be reached | Error; what was typed stays |
-| Reload while waiting for the code | The second step is still there, as phones often reload while somebody reads the mail. The password is not remembered |
+| Reload while waiting for the code | The step for the code is still there, as phones often reload while somebody reads the mail. Neither code nor password is remembered |
 | Two resets at once | One succeeds, the other gets `code_expired` |
 | Account deleted meanwhile | `code_expired` |
 | Already signed in | Possible, because changing the password needs the current one. The dialog on the profile page links here; the email is filled in and cannot be changed |
@@ -61,13 +63,14 @@ New table `password_resets`. The existing tables do not change, so old data need
 
 `registrations` is not reused: it belongs to an email without an account and must hold a password hash.
 
-In the browser, `sessionStorage['clw:resetting']` holds `{ id, email }` during the second step. It is removed after signing in.
+In the browser, `sessionStorage['clw:resetting']` holds `{ id, email }` from the step for the code on. It is removed after signing in.
 
 ## API
 
 | Endpoint | Signed in | Purpose |
 |---|---|---|
 | `POST /api/auth/password/reset` | no | `email`: send a code, `201 { "id" }`; `404 no_account`, `503 mail_failed`, `429 too_many_requests` |
+| `POST /api/auth/password/reset/check` | no | `id`, `code`: `204` when the code is right, which uses up no guess; otherwise the errors of the next line |
 | `POST /api/auth/password/reset/confirm` | no | `id`, `code`, `password`: set the password and sign in, `200` with the same answer as signing in; `400 wrong_code`, `400 code_expired`, `429 too_many_requests` |
 
 Confirming is one transaction: remove the requests of the account, store the new hash, end all sessions, start the new one. Codes and passwords never reach the log, except the code while developing without a mail server, as today.
@@ -75,7 +78,7 @@ Confirming is one transaction: remove the requests of the account, store the new
 ## Interface
 
 - Route `/reset-password`, without the sidebar, like `/login`. No menu entry. New page in `src/pages/`, listed in `tests/e2e/pages.spec.ts`.
-- Reused: the layout and styles of `src/pages/SignIn.tsx`, `src/components/CodeInput.tsx`, `src/components/PasswordField.tsx`. `src/components/ConfirmEmail.tsx` stays as it is, because this step also asks for a password and has no request to resend.
+- Reused: the layout and styles of `src/pages/SignIn.tsx`, `src/components/CodeInput.tsx`, `src/components/PasswordField.tsx`. `src/components/ConfirmEmail.tsx` stays as it is, because it signs in and resends through the endpoints for registering.
 - The mail uses the layout of `server/src/auth/code-mail.ts` with other words.
 
 New texts. Texts that exist already, such as "Mã xác nhận" and "Gửi lại mã", are reused.
@@ -126,3 +129,4 @@ Approved by the owner on 2026-12-25.
 
 1. **The page says when an email has no account.** It helps with typing mistakes, and registering already reveals the same with "Email này đã có tài khoản". Hiding it only here would protect nobody, and a failed mail could not be reported. Hiding it in both places would change registering and be a milestone of its own.
 2. **A reset always signs out all other devices**, because the learner may be resetting the password to get rid of a stranger.
+3. **Code and password are separate steps** (changed on 2026-12-26 after the owner tried the page): nobody should choose a password before knowing that the code is right.
