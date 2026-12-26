@@ -8,6 +8,7 @@ import MyAvatar from '../components/MyAvatar'
 import SignInMethods from '../components/SignInMethods'
 import SyncStatus from '../components/SyncStatus'
 import { useStore } from '../store'
+import { useToast } from '../toast'
 
 /** Center-crops the photo to a square and shrinks it to fit in browser storage. */
 async function shrink(file: File) {
@@ -22,24 +23,25 @@ async function shrink(file: File) {
 export default function ProfilePage() {
   const { profile, saveProfile, restore: replaceAll, erase: eraseAll } = useStore()
   const { user } = useAccount()
+  const toast = useToast()
   // Only what was typed: the profile itself may still arrive from the server
   const [typed, setTyped] = useState<{ first?: string; last?: string }>({})
   const [busy, setBusy] = useState<'name' | 'upload' | 'remove' | null>(null)
-  const [note, setNote] = useState<{ ok: boolean; text: string; data?: boolean } | null>(null) // data: about the learning data, shown there
+  const [problem, setProblem] = useState<{ text: string; data?: boolean } | null>(null) // data: about the learning data, shown there
   const [asking, setAsking] = useState<'erase' | { restore: unknown; name: string } | null>(null)
   const form = { first: profile.first, last: profile.last, ...typed }
   const changed = (['first', 'last'] as const).some((k) => form[k].trim() !== profile[k])
-  const edit = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => { setTyped({ ...typed, [k]: e.target.value }); setNote(null) }
+  const edit = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => { setTyped({ ...typed, [k]: e.target.value }); setProblem(null) }
 
   const send = async (change: Parameters<typeof saveProfile>[0], done: string, what: typeof busy) => {
     setBusy(what)
-    setNote(null)
+    setProblem(null)
     try {
       await saveProfile(change)
-      setNote({ ok: true, text: done })
+      toast({ text: done })
       return true
     } catch (e) {
-      setNote({ ok: false, text: explainFailure(e) })
+      setProblem({ text: explainFailure(e) })
       return false
     } finally {
       setBusy(null)
@@ -49,26 +51,25 @@ export default function ProfilePage() {
   const save = async (e: React.FormEvent) => {
     e.preventDefault()
     const next = { first: form.first.trim(), last: form.last.trim() }
-    if (!next.first && !next.last) return setNote({ ok: false, text: 'Hãy nhập tên hoặc họ.' })
+    if (!next.first && !next.last) return setProblem({ text: 'Hãy nhập tên hoặc họ.' })
     if (await send(next, 'Đã cập nhật hồ sơ.', 'name')) setTyped((now) => (now === typed ? {} : now)) // keep what was typed meanwhile
   }
   const upload = async (file?: File) => {
     if (!file) return
     const avatar = await shrink(file).catch(() => null)
     if (avatar) await send({ avatar }, 'Đã đổi ảnh.', 'upload')
-    else setNote({ ok: false, text: 'Không đọc được ảnh này. Hãy chọn ảnh JPG hoặc PNG.' })
+    else setProblem({ text: 'Không đọc được ảnh này. Hãy chọn ảnh JPG hoặc PNG.' })
   }
   const chooseBackup = async (file?: File) => {
     if (!file) return
     const data = await file.text().then(JSON.parse).catch(() => null)
-    if (!Array.isArray(data?.checkins)) return setNote({ ok: false, text: 'File này không phải bản sao lưu của app.', data: true })
-    setNote(null)
+    if (!Array.isArray(data?.checkins)) return setProblem({ text: 'File này không phải bản sao lưu của app.', data: true })
+    setProblem(null)
     setAsking({ restore: data, name: file.name })
   }
   const replace = (action: () => Promise<void>, done: string) => async () => {
-    setNote(null)
     await action()
-    setNote({ ok: true, text: done, data: true })
+    toast({ text: done })
   }
   const backupFirst = <button type="button" className="btn outline" onClick={downloadBackup}><Download size={14} /> Tải bản sao lưu</button>
 
@@ -93,7 +94,7 @@ export default function ProfilePage() {
           <label className="full">Email<span className="field"><Mail size={16} /><input type="email" value={user?.email ?? ''} readOnly aria-describedby="email-hint" /></span><small id="email-hint" className="muted">Email của tài khoản, chưa thể thay đổi.</small></label>
           <label>Tên<span className="field"><UserRound size={16} /><input value={form.first} onChange={edit('first')} maxLength={40} autoComplete="given-name" /></span></label>
           <label>Họ<span className="field"><UserRound size={16} /><input value={form.last} onChange={edit('last')} maxLength={40} autoComplete="family-name" /></span></label>
-          <div className="full row between"><span role="status" className={note?.ok ? 'good' : 'error'}>{!note?.data && note?.text}</span><button className="btn white tall" disabled={!changed || !!busy} aria-busy={busy === 'name'}>Cập nhật</button></div>
+          <div className="full row between"><span role="status" className="error">{!problem?.data && problem?.text}</span><button className="btn white tall" disabled={!changed || !!busy} aria-busy={busy === 'name'}>Cập nhật</button></div>
         </form>
       </section>
       <SignInMethods />
@@ -104,9 +105,9 @@ export default function ProfilePage() {
         <div className="row wrap data-actions">
           <button className="btn outline tall" onClick={downloadBackup}><Download size={14} /> Tải bản sao lưu</button>
           <label className="btn outline tall file-pick"><Upload size={14} /> Khôi phục từ file<input type="file" accept=".json,application/json" className="sr-only" onChange={(e) => { void chooseBackup(e.target.files?.[0]); e.target.value = '' }} /></label>
-          <button className="btn outline tall danger" onClick={() => { setNote(null); setAsking('erase') }}><Trash2 size={14} /> Xóa toàn bộ dữ liệu</button>
+          <button className="btn outline tall danger" onClick={() => { setProblem(null); setAsking('erase') }}><Trash2 size={14} /> Xóa toàn bộ dữ liệu</button>
         </div>
-        <p role="status" className={note?.ok ? 'good' : 'error'}>{note?.data && note.text}</p>
+        <p role="status" className="error">{problem?.data && problem.text}</p>
       </section>
       {asking === 'erase' && (
         <ConfirmDialog title="Xóa toàn bộ dữ liệu học?" action="Xóa toàn bộ dữ liệu" danger typed run={replace(eraseAll, 'Đã xóa dữ liệu học tập.')} onClose={() => setAsking(null)}>

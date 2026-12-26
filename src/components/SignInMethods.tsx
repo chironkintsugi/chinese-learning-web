@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom'
 import type { Session } from '@schinese/shared'
 import { useAccount } from '../account'
 import { deleteGoogle, explain, GOOGLE_LINK, googleConfirm } from '../api'
+import { useToast } from '../toast'
 import AwayLink from './AwayLink'
 import ConfirmDialog from './ConfirmDialog'
 import DeleteAccountDialog from './DeleteAccountDialog'
@@ -17,10 +18,14 @@ export default function SignInMethods() {
   const [params, setParams] = useSearchParams()
   const [session, setSession] = useState<Session | null>(null)
   // The way through Google ends here with ?google=linked, ?confirmed= or ?error=
-  const [note, setNote] = useState(() => (
-    params.has('error') ? { ok: false, text: explain(params.get('error')!) }
-      : params.get('google') === 'linked' ? { ok: true, text: 'Đã liên kết Google.' } : null
-  ))
+  const [problem, setProblem] = useState(() => (params.has('error') ? explain(params.get('error')!) : null))
+  const toast = useToast()
+  const linked = params.get('google') === 'linked'
+  useEffect(() => {
+    if (!linked) return
+    toast({ text: 'Đã liên kết Google.' })
+    setParams({}, { replace: true })
+  }, [linked, toast, setParams])
 
   const confirmed = params.get('confirmed')
   const [dialog, setDialog] = useState(confirmed)
@@ -37,7 +42,8 @@ export default function SignInMethods() {
   const unlink = async () => {
     await deleteGoogle()
     setSession((s) => s?.signIn ? { ...s, signIn: { ...s.signIn, google: null } } : s)
-    setNote({ ok: true, text: 'Đã hủy liên kết Google.' })
+    setProblem(null)
+    toast({ text: 'Đã hủy liên kết Google.' })
   }
 
   const close = () => {
@@ -47,7 +53,8 @@ export default function SignInMethods() {
   }
   const passwordChanged = () => {
     close()
-    setNote({ ok: true, text: session?.signIn?.password ? 'Đã đổi mật khẩu. Các thiết bị khác đã bị đăng xuất.' : 'Đã đặt mật khẩu. Các thiết bị khác đã bị đăng xuất.' })
+    setProblem(null)
+    toast({ text: session?.signIn?.password ? 'Đã đổi mật khẩu. Các thiết bị khác đã bị đăng xuất.' : 'Đã đặt mật khẩu. Các thiết bị khác đã bị đăng xuất.' })
     setSession((s) => s?.signIn ? { ...s, signIn: { ...s.signIn, password: true } } : s)
   }
 
@@ -98,7 +105,7 @@ export default function SignInMethods() {
           )}
         </ul>
         {!methods.password && <p className="muted">Google là cách đăng nhập duy nhất nên chưa thể hủy. Để đặt mật khẩu, bạn cần đăng nhập lại bằng Google.</p>}
-        <p role="status" className={note?.ok ? 'good' : 'error'}>{note?.text}</p>
+        <p role="status" className="error">{problem}</p>
       </section>
       <section>
         <h2>Tài khoản</h2>

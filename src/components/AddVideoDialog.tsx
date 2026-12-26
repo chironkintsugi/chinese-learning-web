@@ -3,6 +3,7 @@ import { Crown, FileUp } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { toSentences } from '../custom'
 import { FREE_VIDEOS, useStore } from '../store'
+import { useToast } from '../toast'
 import Modal from './Modal'
 
 function youtubeId(input: string) {
@@ -28,6 +29,7 @@ export default function AddVideoDialog({ onClose }: { onClose: () => void }) {
   const [busy, setBusy] = useState(false)
   const { addVideo, canAddVideo, videos } = useStore()
   const navigate = useNavigate()
+  const toast = useToast()
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -37,6 +39,7 @@ export default function AddVideoDialog({ onClose }: { onClose: () => void }) {
     const name = title.trim() || 'Video chưa đặt tên'
     if (!subs.trim()) {
       addVideo({ id, title: name })
+      toast({ text: 'Đã thêm video', item: name })
       onClose()
       return navigate('/video')
     }
@@ -47,6 +50,7 @@ export default function AddVideoDialog({ onClose }: { onClose: () => void }) {
       const minutes = Math.max(1, Math.round((sentences.at(-1)!.end ?? sentences.length * 5) / 60))
       const lesson = { id: `yt-${id}`, hsk, minutes, title: name, youtubeId: id, hanzi: '', emoji: '🎬', hue: 210, sentences }
       addVideo({ id, title: name, lesson })
+      toast({ text: 'Đã thêm video', item: name })
       onClose()
       navigate(`/dictation/${lesson.id}`)
     } catch {

@@ -210,6 +210,9 @@ export function shownProfile(account: AccountProfile | undefined, local: Profile
 /** Between the last change and sending it. */
 const SYNC_DELAY = 2000
 
+/** For undoing: puts something back where it was, unless it is there again already. */
+const putBack = <T extends { id: string }>(all: T[], x: T, at: number) => (all.some((y) => y.id === x.id) ? all : [...all.slice(0, at), x, ...all.slice(at)])
+
 const savedNow = (w: SavedWord): SavedWord => ({ ...w, addedAt: Date.now(), updatedAt: Date.now() })
 
 function useStoreValue() {
@@ -379,6 +382,11 @@ function useStoreValue() {
     removeList: (id: string) => change((s) => ({ ...s, lists: s.lists.filter((l) => l.id !== id) })),
     toggleWord: (id: string, word: SavedWord) =>
       editList(id, (l) => ({ ...l, words: l.words.some((w) => w.id === word.id) ? l.words.filter((w) => w.id !== word.id) : [savedNow(word), ...l.words] })),
+    // Undoing. The new time wins over the deletion, which other devices may know already
+    restoreList: (l: WordList, at: number) =>
+      change((s) => ({ ...s, lists: putBack(s.lists, { ...l, updatedAt: Date.now(), words: l.words.map((w) => ({ ...w, updatedAt: Date.now() })) }, at) })),
+    restoreWord: (id: string, word: SavedWord, at: number) => editList(id, (l) => ({ ...l, words: putBack(l.words, { ...word, updatedAt: Date.now() }, at) })),
+    restoreScenario: (x: Scenario, at: number) => change((s) => ({ ...s, scenarios: putBack(s.scenarios, { ...x, updatedAt: Date.now() }, at) })),
     /** Works offline, unless this device has never seen the profile of the account: then it would overwrite it. */
     saveProfile: async (typed: ProfileChange) => {
       const account = known || state.profile.updatedAt !== undefined ? known : (await refresh()).profile

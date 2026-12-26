@@ -8,6 +8,7 @@ import ScenarioDialog from '../components/ScenarioDialog'
 import { hskLabel, SCENARIOS, type Scenario } from '../scenarios'
 import { locale } from '../i18n'
 import { useStore } from '../store'
+import { useToast } from '../toast'
 
 const LEVELS = [1, 2, 3, 4, 5, 6, 7]
 
@@ -47,13 +48,20 @@ function TalkHistory() {
 }
 
 export default function Speaking() {
-  const { scenarios, removeScenario } = useStore()
+  const { scenarios, removeScenario, restoreScenario } = useStore()
+  const toast = useToast()
   const [params, setParams] = useSearchParams()
   const [creating, setCreating] = useState(false)
   const [removing, setRemoving] = useState<Scenario | null>(null)
   const past = params.get('view') === 'history'
   const level = Number(params.get('hsk')) || null
   const list = SCENARIOS.filter((s) => !level || s.hsk === level)
+
+  const remove = (x: Scenario) => {
+    const at = scenarios.findIndex((s) => s.id === x.id)
+    removeScenario(x.id)
+    toast({ text: 'Đã xóa kịch bản', item: x.title, undo: () => restoreScenario(x, at) })
+  }
 
   return (
     <>
@@ -100,7 +108,7 @@ export default function Speaking() {
       )}
       {creating && <ScenarioDialog onClose={() => setCreating(false)} />}
       {removing && (
-        <ConfirmDialog title="Xóa kịch bản này?" item={removing.title} action="Xóa kịch bản" danger run={() => removeScenario(removing.id)} onClose={() => setRemoving(null)}>
+        <ConfirmDialog title="Xóa kịch bản này?" item={removing.title} action="Xóa kịch bản" danger run={() => remove(removing)} onClose={() => setRemoving(null)}>
           <p>Tình huống và câu thoại bạn đã soạn sẽ bị xóa trên mọi thiết bị. Lịch sử các buổi luyện vẫn được giữ.</p>
         </ConfirmDialog>
       )}

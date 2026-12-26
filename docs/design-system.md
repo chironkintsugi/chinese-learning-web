@@ -53,6 +53,7 @@ Breakpoints: 1180 (two columns become one), 900 (drawer), 700 (compact), 560 (ph
 |---|---|
 | Dialog | `src/components/Modal.tsx` with a `<form>` inside |
 | Asking before something happens | `src/components/ConfirmDialog.tsx`; signing out: `src/components/SignOutDialog.tsx` |
+| Saying that something is done, with undo if it can be taken back | `useToast()` from `src/toast.tsx` |
 | Link that leaves through the server, such as to Google | `src/components/AwayLink.tsx` |
 | Choice between 2–4 options | `src/components/Segmented.tsx`; filters use `.pills` |
 | On/off | `src/components/Toggle.tsx` |
@@ -86,5 +87,6 @@ Icons come from `lucide-react`: 14px in small buttons, 16px in normal ones, 20px
 - Hover effects need a touch alternative (`@media (hover: none)`), and motion respects `prefers-reduced-motion`.
 - Animate only `transform` and `opacity` on anything that holds a page. Animating width or margins lays out the whole page on every frame and stutters.
 - What deletes something or is hard to take back asks with `src/components/ConfirmDialog.tsx`: `danger` when something is lost, `typed` when it cannot be brought back. The boxes of the browser are forbidden by ESLint.
+- What was done is said with `useToast()`: `text`, the name in `item`, and `undo` if the store has a function that brings it back. A problem is never a toast: it stays next to the field or button that caused it.
 - Whatever waits for the server shows it: `aria-busy` on the button that was pressed (a ring appears by itself), `.skeleton` for content. If several buttons can wait, only the pressed one gets `aria-busy`. A failure must end the waiting and say what to do.
 - Interface text is short Vietnamese in sentence case, addressing the learner as "bạn". An error says what to do next.

@@ -5,7 +5,8 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import Modal from '../components/Modal'
 import { useSpeaker } from '../speech'
 import { isMastered, progressOf } from '../srs'
-import { useStore } from '../store'
+import { useStore, type SavedWord } from '../store'
+import { useToast } from '../toast'
 import ComingSoon from './ComingSoon'
 
 function NameDialog({ title, initial = '', onSave, onClose }: { title: string; initial?: string; onSave: (name: string) => void; onClose: () => void }) {
@@ -28,9 +29,11 @@ export default function WordLists() {
   const { lists, cards, addList } = useStore()
   const [creating, setCreating] = useState(false)
   const navigate = useNavigate()
+  const toast = useToast()
   const create = (name: string) => {
     const id = `${Date.now()}`
     addList(id, name)
+    toast({ text: 'Đã tạo danh sách', item: name })
     navigate(`/word-lists/${id}`)
   }
   return (
@@ -74,17 +77,30 @@ export default function WordLists() {
 
 export function WordListPage() {
   const { id } = useParams()
-  const { lists, cards, renameList, removeList, toggleWord } = useStore()
+  const { lists, cards, renameList, removeList, restoreList, toggleWord, restoreWord } = useStore()
   const [renaming, setRenaming] = useState(false)
   const [removing, setRemoving] = useState(false)
   const speaker = useSpeaker(() => {})
   const navigate = useNavigate()
+  const toast = useToast()
   const list = lists.find((l) => l.id === id)
   if (!list) return <ComingSoon title="Không tìm thấy danh sách từ" missing />
 
   const remove = () => {
+    const at = lists.indexOf(list)
     removeList(list.id)
     navigate('/word-lists')
+    toast({ text: 'Đã xóa danh sách', item: list.name, undo: () => restoreList(list, at) })
+  }
+  const removeWord = (w: SavedWord) => {
+    const at = list.words.indexOf(w)
+    toggleWord(list.id, w)
+    toast({ text: 'Đã bỏ khỏi danh sách:', item: w.id, undo: () => restoreWord(list.id, w, at) })
+  }
+  const rename = (name: string) => {
+    renameList(list.id, name)
+    setRenaming(false)
+    toast({ text: 'Đã đổi tên thành', item: name })
   }
   return (
     <div className="mid">
@@ -107,7 +123,7 @@ export function WordListPage() {
                 <Link to={`/dictionary?q=${encodeURIComponent(w.id)}`}><b lang="zh-CN">{w.id}</b></Link>
                 <span className="muted">{w.pinyin}</span><span className="grow clip" translate="no">{w.vi}</span>
                 {cards[w.id] && <small>{isMastered(cards[w.id]) ? <i className="c-done">Đã thuộc</i> : <i className="c-learning">Đang học</i>}</small>}
-                <button className="icon-btn" aria-label={`Bỏ ${w.id} khỏi danh sách`} onClick={() => toggleWord(list.id, w)}><Trash2 size={14} /></button>
+                <button className="icon-btn" aria-label={`Bỏ ${w.id} khỏi danh sách`} onClick={() => removeWord(w)}><Trash2 size={14} /></button>
               </li>
             ))}
           </ul>
@@ -126,7 +142,7 @@ export function WordListPage() {
           <p>{list.words.length ? `Danh sách cùng ${list.words.length} từ trong đó sẽ bị xóa trên mọi thiết bị. Lịch ôn của các từ vẫn được giữ.` : 'Danh sách này chưa có từ nào.'}</p>
         </ConfirmDialog>
       )}
-      {renaming && <NameDialog title="Đổi tên danh sách" initial={list.name} onClose={() => setRenaming(false)} onSave={(n) => { renameList(list.id, n); setRenaming(false) }} />}
+      {renaming && <NameDialog title="Đổi tên danh sách" initial={list.name} onClose={() => setRenaming(false)} onSave={rename} />}
     </div>
   )
 }

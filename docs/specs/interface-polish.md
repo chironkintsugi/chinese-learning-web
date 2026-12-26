@@ -1,6 +1,6 @@
 # Interface polish
 
-**Status:** approved; milestone 1 done, 2–5 open
+**Status:** approved; milestones 1 and 2 done, 3–5 open
 
 ## Problem and goal
 
@@ -24,7 +24,7 @@ In a red dialog the focus starts on "Huỷ", so that Enter does no harm. Capital
 
 **Waiting.** A button that waits has `aria-busy` and shows a ring after 150 ms. Content on its way shows `.skeleton`. Nothing waits forever: a failure replaces the skeleton with what went wrong. On a device that has never synced and has no progress, the home page shows skeletons instead of zeros.
 
-**Results (milestone 2).** A short message at the edge of the screen, and "Hoàn tác" after removing a word, a list or a scenario. Undoing writes a newer `updatedAt`, so that it wins over a deletion that was already synced. Videos have no undo, because their scores go with them.
+**Results (milestone 2).** `src/toast.tsx` shows a short message at the edge of the screen for 5 seconds (8 with undo), at most three, longer under the mouse or the focus. It also lies above an open dialog, but cannot be pressed until that is closed. "Hoàn tác" is offered after removing a word on the page of its list, a list or a scenario. Undoing writes a newer `updatedAt`, for a list also on its words, so that it wins over a deletion that was already synced. Videos have no undo, because their scores go with them.
 
 **Motion (milestone 3).** Pages, dialogs, menus and lists appear softly in 120–300 ms; closing is instant. Small celebrations for the check-in, a right sentence and a finished session, no confetti. Everything new sits inside `prefers-reduced-motion: no-preference`. Animations are not switched off as a whole, because games measure time with them.
 

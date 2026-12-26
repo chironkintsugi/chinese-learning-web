@@ -179,6 +179,13 @@ progress::-moz-progress-bar { background: var(--green-ink); }
 .dialog input { height: 38px; padding: 0 12px; border: 1px solid var(--g-404040); border-radius: 8px; background: var(--bg); font-size: 14px; }
 .error { color: var(--ink-f87171); font-size: 12px; }
 
+/* The box itself lets clicks through; [popover] brings styles of the browser that have to go */
+.toasts { position: fixed; inset: auto 24px 24px auto; width: min(360px, calc(100vw - 32px)); margin: 0; padding: 0; border: 0; background: none; color: var(--text); overflow: visible; pointer-events: none; }
+.toasts ul { display: grid; gap: 8px; }
+.toast { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 7px 8px 7px 14px; border: 1px solid var(--g-333); border-radius: 10px; background: var(--g-171717); box-shadow: 0 8px 24px #0006; font-size: 13px; pointer-events: auto; }
+.toast > svg { flex: none; color: var(--green-ink); }
+.toast p { min-width: 0; overflow-wrap: anywhere; word-break: keep-all; }
+
 /* Collapsed (desktop) */
 @media (min-width: 901px) {
   .is-collapsed .sidebar .label { display: none; }
@@ -214,6 +221,7 @@ progress::-moz-progress-bar { background: var(--green-ink); }
 }
 
 @media (max-width: 560px) {
+  .toasts { inset: auto 16px max(16px, env(safe-area-inset-bottom)); width: auto; }
   .hero-actions { flex-wrap: wrap; }
   .stats { gap: 0; }
   .stat { padding: 8px 0; min-height: 64px; }

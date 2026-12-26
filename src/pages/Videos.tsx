@@ -7,9 +7,11 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import LessonCard from '../components/LessonCard'
 import { LESSONS, NEW_LESSONS } from '../lessons'
 import { FREE_VIDEOS, useStore, type Video as OwnVideo } from '../store'
+import { useToast } from '../toast'
 
 export default function Videos() {
   const { videos, removeVideo, favorites, isPremium, canAddVideo } = useStore()
+  const toast = useToast()
   const saved = favorites.flatMap((id) => LESSONS.find((l) => l.id === id) ?? [])
   const [adding, setAdding] = useState(false)
   const [removing, setRemoving] = useState<OwnVideo | null>(null)
@@ -71,7 +73,7 @@ export default function Videos() {
       </div>
       {adding && <AddVideoDialog onClose={() => setAdding(false)} />}
       {removing && (
-        <ConfirmDialog title="Xóa video này?" item={removing.title} action="Xóa video" danger run={() => removeVideo(removing.id)} onClose={() => setRemoving(null)}>
+        <ConfirmDialog title="Xóa video này?" item={removing.title} action="Xóa video" danger run={() => { removeVideo(removing.id); toast({ text: 'Đã xóa video', item: removing.title }) }} onClose={() => setRemoving(null)}>
           <p>{removing.lesson ? 'Bài học và điểm luyện của video cũng bị xóa, trên mọi thiết bị. Không thể hoàn tác.' : 'Video sẽ bị xóa khỏi thư viện trên mọi thiết bị.'}</p>
         </ConfirmDialog>
       )}

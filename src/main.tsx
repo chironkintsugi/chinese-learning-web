@@ -12,15 +12,18 @@ import './landing.css'
 import App from './App'
 import { AccountProvider } from './account'
 import { StoreProvider } from './store'
+import { ToastProvider } from './toast'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <AccountProvider>
-        <StoreProvider>
-          <App />
-        </StoreProvider>
-      </AccountProvider>
+      <ToastProvider>
+        <AccountProvider>
+          <StoreProvider>
+            <App />
+          </StoreProvider>
+        </AccountProvider>
+      </ToastProvider>
     </BrowserRouter>
   </StrictMode>,
 )
