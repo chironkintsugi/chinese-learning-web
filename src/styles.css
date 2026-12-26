@@ -21,7 +21,7 @@ h2 { font-size: 14px; line-height: 20px; font-weight: 700; }
 /* Layout */
 .main { margin-left: var(--sidebar); overflow-x: clip; } /* clip: the page slides when the sidebar opens or closes */
 .is-collapsed { --sidebar: 76px; } /* keeps the menu icons where they are when expanded */
-.content { max-width: 1152px; margin: 0 auto; padding: 39px 24px 48px; }
+.content { max-width: calc(1600px - var(--sidebar)); margin: 0 auto; padding: 39px 24px 48px; } /* the same margins with the sidebar open and closed */
 .topbar { display: none; }
 
 /* Sidebar */

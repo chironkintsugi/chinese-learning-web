@@ -280,7 +280,7 @@ a.level-card:hover { border-color: var(--g-666); }
 .scene-foot { position: sticky; bottom: 0; display: grid; justify-items: center; gap: 8px; padding: 14px 24px; border-top: 1px solid var(--border); background: var(--g-0f0f0f); text-align: center; }
 
 /* Games */
-.games { padding: 40px 32px 48px; }
+.games { padding: 40px 24px 48px; }
 .games h1 { font-size: 24px; }
 .notice { display: flex; align-items: center; gap: 8px; margin: 24px 0; padding: 10px 12px; border: 1px solid var(--tint-172a4a); border-radius: 8px; background: var(--tint-0a0f18); font-size: 13px; color: var(--ink-a9b4c6); }
 .notice svg { color: var(--ink-3b82f6); }

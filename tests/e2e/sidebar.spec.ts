@@ -28,6 +28,36 @@ test('sidebar closes to icons and opens from the logo', async ({ page }) => {
   await expect(icon).toHaveCSS('opacity', '1')
 })
 
+test('the page has the same margins with the sidebar open and closed', async ({ page }) => {
+  await page.goto('/')
+  const margins = () => page.evaluate(() => {
+    const [room, content] = ['.main', '.content'].map((s) => document.querySelector(s)!.getBoundingClientRect())
+    return [content.left - room.left, room.right - content.right].map(Math.round)
+  })
+  for (const width of [1100, 1536, 2560]) {
+    await page.setViewportSize({ width, height: 800 })
+    const open = await margins()
+    expect(Math.abs(open[0] - open[1]), `both sides at ${width}`).toBeLessThanOrEqual(1)
+    await page.getByRole('button', { name: 'Đóng thanh bên' }).click()
+    await expect.poll(margins, `closed at ${width}`).toEqual(open)
+    await page.getByRole('button', { name: 'Mở thanh bên' }).click()
+    await expect.poll(margins, `open again at ${width}`).toEqual(open)
+  }
+})
+
+test('every page starts and ends at the same distance from the sides', async ({ page }) => {
+  test.slow() // opens many pages
+  await page.setViewportSize({ width: 1536, height: 800 })
+  for (const [path, part] of [
+    ['/', '.hero'], ['/speaking', '.hero'], ['/dictation', '.lib-title'], ['/dictation', '.lib-body .lessons'], ['/shadowing', '.lib-title'],
+    ['/video', '.promo'], ['/word-lists', '.lists-bar'], ['/games', '.game-list'], ['/stats', '.stats-page > section'],
+  ]) {
+    await page.goto(path)
+    const box = await page.locator(part).first().boundingBox()
+    expect([box!.x, 1536 - box!.x - box!.width].map(Math.round), `${path} ${part}`).toEqual([264, 24])
+  }
+})
+
 test('the page slides over without being laid out on every frame', async ({ page }) => {
   await page.goto('/')
   for (const direction of ['close', 'open']) {

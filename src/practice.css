@@ -1,6 +1,8 @@
 /* Practice list page (full width) */
 .content:has(> .wide) { max-width: none; padding: 0; }
-.lib-head { position: sticky; top: 0; z-index: 5; padding: 0 32px 16px; background: var(--bg); border-bottom: 1px solid var(--border); }
+.lib-head { position: sticky; top: 0; z-index: 5; padding: 0 24px 16px; background: var(--bg); }
+/* As wide as the content, while the background covers what scrolls below */
+.lib-head::after, .lib-top::after { content: ''; position: absolute; inset: auto 24px 0; border-top: 1px solid var(--border); }
 .lib-title { display: flex; align-items: center; gap: 10px; min-height: 67px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
 .lib-icon { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--primary); color: var(--on-primary); }
 .lib-title h1 { font-size: 18px; line-height: 22px; }
@@ -17,7 +19,7 @@
 .pills [aria-pressed='true'] { background: var(--primary); color: var(--on-primary); }
 .pills [aria-pressed='true']:hover { background: var(--primary); color: var(--on-primary); }
 .pills small { margin-left: 3px; color: inherit; }
-.lib-body { padding: 8px 32px 48px; }
+.lib-body { padding: 8px 24px 48px; }
 .lib-body > .lessons, .lib-body > .empty { margin-top: 24px; }
 .more-btn { margin-left: auto; padding: 4px 12px; }
 .more-btn:hover { text-decoration: underline; }
@@ -205,7 +207,7 @@ button.word-box:hover:not(:disabled) { border-color: var(--g-666); }
   .lib-stats li:first-child { padding-left: 0; }
   .lib-title .btn { margin-left: auto; }
 }
-@media (max-width: 1180px), (max-height: 640px) { .lib-head { position: static; } }
+@media (max-width: 1180px), (max-height: 640px) { .lib-head { position: relative; } }
 
 /* Narrow or short: one column that scrolls with the page */
 @media (max-width: 1100px), (max-height: 560px) {
@@ -219,6 +221,7 @@ button.word-box:hover:not(:disabled) { border-color: var(--g-666); }
 }
 @media (max-width: 700px) {
   .lib-head { padding: 0 16px 12px; }
+  .lib-head::after, .lib-top::after { inset-inline: 16px; }
   .lib-body { padding: 0 16px 40px; }
   .lib-stats { flex-wrap: wrap; font-size: 12px; row-gap: 6px; }
   .lib-stats li { padding: 0 8px; }

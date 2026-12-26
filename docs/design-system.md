@@ -40,9 +40,9 @@ Quicksand, 14px/20px, weight 500. Weights used: 500 body, 600 controls, 700 head
 
 ## Layout
 
-- `.content`: 1152px at most, padding 39/24/48px. This is what a page gets by default.
+- `.content`: 1360px at most, 1524px while the sidebar is collapsed, so that the margins stay the same; padding 39/24/48px. This is what a page gets by default.
 - `.mid` as the root element of a page: a 864px reading column.
-- `.wide` as the root element: full width with no padding; the page adds its own.
+- `.wide` as the root element: full width with no padding; the page adds its own, 24px at the sides (16px on a phone) like the others. Lines under a header are as wide as the content.
 - Sidebar: 240px, a drawer below 900px. Collapsed it is 76px with icons only; the logo becomes the open button on hover.
 
 Breakpoints: 1180 (two columns become one), 900 (drawer), 700 (compact), 560 (phone). Pages must not scroll sideways at 375px.

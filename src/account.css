@@ -54,11 +54,11 @@
 .sign-in > .btn { width: 100%; max-width: 360px; }
 
 /* My videos */
-.lib-top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 20px 32px; border-bottom: 1px solid var(--border); background: var(--bg); }
+.lib-top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 20px 24px; background: var(--bg); }
 .lib-top .tile { width: 36px; height: 36px; }
 .lib-top h1 { font-size: 18px; line-height: 24px; letter-spacing: 0; }
 .lib-top p { color: var(--muted); }
-.library-body { padding: 32px 32px 48px; }
+.library-body { padding: 32px 24px 48px; }
 .promo { padding: 22px 20px; border: 1px solid var(--g-404040); border-radius: 12px; background: linear-gradient(135deg, var(--g-161616), var(--g-262626)); }
 .promo small { display: flex; align-items: center; gap: 6px; color: var(--text); font-weight: 600; text-transform: uppercase; }
 .promo h2 { margin: 14px 0 4px; font-size: 19px; line-height: 28px; }
@@ -69,7 +69,7 @@
 .link-btn:hover { color: var(--text); }
 
 /* Word lists */
-.lists { padding: 40px 16px 48px; }
+.lists { padding: 40px 24px 48px; }
 .lists-bar { flex-wrap: wrap; gap: 10px; }
 .list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 28px; }
 .list-grid h2 { overflow-wrap: anywhere; }
@@ -145,7 +145,6 @@
 /* Stats */
 .stats-page { padding: 24px 24px 48px; }
 .stats-page h2 { font-size: 16px; line-height: 24px; }
-.stats-page > section { padding: 0 12px; }
 .stats-page .stats { margin: 20px 0 32px; padding: 0; }
 .stats-page > section + section { margin-top: 44px; }
 .heat-scroll { overflow-x: auto; padding-top: 12px; }
@@ -229,10 +228,9 @@
   .user-menu { width: 210px; }
 }
 @media (max-width: 700px) {
-  .lib-top, .library-body, .stats-page, .billing { padding-left: 16px; padding-right: 16px; }
+  .lib-top, .library-body, .lists, .stats-page, .billing { padding-left: 16px; padding-right: 16px; }
   .two-charts, .offer-list ul { grid-template-columns: minmax(0, 1fr); }
   .offer-list { padding: 24px 20px; }
-  .stats-page > section { padding: 0; }
   .ranks { margin-top: 0; }
   .podium { gap: 6px; margin-top: 32px; }
   .podium li { padding: 14px 4px; }
@@ -244,7 +242,7 @@
   .entry svg { position: absolute; right: 12px; top: 18px; }
   .dict-intro { padding: 20px 14px; }
   .profile-form { grid-template-columns: minmax(0, 1fr); }
-  .lib-top { position: static; }
+  .lib-top { position: relative; }
   .terms button { padding: 0 14px; }
   .word-list .grow.clip { flex-basis: 100%; order: 5; }
 }
