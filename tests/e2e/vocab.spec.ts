@@ -1,5 +1,5 @@
 import { LEVELS, WORDS } from '../../src/vocab'
-import { expect, seed, stored, test } from './fixtures'
+import { agree, expect, seed, stored, test } from './fixtures'
 
 const set = LEVELS[0].parts[0].words
 
@@ -67,7 +67,6 @@ test('review page lists only due words', async ({ page }) => {
 })
 
 test('word lists: create, rename, practice saved words, delete', async ({ page }) => {
-  page.on('dialog', (d) => d.accept())
   await page.goto('/word-lists')
   await page.getByRole('button', { name: 'Tạo danh sách từ' }).first().click()
   await page.getByRole('textbox', { name: 'Tên danh sách' }).fill('Du lịch')
@@ -93,6 +92,8 @@ test('word lists: create, rename, practice saved words, delete', async ({ page }
 
   await page.goto(listUrl)
   await page.getByRole('button', { name: 'Xóa', exact: true }).click()
+  await expect(page.getByRole('dialog')).toContainText('Sân bay')
+  await agree(page, 'Xóa danh sách')
   await expect(page).toHaveURL(/word-lists$/)
   expect((await stored(page)).lists).toEqual([])
 })

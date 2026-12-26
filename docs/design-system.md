@@ -14,14 +14,14 @@ All colors come from tokens in `src/theme.css`. There are 10 themes: light and d
 | `--g-xxx` | a gray, named after its value in Dark; Light flips its lightness |
 | `--ink-xxx` | colored text and icons |
 | `--tint-xxx` | faint colored backgrounds |
-| `--green` `--orange` `--amber` `--blue` | solid fills; the same in every theme |
+| `--green` `--orange` `--amber` `--blue` `--red` | solid fills; the same in every theme |
 | `--green-ink` | green text and progress bars |
 
 Rules:
 
 - No raw gray or raw text color in new CSS: it breaks one of the 10 themes. Prefer the first four rows and reach for `--g-xxx` only when they do not fit.
 - A new `--g-`, `--ink-` or `--tint-` token needs a value in both the dark and the `light` block.
-- On a solid `--green` or `--orange` fill write `color: #fff` (or the dark brown already used on orange), because `--text` turns dark in Light.
+- On a solid `--green`, `--red` or `--orange` fill write `color: #fff` (or the dark brown already used on orange), because `--text` turns dark in Light.
 - Anything drawn on a cover image keeps the dark palette. Reuse a class from the "Dark; anything placed on a cover image" selector list, or add yours to both that list and the last rule of the file.
 
 Meaning of colors: green = success, progress, listening actions; orange = streaks and check-in; blue = charts, information; amber = Premium and points; red (`--ink-f87171`) = errors and deletion.
@@ -52,6 +52,8 @@ Breakpoints: 1180 (two columns become one), 900 (drawer), 700 (compact), 560 (ph
 | Need | Use |
 |---|---|
 | Dialog | `src/components/Modal.tsx` with a `<form>` inside |
+| Asking before something happens | `src/components/ConfirmDialog.tsx`; signing out: `src/components/SignOutDialog.tsx` |
+| Link that leaves through the server, such as to Google | `src/components/AwayLink.tsx` |
 | Choice between 2–4 options | `src/components/Segmented.tsx`; filters use `.pills` |
 | On/off | `src/components/Toggle.tsx` |
 | Lesson tile, cover | `src/components/LessonCard.tsx`, `src/components/Cover.tsx` |
@@ -64,7 +66,7 @@ Breakpoints: 1180 (two columns become one), 900 (drawer), 700 (compact), 560 (ph
 | The learner's picture | `src/components/MyAvatar.tsx` |
 | Not found, not built yet | `src/pages/ComingSoon.tsx` (`missing` for not found) |
 
-Classes: `.btn` with one look (`.white` main action, `.outline` secondary, `.green` check, `.gray`, `.dashed` add) and one size (none 32px, `.tall` 36px, `.big` 40px, `.pill`); `.icon-btn`; `.tile`; `.tag-hsk`; `.chip`; `.notice`; `.nothing` (empty state: icon, title, one sentence, one action); `.hero` (title, subtitle, actions); `.level-head` (detail page header); `.back`; `.row .between .end .grow .wrap .clip`; `.muted`; `.error`.
+Classes: `.btn` with one look (`.white` main action, `.outline` secondary, `.green` check, `.red` delete, `.gray`, `.dashed` add) and one size (none 32px, `.tall` 36px, `.big` 40px, `.pill`); `.icon-btn`; `.tile`; `.tag-hsk`; `.chip`; `.notice`; `.nothing` (empty state: icon, title, one sentence, one action); `.hero` (title, subtitle, actions); `.level-head` (detail page header); `.back`; `.row .between .end .grow .wrap .clip`; `.muted`; `.error`.
 
 Icons come from `lucide-react`: 14px in small buttons, 16px in normal ones, 20px in tiles.
 
@@ -83,5 +85,6 @@ Icons come from `lucide-react`: 14px in small buttons, 16px in normal ones, 20px
 - State is never shown by color alone.
 - Hover effects need a touch alternative (`@media (hover: none)`), and motion respects `prefers-reduced-motion`.
 - Animate only `transform` and `opacity` on anything that holds a page. Animating width or margins lays out the whole page on every frame and stutters.
-- Deleting asks with `confirm(tr(…))`.
+- What deletes something or is hard to take back asks with `src/components/ConfirmDialog.tsx`: `danger` when something is lost, `typed` when it cannot be brought back. The boxes of the browser are forbidden by ESLint.
+- Whatever waits for the server shows it: `aria-busy` on the button that was pressed (a ring appears by itself), `.skeleton` for content. If several buttons can wait, only the pressed one gets `aria-busy`. A failure must end the waiting and say what to do.
 - Interface text is short Vietnamese in sentence case, addressing the learner as "bạn". An error says what to do next.

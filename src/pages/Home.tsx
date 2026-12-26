@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BookOpen, Brain, Clock, Flame, MessageSquarePlus, Target, Video } from 'lucide-react'
+import { BookOpen, Brain, Clock, CloudAlert, Flame, MessageSquarePlus, Target, Video } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import AddVideoDialog from '../components/AddVideoDialog'
 import HomeLibrary from '../components/HomeLibrary'
@@ -9,9 +9,14 @@ import WeekCheckin from '../components/WeekCheckin'
 import { formatMinutes, useStore, XP_PER_LEVEL } from '../store'
 
 export default function Home() {
-  const { name, streak, totalMinutes, savedIds, xp } = useStore()
+  const { name, streak, totalMinutes, savedIds, xp, unknown } = useStore()
   const [adding, setAdding] = useState(false)
   const level = Math.floor(xp / XP_PER_LEVEL) + 1
+
+  // On a new device the numbers are still on their way; zeros would look like lost progress
+  const empty = !xp && !savedIds.size
+  const loading = empty && unknown === 'loading'
+  const number = (n: number | string) => (loading ? <i className="skeleton number" /> : n)
 
   return (
     <>
@@ -26,23 +31,24 @@ export default function Home() {
         </div>
       </header>
 
-      <section className="stats" aria-label="Tổng quan của bạn">
+      {empty && unknown === 'failed' && <p className="notice" role="status"><CloudAlert size={14} /> <span>Chưa tải được tiến độ từ tài khoản. App sẽ tự thử lại; bạn cứ học tiếp.</span></p>}
+      <section className="stats" aria-label="Tổng quan của bạn" aria-busy={loading}>
         <div className="stat">
           <span className="tile orange"><Flame size={20} /></span>
-          <div><p><b>{streak}</b> ngày</p><small>Chuỗi hiện tại</small></div>
+          <div><p><b>{number(streak)}</b> ngày</p><small>Chuỗi hiện tại</small></div>
         </div>
         <div className="stat">
           <span className="tile blue"><Clock size={20} /></span>
-          <div><p><b>{formatMinutes(totalMinutes)}</b></p><small>Thời gian luyện tập</small></div>
+          <div><p><b>{number(formatMinutes(totalMinutes))}</b></p><small>Thời gian luyện tập</small></div>
         </div>
         <div className="stat">
           <span className="tile green"><BookOpen size={20} /></span>
-          <div><p><b>{savedIds.size}</b></p><small>Từ đã lưu</small></div>
+          <div><p><b>{number(savedIds.size)}</b></p><small>Từ đã lưu</small></div>
         </div>
         <div className="stat">
           <span className="tile gray"><Target size={20} /></span>
           <div className="grow">
-            <p><b>{xp}</b> XP</p>
+            <p><b>{number(xp)}</b> XP</p>
             <small>Lv.{level}{level === 1 && ' · Newcomer'}</small>
             <progress max={XP_PER_LEVEL} value={xp % XP_PER_LEVEL} aria-label="Tiến độ lên cấp" />
           </div>

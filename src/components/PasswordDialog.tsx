@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAccount } from '../account'
 import { ApiFailure, explainFailure, googleConfirm, postPassword } from '../api'
+import AwayLink from './AwayLink'
 import Modal from './Modal'
 import PasswordField from './PasswordField'
 
@@ -45,9 +46,9 @@ export default function PasswordDialog({ hasPassword, onClose, onDone }: Props) 
         <PasswordField id="new-password" label="Mật khẩu mới" value={password} onChange={(e) => { setPassword(e.target.value); setFailure(null) }} isNew autoFocus={!hasPassword} />
         {failure !== null && <p className="error" role="alert">{explainFailure(failure)}</p>}
         <div className="row end">
-          {failure instanceof ApiFailure && failure.code === 'confirmation_needed' && <a className="btn outline tall" href={googleConfirm('password')}>Xác nhận với Google</a>}
+          {failure instanceof ApiFailure && failure.code === 'confirmation_needed' && <AwayLink className="btn outline tall" href={googleConfirm('password')}>Xác nhận với Google</AwayLink>}
           <button type="button" className="btn outline tall" onClick={onClose}>Huỷ</button>
-          <button className="btn white tall" disabled={busy}>{title}</button>
+          <button className="btn white tall" disabled={busy} aria-busy={busy}>{title}</button>
         </div>
       </form>
     </Modal>

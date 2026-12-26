@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { History, Mic, Plus, SearchX, Sparkles, Speech, Trash2 } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
+import ConfirmDialog from '../components/ConfirmDialog'
 import Cover from '../components/Cover'
 import FeedbackLink from '../components/FeedbackLink'
 import ScenarioDialog from '../components/ScenarioDialog'
@@ -49,6 +50,7 @@ export default function Speaking() {
   const { scenarios, removeScenario } = useStore()
   const [params, setParams] = useSearchParams()
   const [creating, setCreating] = useState(false)
+  const [removing, setRemoving] = useState<Scenario | null>(null)
   const past = params.get('view') === 'history'
   const level = Number(params.get('hsk')) || null
   const list = SCENARIOS.filter((s) => !level || s.hsk === level)
@@ -77,7 +79,7 @@ export default function Speaking() {
             <button className="btn dashed" onClick={() => setCreating(true)}><Plus size={14} /> Tạo mới</button>
           </div>
           {scenarios.length ? (
-            <div className="scenarios">{scenarios.map((s) => <ScenarioCard key={s.id} s={s} onRemove={() => removeScenario(s.id)} />)}</div>
+            <div className="scenarios">{scenarios.map((s) => <ScenarioCard key={s.id} s={s} onRemove={() => setRemoving(s)} />)}</div>
           ) : (
             <button className="create-box" onClick={() => setCreating(true)}>
               <span className="round-icon"><Sparkles size={20} /></span>
@@ -97,6 +99,11 @@ export default function Speaking() {
         </>
       )}
       {creating && <ScenarioDialog onClose={() => setCreating(false)} />}
+      {removing && (
+        <ConfirmDialog title="Xóa kịch bản này?" item={removing.title} action="Xóa kịch bản" danger run={() => removeScenario(removing.id)} onClose={() => setRemoving(null)}>
+          <p>Tình huống và câu thoại bạn đã soạn sẽ bị xóa trên mọi thiết bị. Lịch sử các buổi luyện vẫn được giữ.</p>
+        </ConfirmDialog>
+      )}
     </>
   )
 }

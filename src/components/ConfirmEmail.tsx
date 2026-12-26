@@ -13,12 +13,12 @@ type Props = {
 export default function ConfirmEmail({ id, email, onBack }: Props) {
   const { confirm } = useAccount()
   const [code, setCode] = useState('')
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusy] = useState<'confirm' | 'resend' | null>(null)
   const [error, setError] = useState('')
   const [resent, setResent] = useState(false)
 
-  const attempt = async (run: () => Promise<void>) => {
-    setBusy(true)
+  const attempt = async (what: 'confirm' | 'resend', run: () => Promise<void>) => {
+    setBusy(what)
     setError('')
     setResent(false)
     try {
@@ -28,15 +28,15 @@ export default function ConfirmEmail({ id, email, onBack }: Props) {
       setError(explainFailure(e))
       return false
     } finally {
-      setBusy(false)
+      setBusy(null)
     }
   }
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
-    void attempt(() => confirm({ id, code }))
+    void attempt('confirm', () => confirm({ id, code }))
   }
   const resend = async () => {
-    if (!await attempt(() => postResend({ id }))) return
+    if (!await attempt('resend', () => postResend({ id }))) return
     setCode('')
     setResent(true)
   }
@@ -53,10 +53,10 @@ export default function ConfirmEmail({ id, email, onBack }: Props) {
         </div>
         {error && <p className="error" role="alert">{error}</p>}
         {resent && <p className="good" role="status">Đã gửi mã mới. Mã cũ không dùng được nữa.</p>}
-        <button className="btn white big" disabled={busy}>Xác nhận</button>
+        <button className="btn white big" disabled={!!busy} aria-busy={busy === 'confirm'}>Xác nhận</button>
       </form>
-      <button className="btn outline big" disabled={busy} onClick={resend}>Gửi lại mã</button>
-      <button className="link" disabled={busy} onClick={onBack}>Nhập lại thông tin</button>
+      <button className="btn outline big" disabled={!!busy} aria-busy={busy === 'resend'} onClick={resend}>Gửi lại mã</button>
+      <button className="link" disabled={!!busy} onClick={onBack}>Nhập lại thông tin</button>
     </>
   )
 }

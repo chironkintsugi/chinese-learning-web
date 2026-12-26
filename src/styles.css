@@ -61,9 +61,24 @@ h2 { font-size: 14px; line-height: 20px; font-weight: 700; }
 .btn.pill { height: 36px; padding: 0 16px; border-radius: 99px; font-size: 14px; font-weight: 600; }
 .btn.green { background: var(--green); color: #fff; }
 .btn.white { background: var(--primary); color: var(--on-primary); }
+.btn.red { background: var(--red); color: #fff; }
 .btn.outline { background: var(--bg); border: 1px solid var(--g-333); }
 .btn:hover { filter: brightness(1.12); }
 .btn.white:hover { filter: brightness(.9); }
+/* Waiting: the label gives way to a ring, so the button keeps its size. A quick answer shows nothing. */
+.btn[aria-busy='true'] { position: relative; pointer-events: none; animation: wait-label 0s .15s forwards; }
+.btn[aria-busy='true']:disabled { opacity: .8; }
+.btn[aria-busy='true'] > * { animation: wait-icon 0s .15s forwards; }
+.btn[aria-busy='true']::after { --ring: var(--text); content: ''; position: absolute; inset: 0; width: 16px; height: 16px; margin: auto; border: 2px solid var(--ring); border-right-color: transparent; border-radius: 50%; opacity: 0; animation: wait-ring .8s .15s linear infinite; }
+.btn.white[aria-busy='true']::after { --ring: var(--on-primary); }
+.btn:is(.green, .red)[aria-busy='true']::after { --ring: #fff; }
+@keyframes wait-label { to { color: transparent; } }
+@keyframes wait-icon { to { opacity: 0; } }
+@keyframes wait-ring { from { opacity: 1; } to { opacity: 1; transform: rotate(1turn); } }
+.skeleton { display: block; height: 16px; border-radius: 8px; background: var(--surface); animation: skeleton 1s .15s infinite alternate; }
+.skeleton.tall { height: 52px; margin-top: 8px; }
+.skeleton.number { display: inline-block; width: 40px; vertical-align: -2px; }
+@keyframes skeleton { to { opacity: .45; } }
 
 .tile { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; }
 .tile.orange { background: var(--tint-29160a); color: var(--orange); }

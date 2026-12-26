@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { enterCode, expect, LEARNER, PASSWORD, seed, stored, test } from './fixtures'
+import { agree, enterCode, eraseAll, expect, LEARNER, PASSWORD, seed, signOut, stored, test } from './fixtures'
 
 test('progress saved under the old Vietnamese ids is kept', async ({ page }) => {
   await seed(page, { favorites: ['hoat-hinh-1'], dictation: { 'giao-tiep-5': { 0: 86 } }, best: { 'trac-nghiem': 70 } })
@@ -9,7 +9,6 @@ test('progress saved under the old Vietnamese ids is kept', async ({ page }) => 
 })
 
 test('profile: edit, back up, erase, restore', async ({ page, api }) => {
-  page.on('dialog', (d) => d.accept())
   await seed(page, { checkins: ['2026-01-05'] })
   await page.goto('/profile')
   await page.getByLabel('Tên', { exact: true }).fill('An')
@@ -17,13 +16,15 @@ test('profile: edit, back up, erase, restore', async ({ page, api }) => {
   await expect(page.locator('.user-text')).toContainText('An')
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Tải bản sao lưu' }).click()])
   const backup = { name: 'backup.json', mimeType: 'application/json', buffer: await readFile(await file.path()) }
-  await page.getByRole('button', { name: 'Xóa toàn bộ dữ liệu' }).click()
+  await eraseAll(page)
   await expect(page.getByText('Đã xóa dữ liệu học tập.')).toBeVisible()
   expect(api.data().all('checkins')).toEqual([])
   await expect.poll(async () => (await stored(page)).checkins).toEqual([])
   // The name belongs to the account and is not erased
   await expect(page.locator('.user-text')).toContainText('An')
   await page.getByLabel('Khôi phục từ file').setInputFiles(backup)
+  await expect(page.getByRole('dialog')).toContainText('backup.json')
+  await agree(page, 'Thay dữ liệu')
   await expect.poll(async () => (await stored(page)).checkins).toEqual(['2026-01-05'])
   await page.getByLabel('Khôi phục từ file').setInputFiles({ ...backup, buffer: Buffer.from('{"a":1}') })
   await expect(page.getByText('File này không phải bản sao lưu của app.')).toBeVisible()
@@ -75,7 +76,7 @@ test.describe('signed out', () => {
     await page.reload()
     await page.locator('.user-button').click()
     await expect(page.locator('.user-menu')).toContainText('an@example.com')
-    await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click()
+    await signOut(page)
     await expect(page.locator('.landing')).toBeVisible()
     await expect(page).toHaveURL('/')
     expect(api.session).toBeNull()
@@ -249,11 +250,12 @@ test('profile: change the password', async ({ page, api }) => {
 test('profile: sign out everywhere', async ({ page, api }) => {
   await seed(page, { checkins: ['2026-01-05'] })
   await page.goto('/profile')
-  page.once('dialog', (d) => d.dismiss())
   await page.getByRole('button', { name: 'Đăng xuất khỏi mọi thiết bị' }).click()
+  await agree(page, 'Huỷ')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
   expect(api.session).toBe(LEARNER)
-  page.once('dialog', (d) => d.accept())
   await page.getByRole('button', { name: 'Đăng xuất khỏi mọi thiết bị' }).click()
+  await agree(page, 'Đăng xuất')
   await expect(page.locator('.landing')).toBeVisible()
   expect(api.session).toBeNull()
   expect((await stored(page)).checkins).toEqual([])
@@ -303,7 +305,6 @@ test('profile: an account without a password sets one, or is deleted, after conf
 })
 
 test('profile: link and unlink Google', async ({ page, api }) => {
-  page.on('dialog', (d) => d.accept())
   api.google = true
   api.atGoogle = (link) => {
     if (link) api.signIn.google = 'an@gmail.example'
@@ -316,6 +317,7 @@ test('profile: link and unlink Google', async ({ page, api }) => {
   await expect(methods.getByRole('status')).toHaveText('Đã liên kết Google.')
   await expect(methods).toContainText('an@gmail.example')
   await methods.getByRole('button', { name: 'Hủy liên kết' }).click()
+  await agree(page, 'Hủy liên kết')
   await expect(methods.getByRole('status')).toHaveText('Đã hủy liên kết Google.')
   await expect(methods).toContainText('Chưa liên kết')
   await page.goto('/profile?error=google_in_use')
@@ -379,9 +381,10 @@ test.describe('when the server refuses', () => {
     await expect(page.getByRole('heading', { name: 'Cách đăng nhập' })).toBeVisible()
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('clw:sync')!).pending)).toEqual({})
     api.down = true
-    page.once('dialog', (d) => d.accept())
     await page.getByRole('button', { name: 'Đăng xuất khỏi mọi thiết bị' }).click()
+    await agree(page, 'Đăng xuất')
     await expect(page.getByRole('alert')).toContainText('Không kết nối được máy chủ.')
+    await agree(page, 'Huỷ')
     api.down = false
 
     await page.getByRole('button', { name: 'Đổi mật khẩu' }).click()
@@ -457,7 +460,7 @@ test.describe('when the server refuses', () => {
       await send('Tạo tài khoản', '0123456789')
       await enterCode(page)
       await page.locator('.user-button').click()
-      await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click()
+      await signOut(page)
       await expect(page.locator('.landing')).toBeVisible()
 
       await page.goto('/register')
@@ -480,8 +483,10 @@ test.describe('when the server refuses', () => {
     api.down = true
     await page.goto('/')
     await page.locator('.user-button').click()
-    await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click()
-    await expect(page.getByRole('alert')).toContainText('Chưa đăng xuất được.')
+    await signOut(page)
+    await expect(page.getByRole('dialog').getByRole('alert')).toContainText('Không kết nối được máy chủ.')
+    await agree(page, 'Huỷ')
+    await page.locator('.user-button').click()
     await expect(page.locator('.user-menu')).toContainText(LEARNER!)
   })
 })

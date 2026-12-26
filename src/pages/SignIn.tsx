@@ -3,6 +3,7 @@ import { Mail } from 'lucide-react'
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom'
 import { useAccount } from '../account'
 import { explain, explainFailure, GOOGLE_SIGN_IN, postRegister } from '../api'
+import AwayLink from '../components/AwayLink'
 import ConfirmEmail from '../components/ConfirmEmail'
 import GoogleLogo from '../components/GoogleLogo'
 import PasswordField from '../components/PasswordField'
@@ -86,9 +87,9 @@ export default function SignIn({ mode }: { mode: 'login' | 'register' }) {
         <PasswordField id="password" label="Mật khẩu" value={form.password} onChange={edit('password')} isNew={isNew} />
         {!isNew && <Link className="link" to="/reset-password" state={{ from, email: form.email.trim() }} onClick={forgot}>Quên mật khẩu?</Link>}
         {error && <p className="error" role="alert">{error}</p>}
-        <button className="btn white big" disabled={busy}>{isNew ? 'Tạo tài khoản' : 'Đăng nhập'}</button>
+        <button className="btn white big" disabled={busy} aria-busy={busy}>{isNew ? 'Tạo tài khoản' : 'Đăng nhập'}</button>
       </form>
-      {google && <a className="btn outline big" href={GOOGLE_SIGN_IN} onClick={() => write(FROM, from)}><GoogleLogo /> Tiếp tục với Google</a>}
+      {google && <AwayLink className="btn outline big" href={GOOGLE_SIGN_IN} onClick={() => write(FROM, from)}><GoogleLogo /> Tiếp tục với Google</AwayLink>}
       <p>
         <span className="muted">{isNew ? 'Đã có tài khoản?' : 'Chưa có tài khoản?'}</span>{' '}
         <Link className="link" to={isNew ? '/login' : '/register'} state={from ? { from } : null}>{isNew ? 'Đăng nhập' : 'Tạo tài khoản'}</Link>

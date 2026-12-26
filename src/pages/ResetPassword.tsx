@@ -23,7 +23,7 @@ export default function ResetPassword() {
   const [code, setCode] = useState('')
   const [proven, setProven] = useState(false) // the server has said that the code is right
   const [password, setPassword] = useState('')
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusy] = useState<'submit' | 'resend' | null>(null)
   const [failure, setFailure] = useState<unknown>(null)
   const [resent, setResent] = useState(false)
   const [done, setDone] = useState(false)
@@ -35,8 +35,8 @@ export default function ResetPassword() {
     write(RESETTING, next && JSON.stringify(next))
     setWaiting(next)
   }
-  const attempt = async (run: () => Promise<void>) => {
-    setBusy(true)
+  const attempt = async (run: () => Promise<void>, what: 'submit' | 'resend' = 'submit') => {
+    setBusy(what)
     setFailure(null)
     setResent(false)
     try {
@@ -44,7 +44,7 @@ export default function ResetPassword() {
     } catch (e) {
       setFailure(e)
     }
-    setBusy(false)
+    setBusy(null)
   }
   const ask = async (address: string) => wait({ id: (await postReset({ email: address })).id, email: address })
   const send = (e: React.FormEvent) => {
@@ -55,7 +55,7 @@ export default function ResetPassword() {
     await ask(waiting!.email)
     setCode('')
     setResent(true)
-  })
+  }, 'resend')
   const check = (e: React.FormEvent) => {
     e.preventDefault()
     void attempt(async () => {
@@ -100,7 +100,7 @@ export default function ResetPassword() {
   const back = user
     ? <Link className="link" to={from ?? '/profile'}>Quay lại</Link>
     : <Link className="link" to="/login" state={{ from }}>Quay lại đăng nhập</Link>
-  const leave = user ? back : <button className="link" disabled={busy} onClick={useOther}>Dùng email khác</button>
+  const leave = user ? back : <button className="link" disabled={!!busy} onClick={useOther}>Dùng email khác</button>
   return (
     <main className="sign-in">
       <Link to="/" className="brand-link"><Logo /> {BRAND}</Link>
@@ -113,7 +113,7 @@ export default function ResetPassword() {
             <input type="text" className="sr-only" value={waiting.email} readOnly tabIndex={-1} autoComplete="username" aria-hidden="true" />
             <PasswordField id="new-password" label="Mật khẩu mới" value={password} onChange={(e) => { setPassword(e.target.value); setFailure(null) }} isNew />
             {error}
-            <button className="btn white big" disabled={busy}>Đổi mật khẩu và đăng nhập</button>
+            <button className="btn white big" disabled={!!busy} aria-busy={busy === 'submit'}>Đổi mật khẩu và đăng nhập</button>
           </form>
           {leave}
         </>
@@ -128,9 +128,9 @@ export default function ResetPassword() {
             </div>
             {error}
             {resent && <p className="good" role="status">Đã gửi mã mới. Mã cũ không dùng được nữa.</p>}
-            <button className="btn white big" disabled={busy}>Xác nhận</button>
+            <button className="btn white big" disabled={!!busy} aria-busy={busy === 'submit'}>Xác nhận</button>
           </form>
-          <button className="btn outline big" disabled={busy} onClick={resend}>Gửi lại mã</button>
+          <button className="btn outline big" disabled={!!busy} aria-busy={busy === 'resend'} onClick={resend}>Gửi lại mã</button>
           {leave}
         </>
       ) : (
@@ -139,7 +139,7 @@ export default function ResetPassword() {
           <form onSubmit={send}>
             <label>Email<span className="field"><Mail size={16} /><input type="email" value={user?.email ?? email} onChange={(e) => { setEmail(e.target.value); setFailure(null) }} readOnly={!!user} required maxLength={254} autoComplete="username" autoFocus /></span></label>
             {error}
-            <button className="btn white big" disabled={busy}>Gửi mã</button>
+            <button className="btn white big" disabled={!!busy} aria-busy={busy === 'submit'}>Gửi mã</button>
           </form>
           {back}
         </>

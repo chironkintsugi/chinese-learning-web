@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { ChevronDown, ChevronRight, CircleUserRound, CreditCard, Crown, Languages, LogOut, Moon, Sun, UserRound } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAccount } from '../account'
@@ -6,17 +7,18 @@ import { lang, setLang } from '../i18n'
 import { useStore } from '../store'
 import { currentTheme, setTheme, THEMES } from '../theme'
 import MyAvatar from './MyAvatar'
+import SignOutDialog from './SignOutDialog'
 
 const LANGS = [{ id: 'vi', code: 'VN', label: 'Tiếng Việt' }, { id: 'zh', code: 'CN', label: 'Tiếng Trung' }] as const
 
 export default function UserMenu() {
-  const { ownName, isPremium, signOut } = useStore()
+  const { ownName, isPremium } = useStore()
   const { user } = useAccount()
   const shown = ownName || user?.email || ''
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
   const [sub, setSub] = useState<'theme' | 'lang' | null>(null)
-  const [leaving, setLeaving] = useState<'busy' | 'failed' | null>(null)
+  const [leaving, setLeaving] = useState(false)
   const [theme, pickTheme] = useState(currentTheme)
   const box = useRef<HTMLDivElement>(null)
   const pending = useRef(0)
@@ -25,7 +27,6 @@ export default function UserMenu() {
   useEffect(() => {
     if (!open) {
       clearTimeout(pending.current)
-      setLeaving(null)
       return setSub(null)
     }
     const down = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false)
@@ -52,15 +53,6 @@ export default function UserMenu() {
     clearTimeout(pending.current)
     if (!sub) setSub(id)
     else if (sub !== id) pending.current = window.setTimeout(() => setSub(id), 180)
-  }
-
-  const leave = async () => {
-    setLeaving('busy')
-    try {
-      if (!await signOut()) setLeaving(null)
-    } catch {
-      setLeaving('failed')
-    }
   }
 
   return (
@@ -99,10 +91,11 @@ export default function UserMenu() {
             )}
           </div>
           <hr />
-          <button className="danger" onPointerEnter={hover(null)} onClick={leave} disabled={leaving === 'busy'}><LogOut size={16} /> Đăng xuất</button>
-          {leaving === 'failed' && <p className="error" role="alert">Chưa đăng xuất được. Hãy kiểm tra kết nối rồi thử lại.</p>}
+          <button className="danger" onPointerEnter={hover(null)} onClick={() => { setOpen(false); setLeaving(true) }}><LogOut size={16} /> Đăng xuất</button>
         </div>
       )}
+      {/* Outside the sidebar, which hides what it holds when it closes on a phone */}
+      {leaving && createPortal(<SignOutDialog onClose={() => setLeaving(false)} />, document.body)}
     </div>
   )
 }

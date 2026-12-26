@@ -82,7 +82,7 @@ export default function AddVideoDialog({ onClose }: { onClose: () => void }) {
         {!canAddVideo && <p className="muted small-text"><Crown size={12} /> Gói miễn phí thêm được {FREE_VIDEOS} video. <Link className="link" to="/premium" onClick={onClose}>Nâng cấp Premium</Link></p>}
         <div className="row end">
           <button type="button" className="btn outline tall" onClick={onClose}>Huỷ</button>
-          <button className="btn green tall" disabled={busy}>Thêm video</button>
+          <button className="btn green tall" disabled={busy} aria-busy={busy}>Thêm video</button>
         </div>
       </form>
     </Modal>

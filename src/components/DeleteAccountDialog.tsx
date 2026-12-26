@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useAccount } from '../account'
 import { ApiFailure, explainFailure, googleConfirm } from '../api'
+import AwayLink from './AwayLink'
 import GoogleLogo from './GoogleLogo'
 import Modal from './Modal'
 import PasswordField from './PasswordField'
@@ -44,8 +45,8 @@ export default function DeleteAccountDialog({ hasPassword, confirmed, onClose }:
         <div className="row end">
           <button type="button" className="btn outline tall" onClick={onClose}>Huỷ</button>
           {ready
-            ? <button className="btn outline tall danger" disabled={busy}>Xóa vĩnh viễn</button>
-            : <a className="btn outline tall" href={googleConfirm('delete')}><GoogleLogo /> Xác nhận với Google</a>}
+            ? <button className="btn tall red" disabled={busy} aria-busy={busy}>Xóa vĩnh viễn</button>
+            : <AwayLink className="btn outline tall" href={googleConfirm('delete')}><GoogleLogo /> Xác nhận với Google</AwayLink>}
         </div>
       </form>
     </Modal>

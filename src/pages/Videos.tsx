@@ -3,18 +3,16 @@ import { Crown, Star, Trash2, Video } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import AddVideoDialog from '../components/AddVideoDialog'
 import Carousel from '../components/Carousel'
+import ConfirmDialog from '../components/ConfirmDialog'
 import LessonCard from '../components/LessonCard'
-import { tr } from '../i18n'
 import { LESSONS, NEW_LESSONS } from '../lessons'
-import { FREE_VIDEOS, useStore } from '../store'
+import { FREE_VIDEOS, useStore, type Video as OwnVideo } from '../store'
 
 export default function Videos() {
   const { videos, removeVideo, favorites, isPremium, canAddVideo } = useStore()
   const saved = favorites.flatMap((id) => LESSONS.find((l) => l.id === id) ?? [])
   const [adding, setAdding] = useState(false)
-  const remove = (id: string, title: string) => {
-    if (confirm(`${tr('Xóa video này cùng tiến độ luyện của nó?')}\n${title}`)) removeVideo(id)
-  }
+  const [removing, setRemoving] = useState<OwnVideo | null>(null)
 
   return (
     <div className="wide library">
@@ -45,7 +43,7 @@ export default function Videos() {
                       <div className="lesson-body"><h3>{v.title}</h3><small>Mở trên YouTube</small></div>
                     </a>
                   )}
-                  <button className="link-btn" aria-label={`Xóa ${v.title}`} onClick={() => remove(v.id, v.title)}><Trash2 size={13} /> Xóa</button>
+                  <button className="link-btn" aria-label={`Xóa ${v.title}`} onClick={() => setRemoving(v)}><Trash2 size={13} /> Xóa</button>
                 </div>
               ))}
             </div>
@@ -72,6 +70,11 @@ export default function Videos() {
         )}
       </div>
       {adding && <AddVideoDialog onClose={() => setAdding(false)} />}
+      {removing && (
+        <ConfirmDialog title="Xóa video này?" item={removing.title} action="Xóa video" danger run={() => removeVideo(removing.id)} onClose={() => setRemoving(null)}>
+          <p>{removing.lesson ? 'Bài học và điểm luyện của video cũng bị xóa, trên mọi thiết bị. Không thể hoàn tác.' : 'Video sẽ bị xóa khỏi thư viện trên mọi thiết bị.'}</p>
+        </ConfirmDialog>
+      )}
     </div>
   )
 }

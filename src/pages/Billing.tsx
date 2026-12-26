@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Check, ChevronDown, Info, Sparkles } from 'lucide-react'
+import ConfirmDialog from '../components/ConfirmDialog'
 import Modal from '../components/Modal'
 import { PLANS } from '../data'
-import { locale, tr } from '../i18n'
+import { locale } from '../i18n'
 import { FREE_VIDEOS, FREE_WORDS, useStore } from '../store'
 
 const FEATURES = ['Tra từ điển thả ga', 'Luyện Shadowing cùng video YouTube', 'Luyện Dictation cho mọi trình độ', 'Theo dõi tiến độ học chi tiết', 'Thêm video tùy ý để luyện tập']
@@ -27,7 +28,7 @@ export default function Billing() {
     setPremium(d.getTime())
     setPaying(false)
   }
-  const cancel = () => confirm(tr('Tắt Premium và quay về gói miễn phí?')) && setPremium(0)
+  const [stopping, setStopping] = useState(false)
   const usage = (label: string, used: number, limit: number) => (
     <div className="usage">
       <div className="row between"><b>{label}</b><span>{isPremium ? <>{used} · Không giới hạn</> : <>{used} / {limit} đã sử dụng</>}</span></div>
@@ -43,7 +44,7 @@ export default function Billing() {
         <div className="bill-row"><span>Trạng thái đăng ký</span><span className="tag-hsk hollow">{isPremium ? `Hết hạn ${new Date(premiumUntil).toLocaleDateString(locale)}` : 'Chưa đăng ký'}</span></div>
         {usage('Từ đã lưu', savedIds.size, FREE_WORDS)}
         {usage('Video đã thêm', videos.length, FREE_VIDEOS)}
-        {isPremium && <div className="row end"><button className="btn outline" onClick={cancel}>Tắt Premium</button></div>}
+        {isPremium && <div className="row end"><button className="btn outline" onClick={() => setStopping(true)}>Tắt Premium</button></div>}
       </section>
 
       <section className="offer">
@@ -65,6 +66,11 @@ export default function Billing() {
         {FAQ.map(([q, a]) => <details key={q}><summary>{q}<ChevronDown size={16} /></summary><p>{a}</p></details>)}
       </section>
 
+      {stopping && (
+        <ConfirmDialog title="Tắt Premium?" action="Tắt Premium" run={() => setPremium(0)} onClose={() => setStopping(false)}>
+          <p>Bạn sẽ quay về gói miễn phí ngay. Từ và video đã lưu vẫn còn, nhưng khi vượt giới hạn thì chưa thêm mới được.</p>
+        </ConfirmDialog>
+      )}
       {paying && (
         <Modal label="Đăng ký Premium" onClose={() => setPaying(false)}>
           <h2>Đăng ký Premium</h2>

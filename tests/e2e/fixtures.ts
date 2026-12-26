@@ -274,6 +274,21 @@ export const stored = (page: Page) => page.evaluate((k) => JSON.parse(localStora
 export const spoken = (page: Page) => page.evaluate(() => window.__spoken.map((x) => x.text))
 export const hear = (page: Page, text: string) => page.evaluate((t) => { window.__heard = t }, text)
 
+/** Presses the main button of the open confirmation. */
+export const agree = (page: Page, action: string) => page.getByRole('dialog').getByRole('button', { name: action, exact: true }).click()
+
+export async function eraseAll(page: Page) {
+  await page.getByRole('button', { name: 'Xóa toàn bộ dữ liệu' }).click()
+  await page.getByRole('dialog').getByLabel('Gõ XÓA để xác nhận').fill('XÓA')
+  await agree(page, 'Xóa toàn bộ dữ liệu')
+}
+
+/** With the account menu open. */
+export async function signOut(page: Page) {
+  await page.locator('.user-menu').getByRole('button', { name: 'Đăng xuất' }).click()
+  await agree(page, 'Đăng xuất')
+}
+
 /** Second step of registering and of resetting the password. */
 export async function enterCode(page: Page, code = CODE) {
   await page.getByLabel('Mã xác nhận').fill(code)

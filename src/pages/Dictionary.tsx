@@ -93,7 +93,12 @@ export default function Dictionary() {
         </section>
       ) : failed ? (
         <div className="empty"><p>Không tải được từ điển.</p><button className="btn outline" onClick={() => setAttempt(attempt + 1)}>Thử lại</button></div>
-      ) : !data ? <p className="muted center" role="status">Đang tải từ điển…</p>
+      ) : !data ? (
+        <div className="entries" role="status">
+          <span className="sr-only">Đang tải từ điển…</span>
+          {[0, 1, 2, 3].map((i) => <i key={i} className="skeleton tall" />)}
+        </div>
+      )
       : results.length ? (
         <ul className="entries">
           {results.map((e, i) => {

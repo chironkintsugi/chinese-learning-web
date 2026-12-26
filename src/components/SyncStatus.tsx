@@ -29,7 +29,7 @@ export default function SyncStatus() {
     <div className="sync-status">
       <div className="row wrap">
         <p role="status" className={`row ${status}`}><Icon size={16} /> <span>{text}</span></p>
-        {status === 'failed' && <button className="btn outline" disabled={busy} onClick={retry}>Thử lại ngay</button>}
+        {status === 'failed' && <button className="btn outline" disabled={busy} aria-busy={busy} onClick={retry}>Thử lại ngay</button>}
       </div>
       {!saved && <p role="alert" className="row error"><HardDrive size={16} /> <span>Trình duyệt không còn chỗ hoặc không cho lưu dữ liệu. Đừng đóng trang khi chưa đồng bộ xong, nếu không phần vừa học sẽ mất. Nếu bạn đã thêm nhiều video, hãy xóa bớt để có chỗ.</span></p>}
       {replacedAt !== undefined && now - replacedAt < EXPLAIN && <p className="row muted"><Info size={16} /> <span>{`Ngày ${new Date(replacedAt).toLocaleDateString(locale)}, dữ liệu học ở đây đã được thay bằng dữ liệu của tài khoản, vì tài khoản đã bị xóa dữ liệu hoặc được khôi phục từ bản sao lưu.`}</span></p>}

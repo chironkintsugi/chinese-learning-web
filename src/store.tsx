@@ -362,6 +362,8 @@ function useStoreValue() {
     /** What the profile page says about syncing. saved: false when the browser could not store the newest data. */
     syncing: { status: failures ? 'failed' : unsent || failures === null ? 'waiting' : 'done', saved, replacedAt: sync.replacedAt } as const,
     trySync,
+    /** This device has never got an answer about the account, so its numbers may be missing something. */
+    unknown: !userId || sync.epoch !== undefined ? null : failures ? 'failed' : 'loading',
     /** This browser still holds the data of somebody whose session has ended; signing out would have removed it. */
     sessionEnded: !user && !!sync.userId,
     savedIds,
@@ -385,11 +387,11 @@ function useStoreValue() {
     setPremium: (until: number) => change((s) => ({ ...s, premiumUntil: until })),
     restore: (data: unknown) => replaceAll(clean(data)),
     erase: () => replaceAll(EMPTY),
-    /** Leaves nothing of the account in this browser, which others may use too. False: the learner decided to stay. */
-    signOut: async (everywhere = false) => {
+    /** Leaves nothing of the account in this browser, which others may use too. False: some changes could not be sent, and loseUnsent does not allow to give them up. */
+    signOut: async (everywhere: boolean, loseUnsent: boolean) => {
       const unsent = () => Object.keys(latest.current.sync.pending).length > 0
       if (unsent()) await syncNow()
-      if (unsent() && !confirm(tr('Một số thay đổi chưa gửi được lên tài khoản và sẽ mất nếu bạn đăng xuất. Vẫn đăng xuất?'))) return false
+      if (unsent() && !loseUnsent) return false
       await logout(everywhere, () => {
         left.current = true
         try {

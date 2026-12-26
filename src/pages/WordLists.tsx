@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { ArrowLeft, Book, BookA, GraduationCap, Pencil, Play, Plus, Repeat, Trash2, Volume2 } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import ConfirmDialog from '../components/ConfirmDialog'
 import Modal from '../components/Modal'
-import { tr } from '../i18n'
 import { useSpeaker } from '../speech'
 import { isMastered, progressOf } from '../srs'
 import { useStore } from '../store'
@@ -76,13 +76,13 @@ export function WordListPage() {
   const { id } = useParams()
   const { lists, cards, renameList, removeList, toggleWord } = useStore()
   const [renaming, setRenaming] = useState(false)
+  const [removing, setRemoving] = useState(false)
   const speaker = useSpeaker(() => {})
   const navigate = useNavigate()
   const list = lists.find((l) => l.id === id)
   if (!list) return <ComingSoon title="Không tìm thấy danh sách từ" missing />
 
   const remove = () => {
-    if (!confirm(`${tr('Xóa danh sách này?')}\n${list.name}`)) return
     removeList(list.id)
     navigate('/word-lists')
   }
@@ -94,7 +94,7 @@ export function WordListPage() {
         <div className="grow"><h1 translate="no">{list.name}</h1><p>{list.words.length} từ</p></div>
         <div className="row end wrap">
           <button className="btn outline tall" onClick={() => setRenaming(true)}><Pencil size={14} /> Đổi tên</button>
-          <button className="btn outline tall" onClick={remove}><Trash2 size={14} /> Xóa</button>
+          <button className="btn outline tall" onClick={() => setRemoving(true)}><Trash2 size={14} /> Xóa</button>
           {list.words.length > 0 && <Link className="btn white tall" to={`/vocabulary/list-${list.id}/practice`}><Play size={14} /> Luyện tập</Link>}
         </div>
       </header>
@@ -120,6 +120,11 @@ export function WordListPage() {
           <p>Tra một từ trong từ điển rồi nhấn Lưu từ.</p>
           <Link className="btn outline tall" to="/dictionary">Mở từ điển</Link>
         </div>
+      )}
+      {removing && (
+        <ConfirmDialog title="Xóa danh sách này?" item={list.name} action="Xóa danh sách" danger run={remove} onClose={() => setRemoving(false)}>
+          <p>{list.words.length ? `Danh sách cùng ${list.words.length} từ trong đó sẽ bị xóa trên mọi thiết bị. Lịch ôn của các từ vẫn được giữ.` : 'Danh sách này chưa có từ nào.'}</p>
+        </ConfirmDialog>
       )}
       {renaming && <NameDialog title="Đổi tên danh sách" initial={list.name} onClose={() => setRenaming(false)} onSave={(n) => { renameList(list.id, n); setRenaming(false) }} />}
     </div>

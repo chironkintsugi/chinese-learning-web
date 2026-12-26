@@ -1,4 +1,4 @@
-import { day, expect, seed, spoken, stored, test } from './fixtures'
+import { agree, day, expect, seed, spoken, stored, test } from './fixtures'
 
 test('dictionary: fast typing keeps every letter, details, back button', async ({ page }) => {
   await page.goto('/dictionary')
@@ -25,7 +25,6 @@ test('free plan stops at 50 words', async ({ page }) => {
 })
 
 test('video with subtitles becomes a lesson and survives a reload', async ({ page }) => {
-  page.on('dialog', (d) => d.accept())
   await page.goto('/video')
   await page.getByRole('button', { name: /Thêm video/ }).click()
   const dialog = page.getByRole('dialog')
@@ -40,11 +39,12 @@ test('video with subtitles becomes a lesson and survives a reload', async ({ pag
   await expect(page.locator('.model-text')).toContainText('你好')
   await page.goto('/video')
   await page.locator('.own-video').getByRole('button', { name: /^Xóa/ }).click()
+  await expect(page.getByRole('dialog')).toContainText('điểm luyện')
+  await agree(page, 'Xóa video')
   await expect(page.locator('.own-video')).toHaveCount(0)
 })
 
 test('premium demo says no money is taken and can be turned off', async ({ page }) => {
-  page.on('dialog', (d) => d.accept())
   await page.goto('/premium')
   await page.getByRole('button', { name: '1 Năm' }).click()
   await page.getByRole('button', { name: 'Đăng Ký Ngay' }).click()
@@ -55,6 +55,8 @@ test('premium demo says no money is taken and can be turned off', async ({ page 
   expect(days).toBeGreaterThan(363)
   expect(days).toBeLessThan(367)
   await page.getByRole('button', { name: 'Tắt Premium' }).click()
+  await agree(page, 'Tắt Premium')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
   expect((await stored(page)).premiumUntil).toBe(0)
 })
 

@@ -1,5 +1,5 @@
 import { SCENARIOS } from '../../src/scenarios'
-import { expect, hear, spoken, stored, test } from './fixtures'
+import { agree, expect, hear, spoken, stored, test } from './fixtures'
 
 const scene = SCENARIOS[0]
 
@@ -54,6 +54,7 @@ test('custom scenario: validate, create, delete', async ({ page }) => {
   await expect(page.locator('.hints')).toContainText('火车票')
   await page.goto('/speaking')
   await page.getByRole('button', { name: 'Xóa Mua vé' }).click()
+  await agree(page, 'Xóa kịch bản')
   await expect(page.locator('.create-box')).toBeVisible()
 })
 

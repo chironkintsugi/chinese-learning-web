@@ -40,7 +40,9 @@
 .sign-in form { display: grid; gap: 16px; width: 100%; max-width: 360px; margin-top: 12px; text-align: left; }
 .sign-in label, .sign-in form > div, .password-field { display: grid; gap: 8px; }
 .dialog .field input { height: auto; padding: 0; border: 0; background: none; }
-.delete-email { overflow-wrap: anywhere; }
+.delete-email, .confirm-item { overflow-wrap: anywhere; }
+.confirm-text { display: grid; justify-items: start; gap: 12px; color: var(--muted); }
+.confirm-text .btn { color: var(--text); }
 .sign-in form > .link, .dialog form > .link { justify-self: start; }
 .sign-in > p { max-width: 360px; }
 .code-input { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
@@ -217,6 +219,7 @@
 .sync-status svg { flex: none; margin-top: 2px; }
 .sync-status .done svg { color: var(--green-ink); }
 .sync-status .failed { color: var(--ink-f87171); }
+.retry { margin-top: 12px; }
 .sign-in-methods { margin: 16px 0; }
 .sign-in-methods li { gap: 12px; min-height: 60px; padding: 12px 0; border-bottom: 1px solid var(--border); }
 
