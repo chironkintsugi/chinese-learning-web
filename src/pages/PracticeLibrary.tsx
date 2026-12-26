@@ -2,6 +2,7 @@ import { BookOpen, CircleCheck, Headphones, LayoutGrid, List, Mic, SearchX, Tren
 import { useSearchParams } from 'react-router-dom'
 import Carousel from '../components/Carousel'
 import Cover from '../components/Cover'
+import Later, { LessonsLater } from '../components/Later'
 import LessonCard from '../components/LessonCard'
 import { CATEGORIES, NEW_LESSONS } from '../lessons'
 import { practiceStats, useStore, type Mode } from '../store'
@@ -88,7 +89,7 @@ export default function PracticeLibrary({ mode }: { mode: Mode }) {
             ))}
           </div>
         ) : (
-          <>
+          <Later instead={<section className="block"><LessonsLater /></section>}>
             {!slug && !level && (
               <section className="block">
                 <div className="head"><h2>Bài học mới</h2></div>
@@ -107,7 +108,7 @@ export default function PracticeLibrary({ mode }: { mode: Mode }) {
                 <div className="lessons">{c.lessons.map((l) => <LessonCard key={l.id} lesson={l} mode={mode} />)}</div>
               </section>
             ))}
-          </>
+          </Later>
         )}
         {!sections.length && (
           <div className="empty">

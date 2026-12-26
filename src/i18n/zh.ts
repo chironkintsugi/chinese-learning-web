@@ -74,6 +74,7 @@ export const ZH: Record<string, string> = {
   "Lưu": "保存",
   "Đóng": "关闭",
   "Thông báo": "通知",
+  "Đang tải bài học…": "正在加载课程…",
   "Đóng thông báo": "关闭通知",
   "Hoàn tác": "撤销",
   "Đã tạo danh sách": "已创建单词表",

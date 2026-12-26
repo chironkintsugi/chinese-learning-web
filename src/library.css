@@ -1,6 +1,8 @@
 /* Library section at the bottom of the home page */
 .duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 32px; }
-.block { margin-top: 28px; }
+/* Far down the page nothing is laid out before it is scrolled to: all cards at once made every visit stutter. The margin leaves room for focus rings */
+.block { margin-top: 28px; content-visibility: auto; contain-intrinsic-size: auto 340px; overflow-clip-margin: 8px; }
+.lessons > .skeleton.card { height: auto; aspect-ratio: 1; animation: skeleton 1s .15s infinite alternate; }
 .head { display: flex; align-items: center; gap: 8px; min-height: 28px; margin-bottom: 14px; }
 .head h2 { font-size: 18px; line-height: 28px; font-weight: 600; }
 .head > a { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; padding: 4px 12px; white-space: nowrap; }

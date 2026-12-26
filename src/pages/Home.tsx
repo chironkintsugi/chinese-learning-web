@@ -3,6 +3,7 @@ import { BookOpen, Brain, Clock, CloudAlert, Flame, MessageSquarePlus, Target, V
 import { Link } from 'react-router-dom'
 import AddVideoDialog from '../components/AddVideoDialog'
 import HomeLibrary from '../components/HomeLibrary'
+import Later, { LessonsLater } from '../components/Later'
 import Leaderboard from '../components/Leaderboard'
 import PracticeChart from '../components/PracticeChart'
 import WeekCheckin from '../components/WeekCheckin'
@@ -73,7 +74,7 @@ export default function Home() {
         </div>
       </div>
 
-      <HomeLibrary />
+      <Later instead={<LessonsLater />}><HomeLibrary /></Later>
 
       {adding && <AddVideoDialog onClose={() => setAdding(false)} />}
     </>

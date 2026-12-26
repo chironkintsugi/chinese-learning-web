@@ -27,6 +27,25 @@ test('another page appears softly, a search on the same page does not', async ({
   expect(await shown(page)).toBe(before)
 })
 
+test('a heavy page answers the click with its frame and placeholders, then shows the lessons', async ({ page }) => {
+  await page.goto('/word-lists')
+  // The placeholders are there only for a moment, so the page notes what it has shown
+  await page.evaluate(() => {
+    const w = window as unknown as { seen: string[] }
+    w.seen = []
+    new MutationObserver(() => {
+      const now = document.querySelector('.skeleton.card') ? 'placeholders' : document.querySelector('.lesson') ? 'lessons' : ''
+      if (now && w.seen.at(-1) !== now) w.seen.push(now)
+    }).observe(document.body, { childList: true, subtree: true })
+  })
+  await page.getByRole('link', { name: 'Dictation' }).click()
+  await expect(page.locator('.lesson').first()).toBeVisible()
+  await expect(page.locator('.skeleton.card')).toHaveCount(0)
+  await page.getByRole('button', { name: 'HSK 1', exact: true }).click() // a filter must not bring them back
+  await expect(page).toHaveURL(/hsk=1/)
+  expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual(['placeholders', 'lessons'])
+})
+
 test('checking in celebrates once, not on every visit', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'NHẬN', exact: true }).click()
