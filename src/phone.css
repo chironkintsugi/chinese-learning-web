@@ -1,0 +1,50 @@
+/* What only phones and touch screens need. Loaded last, so that it wins over the areas. */
+.bottom-nav { display: none; }
+
+@media (max-width: 900px) {
+  :root { --bottom-nav: calc(56px + env(safe-area-inset-bottom)); }
+  .bottom-nav { position: fixed; inset: auto 0 0; z-index: 10; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); height: var(--bottom-nav); padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); border-top: 1px solid var(--border); background: var(--bg); }
+  .bottom-nav > * { display: grid; align-content: center; justify-items: center; gap: 2px; color: var(--muted); font-size: 11px; line-height: 14px; font-weight: 600; }
+  .bottom-nav > .active { color: var(--text); }
+  .bottom-nav > .active svg { stroke-width: 2.5; }
+  .bottom-nav > :focus-visible { outline-offset: -2px; }
+  .app:has(.bottom-nav) .main { padding-bottom: var(--bottom-nav); }
+  body:has(.bottom-nav) .toasts { bottom: calc(var(--bottom-nav) + 12px); }
+  .dictionary:not(.has-query) { min-height: calc(100dvh - 112px - var(--bottom-nav)); }
+}
+
+/* Beside the camera when the phone lies on its side */
+body { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
+.sidebar { left: env(safe-area-inset-left); padding-bottom: calc(15px + env(safe-area-inset-bottom)); }
+
+/* Dialogs come from the bottom edge, where the thumb is */
+@media (max-width: 560px) {
+  .dialog.modal { inset: auto 0 0; width: 100%; max-width: none; max-height: calc(100dvh - 40px); margin: 0; border-width: 1px 0 0; border-radius: 16px 16px 0 0; }
+  .dialog.modal:not(.scene) { padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); }
+  .modal .row.end { flex-direction: column-reverse; align-items: stretch; }
+  .modal .row.end .btn, .scene-foot .btn { width: 100%; height: 44px; }
+  .scene-foot { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .stats-page .segmented button { padding: 0 8px; }
+  /* At the top, so that a message does not cover the buttons of the dialog */
+  body:has(dialog[open]) .toasts { inset: calc(12px + env(safe-area-inset-top)) 16px auto; }
+}
+@media (max-width: 560px) and (prefers-reduced-motion: no-preference) {
+  .dialog.modal { animation: slide-up var(--slow) var(--ease); }
+}
+@keyframes slide-up { from { translate: 0 100%; } }
+
+/* Fingers need 44px. What would look clumsy at that size keeps its own and only reacts to a larger area. */
+@media (pointer: coarse) {
+  .btn, .nav-item, .brand-link, .premium, .user-menu a, .user-menu button, .menu button, .pills button, .dialog .check { min-height: 44px; }
+  .dialog input { height: 44px; }
+  .field, .search-box { height: 46px; } /* with its border */
+  .field input { align-self: stretch; }
+  .wide-modal select { height: 44px; }
+  :where(.icon-btn, .fav, .segmented button, .seg > *, .chips button, .terms button, .sizes button, .picks button, .dict-intro button, .tags button, .eyes button, .reveal-row button, .head a, .footer a, .back, .more, .more-btn, .quiet, .how, .group-head, .toggle, .chip-btn, .play, .switch-input) { position: relative; }
+  :is(.segmented button, .seg > *, .chips button, .terms button, .sizes button, .picks button, .dict-intro button, .tags button, .eyes button, .reveal-row button, .head a, .footer a, .back, .more, .more-btn, .quiet, .how, .group-head, .toggle, .chip-btn, .play, .switch-input)::before { content: ''; position: absolute; inset: 50% 0 auto; height: 44px; translate: 0 -50%; }
+  :is(.icon-btn, .fav)::before { content: ''; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; translate: -50% -50%; }
+  /* While typing, the keyboard needs the room */
+  .app:has(textarea:focus, input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']):focus) .bottom-nav { display: none; }
+  /* An iPhone zooms in on fields with smaller letters */
+  .dialog input, .dialog textarea, .dialog select, .field input, .search-box input { font-size: 16px; }
+}

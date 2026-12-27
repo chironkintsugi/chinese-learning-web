@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Menu } from 'lucide-react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import BottomNav from './components/BottomNav'
 import Sidebar from './components/Sidebar'
 import Home from './pages/Home'
 import Videos from './pages/Videos'
@@ -137,6 +138,7 @@ export default function App() {
           {PAGES}
         </main>
       </div>
+      <BottomNav open={drawer} onMenu={() => setDrawer(true)} />
     </div>
   )
 }

@@ -3,6 +3,8 @@ export const ZH: Record<string, string> = {
   "Học tiếng Trung": "学中文",
   "· Newcomer": "· 新手",
   "Mở menu": "打开菜单",
+  "Menu": "菜单",
+  "Điều hướng nhanh": "快捷导航",
   "Cộng đồng": "社区",
   "Chia sẻ và góp ý": "分享与反馈",
   "Không tìm thấy trang": "页面不存在",

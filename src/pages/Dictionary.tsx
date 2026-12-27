@@ -80,7 +80,7 @@ export default function Dictionary() {
       <h1 className="sr-only">Từ điển Trung – Việt</h1>
       <div className="search-box" role="search">
         <Search size={18} />
-        <input autoFocus value={query} onChange={(e) => go(e.target.value)} aria-label="Tìm trong từ điển" autoComplete="off" spellCheck={false} placeholder="Tìm bằng chữ Hán hoặc pinyin (vd: 你好 hay nihao)…" />
+        <input autoFocus={matchMedia('(hover: hover)').matches} value={query} onChange={(e) => go(e.target.value)} aria-label="Tìm trong từ điển" autoComplete="off" spellCheck={false} placeholder="Tìm bằng chữ Hán hoặc pinyin (vd: 你好 hay nihao)…" />
         {query && <button className="icon-btn" aria-label="Xóa ô tìm" onClick={() => go('')}><X size={16} /></button>}
       </div>
 

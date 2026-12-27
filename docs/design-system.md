@@ -44,6 +44,8 @@ Quicksand, 14px/20px, weight 500. Weights used: 500 body, 600 controls, 700 head
 - `.mid` as the root element of a page: a 864px reading column.
 - `.wide` as the root element: full width with no padding; the page adds its own, 24px at the sides (16px on a phone) like the others. Lines under a header are as wide as the content.
 - Sidebar: 240px, a drawer below 900px. Collapsed it is 76px with icons only; the logo becomes the open button on hover.
+- `src/phone.css` holds what only phones and touch screens need and is loaded last. Below 900px `src/components/BottomNav.tsx` shows the main places; it hides on practice, talk and game screens and while typing.
+- Touch targets are at least 44px on touch screens. A control that stays smaller belongs in the list in `phone.css` that enlarges only the area it reacts to; `tests/e2e/phone.spec.ts` names what is missing.
 
 Breakpoints: 1180 (two columns become one), 900 (drawer), 700 (compact), 560 (phone). Pages must not scroll sideways at 375px.
 
@@ -51,7 +53,7 @@ Breakpoints: 1180 (two columns become one), 900 (drawer), 700 (compact), 560 (ph
 
 | Need | Use |
 |---|---|
-| Dialog | `src/components/Modal.tsx` with a `<form>` inside |
+| Dialog | `src/components/Modal.tsx` with a `<form>` inside; on phones it slides up from the bottom, with the buttons of `.row.end` below each other |
 | Asking before something happens | `src/components/ConfirmDialog.tsx`; signing out: `src/components/SignOutDialog.tsx` |
 | Saying that something is done, with undo if it can be taken back | `useToast()` from `src/toast.tsx` |
 | Link that leaves through the server, such as to Google | `src/components/AwayLink.tsx` |
