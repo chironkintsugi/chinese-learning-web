@@ -1,0 +1,34 @@
+import { day, expect, seed, test } from './fixtures'
+
+const DAY = 86_400_000
+const card = (inDays: number) => ({ due: Date.now() + inDays * DAY, days: 5, ease: 2.5 })
+const next = (page: import('@playwright/test').Page) => page.getByRole('region', { name: 'Học tiếp' })
+
+test('a newcomer gets a first step and a guide instead of zeros', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Bắt đầu từ đâu?' })).toBeVisible()
+  await expect(page.locator('.stats')).toHaveCount(0)
+  await expect(next(page)).toContainText('HSK1 · Phần 1')
+  await next(page).getByRole('link', { name: 'Học từ mới' }).click()
+  await expect(page).toHaveURL('/vocabulary/hsk-1-1/practice')
+})
+
+test('due words come first, then the lesson that was begun', async ({ page }) => {
+  const begun = { minutes: { [day()]: { dictation: 5 } }, dictation: { 'animation-1': { 0: 100, 1: 100 } } }
+  await seed(page, { ...begun, cards: { 你: card(-1), 好: card(-1), 我: card(-1) } })
+  await page.goto('/')
+  await expect(next(page)).toContainText('từ cần ôn')
+  await expect(page.locator('.stats')).toBeVisible()
+  await next(page).getByRole('link', { name: 'Ôn ngay' }).click()
+  await expect(page).toHaveURL('/vocabulary/review/practice')
+  await expect(page.locator('main')).not.toContainText('Không có từ nào cần ôn')
+})
+
+test('a begun lesson goes on where it stopped', async ({ page }) => {
+  await seed(page, { minutes: { [day()]: { dictation: 5 } }, dictation: { 'animation-1': { 0: 100, 1: 100 } } })
+  await page.goto('/')
+  await expect(next(page)).toContainText('Dictation · đã xong 2/6 câu')
+  await next(page).getByRole('link', { name: 'Luyện tiếp' }).click()
+  await expect(page).toHaveURL('/dictation/animation-1')
+  await expect(page.getByText('Câu 3 / 6')).toBeVisible()
+})

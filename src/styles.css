@@ -99,7 +99,6 @@ progress::-moz-progress-bar { background: var(--green-ink); }
 
 /* Two columns */
 .columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .panel { padding: 20px; }
 
 .segmented { display: inline-flex; padding: 4px; border-radius: 10px; background: var(--surface); color: var(--muted); }
@@ -125,10 +124,17 @@ progress::-moz-progress-bar { background: var(--green-ink); }
 .tooltip.to-left { transform: translateX(calc(-100% - 12px)); }
 .tooltip span { color: var(--muted); }
 
-.cta { display: flex; align-items: center; gap: 12px; min-height: 69px; padding: 12px 16px; border: 1px solid var(--tint-12382a); border-radius: 12px; background: var(--tint-0a1210); }
-.cta .tile { width: 36px; height: 36px; }
-.cta strong { font-weight: 700; }
-.cta p { font-size: 12px; line-height: 16px; color: var(--muted); }
+.next { display: grid; align-content: center; gap: 12px; min-width: 0; padding: 16px 20px; border: 1px solid var(--tint-12382a); border-radius: 12px; background: var(--tint-0a1210); }
+.next.has-due { border-color: var(--tint-4a2a10); background: var(--tint-17100a); }
+.next-body { gap: 16px; }
+.next strong { display: block; font-size: 18px; line-height: 26px; font-weight: 700; overflow-wrap: anywhere; }
+.next p, .first-steps p { color: var(--muted); }
+.columns + .stats { margin-top: 20px; }
+
+.first-steps ul { display: grid; gap: 8px; margin-top: 16px; }
+.first-steps a { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; }
+.first-steps a:hover { border-color: var(--g-777); }
+.first-steps li p { font-size: 12px; line-height: 16px; }
 
 .week { display: flex; justify-content: space-between; gap: 24px; min-height: 136px; }
 .week-days { flex: 1; min-width: 0; max-width: 385px; }
@@ -232,7 +238,9 @@ progress::-moz-progress-bar { background: var(--green-ink); }
   .claim { width: 96px; }
   .board-head { flex-wrap: wrap; }
   .board-head h2 { flex-basis: 60%; }
-  .cta { flex-wrap: wrap; }
+  .next-body { flex-wrap: wrap; }
+  .next-body .grow { flex-basis: 60%; }
+  .next .btn.tall { width: 100%; height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

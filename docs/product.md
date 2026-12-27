@@ -7,7 +7,7 @@ A Chinese learning app for Vietnamese speakers. Interface in Vietnamese or Chine
 | Feature | Route | Page |
 |---|---|---|
 | Start page: shown at `/` to everybody who is not signed in; all other pages lead to signing in | `/` | `src/pages/Landing.tsx` |
-| Home: weekly check-in, progress, suggestions | `/` | `src/pages/Home.tsx` |
+| Home: what to learn next (`src/next-step.ts`), weekly check-in, progress; a newcomer sees a guide instead of the numbers | `/` | `src/pages/Home.tsx` |
 | Dictation: hear a sentence, type characters or pinyin | `/dictation`, `/dictation/:id` | `src/pages/PracticeLibrary.tsx`, `src/pages/PracticePage.tsx` |
 | Shadowing: record yourself, get a score | `/shadowing`, `/shadowing/:id` | the same two pages |
 | Speaking: scripted conversations, own scenarios | `/speaking`, `/speaking/:id` | `src/pages/Speaking.tsx`, `src/pages/Talk.tsx` |

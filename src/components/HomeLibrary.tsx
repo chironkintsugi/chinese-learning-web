@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, Circle, MessagesSquare, Rocket, UserRound } from 'lucide-react'
+import { ArrowRight, BookOpen, Circle, MessageSquarePlus, MessagesSquare, Rocket, UserRound } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { UPDATES } from '../data'
 import { CATEGORIES, NEW_LESSONS } from '../lessons'
@@ -92,6 +92,7 @@ export default function HomeLibrary() {
 
       <footer className="footer">
         <Link to="/community"><MessagesSquare size={16} /> Tham gia cộng đồng</Link>
+        <Link to="/feedback"><MessageSquarePlus size={16} /> Chia sẻ và góp ý</Link>
         <p>Made with ❤️</p>
         <small>{new Date().getFullYear()} © Copyright. All rights reserved</small>
       </footer>

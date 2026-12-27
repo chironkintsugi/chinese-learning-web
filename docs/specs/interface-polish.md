@@ -30,7 +30,7 @@ In a red dialog the focus starts on "Huỷ", so that Enter does no harm. Capital
 
 **Phone (milestone 4).** A navigation bar at the bottom, dialogs that slide up from the bottom, touch targets of at least 44px.
 
-**Home (milestone 5).** One "Học tiếp" card at the top: words due for review, else a lesson that was begun, else the first new set. Which lesson was practiced last is not saved, so "begun" means partly done.
+**Home (milestone 5).** One "Học tiếp" card at the top: words due for review, else a lesson that was begun, else the first set with new words, else a new lesson. Which lesson was practiced last is not saved, so "begun" means partly done.
 
 ## Out of scope
 

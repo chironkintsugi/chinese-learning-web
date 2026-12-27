@@ -89,11 +89,12 @@ test('the dialog for erasing fits a phone and is translated', async ({ page }) =
 test('a new device shows that the numbers are on their way, not zeros', async ({ page }) => {
   const release = await hold(page, '**/api/sync')
   await page.goto('/')
-  const stats = page.locator('.stats')
-  await expect(stats.locator('.skeleton')).toHaveCount(4)
+  await expect(page.locator('.stats .skeleton')).toHaveCount(4)
+  await expect(page.getByRole('region', { name: 'Học tiếp' }).getByRole('link')).toHaveCount(0) // nor a wrong advice
   release()
-  await expect(stats.locator('.skeleton')).toHaveCount(0)
-  await expect(stats).toContainText('0 XP')
+  // It turns out that there is nothing yet
+  await expect(page.getByRole('heading', { name: 'Bắt đầu từ đâu?' })).toBeVisible()
+  await expect(page.locator('main .skeleton')).toHaveCount(0)
 })
 
 test.describe('when the server cannot be reached', () => {
