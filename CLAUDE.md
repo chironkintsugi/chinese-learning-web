@@ -16,7 +16,7 @@ React 19, Vite, TypeScript, plain CSS. A NestJS and PostgreSQL backend is growin
 | `npm test` | unit tests, content and translation checks (seconds) |
 | `npm run dev:server` | API on port 3000, reachable through the web app at `/api`; needs `server/.env` |
 | `npm run test:api` | API tests over HTTP against the test database |
-| `npm run test:e2e` | browser tests in the installed Chrome, on their own port (about 2 minutes) |
+| `npm run test:e2e` | browser tests in the installed Chrome, on their own port (all of them: more than 10 minutes, so only before a merge) |
 | `npx playwright test vocab` | browser tests of one file |
 | `npm run check` | types, lint, unit tests, build; needs no database |
 
@@ -46,6 +46,7 @@ The user may have a dev server open. Never stop a process you did not start; if 
 
 - `npm run check` passes. Types, lint and unit tests also run automatically when you finish.
 - Interface or behavior changes: the matching browser tests pass, and you looked at the page yourself (the `verify` skill explains how).
+- The whole `npm run test:e2e` runs once, right before a branch is merged into `main`, not after every change. Run nothing heavy next to it. If something is changed because of it, repeat the tests of that part.
 - Server changes: `npm run test:api` passes.
 - New behavior has a test. A new route is listed in `tests/e2e/pages.spec.ts`.
 - Documents that the change makes wrong are corrected.

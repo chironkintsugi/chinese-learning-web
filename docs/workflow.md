@@ -36,9 +36,9 @@ Two chats at the same time should not edit the same files. Use a separate git wo
 
 | Check | When |
 |---|---|
-| Types, lint and unit tests | automatically when Claude finishes, if code changed (`.claude/hooks/check.mjs`) |
+| Types, lint and unit tests | automatically when Claude finishes, if anything changed since they last passed (`.claude/hooks/check.mjs`) |
 | Missing translation, broken learning content, outdated paths in these documents | unit tests |
-| Real flows in Chrome, 375px width, untranslated text | `npm run test:e2e` |
+| Real flows in Chrome, 375px width, untranslated text | tests of the changed part after each change, all of them (`npm run test:e2e`) before a merge into `main` |
 
 ## Keeping documents true
 
