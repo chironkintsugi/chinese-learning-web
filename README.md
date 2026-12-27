@@ -1,6 +1,6 @@
 # SCHINESE
 
-A web app for Vietnamese speakers learning Chinese: dictation, shadowing, scripted speaking practice, HSK 3.0 vocabulary (levels 1 to 3 so far) with spaced repetition, word games, a Chinese–Vietnamese dictionary, and progress statistics. The interface is available in Vietnamese and Chinese, with ten color themes.
+A web app for Vietnamese speakers learning Chinese: dictation, shadowing, scripted speaking practice, HSK 3.0 vocabulary (levels 1 to 9) with spaced repetition, word games, a Chinese–Vietnamese dictionary, and progress statistics. The interface is available in Vietnamese and Chinese, with ten color themes.
 
 Your progress is stored in your browser and synced with your account; the profile page can save and restore a backup file. Using the app needs an account, so the server in `server/` has to run.
 

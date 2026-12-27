@@ -38,7 +38,7 @@ export default function GamePage() {
         <>
           <h2 className="section-title">Chọn bộ từ</h2>
           <div className="pills solid" role="group" aria-label="Cấp độ">
-            {LEVELS.filter((l) => l.words.length).map((l) => <button key={l.slug} aria-pressed={set.level === l} onClick={() => pick(l.slug)}>HSK {l.level}</button>)}
+            {LEVELS.filter((l) => l.words.length).map((l) => <button key={l.slug} aria-pressed={set.level === l} onClick={() => pick(l.slug)}>{l.name}</button>)}
           </div>
           <div className="pills solid small" role="group" aria-label="Phần">
             <button aria-pressed={set.key === set.level.slug} onClick={() => pick(set.level.slug)}>Cả cấp ({set.level.words.length} từ)</button>

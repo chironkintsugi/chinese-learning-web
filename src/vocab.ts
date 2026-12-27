@@ -1,5 +1,5 @@
 import { hskLabel } from './scenarios'
-import { FORMER, HSK1, HSK2, HSK3 } from './vocab-data'
+import { FORMER, HSK1, HSK2, HSK3, HSK4, HSK5, HSK6, HSK7 } from './vocab-data'
 
 /** id is the Chinese word itself, because progress is stored by id. */
 export type Word = { id: string; pinyin: string; pos: string; vi: string; emoji: string; example: string; exampleVi: string }
@@ -34,10 +34,10 @@ export const LEVELS: Level[] = [
   { raw: HSK1, planned: 300 },
   { raw: HSK2, planned: 200 },
   { raw: HSK3, planned: 500 },
-  { raw: '', planned: 1000 },
-  { raw: '', planned: 1600 },
-  { raw: '', planned: 1800 },
-  { raw: '', planned: 5600 },
+  { raw: HSK4, planned: 1000 },
+  { raw: HSK5, planned: 1600 },
+  { raw: HSK6, planned: 1800 },
+  { raw: HSK7, planned: 5600 },
 ].map(({ raw, planned }, i) => {
   const parts = split(raw)
   return { level: i + 1, slug: `hsk-${i + 1}`, name: hskLabel(i + 1), words: parts.flatMap((p) => p.words), parts, planned }

@@ -46,7 +46,7 @@ Say plainly in the interface when something is not real. Never present sample da
 | Premium | a local trial, only in this browser; no payment is taken and the screen says so. 80,000đ and 600,000đ are sample prices |
 | "Từ điển AI", speaking partner | no AI: a dictionary file and written scripts |
 | Accounts | real when the server runs. Progress syncs between devices; signing out removes it from the browser. Erasing and restoring a backup apply to the account and all devices. Registering needs a code from the email. A lost password is replaced with a code from the email, which signs out all other devices. Google is offered only if the server is set up for it. Name and picture are saved in the account and show on every device; the name from Google is shown until another one is saved. The email cannot be changed |
-| Vocabulary | HSK 3.0, syllabus of November 2025: level 1 with 300, level 2 with 197 and level 3 with 491 words. Levels 4 to 7–9 show "Sắp có" with the size of the syllabus. Meanings and examples were written with AI; the owner has read levels 1 to 3 and agreed, somebody fluent in Chinese has read none |
+| Vocabulary | HSK 3.0, syllabus of November 2025: level 1 with 300, level 2 with 197, level 3 with 491, level 4 with 990, level 5 with 1,579, level 6 with 1,777 and levels 7–9 with 5,562 words. Meanings and examples were written with AI; the owner has read levels 1 to 3 and agreed, levels 4 to 9 were only compared with the dictionary and checked by tests, somebody fluent in Chinese has read none |
 | HSK levels of lessons and conversations | estimates, made for the older HSK |
 | Transcripts | only some lessons have one; `src/transcripts.ts` lists them |
 | `/community`, `/feedback` | placeholder pages |
