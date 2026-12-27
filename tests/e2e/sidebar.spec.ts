@@ -53,8 +53,11 @@ test('every page starts and ends at the same distance from the sides', async ({ 
     ['/video', '.promo'], ['/word-lists', '.lists-bar'], ['/games', '.game-list'], ['/stats', '.stats-page > section'],
   ]) {
     await page.goto(path)
-    const box = await page.locator(part).first().boundingBox()
-    expect([box!.x, 1536 - box!.x - box!.width].map(Math.round), `${path} ${part}`).toEqual([264, 24])
+    // Again until it holds: the lessons take the place of their placeholders
+    await expect.poll(async () => {
+      const box = await page.locator(part).first().boundingBox()
+      return box && [box.x, 1536 - box.x - box.width].map(Math.round)
+    }, `${path} ${part}`).toEqual([264, 24])
   }
 })
 
