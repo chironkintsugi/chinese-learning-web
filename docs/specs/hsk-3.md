@@ -1,6 +1,6 @@
 # Vocabulary of HSK 3.0
 
-**Status:** approved; milestones 1 to 3 done, levels 1 to 3 read by the owner on 27 December 2026; the words of milestones 4 to 7 are written and wait for the owner to read the marked entries and samples
+**Status:** approved; milestones 1 to 3 done, levels 1 to 3 read by the owner on 27 December 2026; the words of milestones 4 to 7 are written, and a second AI (Gemini) reviewed the marked entries and samples: 4 remarks on 250 random entries; the owner has not read them
 
 ## Problem and goal
 
@@ -8,7 +8,7 @@ The app taught 301 words of the older HSK. Since 13 December 2026 the regular ex
 
 ## Rules
 
-- **Source:** word, level, pinyin and part of speech come from [aixwork/hsk-3.0-word-list](https://github.com/aixwork/hsk-3.0-word-list) (CC BY 4.0), compared with [chelsea6502/hsk-2025-data](https://github.com/chelsea6502/hsk-2025-data). `tests/data/hsk30.csv` is the copy that the tests use. Meanings and examples are written for this app, never copied.
+- **Source:** word, level, pinyin and part of speech come from [aixwork/hsk-3.0-word-list](https://github.com/aixwork/hsk-3.0-word-list) (CC BY 4.0), compared with [chelsea6502/hsk-2025-data](https://github.com/chelsea6502/hsk-2025-data). `tests/data/hsk30.csv` is the copy that the tests use. On 27 December 2026 all 11,000 entries were compared with the [official syllabus](https://hsk.cn-bj.ufileos.com/3.0/%E6%96%B0%E7%89%88HSK%E8%80%83%E8%AF%95%E5%A4%A7%E7%BA%B21219.pdf) (PDF, linked from [chinesetest.cn](https://www.chinesetest.cn/news/51336883)): level, word, pinyin and part of speech match. Meanings and examples are written for this app, never copied.
 - **The id stays the word itself,** so progress, lists and backups keep working.
 - **Repeated words** (花 flower and to spend, 还 hái and huán) stand once, in the lowest level, and the meaning names the other uses. The 11,000 entries become 10,896 words. The app shows the real number.
 - **A level opens only when it is complete.** Until then it says "Sắp có" with the size of the syllabus.
