@@ -1541,7 +1541,7 @@
 对比|duìbǐ|v|so sánh, đối chiếu||把这两张照片对比一下。|Hãy so sánh hai bức ảnh này.
 配|pèi|v|xứng, hợp; phối||这双鞋配这条裤子很好看。|Đôi giày này đi với chiếc quần này rất đẹp.
 合|hé|v|hợp; gộp, khép||这双鞋很合脚。|Đôi giày này rất vừa chân.
-结|jié|v|thắt, kết; kết (quả)||湖面上结了一层冰。|Mặt hồ đóng một lớp băng.
+结|jié|v|thắt, kết; đóng (băng); (jiē) ra (quả)||湖面上结了一层冰。|Mặt hồ đóng một lớp băng.
 顺|shùn|v|thuận, xuôi theo||顺着这条路走就到了。|Đi dọc theo đường này là đến.
 隔|gé|v|cách, ngăn cách||我们两家只隔一条马路。|Hai nhà chúng tôi chỉ cách nhau một con đường.
 距|jù|v|cách (khoảng cách)||学校距我家五百米。|Trường cách nhà tôi năm trăm mét.

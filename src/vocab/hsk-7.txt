@@ -268,7 +268,7 @@
 潇洒|xiāosǎ|a|phóng khoáng, phong độ|😎|他活得很潇洒。|Anh ấy sống rất phóng khoáng.
 心肠|xīncháng|d|tấm lòng||王奶奶心肠特别好。|Bà Vương tốt bụng vô cùng.
 心胸|xīnxiōng|d|tấm lòng, lòng dạ||他心胸宽广，从不记仇。|Anh ấy lòng dạ rộng rãi, không để bụng thù hận.
-心眼儿|xīnyǎnr|d|lòng dạ; sự lanh ý||他心眼儿好，常常帮助别人。|Anh ấy tốt bụng, hay giúp người khác.
+心眼儿|xīnyǎnr|d|lòng dạ; sự tinh ý, khôn khéo||他心眼儿好，常常帮助别人。|Anh ấy tốt bụng, hay giúp người khác.
 性情|xìngqíng|d|tính tình||他性情温和，从不发火。|Anh ấy tính tình ôn hòa, không bao giờ nổi nóng.
 胸怀|xiōnghuái|v|tấm lòng, hoài bão||他有宽广的胸怀。|Ông có tấm lòng rộng lớn.
 修养|xiūyǎng|d|tu dưỡng, học thức||他是一个很有修养的人。|Ông là người rất có học thức tu dưỡng.
@@ -1557,7 +1557,7 @@
 兼容|jiānróng|v|tương thích||这个软件和旧系统不兼容。|Phần mềm này không tương thích với hệ thống cũ.
 交互|jiāohù|f|tương tác, lẫn nhau||这个软件的交互设计很好。|Thiết kế tương tác của phần mềm này rất tốt.
 来电|láidiàn|v|gọi điện đến; phải lòng||刚才有个陌生来电。|Vừa nãy có cuộc gọi lạ.
-码|mǎ|q|mã; chồng xếp||请扫一下这个码。|Hãy quét mã này.
+码|mǎ|q|mã (số, QR); (lượng từ) chuyện, việc; xếp chồng||请扫一下这个码。|Hãy quét mã này.
 内存|nèicún|d|bộ nhớ trong, RAM||手机内存不够了，得删一些照片。|Bộ nhớ điện thoại hết rồi, phải xóa bớt ảnh.
 配置|pèizhì|v|cấu hình; bố trí||这台电脑的配置很高。|Cấu hình máy tính này rất cao.
 屏蔽|píngbì|v|chặn, che chắn||他屏蔽了所有陌生电话。|Anh ấy chặn mọi cuộc gọi lạ.
@@ -2421,7 +2421,7 @@
 原装|yuánzhuāng|a|nguyên hộp, hàng gốc||这是原装进口的手机。|Đây là điện thoại nhập khẩu nguyên hộp.
 招标|zhāobiāo|v|mời thầu||这个工程正在公开招标。|Công trình này đang mời thầu công khai.
 招揽|zhāolǎn|v|chèo kéo, thu hút (khách)||商店用打折来招揽顾客。|Cửa hàng giảm giá để thu hút khách.
-招牌|zhāopai|d|biển hiệu; món tủ|🪧|这是我们店的招牌菜。|Đây là món tủ của quán chúng tôi.
+招牌|zhāopai|d|biển hiệu; (món, nét) làm nên tên tuổi|🪧|这是我们店的招牌菜。|Đây là món tủ của quán chúng tôi.
 招商|zhāoshāng|v|kêu gọi đầu tư||市政府举办了招商大会。|Chính quyền thành phố tổ chức hội nghị kêu gọi đầu tư.
 正版|zhèngbǎn|d|bản chính thức||请支持正版软件。|Hãy ủng hộ phần mềm bản quyền.
 主打|zhǔdǎ|v|chủ lực, chủ đạo||这是他们的主打产品。|Đây là sản phẩm chủ lực của họ.
@@ -2982,7 +2982,7 @@
 扒|bā|v|bám, cào, lột||孩子扒着窗户往外看。|Đứa bé bám cửa sổ nhìn ra ngoài.
 拔|bá|v|nhổ, rút||医生给他拔了一颗牙。|Bác sĩ nhổ cho anh ấy một chiếc răng.
 掰|bāi|v|bẻ, tách (bằng tay)||他把面包掰成两半。|Anh ấy bẻ đôi cái bánh mì.
-扳|bān|v|vặn, bẻ, xoay||他用力把开关扳了下来。|Anh ấy dùng sức gạt công tắc xuống.
+扳|bān|v|gạt, bẻ, vặn||他用力把开关扳了下来。|Anh ấy dùng sức gạt công tắc xuống.
 绑|bǎng|v|buộc, trói|🪢|他用绳子把箱子绑好了。|Anh ấy dùng dây buộc chặt cái thùng lại.
 剥|bāo|v|bóc, lột (vỏ)|🥚|孩子学会自己剥鸡蛋了。|Đứa bé đã biết tự bóc trứng.
 绷|bēng|v|căng, kéo căng||绳子绷得太紧，快断了。|Dây căng quá, sắp đứt rồi.
@@ -3072,7 +3072,7 @@
 去除|qùchú|v|loại bỏ||醋可以去除鱼的味道。|Giấm có thể khử mùi cá.
 揉|róu|v|xoa, dụi, nhào||别用手揉眼睛。|Đừng lấy tay dụi mắt.
 筛|shāi|v|sàng, lọc||把面粉筛一遍再用。|Rây bột một lượt rồi hãy dùng.
-捎|shāo|v|mang giúp, tiện mang||你去超市时帮我捎一斤苹果吧。|Bạn đi siêu thị tiện mua hộ tôi nửa cân táo nhé.
+捎|shāo|v|mang giúp, tiện mang||你去超市时帮我捎一斤苹果吧。|Bạn đi siêu thị tiện mua hộ tôi nửa ký táo nhé.
 伸手|shēnshǒu|v|chìa tay, giơ tay|🤲|他伸手拿桌子上的书。|Anh ấy với tay lấy sách trên bàn.
 疏通|shūtōng|v|khơi thông||工人们在疏通下水道。|Công nhân đang thông cống.
 耍|shuǎ|v|chơi, đùa; giở (trò)||别在我面前耍小聪明。|Đừng giở trò khôn vặt trước mặt tôi.
@@ -3102,7 +3102,7 @@
 押|yā|v|cầm cố, áp giải||警察押着犯人上了车。|Cảnh sát áp giải phạm nhân lên xe.
 遗失|yíshī|v|đánh mất||证件遗失要马上报告。|Mất giấy tờ phải báo ngay.
 倚|yǐ|v|tựa, dựa||他倚着门站着。|Anh ấy đứng tựa cửa.
-砸|zá|v|đập, rơi trúng; hỏng||他不小心把杯子砸了。|Anh ấy vô ý làm vỡ cái cốc.
+砸|zá|v|đập, rơi trúng; hỏng||他气得把杯子砸了。|Anh ấy tức đến mức đập vỡ cái cốc.
 凿|záo|v|đục||工人在石头上凿了一个洞。|Công nhân đục một lỗ trên đá.
 榨|zhà|v|ép (dầu, nước)|🧃|她喜欢自己在家榨果汁。|Cô ấy thích tự ép nước quả ở nhà.
 沾|zhān|v|dính, chấm||他的衣服上沾了很多泥。|Áo anh ấy dính nhiều bùn.
@@ -3421,7 +3421,7 @@
 异议|yìyì|d|ý kiến phản đối||对这个决定，没有人提出异议。|Không ai phản đối quyết định này.
 隐瞒|yǐnmán|v|giấu giếm||他隐瞒了自己的病情。|Anh ấy giấu bệnh của mình.
 预言|yùyán|v|tiên đoán|🔮|他的预言变成了现实。|Lời tiên đoán của ông thành hiện thực.
-曰|yuē|v|nói rằng (văn ngôn)||古文中“曰”是“说”的意思。|Trong cổ văn, "viết" nghĩa là "nói".
+曰|yuē|v|nói rằng (văn ngôn)||古文中“曰”是“说”的意思。|Trong cổ văn, chữ 曰 (âm Hán Việt là "viết") nghĩa là "nói".
 赞美|zànměi|v|ca ngợi||诗人赞美了春天。|Nhà thơ ca ngợi mùa xuân.
 赞扬|zànyáng|v|biểu dương, khen ngợi||大家都赞扬他的勇敢。|Mọi người đều khen sự dũng cảm của anh ấy.
 责备|zébèi|v|trách mắng||妈妈没有责备他，只是摇了摇头。|Mẹ không trách cậu ấy, chỉ lắc đầu.
@@ -4722,9 +4722,9 @@
 资深|zīshēn|a|kỳ cựu||她是一位资深记者。|Bà là một phóng viên kỳ cựu.
 尊贵|zūnguì|a|tôn quý||尊贵的客人，欢迎您！|Kính chào quý khách!
 # Mức độ mạnh yếu
-不定|búdìng|a|không chừng, chưa biết chừng||他一会儿哭一会儿笑，情绪不定。|Anh ấy lúc khóc lúc cười, cảm xúc thất thường.
+不定|búdìng|a|không ổn định, thất thường; không chừng||他一会儿哭一会儿笑，情绪不定。|Anh ấy lúc khóc lúc cười, cảm xúc thất thường.
 不堪|bùkān|v|không chịu nổi; vô cùng (tệ)||他一天工作十几个小时，疲惫不堪。|Anh ấy làm hơn mười tiếng một ngày, mệt không chịu nổi.
-不下|búxià|v|không dưới; (sau động từ) không xuể||这本书我看了不下十遍。|Cuốn sách này tôi đọc không dưới mười lần.
+不下|búxià|v|không dưới; (sau động từ) không nổi, không đủ chỗ||这本书我看了不下十遍。|Cuốn sách này tôi đọc không dưới mười lần.
 惨重|cǎnzhòng|a|nặng nề (tổn thất)||这次台风造成的损失十分惨重。|Tổn thất do trận bão này gây ra vô cùng nặng nề.
 超标|chāobiāo|v|vượt tiêu chuẩn||河水中的有害物质超标了。|Chất độc hại trong nước sông vượt tiêu chuẩn.
 吃力|chīlì|a|vất vả, tốn sức||爷爷走路有点儿吃力。|Ông đi lại hơi vất vả.
@@ -5145,7 +5145,7 @@
 一头|yìtóu|d|một mạch, đâm đầu; một đầu||他一头扎进书里，忘了吃饭。|Anh ấy vùi đầu vào sách quên cả ăn.
 一味|yíwèi|f|một mực||不要一味责怪孩子。|Đừng một mực trách con.
 依次|yīcì|f|lần lượt theo thứ tự||请大家依次上车。|Mời mọi người lần lượt lên xe.
-矣|yǐ|u|rồi (trợ từ văn ngôn)||古文中常用“矣”字结尾。|Văn ngôn hay dùng chữ "hĩ" ở cuối câu.
+矣|yǐ|u|rồi (trợ từ văn ngôn)||古文中常用“矣”字结尾。|Văn ngôn hay dùng chữ 矣 (âm Hán Việt là "hĩ") ở cuối câu.
 亦|yì|f|cũng (văn viết)||他是我的老师，亦是我的朋友。|Ông là thầy tôi, cũng là bạn tôi.
 毅然|yìrán|f|dứt khoát, kiên quyết||他毅然放弃了城里的工作。|Anh ấy dứt khoát bỏ công việc trên thành phố.
 尤为|yóuwéi|f|đặc biệt là, càng||在冬天，这一点尤为重要。|Vào mùa đông điểm này càng quan trọng.

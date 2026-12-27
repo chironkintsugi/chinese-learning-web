@@ -107,12 +107,12 @@
 胳膊|gēbo|d|cánh tay|💪|我的胳膊有点儿疼。|Cánh tay tôi hơi đau.
 肚子|dùzi|d|bụng|🤰|我肚子饿了。|Bụng tôi đói rồi.
 皮肤|pífū|d|da|🧴|太阳太大，对皮肤不好。|Nắng to quá, không tốt cho da.
-血|xiě|d|máu (cũng đọc xuè)|🩸|你的手流血了！|Tay bạn chảy máu rồi!
+血|xiě|d|máu (trong từ ghép thường đọc xuè)|🩸|你的手流了一点儿血。|Tay bạn chảy một ít máu.
 汗|hàn|d|mồ hôi|💦|跑完步，他一身都是汗。|Chạy bộ xong, người anh ấy đầy mồ hôi.
 全身|quánshēn|d|toàn thân, khắp người||爬完山，我全身都疼。|Leo núi xong, tôi đau khắp người.
 身|shēn|d|thân, người; bộ (lượng từ cho quần áo)||她穿了一身新衣服。|Cô ấy mặc một bộ quần áo mới.
 体温|tǐwēn|d|nhiệt độ cơ thể|🌡️|先量一下体温吧。|Đo nhiệt độ trước đã nhé.
-体重|tǐzhòng|d|cân nặng|⚖️|他的体重是七十公斤。|Cân nặng của anh ấy là bảy mươi cân.
+体重|tǐzhòng|d|cân nặng|⚖️|他的体重是七十公斤。|Cân nặng của anh ấy là bảy mươi ký.
 体检|tǐjiǎn|v|khám sức khỏe tổng quát|🩺|公司每年安排大家体检。|Mỗi năm công ty sắp xếp cho mọi người khám sức khỏe.
 力气|lìqi|d|sức lực|💪|我累得没有力气说话了。|Tôi mệt đến mức không còn sức nói chuyện.
 咳嗽|késou|v|ho|😷|他咳嗽得很厉害。|Anh ấy ho rất nặng.
@@ -317,7 +317,7 @@
 人员|rényuán|d|nhân viên, nhân sự||工作人员正在检查安全。|Nhân viên đang kiểm tra an toàn.
 任务|rènwu|d|nhiệm vụ|📋|我们提前完成了任务。|Chúng tôi đã hoàn thành nhiệm vụ trước hạn.
 管理|guǎnlǐ|v|quản lý||他负责管理这个酒店。|Anh ấy phụ trách quản lý khách sạn này.
-管|guǎn|v|quản, trông coi; lo||你别管我，我自己会做。|Bạn đừng lo cho tôi, tôi tự làm được.
+管|guǎn|v|quản, trông coi; lo, can thiệp||你别管我，我自己会做。|Bạn cứ kệ tôi, tôi tự làm được.
 文件|wénjiàn|d|tài liệu, tệp|📁|请把这份文件打印出来。|Hãy in tài liệu này ra.
 资料|zīliào|d|tài liệu, tư liệu|🗃️|我在图书馆找到了很多资料。|Tôi tìm được nhiều tài liệu ở thư viện.
 打印|dǎyìn|v|in|🖨️|我要打印五页资料。|Tôi muốn in năm trang tài liệu.
@@ -770,7 +770,7 @@
 生命|shēngmìng|d|sinh mệnh, sự sống||每个生命都很重要。|Mỗi sinh mệnh đều quan trọng.
 经历|jīnglì|d|trải nghiệm, từng trải; trải qua||他给我们讲了自己的经历。|Anh ấy kể cho chúng tôi trải nghiệm của mình.
 日子|rìzi|d|ngày, tháng ngày||今天是个好日子。|Hôm nay là một ngày đẹp.
-日常|rìcháng|a|hằng ngày||这些是日常用的词语。|Đây là những từ dùng hằng ngày.
+日常|rìcháng|a|hằng ngày||他喜欢拍自己的日常生活。|Anh ấy thích quay lại cuộc sống hằng ngày của mình.
 平常|píngcháng|d|ngày thường; bình thường||我平常十一点睡觉。|Ngày thường tôi ngủ lúc mười một giờ.
 早晨|zǎochen|d|sáng sớm|🌅|早晨的空气特别好。|Không khí sáng sớm đặc biệt tốt.
 夜晚|yèwǎn|d|ban đêm|🌃|城市的夜晚很热闹。|Ban đêm ở thành phố rất nhộn nhịp.
@@ -895,8 +895,8 @@
 另|lìng|r|khác, cái kia||他从另一个门出去了。|Anh ấy đi ra bằng cửa khác.
 俩|liǎ|m|hai (người, cái)|👥|咱们俩一起去吧。|Hai chúng mình cùng đi nhé.
 克|kè|q|gam|⚖️|放五克盐就够了。|Cho năm gam muối là đủ.
-千克|qiānkè|q|ki-lô-gam|⚖️|一千克就是一公斤。|Một ki-lô-gam chính là một cân.
-场|chǎng|q|trận, buổi (lượng từ)|🎬|我们看了一场电影。|Chúng tôi đã xem một buổi phim.
+千克|qiānkè|q|ki-lô-gam|⚖️|一千克就是一公斤。|Một ki-lô-gam chính là một ký.
+场|chǎng|q|trận, buổi (lượng từ)|🏟️|昨天我们看了一场比赛。|Hôm qua chúng tôi đã xem một trận đấu.
 部|bù|q|bộ, cuốn (phim, tác phẩm)|🎞️|这部电影很感人。|Bộ phim này rất cảm động.
 台|tái|q|cái, chiếc (máy móc)|🖥️|我买了一台新电脑。|Tôi đã mua một chiếc máy tính mới.
 道|dào|q|câu (đề), món (ăn); con đường||这道题太难了。|Câu này khó quá.

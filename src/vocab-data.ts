@@ -569,7 +569,7 @@ export const HSK3 = `
 脚|jiǎo|d|bàn chân|🦶|走了一天，我的脚很疼。|Đi cả ngày, chân tôi đau lắm.
 腿|tuǐ|d|chân (từ hông đến cổ chân)|🦵|他的腿很长，跑得很快。|Chân anh ấy dài, chạy rất nhanh.
 身高|shēngāo|d|chiều cao|📏|我的身高是一米七。|Chiều cao của tôi là một mét bảy.
-胖|pàng|a|béo, mập|🐷|我最近胖了两公斤。|Dạo này tôi béo lên hai cân.
+胖|pàng|a|béo, mập|🐷|我最近胖了两公斤。|Dạo này tôi béo lên hai ký.
 瘦|shòu|a|gầy|🥢|你太瘦了，要多吃一点儿。|Bạn gầy quá, phải ăn nhiều hơn một chút.
 矮|ǎi|a|thấp, lùn||弟弟比我矮一点儿。|Em trai thấp hơn tôi một chút.
 年轻|niánqīng|a|trẻ|🧑|我们的老师很年轻。|Giáo viên của chúng tôi rất trẻ.
@@ -985,7 +985,7 @@ export const HSK3 = `
 差|chà|a|kém; thiếu, còn (kém giờ)||我的数学很差。|Tôi rất kém toán.
 # Số lượng và đơn vị
 斤|jīn|q|cân Trung Quốc (nửa ký)|⚖️|我买了两斤苹果。|Tôi đã mua hai cân táo (một ký).
-公斤|gōngjīn|q|ki-lô-gam, cân|⚖️|这个箱子有二十公斤。|Cái vali này nặng hai mươi cân.
+公斤|gōngjīn|q|ki-lô-gam, ký|⚖️|这个箱子有二十公斤。|Cái vali này nặng hai mươi ký.
 角|jiǎo|q|hào (1/10 tệ)|🪙|这个本子五块八角。|Quyển vở này năm tệ tám hào.
 毛|máo|q|hào (khẩu ngữ); lông|🪙|一共三块五毛。|Tổng cộng ba tệ rưỡi.
 米|mǐ|q|mét|📏|前面一百米有个超市。|Phía trước một trăm mét có một siêu thị.

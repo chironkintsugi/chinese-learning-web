@@ -351,7 +351,7 @@
 看似|kànsì|v|trông có vẻ||这个问题看似简单，其实很难。|Vấn đề này trông đơn giản nhưng thật ra rất khó.
 犹如|yóurú|v|giống như||这里的风光犹如图画。|Phong cảnh nơi đây như tranh vẽ.
 不已|bùyǐ|v|không ngừng, vô cùng||听到这个消息，他激动不已。|Nghe tin này, anh ấy vô cùng xúc động.
-不成|bùchéng|v|không được, không xong||难道你怕他不成？|Chẳng lẽ bạn sợ anh ta sao?
+不成|bùchéng|v|không được, không xong; (cuối câu hỏi) hay sao||难道你怕他不成？|Chẳng lẽ bạn sợ anh ta sao?
 不宜|bùyí|v|không nên, không thích hợp||饭后不宜马上运动。|Sau khi ăn không nên vận động ngay.
 不至于|búzhìyú|v|không đến mức||这是小事，不至于生气吧。|Chuyện nhỏ mà, không đến mức phải giận chứ.
 肯|kěn|v|chịu, bằng lòng||他不肯告诉我真相。|Anh ấy không chịu nói cho tôi sự thật.
@@ -801,7 +801,7 @@
 拐|guǎi|v|rẽ|↪️|往前走，到路口向左拐。|Đi thẳng, đến ngã tư rẽ trái.
 拐弯|guǎiwān|v|rẽ, quẹo|↪️|拐弯的时候要慢一点儿。|Khi rẽ phải đi chậm lại một chút.
 刹车|shāchē|v|phanh xe; cái phanh|🛑|他看见孩子，马上刹车。|Thấy đứa trẻ, anh ấy phanh ngay.
-倒车|dǎochē|v|đổi xe, đổi tàu; (dàochē) lùi xe||去那儿要倒两次车，倒车很麻烦。|Đến đó phải đổi xe hai lần, đổi xe rất phiền.
+倒车|dǎochē|v|đổi xe, đổi tàu; (dàochē) lùi xe||从这儿去机场不用倒车。|Từ đây ra sân bay không phải đổi xe.
 时速|shísù|d|tốc độ (km/h)|🏎️|这种列车时速可以达到三百公里。|Loại tàu này có thể đạt tốc độ 300 km/h.
 滑行|huáxíng|v|trượt, lăn (trên đường băng)|🛬|飞机正在跑道上滑行。|Máy bay đang lăn trên đường băng.
 航空|hángkōng|d|hàng không|✈️|她在一家航空公司工作。|Cô ấy làm ở một hãng hàng không.
@@ -1533,7 +1533,7 @@
 隐藏|yǐncáng|v|ẩn giấu||他隐藏了自己的真实想法。|Anh ấy giấu suy nghĩ thật của mình.
 暴露|bàolù|v|bộc lộ, bại lộ||这次事故暴露出很多问题。|Tai nạn lần này bộc lộ nhiều vấn đề.
 透露|tòulù|v|tiết lộ||他不愿意透露自己的收入。|Anh ấy không muốn tiết lộ thu nhập của mình.
-露|lù|v|lộ ra; (lòu) khẩu ngữ||她的脸上露出了笑容。|Trên mặt cô ấy lộ ra nụ cười.
+露|lù|v|lộ ra (khẩu ngữ đọc lòu)||她的脸上露出了笑容。|Trên mặt cô ấy lộ ra nụ cười.
 透|tòu|v|thấu, xuyên qua; hẳn||衣服被雨淋透了。|Quần áo bị mưa ướt sũng.
 透过|tòuguò|v|xuyên qua||阳光透过窗户照进来。|Ánh nắng xuyên qua cửa sổ chiếu vào.
 落地|luòdì|v|chạm đất, hạ cánh; được thực hiện|🛬|飞机已经安全落地。|Máy bay đã hạ cánh an toàn.
@@ -1705,7 +1705,7 @@
 毫升|háoshēng|q|mi-li-lít|🧪|孩子每天喝五百毫升牛奶。|Mỗi ngày đứa bé uống 500 mi-li-lít sữa.
 尺|chǐ|q|thước (≈ 1/3 mét); cái thước|📏|这块布有三尺长。|Tấm vải này dài ba thước.
 寸|cùn|q|tấc (≈ 3,3 cm); inch||这台电视是五十五寸的。|Tivi này 55 inch.
-成|chéng|q|phần mười (10%); trở thành||这批货有八成已经卖出去了。|Lô hàng này đã bán được tám phần.
+成|chéng|q|phần mười (10%); trở thành||这批货有八成已经卖出去了。|Lô hàng này đã bán được tám mươi phần trăm.
 成千上万|chéngqiān-shàngwàn|e|hàng nghìn hàng vạn||成千上万的人来到广场。|Hàng nghìn hàng vạn người đến quảng trường.
 共计|gòngjì|v|tổng cộng||参加活动的人共计三百名。|Người tham gia hoạt động tổng cộng 300 người.
 总计|zǒngjì|v|tổng cộng, tính gộp||这次捐款总计五十万元。|Lần quyên góp này tổng cộng 500 nghìn tệ.
