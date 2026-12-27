@@ -35,7 +35,7 @@ i { font-style: normal; }
 .modal-x { position: absolute; top: 12px; right: 12px; }
 .wide-modal { width: min(600px, calc(100vw - 32px)); }
 .wide-modal .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.wide-modal select { height: 38px; padding: 0 10px; border: 1px solid var(--g-404040); border-radius: 8px; background: var(--bg); color: inherit; font: inherit; }
+.wide-modal select, .set-picker { height: 38px; padding: 0 10px; border: 1px solid var(--g-404040); border-radius: 8px; background: var(--bg); color: inherit; font: inherit; }
 .wide-modal fieldset { position: relative; display: grid; gap: 8px; min-width: 0; margin: 0; padding: 8px 12px 12px; border: 1px solid var(--g-333); border-radius: 10px; }
 .wide-modal legend { padding: 0 6px; font-size: 12px; color: var(--muted); }
 .wide-modal fieldset input { min-width: 0; width: 100%; }
@@ -301,6 +301,7 @@ a.level-card:hover { border-color: var(--g-666); }
 .arena { max-width: 720px; margin: 0 auto; }
 .arena-head { margin: 12px 0 20px; }
 .arena-head p { color: var(--muted); }
+.set-picker { width: 100%; max-width: 400px; margin-top: 12px; }
 .arena .steps { margin: 24px 0; }
 .arena .steps li { align-items: flex-start; }
 .game-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }

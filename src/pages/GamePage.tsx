@@ -3,7 +3,8 @@ import { ArrowLeft, Play, RotateCcw, Trophy } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { GAMES, type Result } from '../games'
 import { useStore } from '../store'
-import { findSet, LEVELS } from '../vocab'
+import { useWords } from '../use-words'
+import { findSet, LEVELS, wordsOf } from '../vocab'
 import ComingSoon from './ComingSoon'
 
 export default function GamePage() {
@@ -14,9 +15,10 @@ export default function GamePage() {
   const [result, setResult] = useState<(Result & { record: boolean }) | null>(null)
   const startedAt = useRef(0)
   const game = GAMES.find((g) => g.id === id)
+  const set = findSet(params.get('set')) ?? findSet('hsk-1')!
+  const { ready, failed, retry } = useWords(set.words)
   if (!game) return <ComingSoon title="Không tìm thấy trò chơi" missing />
 
-  const set = findSet(params.get('set')) ?? findSet('hsk-1')!
   const pick = (key: string) => setParams({ set: key }, { replace: true })
   const start = () => {
     startedAt.current = Date.now()
@@ -40,13 +42,15 @@ export default function GamePage() {
           <div className="pills solid" role="group" aria-label="Cấp độ">
             {LEVELS.filter((l) => l.words.length).map((l) => <button key={l.slug} aria-pressed={set.level === l} onClick={() => pick(l.slug)}>{l.name}</button>)}
           </div>
-          <div className="pills solid small" role="group" aria-label="Phần">
-            <button aria-pressed={set.key === set.level.slug} onClick={() => pick(set.level.slug)}>Cả cấp ({set.level.words.length} từ)</button>
-            {set.level.parts.map((p) => <button key={p.n} aria-pressed={set.key === `${set.level.slug}-${p.n}`} onClick={() => pick(`${set.level.slug}-${p.n}`)}>{p.n}. <span>{p.topic}</span></button>)}
-          </div>
+          <select className="set-picker" aria-label="Phần" value={set.key} onChange={(e) => pick(e.target.value)}>
+            <option value={set.level.slug}>{`Cả cấp (${set.level.words.length} từ)`}</option>
+            {set.level.parts.map((p) => <option key={p.n} value={`${set.level.slug}-${p.n}`}>{p.n}{'. '}{p.topic}</option>)}
+          </select>
           <ol className="steps card-box column">{game.how.map((h) => <li key={h}>{h}</li>)}</ol>
           {best[game.id] > 0 && <p className="muted center"><Trophy size={14} /> Kỷ lục của bạn: {best[game.id]} điểm</p>}
-          <button className="btn white start" onClick={start}><Play size={16} /> Bắt đầu</button>
+          {failed
+            ? <div className="empty" role="alert"><p>Không tải được từ của cấp này. Hãy kiểm tra mạng rồi thử lại.</p><button className="btn outline" onClick={retry}>Thử lại</button></div>
+            : <button className="btn white start" disabled={!ready} aria-busy={!ready} onClick={start}><Play size={16} /> Bắt đầu</button>}
         </>
       ) : result ? (
         <div className="game-result">
@@ -64,7 +68,7 @@ export default function GamePage() {
             <button className="btn white tall" onClick={start}><RotateCcw size={14} /> Chơi lại</button>
           </div>
         </div>
-      ) : <game.Play key={run} words={set.words} onEnd={end} />}
+      ) : ready && <game.Play key={run} words={wordsOf(set.words)} onEnd={end} />}
     </div>
   )
 }

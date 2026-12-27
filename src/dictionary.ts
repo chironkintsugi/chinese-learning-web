@@ -1,7 +1,7 @@
 import { SCENARIOS } from './scenarios'
 import { isHanzi } from './speech'
 import { TRANSCRIPTS } from './transcripts'
-import { WORDS } from './vocab'
+import { LEVEL_OF, WORDS } from './vocab'
 import { plain } from './words'
 
 // Data: CVDICT by Phong Phan (CC BY-SA 4.0), converted to columns in public/cvdict.txt
@@ -27,7 +27,7 @@ const segmenter = 'Segmenter' in Intl ? new Intl.Segmenter('zh', { granularity: 
 
 /** Common words (in the HSK sets) first, then shorter ones; proper names and character variants last. */
 const rank = (e: Entry) =>
-  (WORDS.has(e.simp) ? 0 : 10) + e.simp.length + (/^[A-ZĀÁǍÀĒÉĚÈ]/.test(e.pinyin) ? 20 : 0) + (/^(biến thể|họ |dạng cũ)/i.test(e.senses[0]) ? 20 : 0)
+  (LEVEL_OF.has(e.simp) || WORDS.has(e.simp) ? 0 : 10) + e.simp.length + (/^[A-ZĀÁǍÀĒÉĚÈ]/.test(e.pinyin) ? 20 : 0) + (/^(biến thể|họ |dạng cũ)/i.test(e.senses[0]) ? 20 : 0)
 const sorted = (list: Entry[]) => list.sort((a, b) => rank(a) - rank(b))
 
 export function search(all: Entry[], query: string, limit = 40): Entry[] {
@@ -59,7 +59,7 @@ export function search(all: Entry[], query: string, limit = 40): Entry[] {
 
 export type Example = { zh: string; vi: string }
 let corpus: Example[] | null = null
-/** Example sentences taken from the app's vocabulary, lessons and scenarios. */
+/** Example sentences taken from the app's vocabulary, lessons and scenarios. All levels must have loaded. */
 export function examplesOf(word: string): Example[] {
   corpus ??= [
     ...[...WORDS.values()].map((w) => ({ zh: w.example, vi: w.exampleVi })),

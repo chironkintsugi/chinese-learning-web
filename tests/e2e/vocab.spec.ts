@@ -1,7 +1,7 @@
-import { LEVELS, WORDS } from '../../src/vocab'
+import { LEVELS, WORDS, wordsOf } from '../../src/vocab'
 import { agree, expect, seed, stored, test } from './fixtures'
 
-const set = LEVELS[0].parts[0].words
+const set = wordsOf(LEVELS[0].parts[0].words)
 
 test('flashcards: flip, rate, forgotten words come back', async ({ page }) => {
   await page.goto('/vocabulary/hsk-1-1/practice')
@@ -72,7 +72,68 @@ test('sets carry the name of their topic', async ({ page }) => {
   await expect(page.locator('.parts li').first()).toContainText(first.topic)
   await expect(page.locator('.parts li').nth(1)).toContainText(`Phần 2 · ${second.words.length} từ`)
   await page.goto('/games/quiz?set=hsk-1-2')
-  await expect(page.getByRole('group', { name: 'Phần' }).getByRole('button', { pressed: true })).toContainText(second.topic)
+  await expect(page.getByRole('combobox', { name: 'Phần' }).locator('option:checked')).toHaveText(`2. ${second.topic}`)
+})
+
+test.describe('when a file does not load', () => {
+  test.use({ failures: [500] })
+  test('words of a higher level load when needed, also after a failure', async ({ page }) => {
+    const asked: string[] = []
+    page.on('request', (r) => { if (r.url().includes('hsk-')) asked.push(r.url()) })
+    await page.goto('/vocabulary')
+    await expect(page.locator('.level-card')).toHaveCount(7)
+    expect(asked.filter((u) => u.endsWith('.txt'))).toEqual([])
+
+    await page.route('**/hsk-4*.txt', (route) => route.fulfill({ status: 500, body: '' }))
+    await page.goto('/vocabulary/hsk-4-1/practice')
+    await expect(page.getByRole('alert')).toContainText('Không tải được từ')
+    await page.goto('/games/quiz?set=hsk-4-1')
+    await expect(page.getByRole('alert')).toContainText('Không tải được từ')
+    // What a server without the file may answer
+    await page.route('**/hsk-4*.txt', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }))
+    await page.getByRole('button', { name: 'Thử lại' }).click()
+    await expect(page.getByRole('alert')).toBeVisible()
+    await page.unroute('**/hsk-4*.txt')
+    await page.getByRole('button', { name: 'Thử lại' }).click()
+    await page.locator('.start').click()
+    await expect(page.locator('.options button')).toHaveCount(4)
+    await page.goto('/vocabulary/hsk-4-1/practice')
+    await page.getByRole('button', { name: 'Bắt đầu luyện tập' }).click()
+    await expect(page.locator('.word-card .hanzi')).toHaveText(LEVELS[3].parts[0].words[0].id)
+  })
+})
+
+test('a level with many sets folds its topics', async ({ page }) => {
+  const { parts } = LEVELS[6]
+  const card = { due: Date.now() + 9e8, days: 5, ease: 2.5 }
+  const [first, next] = [...new Set(parts.map((p) => p.topic))]
+  await seed(page, { cards: Object.fromEntries(parts.filter((p) => p.topic === first).flatMap((p) => p.words.map((w) => [w.id, card]))) })
+  await page.goto('/vocabulary/hsk-7')
+  const open = page.locator('.group-head[aria-expanded="true"]')
+  await expect(open).toHaveCount(1)
+  await expect(open).toContainText(next) // the topic to go on with
+  await page.locator('.group-head').first().click()
+  await expect(open).toHaveCount(2)
+  await expect(page.locator('.parts li').first()).toContainText(first)
+  await page.getByRole('button', { name: 'Đang học' }).click()
+  await expect(page.locator('.group-head')).toHaveCount(1)
+})
+
+test('somebody who has learned every word', async ({ page }) => {
+  const ids = LEVELS.flatMap((l) => l.words.map((w) => w.id))
+  const now = Date.now()
+  await seed(page, { cards: Object.fromEntries(ids.map((id, i) => [id, { due: i < 5 ? 1 : now + 9e8 + i, days: 30, ease: 2.5 }])) })
+  await page.goto('/vocabulary/learned')
+  await expect(page.locator('.hero')).toContainText(`${ids.length} từ`)
+  await expect(page.locator('.word-list li')).toHaveCount(100)
+  await page.getByRole('button', { name: 'Xem thêm từ' }).click()
+  await expect(page.locator('.word-list li')).toHaveCount(200)
+  await page.goto('/vocabulary')
+  await expect(page.locator('.due-banner')).toContainText('Bạn có 5 từ cần ôn')
+  await page.goto('/vocabulary/hsk-7')
+  await expect(page.locator('.level-progress')).toContainText('100% đã thuộc')
+  await page.goto('/')
+  await expect(page.locator('.next')).toContainText('Bạn có 5 từ cần ôn')
 })
 
 test('review page lists only due words', async ({ page }) => {

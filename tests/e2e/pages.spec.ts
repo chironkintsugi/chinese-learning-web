@@ -4,8 +4,8 @@ import { CODE, enterCode, expect, expectNoOverflow, seed, test } from './fixture
 const PAGES = [
   '/', '/video', '/word-lists', '/dictionary', '/dictionary?q=学习', '/leaderboard', '/stats', '/profile', '/premium',
   '/dictation', '/dictation/animation-1', '/shadowing', '/shadowing/animation-1', '/speaking', '/speaking/greetings',
-  '/vocabulary', '/vocabulary/hsk-1', '/vocabulary/hsk-1-1/practice', '/vocabulary/learned', '/vocabulary/review/practice',
-  '/games', '/games/word-shooter', '/games/quiz', '/games/matching', '/games/drag-and-drop',
+  '/vocabulary', '/vocabulary/hsk-1', '/vocabulary/hsk-7', '/vocabulary/hsk-1-1/practice', '/vocabulary/hsk-4-1/practice', '/vocabulary/learned', '/vocabulary/review/practice',
+  '/games', '/games/word-shooter', '/games/quiz', '/games/quiz?set=hsk-7', '/games/matching', '/games/drag-and-drop',
   '/topics/shopping', '/lessons/journey-to-the-west-3', '/changelog', '/community', '/feedback', '/reset-password', '/does-not-exist',
 ]
 /** Interface text left in Vietnamese; study content marked translate="no" is meant to stay. */

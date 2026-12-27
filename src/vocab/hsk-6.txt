@@ -1,0 +1,1817 @@
+# Gia đình và cuộc đời
+夫人|fūrén|d|phu nhân, bà (kính trọng)|👩|总统和夫人一起出席了宴会。|Tổng thống và phu nhân cùng dự tiệc.
+媳妇|xífu|d|con dâu; vợ (khẩu ngữ)|👰|他媳妇是一名护士。|Vợ anh ấy là y tá.
+姑姑|gūgu|d|cô (em, chị gái của bố)|👩|姑姑是我爸爸的妹妹。|Cô là em gái của bố tôi.
+姨|yí|d|dì (chị, em gái của mẹ)|👩|小姨比妈妈小八岁。|Dì út kém mẹ tám tuổi.
+舅舅|jiùjiu|d|cậu (anh, em trai của mẹ)|👨|舅舅是我妈妈的弟弟。|Cậu là em trai của mẹ tôi.
+侄子|zhízi|d|cháu trai (con của anh em trai)|👦|我侄子今年刚上小学。|Cháu trai tôi năm nay mới vào tiểu học.
+外甥|wàisheng|d|cháu trai (con của chị em gái)|👦|姐姐的儿子是我的外甥。|Con trai của chị gái là cháu trai tôi.
+婴儿|yīng'ér|d|trẻ sơ sinh|👶|婴儿每天要睡十几个小时。|Trẻ sơ sinh mỗi ngày phải ngủ hơn mười tiếng.
+娃娃|wáwa|d|em bé; búp bê|🪆|妹妹抱着娃娃睡着了。|Em gái ôm búp bê ngủ thiếp đi.
+少儿|shào'ér|d|thiếu nhi|🧒|他在电视台主持少儿节目。|Anh ấy dẫn chương trình thiếu nhi trên đài truyền hình.
+老太太|lǎotàitai|d|bà cụ|👵|一位老太太坐在门口晒太阳。|Một bà cụ ngồi sưởi nắng trước cửa.
+长辈|zhǎngbèi|d|bậc bề trên, trưởng bối||过年要先给长辈拜年。|Ngày Tết phải chúc Tết bề trên trước.
+祖先|zǔxiān|d|tổ tiên||我们的祖先很早就会种水稻。|Tổ tiên chúng ta từ rất sớm đã biết trồng lúa.
+后代|hòudài|d|đời sau, con cháu||我们要把美好的环境留给后代。|Chúng ta phải để lại môi trường tốt đẹp cho đời sau.
+后人|hòurén|d|hậu thế, con cháu đời sau||他的故事一直被后人传说。|Câu chuyện của ông vẫn được hậu thế truyền tụng.
+家属|jiāshǔ|d|người nhà, thân nhân||医生正在跟病人家属谈话。|Bác sĩ đang nói chuyện với người nhà bệnh nhân.
+亲属|qīnshǔ|d|người thân thuộc||只有亲属才能进病房看望。|Chỉ người thân mới được vào phòng bệnh thăm.
+婚姻|hūnyīn|d|hôn nhân|💍|他们的婚姻很幸福。|Hôn nhân của họ rất hạnh phúc.
+订婚|dìnghūn|v|đính hôn|💍|他们上个月订婚了。|Tháng trước họ đã đính hôn.
+求婚|qiúhūn|v|cầu hôn|💐|他在海边向女朋友求婚。|Anh ấy cầu hôn bạn gái bên bờ biển.
+戒指|jièzhi|d|nhẫn|💍|他送给她一个结婚戒指。|Anh ấy tặng cô ấy một chiếc nhẫn cưới.
+娶|qǔ|v|lấy (vợ)|🤵|他娶了一个越南姑娘。|Anh ấy lấy một cô gái Việt Nam.
+嫁|jià|v|lấy chồng, gả|👰|她嫁给了自己的大学同学。|Cô ấy lấy bạn đại học của mình.
+怀孕|huáiyùn|v|mang thai|🤰|她怀孕五个月了。|Cô ấy mang thai năm tháng rồi.
+诞生|dànshēng|v|ra đời, chào đời||一个新的生命诞生了。|Một sinh mệnh mới đã chào đời.
+岁数|suìshu|d|tuổi (người lớn tuổi)||您今年多大岁数了？|Năm nay cụ bao nhiêu tuổi rồi ạ?
+岁月|suìyuè|d|năm tháng, thời gian||岁月在他脸上留下了痕迹。|Năm tháng để lại dấu vết trên gương mặt ông.
+时光|shíguāng|d|thời gian, quãng thời gian||大学时光让人难忘。|Quãng thời gian đại học thật khó quên.
+青春|qīngchūn|d|thanh xuân, tuổi trẻ|🌸|青春只有一次，要好好珍惜。|Thanh xuân chỉ có một lần, phải biết trân trọng.
+青春期|qīngchūnqī|d|tuổi dậy thì||青春期的孩子情绪变化很大。|Trẻ ở tuổi dậy thì cảm xúc thay đổi nhiều.
+未成年人|wèichéngniánrén|d|người chưa thành niên|🔞|这里不卖酒给未成年人。|Ở đây không bán rượu cho người chưa thành niên.
+一辈子|yíbèizi|d|cả đời||他当了一辈子老师。|Ông làm thầy giáo cả đời.
+终身|zhōngshēn|d|suốt đời, trọn đời||学习是终身的事。|Học tập là việc suốt đời.
+寿命|shòumìng|d|tuổi thọ||人的平均寿命越来越长。|Tuổi thọ trung bình của con người ngày càng dài.
+长寿|chángshòu|a|trường thọ, sống lâu|🎂|这个村庄有很多长寿老人。|Ngôi làng này có nhiều cụ già sống thọ.
+衰老|shuāilǎo|a|già yếu, lão hóa||经常锻炼可以减慢衰老。|Thường xuyên tập luyện có thể làm chậm lão hóa.
+死亡|sǐwáng|v|tử vong, chết||这种病的死亡率不高。|Tỷ lệ tử vong của bệnh này không cao.
+自杀|zìshā|v|tự sát||我们要帮助有自杀想法的人。|Chúng ta phải giúp đỡ những người có ý định tự sát.
+养老|yǎnglǎo|v|dưỡng lão, an dưỡng tuổi già||父母想回老家养老。|Bố mẹ muốn về quê an dưỡng tuổi già.
+养老院|yǎnglǎoyuàn|d|viện dưỡng lão|🏥|他每个月去养老院看望老人。|Tháng nào anh ấy cũng đến viện dưỡng lão thăm các cụ.
+团圆|tuányuán|v|đoàn viên, sum họp|🏮|除夕是家人团圆的日子。|Giao thừa là ngày cả nhà sum họp.
+# Kiểu người và vai trò
+人士|rénshì|d|nhân sĩ, người (trong giới)||很多知名人士参加了活动。|Nhiều nhân sĩ nổi tiếng tham dự hoạt động.
+众人|zhòngrén|d|mọi người, đám đông||众人都把目光投向了他。|Mọi người đều đổ dồn ánh mắt về anh ấy.
+大伙儿|dàhuǒr|r|mọi người (khẩu ngữ)||大伙儿一起帮忙吧！|Mọi người cùng giúp một tay nào!
+人家|rénjia|r|người ta; tôi (nũng nịu)||人家不愿意，你就别勉强了。|Người ta không muốn thì bạn đừng ép nữa.
+自我|zìwǒ|r|tự mình, bản thân||请先做一下自我介绍。|Xin hãy tự giới thiệu trước.
+个体|gètǐ|d|cá thể||每个个体都有自己的特点。|Mỗi cá thể đều có đặc điểm riêng.
+同伴|tóngbàn|d|bạn cùng đi, đồng bạn|🧑‍🤝‍🧑|他和同伴走散了。|Anh ấy bị lạc mất bạn đồng hành.
+同行|tóngháng|d|người cùng nghề||他在同行中很有名气。|Ông rất có tiếng trong giới đồng nghiệp.
+师父|shīfu|d|sư phụ, thầy dạy nghề|🥋|他跟师父学了三年武术。|Anh ấy học võ với sư phụ ba năm.
+徒弟|túdì|d|đồ đệ, học trò học nghề||老厨师收了两个徒弟。|Đầu bếp già nhận hai đồ đệ.
+导师|dǎoshī|d|giáo sư hướng dẫn|👨‍🏫|导师给我的论文提了很多意见。|Giáo sư hướng dẫn góp ý nhiều cho luận văn của tôi.
+学员|xuéyuán|d|học viên||这个班有二十名学员。|Lớp này có hai mươi học viên.
+高手|gāoshǒu|d|cao thủ|🥇|他是电脑高手。|Anh ấy là cao thủ máy tính.
+大师|dàshī|d|bậc thầy, đại sư||他是有名的国画大师。|Ông là bậc thầy quốc họa nổi tiếng.
+天才|tiāncái|d|thiên tài|🧠|这个孩子是个音乐天才。|Đứa trẻ này là thiên tài âm nhạc.
+英雄|yīngxióng|d|anh hùng|🦸|他是人们心目中的英雄。|Anh là người hùng trong lòng mọi người.
+偶像|ǒuxiàng|d|thần tượng|🤩|这位歌手是我的偶像。|Ca sĩ này là thần tượng của tôi.
+榜样|bǎngyàng|d|tấm gương, gương mẫu||父母是孩子最好的榜样。|Bố mẹ là tấm gương tốt nhất của con.
+模特儿|mótèr|d|người mẫu|💃|她在上海当模特儿。|Cô ấy làm người mẫu ở Thượng Hải.
+艺人|yìrén|d|nghệ sĩ, nghệ nhân biểu diễn|🎤|很多艺人参加了这次公益演出。|Nhiều nghệ sĩ tham gia buổi diễn từ thiện này.
+主播|zhǔbō|d|phát thanh viên; streamer|🎙️|她是一位新闻主播。|Cô ấy là phát thanh viên thời sự.
+主角|zhǔjué|d|nhân vật chính, vai chính|🌟|这部电影的主角是一个孩子。|Nhân vật chính của bộ phim là một đứa trẻ.
+主管|zhǔguǎn|d|người phụ trách, quản lý||他是销售部的主管。|Anh ấy là quản lý bộ phận bán hàng.
+助理|zhùlǐ|d|trợ lý||经理助理负责安排行程。|Trợ lý giám đốc phụ trách sắp xếp lịch trình.
+助手|zhùshǒu|d|trợ thủ, phụ tá||他是我工作上的好助手。|Anh ấy là trợ thủ đắc lực của tôi trong công việc.
+顾问|gùwèn|d|cố vấn||公司请他当法律顾问。|Công ty mời ông làm cố vấn pháp luật.
+会计|kuàijì|d|kế toán|🧮|妈妈在一家工厂当会计。|Mẹ làm kế toán ở một nhà máy.
+总裁|zǒngcái|d|tổng giám đốc, chủ tịch tập đoàn|👔|他三十岁就当上了公司总裁。|Mới ba mươi tuổi anh ấy đã làm tổng giám đốc.
+职员|zhíyuán|d|nhân viên văn phòng||她是银行的普通职员。|Cô ấy là nhân viên bình thường của ngân hàng.
+白领|báilǐng|d|dân văn phòng|👩‍💻|这附近住着很多白领。|Quanh đây có nhiều dân văn phòng sinh sống.
+上级|shàngjí|d|cấp trên||这件事需要向上级报告。|Việc này cần báo cáo lên cấp trên.
+官|guān|d|quan, quan chức||他爷爷以前当过官。|Ông của anh ấy trước kia từng làm quan.
+官员|guānyuán|d|quan chức||政府官员参加了开幕式。|Quan chức chính phủ dự lễ khai mạc.
+大臣|dàchén|d|đại thần, bộ trưởng (nước quân chủ)||皇帝和大臣们商量国家大事。|Hoàng đế bàn việc nước với các đại thần.
+大使|dàshǐ|d|đại sứ||新大使下个月到越南工作。|Đại sứ mới tháng sau sang Việt Nam làm việc.
+皇帝|huángdì|d|hoàng đế|👑|古代的皇帝住在宫里。|Hoàng đế thời xưa sống trong cung.
+国王|guówáng|d|quốc vương, vua|🤴|国王把女儿嫁给了他。|Nhà vua gả con gái cho chàng.
+王子|wángzǐ|d|hoàng tử|🤴|王子终于找到了公主。|Cuối cùng hoàng tử đã tìm thấy công chúa.
+公主|gōngzhǔ|d|công chúa|👸|女儿最喜欢听公主的故事。|Con gái thích nghe chuyện công chúa nhất.
+总理|zǒnglǐ|d|thủ tướng||两国总理进行了会见。|Thủ tướng hai nước đã hội kiến.
+军人|jūnrén|d|quân nhân|🪖|他父亲是一名军人。|Bố anh ấy là quân nhân.
+将军|jiāngjūn|d|tướng quân, vị tướng|🎖️|这位将军获得过很多胜利。|Vị tướng này từng giành nhiều thắng lợi.
+士兵|shìbīng|d|binh sĩ|💂|士兵们在雪地里训练。|Binh sĩ huấn luyện trong tuyết.
+兵|bīng|d|lính, binh|🪖|他年轻时当过兵。|Hồi trẻ ông từng đi lính.
+公安|gōng'ān|d|công an|👮|公安很快找到了小偷儿。|Công an nhanh chóng tìm ra tên trộm.
+法官|fǎguān|d|thẩm phán|⚖️|法官宣布了最后的决定。|Thẩm phán tuyên bố quyết định cuối cùng.
+公民|gōngmín|d|công dân||每个公民都要遵守法律。|Mọi công dân đều phải tuân thủ pháp luật.
+群众|qúnzhòng|d|quần chúng||我们要多听听群众的意见。|Chúng ta phải lắng nghe ý kiến quần chúng nhiều hơn.
+民众|mínzhòng|d|dân chúng||民众对新政策很满意。|Dân chúng rất hài lòng với chính sách mới.
+公众|gōngzhòng|d|công chúng||博物馆免费向公众开放。|Bảo tàng mở cửa miễn phí cho công chúng.
+移民|yímín|v|di cư; người di cư|🧳|他们全家移民到了国外。|Cả nhà họ di cư ra nước ngoài.
+患者|huànzhě|d|bệnh nhân, người bệnh|🤒|医院里患者很多。|Trong bệnh viện có rất nhiều bệnh nhân.
+伤员|shāngyuán|d|người bị thương|🚑|伤员已经被送到医院。|Người bị thương đã được đưa đến bệnh viện.
+盲人|mángrén|d|người mù|🧑‍🦯|这条狗能给盲人带路。|Chú chó này có thể dẫn đường cho người mù.
+骗子|piànzi|d|kẻ lừa đảo||别相信他，他是个骗子。|Đừng tin hắn, hắn là kẻ lừa đảo.
+小偷儿|xiǎotōur|d|kẻ trộm|🥷|警察抓住了小偷儿。|Cảnh sát bắt được tên trộm.
+游人|yóurén|d|du khách|📸|湖边的游人越来越多。|Du khách bên hồ ngày càng đông.
+# Tính cách và thái độ
+大方|dàfang|a|hào phóng; tự nhiên, không gò bó||他对朋友很大方。|Anh ấy rất hào phóng với bạn bè.
+小气|xiǎoqi|a|keo kiệt; nhỏ nhen||他太小气了，从不请客。|Anh ta keo kiệt quá, chẳng bao giờ mời ai.
+老实|lǎoshi|a|thật thà; ngoan ngoãn||他是个老实人，不会骗你。|Anh ấy là người thật thà, không lừa bạn đâu.
+诚信|chéngxìn|a|trung thực, giữ chữ tín||做生意要讲诚信。|Làm ăn phải giữ chữ tín.
+谦虚|qiānxū|a|khiêm tốn||他虽然成绩好，但是很谦虚。|Tuy thành tích tốt nhưng cậu ấy rất khiêm tốn.
+温柔|wēnróu|a|dịu dàng||她说话的声音很温柔。|Giọng nói của cô ấy rất dịu dàng.
+温和|wēnhé|a|ôn hòa, hiền hòa||他性格温和，从不发脾气。|Tính anh ấy ôn hòa, không bao giờ nổi nóng.
+勤劳|qínláo|a|cần cù||这里的农民非常勤劳。|Nông dân ở đây rất cần cù.
+顽强|wánqiáng|a|ngoan cường, bền bỉ||他顽强地跟疾病斗争。|Anh ấy ngoan cường chiến đấu với bệnh tật.
+朴素|pǔsù|a|giản dị, mộc mạc||她穿得很朴素。|Cô ấy ăn mặc rất giản dị.
+淘气|táoqì|a|nghịch ngợm|😜|这个男孩儿太淘气了。|Cậu bé này nghịch quá.
+听话|tīnghuà|a|nghe lời, ngoan||孩子很听话，不用我担心。|Đứa bé rất ngoan, tôi không phải lo.
+马虎|mǎhu|a|cẩu thả, qua loa||他做事太马虎，总是出错。|Anh ấy làm việc cẩu thả quá, cứ sai suốt.
+细致|xìzhì|a|tỉ mỉ, kỹ càng||护士照顾病人很细致。|Y tá chăm sóc bệnh nhân rất tỉ mỉ.
+周到|zhōudào|a|chu đáo||这家酒店的服务很周到。|Dịch vụ khách sạn này rất chu đáo.
+好客|hàokè|a|hiếu khách||这里的人热情好客。|Người dân nơi đây nhiệt tình hiếu khách.
+好学|hàoxué|a|hiếu học, ham học|📚|她从小就聪明好学。|Từ nhỏ cô ấy đã thông minh ham học.
+上进|shàngjìn|v|cầu tiến, vươn lên||他是个很上进的年轻人。|Anh ấy là người trẻ rất cầu tiến.
+用功|yònggōng|a|chăm học||快考试了，他学习更用功了。|Sắp thi rồi, cậu ấy học càng chăm hơn.
+用心|yòngxīn|a|dụng tâm, chú tâm||只要用心学，就能学会。|Chỉ cần chú tâm học là học được.
+专注|zhuānzhù|a|tập trung, chuyên chú||他写作的时候非常专注。|Khi viết, anh ấy vô cùng tập trung.
+坚定|jiāndìng|a|kiên định||他坚定地说：“我一定要去。”|Anh ấy kiên định nói: “Tôi nhất định phải đi.”
+坚决|jiānjué|a|kiên quyết||妈妈坚决反对我一个人去旅行。|Mẹ kiên quyết phản đối tôi đi du lịch một mình.
+勇于|yǒngyú|v|dám, có can đảm||我们要勇于承认错误。|Chúng ta phải dám thừa nhận sai lầm.
+高尚|gāoshàng|a|cao thượng||医生是一个高尚的职业。|Bác sĩ là một nghề cao quý.
+杰出|jiéchū|a|kiệt xuất||他是一位杰出的科学家。|Ông là một nhà khoa học kiệt xuất.
+天真|tiānzhēn|a|ngây thơ||孩子的笑容天真可爱。|Nụ cười trẻ thơ ngây thơ đáng yêu.
+单纯|dānchún|a|đơn thuần, trong sáng||她很单纯，容易相信别人。|Cô ấy rất đơn thuần, dễ tin người.
+多才多艺|duōcái-duōyì|e|đa tài đa nghệ|🎨|她唱歌、跳舞都会，真是多才多艺。|Cô ấy hát múa đều giỏi, đúng là đa tài đa nghệ.
+才华|cáihuá|d|tài hoa, tài năng||他是个很有才华的导演。|Anh ấy là một đạo diễn rất có tài.
+才能|cáinéng|d|tài năng, năng lực||她有音乐方面的才能。|Cô ấy có tài năng về âm nhạc.
+特长|tècháng|d|sở trường, năng khiếu||你有什么特长？|Bạn có sở trường gì?
+素质|sùzhì|d|tố chất, phẩm chất||这份工作对个人素质要求很高。|Công việc này yêu cầu tố chất cá nhân rất cao.
+气质|qìzhì|d|khí chất, phong thái||她长得漂亮，气质也很好。|Cô ấy xinh đẹp, khí chất cũng rất tốt.
+道德|dàodé|d|đạo đức||这样做是不道德的。|Làm như vậy là vô đạo đức.
+自律|zìlǜ|v|tự kỷ luật||他非常自律，每天五点起床。|Anh ấy rất kỷ luật, ngày nào cũng dậy lúc năm giờ.
+自愿|zìyuàn|v|tự nguyện||大家自愿参加这次活动。|Mọi người tự nguyện tham gia hoạt động này.
+理性|lǐxìng|a|lý trí||购物时要保持理性。|Khi mua sắm phải giữ lý trí.
+严厉|yánlì|a|nghiêm khắc|😠|父亲对我们很严厉。|Bố rất nghiêm khắc với chúng tôi.
+踏实|tāshi|a|chắc chắn, yên tâm; thực tế||他工作很踏实。|Anh ấy làm việc rất chắc chắn.
+规矩|guīju|d|phép tắc, quy củ||每个家都有自己的规矩。|Mỗi nhà đều có phép tắc riêng.
+面子|miànzi|d|thể diện, sĩ diện||他很爱面子。|Anh ấy rất sĩ diện.
+弱点|ruòdiǎn|d|điểm yếu||每个人都有弱点。|Ai cũng có điểm yếu.
+# Vui buồn và cảm nhận
+欢乐|huānlè|a|vui vẻ, hân hoan|🎉|节日里到处都是欢乐的笑声。|Ngày lễ khắp nơi đều là tiếng cười hân hoan.
+痛快|tòngkuài|a|sảng khoái, thỏa thích||这场球踢得真痛快！|Trận bóng này đá thật đã!
+悲伤|bēishāng|a|đau buồn|😢|失去亲人让他非常悲伤。|Mất người thân khiến anh ấy vô cùng đau buồn.
+悲观|bēiguān|a|bi quan||别那么悲观，会有办法的。|Đừng bi quan thế, sẽ có cách thôi.
+悲剧|bēijù|d|bi kịch|🎭|这是一个让人伤心的悲剧。|Đây là một bi kịch khiến người ta đau lòng.
+喜剧|xǐjù|d|hài kịch|😂|周末我们去看了一部喜剧。|Cuối tuần chúng tôi đi xem một vở hài kịch.
+喜事|xǐshì|d|việc vui, chuyện hỷ|🎊|他家最近有喜事。|Dạo này nhà anh ấy có chuyện vui.
+愤怒|fènnù|a|phẫn nộ|😡|听到这个消息，大家都很愤怒。|Nghe tin này, mọi người đều phẫn nộ.
+恨|hèn|v|hận, ghét||我恨自己没有告诉她真相。|Tôi hận mình đã không nói cho cô ấy sự thật.
+恐惧|kǒngjù|a|sợ hãi|😨|孩子的眼里充满了恐惧。|Trong mắt đứa trẻ đầy vẻ sợ hãi.
+吓|xià|v|dọa, làm giật mình|👻|你吓了我一跳！|Bạn làm tôi giật cả mình!
+惊讶|jīngyà|a|kinh ngạc|😮|他惊讶地看着我。|Anh ấy kinh ngạc nhìn tôi.
+惊人|jīngrén|a|kinh người, đáng kinh ngạc||这里的发展速度非常惊人。|Tốc độ phát triển ở đây thật đáng kinh ngạc.
+大吃一惊|dàchī-yìjīng|e|giật mình kinh ngạc|😱|听到这个价格，我大吃一惊。|Nghe giá này, tôi giật mình kinh ngạc.
+尴尬|gāngà|a|ngượng ngùng, khó xử|😅|叫错了名字，我觉得很尴尬。|Gọi nhầm tên, tôi thấy ngượng quá.
+焦虑|jiāolǜ|a|lo âu|😰|快考试了，她越来越焦虑。|Sắp thi rồi, cô ấy ngày càng lo âu.
+担忧|dānyōu|v|lo lắng, lo ngại||父母为他的健康担忧。|Bố mẹ lo lắng cho sức khỏe của anh ấy.
+发愁|fāchóu|v|lo buồn, rầu rĩ||他正为找工作发愁。|Anh ấy đang rầu vì chuyện tìm việc.
+愁|chóu|v|lo, sầu|😟|别愁了，钱的事我来想办法。|Đừng lo nữa, chuyện tiền để tôi tính.
+不安|bù'ān|a|bất an||他心里感到很不安。|Trong lòng anh ấy cảm thấy rất bất an.
+不耐烦|bú nàifán|e|mất kiên nhẫn, sốt ruột|😒|他等得有点儿不耐烦了。|Anh ấy đợi đến hơi sốt ruột rồi.
+灰心|huīxīn|a|nản lòng||失败了也不要灰心。|Thất bại cũng đừng nản lòng.
+绝望|juéwàng|v|tuyệt vọng||他从来没有绝望过。|Anh ấy chưa bao giờ tuyệt vọng.
+孤独|gūdú|a|cô độc||一个人在国外，难免感到孤独。|Một mình ở nước ngoài, khó tránh khỏi cô đơn.
+寂寞|jìmò|a|cô đơn, vắng lặng||孩子们都走了，老人很寂寞。|Con cái đi cả rồi, ông cụ rất cô đơn.
+委屈|wěiqu|a|tủi thân, oan ức|🥺|她觉得很委屈，忍不住哭了。|Cô ấy thấy tủi thân, không kìm được mà khóc.
+感激|gǎnjī|v|cảm kích, biết ơn|🙏|我非常感激您的帮助。|Tôi vô cùng cảm kích sự giúp đỡ của ông.
+激情|jīqíng|d|đam mê, nhiệt huyết|🔥|他对工作充满激情。|Anh ấy tràn đầy nhiệt huyết với công việc.
+冲动|chōngdòng|a|bốc đồng||别冲动，先冷静一下。|Đừng bốc đồng, bình tĩnh lại đã.
+自豪|zìháo|a|tự hào||我为自己的祖国感到自豪。|Tôi tự hào về tổ quốc mình.
+佩服|pèifú|v|khâm phục||大家都很佩服他的勇气。|Mọi người đều khâm phục lòng can đảm của anh ấy.
+崇拜|chóngbài|v|sùng bái, ngưỡng mộ||弟弟从小就崇拜这位英雄。|Em trai từ nhỏ đã ngưỡng mộ người anh hùng này.
+渴望|kěwàng|v|khát khao||孩子们渴望得到父母的关爱。|Trẻ em khát khao được bố mẹ yêu thương.
+盼望|pànwàng|v|mong ngóng||孩子们盼望着过年。|Bọn trẻ mong ngóng đến Tết.
+期望|qīwàng|v|kỳ vọng||父母对他期望很高。|Bố mẹ kỳ vọng rất cao ở anh ấy.
+向往|xiàngwǎng|v|hướng tới, ao ước||她一直向往自由的生活。|Cô ấy luôn ao ước cuộc sống tự do.
+心愿|xīnyuàn|d|tâm nguyện||他最大的心愿是全家团圆。|Tâm nguyện lớn nhất của ông là cả nhà sum họp.
+欲望|yùwàng|d|ham muốn||人的欲望总是难以满足。|Ham muốn của con người luôn khó thỏa mãn.
+怀念|huáiniàn|v|hoài niệm, nhớ||我很怀念在北京的日子。|Tôi rất nhớ những ngày ở Bắc Kinh.
+思念|sīniàn|v|nhớ nhung||他把对家人的思念写进了诗里。|Ông viết nỗi nhớ gia đình vào trong thơ.
+心疼|xīnténg|v|xót, thương||看到儿子瘦了，妈妈很心疼。|Thấy con trai gầy đi, mẹ rất xót.
+可怜|kělián|a|đáng thương||这只小猫真可怜。|Chú mèo con này thật đáng thương.
+关爱|guān'ài|v|quan tâm yêu thương||我们应该多关爱老人。|Chúng ta nên quan tâm yêu thương người già nhiều hơn.
+关怀|guānhuái|v|quan tâm, chăm lo||感谢老师对我们的关怀。|Cảm ơn thầy đã quan tâm đến chúng em.
+在意|zàiyì|v|để ý, bận lòng||别在意他说的话。|Đừng để ý lời anh ấy nói.
+无所谓|wúsuǒwèi|v|sao cũng được, không quan trọng|🤷|去哪儿吃我都无所谓。|Đi đâu ăn tôi cũng sao cũng được.
+好感|hǎogǎn|d|thiện cảm||我对他很有好感。|Tôi rất có thiện cảm với anh ấy.
+心灵|xīnlíng|d|tâm hồn||音乐能让心灵安静下来。|Âm nhạc có thể khiến tâm hồn lắng lại.
+心底|xīndǐ|d|đáy lòng||我从心底感谢你。|Tôi cảm ơn bạn từ đáy lòng.
+心目|xīnmù|d|trong lòng, trong mắt||在我心目中，他是最好的老师。|Trong lòng tôi, thầy là người thầy tốt nhất.
+笑容|xiàoróng|d|nụ cười|😊|她的脸上总是带着笑容。|Trên mặt cô ấy lúc nào cũng nở nụ cười.
+感想|gǎnxiǎng|d|cảm tưởng, cảm nghĩ||看完电影，你有什么感想？|Xem phim xong, bạn có cảm nghĩ gì?
+亲密|qīnmì|a|thân mật||她们是最亲密的朋友。|Họ là đôi bạn thân thiết nhất.
+心爱|xīn'ài|a|yêu quý, yêu dấu||他把心爱的玩具送给了弟弟。|Cậu bé tặng em trai món đồ chơi yêu quý.
+# Tình hình và xu hướng
+局面|júmiàn|d|cục diện, tình thế||现在的局面对我们有利。|Cục diện hiện nay có lợi cho chúng ta.
+情形|qíngxing|d|tình hình, tình cảnh||当时的情形我还记得。|Tình cảnh lúc đó tôi vẫn còn nhớ.
+气氛|qìfēn|d|không khí, bầu không khí||晚会的气氛非常热烈。|Không khí dạ hội vô cùng sôi nổi.
+氛围|fēnwéi|d|bầu không khí, môi trường||这里的学习氛围很好。|Bầu không khí học tập ở đây rất tốt.
+气味|qìwèi|d|mùi||房间里有一种奇怪的气味。|Trong phòng có một mùi lạ.
+活力|huólì|d|sức sống||这是一座充满活力的城市。|Đây là một thành phố tràn đầy sức sống.
+生命力|shēngmìnglì|d|sức sống, sinh lực||野草的生命力很强。|Cỏ dại có sức sống rất mạnh.
+活跃|huóyuè|a|sôi nổi, năng động||课堂气氛十分活跃。|Không khí lớp học rất sôi nổi.
+潮流|cháoliú|d|trào lưu, xu hướng||她的打扮总是跟得上潮流。|Cách ăn mặc của cô ấy luôn theo kịp xu hướng.
+主流|zhǔliú|d|dòng chính, xu hướng chủ đạo||网上学习已经成为主流。|Học trực tuyến đã trở thành xu hướng chủ đạo.
+倾向|qīngxiàng|d|khuynh hướng; nghiêng về||他有过度消费的倾向。|Anh ấy có khuynh hướng tiêu dùng quá mức.
+前景|qiánjǐng|d|triển vọng||这个行业的前景很好。|Triển vọng ngành này rất tốt.
+潜力|qiánlì|d|tiềm năng||这个年轻人很有潜力。|Chàng trai trẻ này rất có tiềm năng.
+动态|dòngtài|d|động thái, tình hình mới||他每天关注市场动态。|Ngày nào anh ấy cũng theo dõi động thái thị trường.
+动力|dònglì|d|động lực||孩子是她努力工作的动力。|Con là động lực để cô ấy làm việc chăm chỉ.
+动机|dòngjī|d|động cơ, mục đích||他学汉语的动机是什么？|Động cơ học tiếng Trung của anh ấy là gì?
+焦点|jiāodiǎn|d|tiêu điểm||这件事成了大家关注的焦点。|Việc này trở thành tiêu điểm chú ý của mọi người.
+热点|rèdiǎn|d|điểm nóng||房价一直是社会热点。|Giá nhà luôn là điểm nóng xã hội.
+热度|rèdù|d|độ nóng, sức hút||这个话题的热度很高。|Chủ đề này đang rất nóng.
+热门|rèmén|a|hot, được ưa chuộng|🔥|计算机是热门专业。|Tin học là ngành hot.
+成效|chéngxiào|d|hiệu quả||减肥已经有了明显的成效。|Việc giảm cân đã có hiệu quả rõ rệt.
+效应|xiàoyìng|d|hiệu ứng||明星效应带来了很多客人。|Hiệu ứng ngôi sao mang lại nhiều khách.
+代价|dàijià|d|cái giá phải trả||他为自己的错误付出了代价。|Anh ấy đã trả giá cho sai lầm của mình.
+回报|huíbào|d|sự đền đáp; báo đáp||我帮你不是为了得到回报。|Tôi giúp bạn không phải để được đền đáp.
+益处|yìchù|d|lợi ích||喝茶对身体有很多益处。|Uống trà có nhiều lợi ích cho cơ thể.
+用处|yòngchù|d|công dụng, tác dụng||这个旧箱子还有用处。|Cái hộp cũ này vẫn còn dùng được.
+荣誉|róngyù|d|vinh dự||这是全体员工的荣誉。|Đây là vinh dự của toàn thể nhân viên.
+名气|míngqi|d|tiếng tăm||这家饭店在当地很有名气。|Nhà hàng này rất có tiếng ở địa phương.
+趣味|qùwèi|d|sự thú vị, hứng thú||他讲课很有趣味。|Thầy giảng bài rất thú vị.
+# Bản chất và yếu tố
+核心|héxīn|d|hạt nhân, cốt lõi||这是问题的核心。|Đây là cốt lõi của vấn đề.
+重心|zhòngxīn|d|trọng tâm||他把生活的重心放在孩子身上。|Anh ấy đặt trọng tâm cuộc sống vào con.
+实质|shízhì|d|thực chất||我们要看到问题的实质。|Chúng ta phải nhìn thấy thực chất của vấn đề.
+特性|tèxìng|d|đặc tính||每种材料都有自己的特性。|Mỗi loại vật liệu đều có đặc tính riêng.
+要素|yàosù|d|yếu tố||时间和地点是故事的基本要素。|Thời gian và địa điểm là yếu tố cơ bản của câu chuyện.
+形态|xíngtài|d|hình thái||水有三种形态。|Nước có ba hình thái.
+构造|gòuzào|d|cấu tạo||人体的构造非常复杂。|Cấu tạo cơ thể người vô cùng phức tạp.
+部位|bùwèi|d|bộ phận, vị trí (cơ thể)||请指出疼痛的部位。|Hãy chỉ chỗ bị đau.
+前提|qiántí|d|tiền đề, điều kiện tiên quyết||信任是合作的前提。|Tin tưởng là tiền đề của hợp tác.
+前者|qiánzhě|d|cái trước, người trước||茶和咖啡，我更喜欢前者。|Trà và cà phê, tôi thích cái trước hơn.
+后者|hòuzhě|d|cái sau, người sau||城市和农村，她选择了后者。|Thành phố và nông thôn, cô ấy chọn cái sau.
+差异|chāyì|d|sự khác biệt||两国文化差异很大。|Văn hóa hai nước khác biệt rất lớn.
+缺陷|quēxiàn|d|khiếm khuyết, lỗi||这个产品的设计有缺陷。|Thiết kế của sản phẩm này có lỗi.
+难点|nándiǎn|d|điểm khó||声调是学汉语的难点。|Thanh điệu là điểm khó khi học tiếng Trung.
+途径|tújìng|d|con đường, cách thức||交流是解决矛盾的好途径。|Trao đổi là cách tốt để giải quyết mâu thuẫn.
+渠道|qúdào|d|kênh, nguồn||你可以通过官方渠道购买。|Bạn có thể mua qua kênh chính thức.
+间隔|jiàngé|d|khoảng cách, quãng cách||两次吃药的间隔是六小时。|Khoảng cách giữa hai lần uống thuốc là sáu tiếng.
+方方面面|fāngfāngmiànmiàn|d|mọi mặt||网络影响着生活的方方面面。|Mạng ảnh hưởng đến mọi mặt đời sống.
+街头|jiētóu|d|đầu phố, trên đường phố|🏙️|街头有很多表演的艺人。|Trên phố có nhiều nghệ sĩ biểu diễn.
+举动|jǔdòng|d|hành động, cử chỉ||他的举动让大家很惊讶。|Hành động của anh ấy khiến mọi người kinh ngạc.
+例外|lìwài|d|ngoại lệ||人人都要遵守规定，没有例外。|Ai cũng phải tuân thủ quy định, không có ngoại lệ.
+本身|běnshēn|r|bản thân (sự vật)||这件事本身并不复杂。|Bản thân việc này không hề phức tạp.
+正面|zhèngmiàn|d|mặt trước; tích cực||请把照片贴在表格的正面。|Hãy dán ảnh vào mặt trước của biểu mẫu.
+负面|fùmiàn|a|tiêu cực||这个消息带来了负面影响。|Tin này gây ảnh hưởng tiêu cực.
+极端|jíduān|a|cực đoan; cực điểm||他的想法太极端了。|Suy nghĩ của anh ấy cực đoan quá.
+常规|chángguī|a|thông thường, thường quy||这只是常规检查，不用担心。|Đây chỉ là kiểm tra thông thường, đừng lo.
+常温|chángwēn|d|nhiệt độ thường||这种药可以常温保存。|Thuốc này bảo quản được ở nhiệt độ thường.
+通用|tōngyòng|v|dùng chung, thông dụng||这张卡全国通用。|Thẻ này dùng được trên cả nước.
+专用|zhuānyòng|v|chuyên dùng||这是残疾人专用停车位。|Đây là chỗ đỗ xe dành riêng cho người khuyết tật.
+备用|bèiyòng|v|dự phòng||我多带了一把备用钥匙。|Tôi mang thêm một chìa khóa dự phòng.
+伴随|bànsuí|v|đi kèm, theo cùng||机会总是伴随着挑战。|Cơ hội luôn đi kèm thách thức.
+相连|xiānglián|v|nối liền nhau||两座岛由一座桥相连。|Hai hòn đảo nối với nhau bằng một cây cầu.
+相应|xiāngyìng|a|tương ứng||我们会采取相应的措施。|Chúng tôi sẽ có biện pháp tương ứng.
+对应|duìyìng|v|đối ứng, tương ứng||请找出图片对应的词语。|Hãy tìm từ tương ứng với bức tranh.
+对立|duìlì|v|đối lập||他们俩的观点完全对立。|Quan điểm hai người họ hoàn toàn đối lập.
+局限|júxiàn|v|giới hạn, hạn hẹp||学习不应该局限在课堂上。|Học tập không nên giới hạn trong lớp học.
+限|xiàn|v|giới hạn||电梯限坐十二人。|Thang máy giới hạn mười hai người.
+限于|xiànyú|v|giới hạn ở, do hạn chế||这个优惠只限于新用户。|Ưu đãi này chỉ dành cho người dùng mới.
+属|shǔ|v|thuộc; cầm tinh (con giáp)|🐉|我属龙，你属什么？|Tôi tuổi Thìn, bạn tuổi gì?
+命名|mìngmíng|v|đặt tên||这座桥是用他的名字命名的。|Cây cầu này được đặt theo tên ông.
+闻名|wénmíng|v|nổi tiếng||这里的瓷器闻名世界。|Đồ sứ nơi đây nổi tiếng thế giới.
+出名|chūmíng|a|nổi tiếng||他因为一首歌出名了。|Anh ấy nổi tiếng nhờ một bài hát.
+相传|xiāngchuán|v|tương truyền||相传他活了一百多岁。|Tương truyền ông sống hơn một trăm tuổi.
+众所周知|zhòngsuǒzhōuzhī|e|ai cũng biết||众所周知，抽烟有害健康。|Ai cũng biết hút thuốc có hại cho sức khỏe.
+# Mức độ và tính chất
+极为|jíwéi|f|vô cùng, hết sức||这个决定极为重要。|Quyết định này vô cùng quan trọng.
+较为|jiàowéi|f|tương đối||这种方法较为简单。|Phương pháp này tương đối đơn giản.
+特|tè|f|đặc biệt, rất (khẩu ngữ)||这家店的牛肉特好吃。|Thịt bò quán này cực ngon.
+显著|xiǎnzhù|a|rõ rệt, đáng kể||他的成绩有了显著提高。|Thành tích của cậu ấy cải thiện rõ rệt.
+剧烈|jùliè|a|dữ dội, mạnh||刚吃完饭不能剧烈运动。|Vừa ăn xong không được vận động mạnh.
+恶劣|èliè|a|tồi tệ, khắc nghiệt||天气恶劣，飞机不能起飞。|Thời tiết xấu, máy bay không cất cánh được.
+异常|yìcháng|a|bất thường; vô cùng||机器发出了异常的声音。|Máy phát ra âm thanh bất thường.
+罕见|hǎnjiàn|a|hiếm thấy||这是一种罕见的疾病。|Đây là một căn bệnh hiếm gặp.
+平凡|píngfán|a|bình thường, giản dị||他在平凡的岗位上做出了成绩。|Anh ấy lập thành tích ở cương vị bình thường.
+漫长|màncháng|a|dài đằng đẵng||漫长的冬天终于过去了。|Mùa đông dài đằng đẵng cuối cùng đã qua.
+繁忙|fánmáng|a|bận rộn||这是全国最繁忙的机场。|Đây là sân bay bận rộn nhất cả nước.
+沉重|chénzhòng|a|nặng nề||他的心情十分沉重。|Lòng anh ấy vô cùng nặng trĩu.
+艰难|jiānnán|a|gian nan||他们度过了一段艰难的日子。|Họ đã trải qua một quãng ngày gian nan.
+艰辛|jiānxīn|a|gian khổ, vất vả||创业的过程非常艰辛。|Quá trình khởi nghiệp vô cùng vất vả.
+迫切|pòqiè|a|bức thiết, cấp bách||我们迫切需要新的人才。|Chúng tôi rất cần nhân tài mới.
+急切|jíqiè|a|nóng lòng, gấp gáp||他急切地想知道结果。|Anh ấy nóng lòng muốn biết kết quả.
+切实|qièshí|a|thiết thực||政府要切实解决人民的困难。|Chính phủ phải giải quyết thiết thực khó khăn của người dân.
+首要|shǒuyào|a|hàng đầu, quan trọng nhất||安全是首要的问题。|An toàn là vấn đề hàng đầu.
+至关重要|zhìguān-zhòngyào|e|cực kỳ quan trọng||睡眠对健康至关重要。|Giấc ngủ cực kỳ quan trọng với sức khỏe.
+适度|shìdù|a|vừa phải, đúng mức||适度运动有利健康。|Vận động vừa phải có lợi cho sức khỏe.
+适宜|shìyí|a|thích hợp||这里的气候适宜居住。|Khí hậu ở đây thích hợp để sống.
+恰当|qiàdàng|a|thích đáng, phù hợp||这个词用得不恰当。|Từ này dùng không phù hợp.
+可行|kěxíng|a|khả thi||你的计划完全可行。|Kế hoạch của bạn hoàn toàn khả thi.
+片面|piànmiàn|a|phiến diện||这种看法太片面了。|Cách nhìn này quá phiến diện.
+间接|jiànjiē|a|gián tiếp||他间接地影响了我的决定。|Anh ấy gián tiếp ảnh hưởng đến quyết định của tôi.
+被动|bèidòng|a|bị động||学习不能太被动。|Học tập không thể quá bị động.
+人为|rénwéi|a|do con người gây ra||这次火灾是人为造成的。|Vụ hỏa hoạn này do con người gây ra.
+外来|wàilái|a|từ ngoài đến, ngoại lai||这座城市有很多外来人口。|Thành phố này có nhiều dân nhập cư.
+现存|xiàncún|v|hiện còn||这是现存最古老的塔。|Đây là ngọn tháp cổ nhất hiện còn.
+原始|yuánshǐ|a|nguyên thủy, ban đầu||请保存好原始文件。|Hãy giữ kỹ tài liệu gốc.
+上述|shàngshù|a|nêu trên||请根据上述材料回答问题。|Hãy trả lời câu hỏi theo tài liệu nêu trên.
+浓厚|nónghòu|a|đậm đà, sâu đậm||他对历史有浓厚的兴趣。|Anh ấy có hứng thú sâu sắc với lịch sử.
+严|yán|a|nghiêm, chặt||这所学校管得很严。|Trường này quản lý rất nghiêm.
+狠|hěn|a|tàn nhẫn, mạnh tay||他对自己特别狠。|Anh ấy rất khắt khe với bản thân.
+险|xiǎn|a|hiểm trở; suýt nữa||这条山路又窄又险。|Đường núi này vừa hẹp vừa hiểm trở.
+难免|nánmiǎn|a|khó tránh khỏi||刚开始工作，难免会出错。|Mới bắt đầu làm việc, khó tránh khỏi sai sót.
+勉强|miǎnqiǎng|a|miễn cưỡng, gượng ép||他勉强笑了笑。|Anh ấy gượng cười.
+为难|wéinán|a|khó xử; làm khó||这件事让我很为难。|Việc này làm tôi rất khó xử.
+饥饿|jī'è|a|đói|🍽️|世界上还有很多人在忍受饥饿。|Trên thế giới vẫn còn nhiều người chịu đói.
+呆|dāi|a|ngây ra, đờ đẫn||他听到消息以后呆住了。|Nghe tin xong anh ấy ngây người ra.
+落后|luòhòu|a|lạc hậu; tụt lại||这里的设备比较落后。|Thiết bị ở đây khá lạc hậu.
+一模一样|yìmú-yíyàng|e|giống hệt nhau|👯|这对姐妹长得一模一样。|Hai chị em này trông giống hệt nhau.
+初步|chūbù|a|sơ bộ, bước đầu||这只是初步的计划。|Đây chỉ là kế hoạch sơ bộ.
+母|mǔ|a|(động vật) cái; mẹ||这是一只母鸡。|Đây là một con gà mái.
+# Phó từ và ngữ khí
+明明|míngmíng|f|rõ ràng là||明明是你错了，为什么怪我？|Rõ ràng là bạn sai, sao lại trách tôi?
+毫不|háo bù|e|không hề||他毫不犹豫地答应了。|Anh ấy đồng ý không hề do dự.
+毫无|háo wú|e|không có chút nào||他对这件事毫无兴趣。|Anh ấy không có chút hứng thú nào với việc này.
+未必|wèibì|f|chưa chắc, không hẳn||贵的东西未必好。|Đồ đắt chưa chắc đã tốt.
+无疑|wúyí|v|không nghi ngờ gì||这无疑是最好的选择。|Đây chắc chắn là lựa chọn tốt nhất.
+不禁|bùjīn|f|không kìm được||听到这首歌，她不禁哭了。|Nghe bài hát này, cô ấy không kìm được bật khóc.
+恰好|qiàhǎo|f|vừa vặn, vừa đúng lúc||我到的时候，他恰好在家。|Lúc tôi đến, anh ấy vừa đúng ở nhà.
+恰恰|qiàqià|f|đúng là, vừa đúng||结果恰恰相反。|Kết quả lại hoàn toàn ngược lại.
+白白|báibái|f|phí công, uổng||我们白白浪费了一天。|Chúng tôi phí mất cả một ngày.
+处处|chùchù|f|khắp nơi, mọi chỗ||春天的公园处处都是花。|Công viên mùa xuân đâu đâu cũng là hoa.
+遍地|biàndì|f|khắp nơi trên mặt đất||这里遍地都是野花。|Nơi đây khắp nơi là hoa dại.
+常年|chángnián|f|quanh năm||山顶常年有雪。|Đỉnh núi quanh năm có tuyết.
+大都|dàdū|f|phần lớn||来这里的大都是年轻人。|Đến đây phần lớn là người trẻ.
+大致|dàzhì|f|đại khái, xấp xỉ||我大致明白了你的意思。|Tôi đại khái hiểu ý bạn rồi.
+一律|yílǜ|f|nhất loạt, đều||所有商品一律八折。|Tất cả hàng hóa đồng loạt giảm 20%.
+凡是|fánshì|f|phàm là, hễ là||凡是学过的词，他都记得。|Hễ từ nào đã học là cậu ấy đều nhớ.
+优先|yōuxiān|v|ưu tiên||请让老人优先上车。|Xin nhường người già lên xe trước.
+原本|yuánběn|f|vốn dĩ, ban đầu||我原本打算今天去的。|Tôi vốn định đi hôm nay.
+干脆|gāncuì|f|dứt khoát, thôi thì||下雨了，我们干脆别出去了。|Mưa rồi, thôi thì chúng ta đừng ra ngoài nữa.
+倒是|dàoshì|f|ngược lại thì, đúng là||这个主意倒是不错。|Ý này kể ra cũng hay đấy.
+总算|zǒngsuàn|f|cuối cùng cũng||等了两个小时，车总算来了。|Đợi hai tiếng, cuối cùng xe cũng đến.
+算是|suànshì|f|coi như là||他算是我们班最高的了。|Cậu ấy coi như cao nhất lớp tôi rồi.
+算了|suànle|v|thôi, bỏ đi||算了，别跟他生气了。|Thôi bỏ đi, đừng giận anh ấy nữa.
+得了|déle|v|được rồi, thôi đi||得了，别再说了。|Thôi được rồi, đừng nói nữa.
+得以|déyǐ|v|nhờ đó mà được||在大家的帮助下，他的梦想得以实现。|Nhờ mọi người giúp, ước mơ của anh ấy được thực hiện.
+只得|zhǐdé|f|đành phải||车坏了，我们只得走路回家。|Xe hỏng rồi, chúng tôi đành đi bộ về nhà.
+只顾|zhǐgù|f|chỉ mải||他只顾玩手机，忘了吃饭。|Anh ấy chỉ mải chơi điện thoại, quên ăn cơm.
+好容易|hǎoróngyì|a|mãi mới, khó khăn lắm mới||我好容易才找到这本书。|Khó khăn lắm tôi mới tìm được quyển sách này.
+好不|hǎobù|f|rất, biết bao||过年的时候，街上好不热闹。|Dịp Tết, phố xá thật là nhộn nhịp.
+被迫|bèipò|f|bị buộc phải||因为生病，他被迫放弃了比赛。|Vì ốm, anh ấy buộc phải bỏ cuộc thi.
+看似|kànsì|v|trông có vẻ||这个问题看似简单，其实很难。|Vấn đề này trông đơn giản nhưng thật ra rất khó.
+犹如|yóurú|v|giống như||这里的风光犹如图画。|Phong cảnh nơi đây như tranh vẽ.
+不已|bùyǐ|v|không ngừng, vô cùng||听到这个消息，他激动不已。|Nghe tin này, anh ấy vô cùng xúc động.
+不成|bùchéng|v|không được, không xong||难道你怕他不成？|Chẳng lẽ bạn sợ anh ta sao?
+不宜|bùyí|v|không nên, không thích hợp||饭后不宜马上运动。|Sau khi ăn không nên vận động ngay.
+不至于|búzhìyú|v|không đến mức||这是小事，不至于生气吧。|Chuyện nhỏ mà, không đến mức phải giận chứ.
+肯|kěn|v|chịu, bằng lòng||他不肯告诉我真相。|Anh ấy không chịu nói cho tôi sự thật.
+乐于|lèyú|v|sẵn lòng, vui vẻ||他总是乐于帮助别人。|Anh ấy luôn sẵn lòng giúp người khác.
+易于|yìyú|v|dễ||这种药易于吸收。|Thuốc này dễ hấp thu.
+嫌|xián|v|chê||他嫌这儿太吵，搬走了。|Anh ấy chê chỗ này ồn quá nên dọn đi rồi.
+显|xiǎn|v|tỏ ra, trông có vẻ||你穿这件衣服显年轻。|Bạn mặc chiếc áo này trông trẻ ra.
+理|lǐ|v|để ý, đoái hoài; lý lẽ||他生气了，不理我。|Anh ấy giận rồi, không thèm để ý tôi.
+染|rǎn|v|nhuộm; nhiễm|💇|她把头发染成了红色。|Cô ấy nhuộm tóc màu đỏ.
+制|zhì|v|chế tạo, làm; chế độ||这个塔是用铜制的。|Ngọn tháp này được làm bằng đồng.
+免|miǎn|v|miễn, tránh||学生参观免票。|Học sinh tham quan được miễn vé.
+归|guī|v|về, trở về; thuộc về||这些钱归你。|Số tiền này thuộc về bạn.
+刺|cì|v|đâm, chích; cái gai|🌵|小心，花上有刺。|Cẩn thận, trên hoa có gai.
+下线|xiàxiàn|v|thoát mạng, ngoại tuyến|⚫|太晚了，我要下线了。|Muộn quá rồi, tôi thoát mạng đây.
+加以|jiāyǐ|v|tiến hành, thêm vào||这个问题需要加以解决。|Vấn đề này cần được giải quyết.
+尽|jìn|v|dốc hết; hết||他尽了最大的努力。|Anh ấy đã dốc hết sức mình.
+多亏|duōkuī|v|may nhờ||多亏你提醒，我差点儿忘了。|May nhờ bạn nhắc, suýt nữa tôi quên.
+# Liên từ và trợ từ
+不料|búliào|c|không ngờ||我们正要出门，不料下起了大雨。|Chúng tôi sắp ra ngoài, không ngờ trời đổ mưa to.
+除非|chúfēi|c|trừ phi||除非下雨，他每天都跑步。|Trừ phi trời mưa, ngày nào anh ấy cũng chạy bộ.
+即便|jíbiàn|c|cho dù||即便很忙，他也会给家里打电话。|Cho dù rất bận, anh ấy vẫn gọi điện về nhà.
+就算|jiùsuàn|c|dù cho||就算失败了，我也不后悔。|Dù có thất bại, tôi cũng không hối hận.
+虽|suī|c|tuy||房间虽小，但很舒服。|Phòng tuy nhỏ nhưng rất thoải mái.
+要么|yàome|c|hoặc là||要么你去，要么我去。|Hoặc là bạn đi, hoặc là tôi đi.
+与其|yǔqí|c|thà ... còn hơn, thay vì||与其在家等，不如去找他。|Thay vì ở nhà đợi, chi bằng đi tìm anh ấy.
+以便|yǐbiàn|c|để, để tiện||请留下电话，以便联系。|Xin để lại số điện thoại để tiện liên hệ.
+以免|yǐmiǎn|c|để tránh||早一点儿出门，以免迟到。|Ra khỏi nhà sớm để tránh bị muộn.
+进而|jìn'ér|c|tiến thêm bước nữa, từ đó||先学好发音，进而提高口语水平。|Học tốt phát âm trước, từ đó nâng cao khả năng nói.
+为此|wèicǐ|c|vì điều này||他想出国留学，为此努力学习外语。|Anh ấy muốn du học, vì vậy nỗ lực học ngoại ngữ.
+为何|wèihé|f|vì sao||你为何不早说？|Vì sao bạn không nói sớm?
+之所以|zhīsuǒyǐ|c|sở dĩ||他之所以成功，是因为他很努力。|Sở dĩ anh ấy thành công là vì rất nỗ lực.
+则|zé|c|thì, lại (văn viết)||姐姐喜欢安静，妹妹则喜欢热闹。|Chị thích yên tĩnh, còn em thì thích náo nhiệt.
+因|yīn|p|vì, do||比赛因雨取消了。|Trận đấu bị hủy vì mưa.
+于|yú|p|ở, vào, tại (văn viết)||他出生于一九九八年。|Anh ấy sinh năm 1998.
+趁|chèn|p|nhân lúc||趁天气好，我们出去走走吧。|Nhân lúc trời đẹp, chúng ta ra ngoài đi dạo đi.
+至于|zhìyú|p|còn về, đến mức||至于去不去，你自己决定。|Còn chuyện đi hay không, bạn tự quyết.
+出于|chūyú|v|xuất phát từ||他这样做是出于好心。|Anh ấy làm vậy là xuất phát từ lòng tốt.
+持久|chíjiǔ|a|lâu bền||这种香水的香味很持久。|Mùi hương nước hoa này rất bền.
+也好|yěhǎo|u|cũng được; dù ... cũng vậy||你去也好，不去也好，我都没意见。|Bạn đi cũng được, không đi cũng được, tôi không có ý kiến.
+啦|la|u|rồi, nhé (了 + 啊)||太好啦！我们赢啦！|Tuyệt quá! Chúng ta thắng rồi!
+嘛|ma|u|mà (chỉ điều hiển nhiên)||别生气嘛，我是开玩笑的。|Đừng giận mà, tôi chỉ đùa thôi.
+哇|wā|e|oa, chà|🤩|哇，好漂亮啊！|Oa, đẹp quá!
+嘿|hēi|e|này, ê|👋|嘿，好久不见！|Này, lâu quá không gặp!
+# Bộ phận cơ thể và giác quan
+脑袋|nǎodai|d|cái đầu|🧠|他摸了摸孩子的脑袋。|Anh ấy xoa đầu đứa bé.
+脑子|nǎozi|d|óc, đầu óc|🧠|他脑子很聪明。|Đầu óc anh ấy rất thông minh.
+头脑|tóunǎo|d|đầu óc, trí óc||遇到问题要保持头脑冷静。|Gặp vấn đề phải giữ đầu óc bình tĩnh.
+面部|miànbù|d|khuôn mặt, phần mặt||他的面部受伤了。|Mặt anh ấy bị thương.
+眉毛|méimao|d|lông mày|🤨|她的眉毛又黑又浓。|Lông mày cô ấy vừa đen vừa rậm.
+胡子|húzi|d|râu|🧔|爷爷的胡子都白了。|Râu ông bạc trắng cả rồi.
+舌头|shétou|d|lưỡi|👅|医生让我伸出舌头。|Bác sĩ bảo tôi thè lưỡi ra.
+嗓子|sǎngzi|d|cổ họng, giọng|🗣️|我嗓子疼，说不出声音来。|Tôi đau họng, nói không ra tiếng.
+口腔|kǒuqiāng|d|khoang miệng|🦷|要注意口腔健康。|Phải chú ý sức khỏe răng miệng.
+脖子|bózi|d|cổ|🧣|他脖子上围着一条红围巾。|Cổ anh ấy quàng một chiếc khăn đỏ.
+颈椎|jǐngzhuī|d|đốt sống cổ|🦴|长时间低头对颈椎不好。|Cúi đầu lâu không tốt cho đốt sống cổ.
+肩膀|jiānbǎng|d|vai|🤷|他轻轻拍了拍我的肩膀。|Anh ấy vỗ nhẹ vai tôi.
+手臂|shǒubì|d|cánh tay|💪|他的手臂很有力。|Cánh tay anh ấy rất khỏe.
+胸|xiōng|d|ngực||他感到胸口有点儿疼。|Anh ấy thấy ngực hơi đau.
+心脏|xīnzàng|d|tim|🫀|运动对心脏有好处。|Vận động tốt cho tim.
+肺|fèi|d|phổi|🫁|抽烟会伤害肺。|Hút thuốc làm hại phổi.
+肝|gān|d|gan||喝酒太多会伤肝。|Uống rượu quá nhiều sẽ hại gan.
+肠|cháng|d|ruột||他的肠胃不太好。|Đường ruột dạ dày của anh ấy không tốt lắm.
+骨头|gǔtou|d|xương|🦴|小狗在吃骨头。|Chú chó đang gặm xương.
+皮|pí|d|da, vỏ|🍌|苹果皮也有营养。|Vỏ táo cũng có dinh dưỡng.
+神经|shénjīng|d|thần kinh||他的神经一直很紧张。|Thần kinh anh ấy lúc nào cũng căng thẳng.
+血管|xuèguǎn|d|mạch máu|🩸|老人的血管比较脆弱。|Mạch máu của người già khá yếu.
+血液|xuèyè|d|máu|🩸|医生检查了他的血液。|Bác sĩ đã xét nghiệm máu của anh ấy.
+血型|xuèxíng|d|nhóm máu|🩸|你是什么血型？|Bạn nhóm máu gì?
+血压|xuèyā|d|huyết áp|🩺|爷爷每天都要量血压。|Ngày nào ông cũng phải đo huyết áp.
+细胞|xìbāo|d|tế bào|🔬|人体有无数个细胞。|Cơ thể người có vô số tế bào.
+基因|jīyīn|d|gen|🧬|孩子的基因来自父母。|Gen của con đến từ bố mẹ.
+视力|shìlì|d|thị lực|👁️|长时间看电脑会影响视力。|Nhìn máy tính lâu ảnh hưởng đến thị lực.
+视觉|shìjué|d|thị giác||这部电影的视觉效果非常好。|Hiệu ứng hình ảnh của bộ phim này rất tốt.
+听觉|tīngjué|d|thính giác|👂|狗的听觉比人好。|Thính giác của chó tốt hơn người.
+味觉|wèijué|d|vị giác|👅|感冒会影响味觉。|Cảm cúm ảnh hưởng đến vị giác.
+本能|běnnéng|d|bản năng||保护孩子是母亲的本能。|Bảo vệ con là bản năng của người mẹ.
+身心|shēnxīn|d|thể xác và tinh thần||运动有益于身心健康。|Vận động có ích cho sức khỏe thể chất và tinh thần.
+一身|yìshēn|d|cả người; một bộ (đồ)||他跑得一身汗。|Anh ấy chạy đến ướt đẫm mồ hôi.
+模样|múyàng|d|dáng vẻ, diện mạo||他还是以前的模样。|Anh ấy vẫn dáng vẻ như xưa.
+外表|wàibiǎo|d|vẻ ngoài||不要只看人的外表。|Đừng chỉ nhìn vẻ ngoài của con người.
+强壮|qiángzhuàng|a|cường tráng|💪|他身体很强壮，很少生病。|Anh ấy rất khỏe mạnh, hiếm khi ốm.
+肥胖|féipàng|a|béo phì||肥胖会带来很多疾病。|Béo phì kéo theo nhiều bệnh tật.
+肥|féi|a|béo, mỡ; rộng (quần áo)||这块肉太肥了，我不爱吃。|Miếng thịt này mỡ quá, tôi không thích ăn.
+化妆|huàzhuāng|v|trang điểm|💄|她每天化妆要半个小时。|Mỗi ngày cô ấy trang điểm mất nửa tiếng.
+# Bệnh tật và chữa trị
+症状|zhèngzhuàng|d|triệu chứng||你有什么症状？|Bạn có triệu chứng gì?
+病毒|bìngdú|d|vi rút|🦠|这种病毒传染得很快。|Loại vi rút này lây rất nhanh.
+细菌|xìjūn|d|vi khuẩn|🦠|手机上有很多细菌。|Trên điện thoại có rất nhiều vi khuẩn.
+传染|chuánrǎn|v|lây nhiễm|😷|感冒会传染给别人。|Cảm cúm có thể lây cho người khác.
+传染病|chuánrǎnbìng|d|bệnh truyền nhiễm|🦠|春天是传染病的高峰期。|Mùa xuân là cao điểm của bệnh truyền nhiễm.
+感染|gǎnrǎn|v|nhiễm (bệnh); lây (cảm xúc)||伤口感染了，要去医院。|Vết thương nhiễm trùng rồi, phải đi viện.
+发炎|fāyán|v|viêm||我的嗓子发炎了。|Họng tôi bị viêm rồi.
+炎症|yánzhèng|d|chứng viêm||这种药可以治疗炎症。|Thuốc này có thể trị viêm.
+肺炎|fèiyán|d|viêm phổi|🫁|他得了肺炎，住院了。|Anh ấy bị viêm phổi, nhập viện rồi.
+发病|fābìng|v|phát bệnh||他半夜突然发病。|Nửa đêm anh ấy đột nhiên phát bệnh.
+患|huàn|v|mắc (bệnh)||他患有严重的心脏病。|Ông mắc bệnh tim nặng.
+肿|zhǒng|v|sưng|🦵|我的脚肿了，不能走路。|Chân tôi sưng rồi, không đi được.
+痒|yǎng|a|ngứa|🦟|被虫子咬了，特别痒。|Bị côn trùng cắn, ngứa lắm.
+晕|yūn|a|chóng mặt, choáng; ngất|😵|我头有点儿晕。|Tôi hơi chóng mặt.
+晕车|yùnchē|v|say xe|🤢|她一坐车就晕车。|Cứ ngồi xe là cô ấy say xe.
+恶心|ěxin|a|buồn nôn; ghê tởm|🤮|我觉得有点儿恶心，想吐。|Tôi thấy hơi buồn nôn, muốn ói.
+吐|tù|v|nôn; (tǔ) nhổ|🤮|他喝多了，吐了好几次。|Anh ấy uống nhiều quá, nôn mấy lần liền.
+中暑|zhòngshǔ|v|say nắng|🥵|天太热，小心中暑。|Trời nóng quá, cẩn thận say nắng.
+中毒|zhòngdú|v|trúng độc, ngộ độc|☠️|他们吃了坏东西，中毒了。|Họ ăn phải đồ hỏng nên bị ngộ độc.
+毒|dú|d|độc, chất độc|☠️|这种花有毒，别碰。|Loại hoa này có độc, đừng chạm vào.
+近视|jìnshì|a|cận thị|👓|现在近视的学生越来越多。|Bây giờ học sinh cận thị ngày càng nhiều.
+残疾|cánjí|d|khuyết tật|♿|他虽然身有残疾，但很乐观。|Tuy bị khuyết tật nhưng anh ấy rất lạc quan.
+轮椅|lúnyǐ|d|xe lăn|🦽|奶奶出门要坐轮椅。|Bà ra ngoài phải ngồi xe lăn.
+伤口|shāngkǒu|d|vết thương|🩹|护士给他清洗伤口。|Y tá rửa vết thương cho anh ấy.
+损伤|sǔnshāng|v|tổn thương, làm hại||运动不当会损伤身体。|Vận động không đúng cách sẽ hại cơ thể.
+疲劳|píláo|a|mệt mỏi|😫|疲劳的时候不要开车。|Đừng lái xe khi mệt mỏi.
+不适|búshì|a|khó chịu, không khỏe||如果感到不适，请马上停药。|Nếu thấy khó chịu, hãy ngừng thuốc ngay.
+外科|wàikē|d|ngoại khoa|🏥|他是一名外科医生。|Anh ấy là bác sĩ ngoại khoa.
+内科|nèikē|d|nội khoa|🏥|发烧应该看内科。|Sốt thì nên khám nội khoa.
+儿科|érkē|d|khoa nhi|🧸|孩子生病要去儿科。|Trẻ ốm phải đến khoa nhi.
+急救|jíjiù|v|sơ cứu, cấp cứu|⛑️|他学过急救知识。|Anh ấy từng học kiến thức sơ cứu.
+康复|kāngfù|v|bình phục|🌿|祝你早日康复！|Chúc bạn sớm bình phục!
+防治|fángzhì|v|phòng chống và điều trị||大家要重视传染病的防治。|Mọi người phải coi trọng việc phòng trị bệnh truyền nhiễm.
+消毒|xiāodú|v|khử trùng|🧴|用酒精给手消毒。|Dùng cồn khử trùng tay.
+酒精|jiǔjīng|d|cồn|🧪|酒精可以杀死细菌。|Cồn có thể diệt vi khuẩn.
+服用|fúyòng|v|uống (thuốc)|💊|这种药每天服用三次。|Thuốc này mỗi ngày uống ba lần.
+服|fú|v|uống (thuốc); phục||这种药要饭后服。|Thuốc này phải uống sau khi ăn.
+医药|yīyào|d|y dược|💊|他在一家医药公司上班。|Anh ấy làm ở một công ty dược.
+功效|gōngxiào|d|công hiệu, tác dụng||这种茶有减肥的功效。|Loại trà này có tác dụng giảm cân.
+按摩|ànmó|v|mát xa|💆|累了可以去按摩一下。|Mệt thì có thể đi mát xa một chút.
+保健|bǎojiàn|v|chăm sóc sức khỏe||老年人应该注意保健。|Người cao tuổi nên chú ý chăm sóc sức khỏe.
+免疫|miǎnyì|v|miễn dịch|🛡️|睡眠好，免疫力才会强。|Ngủ tốt thì sức miễn dịch mới mạnh.
+减压|jiǎnyā|v|giảm căng thẳng|🧘|听音乐是减压的好方法。|Nghe nhạc là cách giảm căng thẳng tốt.
+维生素|wéishēngsù|d|vitamin|🍊|水果含有丰富的维生素。|Trái cây chứa nhiều vitamin.
+蛋白质|dànbáizhì|d|chất đạm, protein|🥚|鸡蛋含有很多蛋白质。|Trứng gà có nhiều chất đạm.
+脂肪|zhīfáng|d|chất béo, mỡ||这种牛奶不含脂肪。|Loại sữa này không chứa chất béo.
+能量|néngliàng|d|năng lượng|⚡|早饭给我们带来一天的能量。|Bữa sáng mang lại năng lượng cho cả ngày.
+发育|fāyù|v|phát triển (cơ thể)||孩子正在发育，要多喝牛奶。|Trẻ đang tuổi phát triển, phải uống nhiều sữa.
+遗传|yíchuán|v|di truyền|🧬|这种病会遗传给孩子。|Bệnh này có thể di truyền cho con.
+# Ẩm thực
+食欲|shíyù|d|sự thèm ăn|😋|天太热，我没有食欲。|Trời nóng quá, tôi không thèm ăn.
+胃口|wèikǒu|d|khẩu vị, sự ngon miệng||他今天胃口很好，吃了两碗饭。|Hôm nay anh ấy ăn rất ngon miệng, ăn hai bát cơm.
+可口|kěkǒu|a|ngon miệng|😋|妈妈做的菜非常可口。|Món mẹ nấu rất ngon miệng.
+口感|kǒugǎn|d|cảm giác khi ăn, độ ngon||这种面包口感很软。|Loại bánh mì này ăn rất mềm.
+清淡|qīngdàn|a|thanh đạm||生病时要吃清淡一点儿。|Khi ốm nên ăn thanh đạm một chút.
+脆|cuì|a|giòn||这种苹果又脆又甜。|Loại táo này vừa giòn vừa ngọt.
+地道|dìdao|a|chính gốc, chuẩn vị||这家店的北京菜很地道。|Món Bắc Kinh ở quán này rất chuẩn vị.
+品尝|pǐncháng|v|nếm, thưởng thức|👅|欢迎大家品尝当地美食。|Mời mọi người thưởng thức món ngon địa phương.
+用餐|yòngcān|v|dùng bữa|🍽️|酒店的用餐时间是早上七点到九点。|Giờ dùng bữa của khách sạn là từ 7 đến 9 giờ sáng.
+套餐|tàocān|d|suất ăn, combo|🍱|我要一份牛肉套餐。|Cho tôi một suất thịt bò.
+家常|jiācháng|d|(món) cơm nhà, thường ngày|🥘|我最喜欢吃家常菜。|Tôi thích nhất là món cơm nhà.
+粥|zhōu|d|cháo|🥣|早上喝一碗热粥很舒服。|Buổi sáng ăn một bát cháo nóng rất dễ chịu.
+粽子|zòngzi|d|bánh ú, bánh chưng (kiểu Trung Quốc)|🫔|奶奶包的粽子特别香。|Bánh ú bà gói thơm đặc biệt.
+汤圆|tāngyuán|d|bánh trôi nước|🍡|元宵节要吃汤圆。|Tết Nguyên tiêu phải ăn bánh trôi.
+元宵|yuánxiāo|d|bánh trôi; rằm tháng Giêng|🏮|北方人喜欢吃元宵。|Người miền Bắc thích ăn bánh trôi.
+香肠|xiāngcháng|d|xúc xích, lạp xưởng|🌭|这种香肠可以直接吃。|Loại xúc xích này ăn liền được.
+薯片|shǔpiàn|d|khoai tây chiên lát, snack khoai|🥔|他一边看电影一边吃薯片。|Anh ấy vừa xem phim vừa ăn snack khoai.
+糖果|tángguǒ|d|kẹo|🍬|孩子们最喜欢糖果。|Trẻ con thích kẹo nhất.
+花生|huāshēng|d|lạc, đậu phộng|🥜|我对花生过敏。|Tôi bị dị ứng lạc.
+辣椒|làjiāo|d|ớt|🌶️|这个菜放了很多辣椒。|Món này cho rất nhiều ớt.
+酱|jiàng|d|tương, sốt||吃饺子时可以放一点儿辣椒酱。|Ăn sủi cảo có thể cho chút tương ớt.
+酱油|jiàngyóu|d|xì dầu, nước tương|🍶|做这个菜要放酱油。|Nấu món này phải cho xì dầu.
+醋|cù|d|giấm||我吃饺子喜欢放醋。|Tôi thích chấm giấm khi ăn sủi cảo.
+面粉|miànfěn|d|bột mì|🌾|面包是用面粉做的。|Bánh mì làm từ bột mì.
+奶粉|nǎifěn|d|sữa bột|🍼|孩子喝什么奶粉好？|Trẻ uống sữa bột nào thì tốt?
+酒水|jiǔshuǐ|d|đồ uống, rượu nước|🍷|酒水要另外收费。|Đồ uống tính tiền riêng.
+饮用水|yǐnyòngshuǐ|d|nước uống|🚰|这里缺少干净的饮用水。|Ở đây thiếu nước uống sạch.
+盛|chéng|v|múc, đựng|🥣|妈妈给我盛了一碗汤。|Mẹ múc cho tôi một bát canh.
+烫|tàng|a|nóng bỏng; làm bỏng, là|🔥|汤很烫，慢慢喝。|Canh nóng lắm, uống từ từ thôi.
+变质|biànzhì|v|biến chất, ôi thiu||牛奶变质了，不能喝了。|Sữa bị hỏng rồi, không uống được nữa.
+吞|tūn|v|nuốt||这种药要用水吞下去。|Thuốc này phải nuốt với nước.
+# Quần áo và đồ trang sức
+内衣|nèiyī|d|đồ lót|🩲|内衣要每天换洗。|Đồ lót phải thay giặt hằng ngày.
+背心|bèixīn|d|áo ba lỗ, áo gi lê|🎽|他穿着背心跑步。|Anh ấy mặc áo ba lỗ chạy bộ.
+羽绒服|yǔróngfú|d|áo phao lông vũ|🧥|北方冬天冷，得穿羽绒服。|Mùa đông miền Bắc lạnh, phải mặc áo phao.
+袖子|xiùzi|d|tay áo||这件衣服的袖子太长了。|Tay áo của chiếc áo này dài quá.
+布|bù|d|vải|🧵|桌子上盖着一块白布。|Trên bàn phủ một tấm vải trắng.
+棉|mián|d|bông, cotton|☁️|这件衣服是纯棉的。|Chiếc áo này là cotton nguyên chất.
+耳环|ěrhuán|d|hoa tai, khuyên tai|👂|她戴着一对漂亮的耳环。|Cô ấy đeo một đôi hoa tai đẹp.
+项链|xiàngliàn|d|dây chuyền, vòng cổ|📿|妈妈把项链送给了女儿。|Mẹ tặng con gái sợi dây chuyền.
+珍珠|zhēnzhū|d|ngọc trai|🦪|这条项链是用珍珠做的。|Chiếc vòng cổ này làm bằng ngọc trai.
+珠宝|zhūbǎo|d|châu báu, trang sức|💎|商场一楼卖珠宝。|Tầng một trung tâm thương mại bán trang sức.
+香水|xiāngshuǐ|d|nước hoa|🧴|这种香水味道很淡。|Mùi nước hoa này rất nhẹ.
+款式|kuǎnshì|d|kiểu dáng, mẫu mã||这种款式今年很流行。|Kiểu này năm nay rất thịnh hành.
+新款|xīnkuǎn|d|mẫu mới||这是今年的新款手机。|Đây là mẫu điện thoại mới năm nay.
+尺寸|chǐcùn|d|kích thước, số đo|📏|请问您要多大尺寸的？|Xin hỏi ông cần cỡ bao nhiêu?
+保暖|bǎonuǎn|v|giữ ấm|🧣|这双手套很保暖。|Đôi găng tay này rất ấm.
+时尚|shíshàng|a|thời trang, hợp mốt|👠|她穿得很时尚。|Cô ấy ăn mặc rất thời trang.
+鲜艳|xiānyàn|a|(màu) tươi, sặc sỡ|🌈|她喜欢颜色鲜艳的衣服。|Cô ấy thích quần áo màu sắc tươi sáng.
+棕色|zōngsè|d|màu nâu|🟤|他有一双棕色的皮鞋。|Anh ấy có một đôi giày da màu nâu.
+黄|huáng|a|vàng|🟡|秋天到了，树上的叶子都黄了。|Thu đến, lá trên cây vàng hết cả.
+粉|fěn|d|bột; màu hồng|🌸|她穿了一条粉裙子。|Cô ấy mặc một chiếc váy hồng.
+图案|tú'àn|d|hoa văn, họa tiết||衣服上有很多小花的图案。|Trên áo có họa tiết nhiều bông hoa nhỏ.
+晾|liàng|v|phơi, hong|🧺|妈妈在阳台上晾衣服。|Mẹ phơi quần áo ngoài ban công.
+# Nhà ở và vật dụng
+住宅|zhùzhái|d|nhà ở, khu nhà ở|🏘️|这里要建一批新住宅。|Ở đây sắp xây một loạt nhà ở mới.
+房价|fángjià|d|giá nhà, giá phòng|🏷️|大城市的房价很高。|Giá nhà ở thành phố lớn rất cao.
+楼道|lóudào|d|hành lang (chung cư)||楼道里不能放东西。|Không được để đồ ở hành lang.
+走廊|zǒuláng|d|hành lang||洗手间在走廊的尽头左边。|Nhà vệ sinh ở bên trái cuối hành lang.
+浴室|yùshì|d|phòng tắm|🛁|浴室的地面很滑。|Sàn phòng tắm rất trơn.
+隔壁|gébì|d|bên cạnh, nhà bên||隔壁住着一对老夫妻。|Nhà bên có một đôi vợ chồng già.
+角落|jiǎoluò|d|góc, xó||他坐在教室的角落里。|Cậu ấy ngồi ở góc lớp.
+墙壁|qiángbì|d|bức tường|🧱|墙壁上挂着一幅地图。|Trên tường treo một tấm bản đồ.
+管道|guǎndào|d|đường ống||厨房的管道坏了。|Đường ống trong bếp hỏng rồi.
+暖气|nuǎnqì|d|hệ thống sưởi|♨️|北方冬天房间里有暖气。|Mùa đông miền Bắc trong phòng có sưởi.
+热水器|rèshuǐqì|d|bình nóng lạnh|🚿|热水器坏了，不能洗澡。|Bình nóng lạnh hỏng rồi, không tắm được.
+电饭锅|diànfànguō|d|nồi cơm điện|🍚|用电饭锅做饭很方便。|Nấu cơm bằng nồi cơm điện rất tiện.
+自来水|zìláishuǐ|d|nước máy|🚰|自来水不能直接喝。|Nước máy không uống trực tiếp được.
+插座|chāzuò|d|ổ cắm điện|🔌|这个房间只有一个插座。|Phòng này chỉ có một ổ cắm.
+电源|diànyuán|d|nguồn điện|🔌|离开前请关闭电源。|Trước khi rời đi xin ngắt nguồn điện.
+开关|kāiguān|d|công tắc|💡|灯的开关在门旁边。|Công tắc đèn ở cạnh cửa.
+照明|zhàomíng|v|chiếu sáng|💡|这种灯可以用来照明。|Loại đèn này dùng để chiếu sáng.
+枕头|zhěntou|d|cái gối|🛏️|这个枕头太高了，不舒服。|Cái gối này cao quá, không thoải mái.
+壶|hú|d|ấm, bình|🫖|请给我们来一壶绿茶。|Cho chúng tôi một ấm trà xanh.
+罐|guàn|d|hộp, lon, lọ|🥫|桌子上有一罐啤酒。|Trên bàn có một lon bia.
+瓷器|cíqì|d|đồ sứ|🏺|中国的瓷器很有名。|Đồ sứ Trung Quốc rất nổi tiếng.
+棍|gùn|d|gậy||老人手里拿着一根棍子。|Cụ già cầm trong tay một cây gậy.
+针|zhēn|d|kim; mũi tiêm|🪡|奶奶眼睛不好，看不见针。|Mắt bà kém, không nhìn thấy kim.
+火柴|huǒchái|d|que diêm|🔥|他用火柴点着了火。|Anh ấy dùng diêm nhóm lửa.
+胶水|jiāoshuǐ|d|keo, hồ dán||用胶水把纸粘好。|Dùng keo dán giấy lại.
+胶带|jiāodài|d|băng dính||请给我一卷胶带。|Cho tôi một cuộn băng dính.
+灯笼|dēnglong|d|đèn lồng|🏮|门口挂着两个红灯笼。|Trước cửa treo hai chiếc đèn lồng đỏ.
+砖|zhuān|d|gạch|🧱|这面墙是用红砖建的。|Bức tường này xây bằng gạch đỏ.
+水泥|shuǐní|d|xi măng|🏗️|农村也修了水泥路。|Nông thôn cũng làm đường xi măng rồi.
+木材|mùcái|d|gỗ (nguyên liệu)|🪵|这些家具用的木材很好。|Gỗ làm những đồ nội thất này rất tốt.
+灰尘|huīchén|d|bụi bặm||书架上都是灰尘。|Trên giá sách toàn là bụi.
+清洁|qīngjié|a|sạch sẽ||请保持房间清洁。|Xin giữ phòng sạch sẽ.
+清洗|qīngxǐ|v|rửa sạch, làm sạch|🧽|蔬菜要清洗干净再吃。|Rau phải rửa sạch rồi mới ăn.
+清扫|qīngsǎo|v|quét dọn|🧹|工人每天早上清扫街道。|Công nhân mỗi sáng quét dọn đường phố.
+清理|qīnglǐ|v|dọn dẹp, thu dọn||我把旧文件都清理了。|Tôi đã dọn hết tài liệu cũ.
+洗漱|xǐshù|v|đánh răng rửa mặt|🪥|他起床以后先去洗漱。|Dậy xong anh ấy đi đánh răng rửa mặt trước.
+布置|bùzhì|v|bố trí, bày biện||教室布置得很漂亮。|Lớp học được trang trí rất đẹp.
+摆|bǎi|v|bày, đặt; vẫy||桌子上摆满了菜。|Trên bàn bày đầy thức ăn.
+摆放|bǎifàng|v|bày đặt, sắp đặt||请把书摆放整齐。|Hãy xếp sách cho ngay ngắn.
+铺|pū|v|trải, lát||床上铺着白色的床单。|Trên giường trải ga trắng.
+通风|tōngfēng|v|thông gió|🌬️|打开窗户通风吧。|Mở cửa sổ cho thoáng gió đi.
+家居|jiājū|d|đồ gia dụng, nội thất|🛋️|这家店卖家居用品。|Cửa hàng này bán đồ gia dụng.
+家园|jiāyuán|d|quê hương, mái nhà chung|🏡|地球是我们共同的家园。|Trái Đất là mái nhà chung của chúng ta.
+家家户户|jiājiāhùhù|d|nhà nhà, mọi nhà|🏘️|过年时，家家户户都贴红纸。|Dịp Tết, nhà nhà đều dán giấy đỏ.
+千家万户|qiānjiā-wànhù|e|muôn nhà, mọi gia đình||网络走进了千家万户。|Mạng internet đã vào từng nhà.
+衣食住行|yī-shí-zhù-xíng|e|ăn, mặc, ở, đi lại||老百姓最关心的是衣食住行。|Người dân quan tâm nhất là ăn, mặc, ở, đi lại.
+# Động vật và thực vật
+狮子|shīzi|d|sư tử|🦁|狮子是草原上的王。|Sư tử là vua của thảo nguyên.
+狼|láng|d|chó sói|🐺|狼喜欢集体生活。|Sói thích sống theo bầy.
+鲨鱼|shāyú|d|cá mập|🦈|他在海里游泳时遇到了鲨鱼。|Anh ấy gặp cá mập khi bơi ngoài biển.
+老鼠|lǎoshǔ|d|chuột|🐭|家里有老鼠，得养一只猫。|Nhà có chuột, phải nuôi một con mèo.
+乌龟|wūguī|d|con rùa|🐢|乌龟走得慢，但寿命很长。|Rùa đi chậm nhưng tuổi thọ rất dài.
+蚂蚁|mǎyǐ|d|con kiến|🐜|地上有一群蚂蚁在搬东西。|Dưới đất có một đàn kiến đang tha đồ.
+蜜蜂|mìfēng|d|con ong|🐝|花园里有很多蜜蜂。|Trong vườn hoa có rất nhiều ong.
+野生|yěshēng|a|hoang dã||我们要保护野生动物。|Chúng ta phải bảo vệ động vật hoang dã.
+野|yě|a|hoang, dại||路边开着一些野花。|Bên đường nở mấy bông hoa dại.
+国宝|guóbǎo|d|quốc bảo|🐼|熊猫是中国的国宝。|Gấu trúc là quốc bảo của Trung Quốc.
+花朵|huāduǒ|d|bông hoa, đóa hoa|🌺|春天，美丽的花朵都开了。|Mùa xuân, những đóa hoa đẹp đều nở.
+兰花|lánhuā|d|hoa lan|🌸|爷爷在阳台上养兰花。|Ông trồng lan ngoài ban công.
+菊花|júhuā|d|hoa cúc|🌼|秋天是看菊花的好时候。|Mùa thu là lúc đẹp để ngắm hoa cúc.
+梅花|méihuā|d|hoa mai (mơ)|🌸|梅花在寒冷的冬天开放。|Hoa mai nở giữa mùa đông giá rét.
+株|zhū|q|cây, gốc (cây)|🌱|院子里种着一株梅花。|Trong sân trồng một gốc mai.
+枝|zhī|d|cành; (lượng từ) cành, cây|🌿|树枝上站着一只小鸟。|Trên cành cây đậu một chú chim nhỏ.
+庄稼|zhuāngjia|d|hoa màu, cây nông nghiệp|🌾|今年的庄稼长得很好。|Hoa màu năm nay mọc rất tốt.
+水稻|shuǐdào|d|lúa nước|🌾|越南南方种很多水稻。|Miền Nam Việt Nam trồng nhiều lúa nước.
+小麦|xiǎomài|d|lúa mì|🌾|北方主要种植小麦。|Miền Bắc chủ yếu trồng lúa mì.
+农田|nóngtián|d|ruộng đồng|🌾|山下是一片农田。|Dưới núi là một vùng ruộng đồng.
+田|tián|d|ruộng|🌾|农民正在田里干活儿。|Nông dân đang làm việc ngoài ruộng.
+农产品|nóngchǎnpǐn|d|nông sản|🥕|网上可以买到新鲜的农产品。|Trên mạng có thể mua nông sản tươi.
+种地|zhòngdì|v|làm ruộng|👨‍🌾|他父母在农村种地。|Bố mẹ anh ấy làm ruộng ở quê.
+播种|bōzhǒng|v|gieo hạt|🌱|春天是播种的季节。|Mùa xuân là mùa gieo hạt.
+丰收|fēngshōu|v|được mùa|🌾|今年水稻又丰收了。|Năm nay lúa lại được mùa.
+繁殖|fánzhí|v|sinh sôi, sinh sản||春天是动物繁殖的季节。|Mùa xuân là mùa động vật sinh sản.
+培育|péiyù|v|nuôi trồng, bồi dưỡng||他培育出一种新的水稻。|Ông đã lai tạo ra một giống lúa mới.
+肥沃|féiwò|a|màu mỡ||这里的土地十分肥沃。|Đất đai ở đây vô cùng màu mỡ.
+土壤|tǔrǎng|d|đất, thổ nhưỡng||这种土壤适合种水果。|Loại đất này hợp trồng cây ăn quả.
+泥|ní|d|bùn||下雨后，鞋上都是泥。|Mưa xong, giày dính đầy bùn.
+# Cảnh vật thiên nhiên
+大地|dàdì|d|mặt đất, đại địa|🌏|春天来了，大地一片绿色。|Xuân về, mặt đất phủ một màu xanh.
+草原|cǎoyuán|d|thảo nguyên|🐎|草原上有很多牛羊。|Trên thảo nguyên có nhiều bò dê.
+高原|gāoyuán|d|cao nguyên|🏔️|高原上的天空特别蓝。|Bầu trời trên cao nguyên xanh lạ thường.
+山顶|shāndǐng|d|đỉnh núi|⛰️|从山顶可以看见大海。|Từ đỉnh núi có thể nhìn thấy biển.
+山峰|shānfēng|d|ngọn núi, đỉnh núi|🏔️|远处的山峰上还有雪。|Trên đỉnh núi xa vẫn còn tuyết.
+山坡|shānpō|d|sườn núi|⛰️|山坡上种满了竹子。|Trên sườn núi trồng đầy tre.
+坡|pō|d|dốc||骑车上坡很累。|Đạp xe lên dốc rất mệt.
+岛|dǎo|d|đảo|🏝️|这个岛上住着三百多人。|Trên đảo này có hơn ba trăm người sống.
+岸|àn|d|bờ|🏖️|小船慢慢靠近了岸边。|Con thuyền nhỏ từ từ cập bờ.
+两岸|liǎng'àn|d|hai bờ||河的两岸种着很多树。|Hai bờ sông trồng nhiều cây.
+海岸|hǎi'àn|d|bờ biển|🏖️|这个国家的海岸线很长。|Đường bờ biển nước này rất dài.
+沿海|yánhǎi|d|ven biển||沿海城市经济比较发达。|Các thành phố ven biển kinh tế khá phát triển.
+海面|hǎimiàn|d|mặt biển|🌊|海面上有几只小船。|Trên mặt biển có mấy con thuyền nhỏ.
+海域|hǎiyù|d|vùng biển||这片海域有很多鱼。|Vùng biển này có nhiều cá.
+水面|shuǐmiàn|d|mặt nước|🌊|水面上漂着一只小船。|Trên mặt nước trôi một chiếc thuyền nhỏ.
+水流|shuǐliú|d|dòng nước|💧|这里水流很急，不能游泳。|Nước ở đây chảy xiết, không được bơi.
+水库|shuǐkù|d|hồ chứa nước||水库给城市提供饮用水。|Hồ chứa cung cấp nước uống cho thành phố.
+井|jǐng|d|giếng||村里有一口老井。|Trong làng có một cái giếng cổ.
+沟|gōu|d|mương, rãnh||小心，路边有一条沟。|Cẩn thận, bên đường có cái rãnh.
+月球|yuèqiú|d|Mặt Trăng|🌕|人类已经到过月球。|Con người đã từng đến Mặt Trăng.
+月光|yuèguāng|d|ánh trăng|🌙|月光照在湖面上。|Ánh trăng chiếu trên mặt hồ.
+太空|tàikōng|d|vũ trụ, không gian|🚀|他的理想是去太空旅行。|Ước mơ của anh ấy là du hành vũ trụ.
+天文|tiānwén|d|thiên văn|🔭|弟弟对天文很感兴趣。|Em trai rất hứng thú với thiên văn.
+万物|wànwù|d|vạn vật|🌱|春天万物生长。|Mùa xuân vạn vật sinh sôi.
+风光|fēngguāng|d|phong cảnh|🏞️|这里的风光十分迷人。|Phong cảnh nơi đây vô cùng mê hoặc.
+景观|jǐngguān|d|cảnh quan|🏞️|这是世界有名的自然景观。|Đây là cảnh quan thiên nhiên nổi tiếng thế giới.
+景象|jǐngxiàng|d|cảnh tượng, quang cảnh||市场里一片热闹的景象。|Trong chợ là quang cảnh nhộn nhịp.
+地形|dìxíng|d|địa hình|🗺️|这里的地形比较复杂。|Địa hình ở đây khá phức tạp.
+地质|dìzhì|d|địa chất|🪨|他在大学学的是地质。|Ở đại học anh ấy học địa chất.
+海拔|hǎibá|d|độ cao so với mực nước biển|⛰️|这座山海拔三千多米。|Ngọn núi này cao hơn ba nghìn mét so với mực nước biển.
+化石|huàshí|d|hóa thạch|🦕|博物馆里有很多动物化石。|Bảo tàng có nhiều hóa thạch động vật.
+野外|yěwài|d|nơi hoang dã, ngoài trời|🏕️|他们在野外住了一夜。|Họ ngủ ngoài trời hoang dã một đêm.
+北极|běijí|d|Bắc Cực|🐻‍❄️|北极的冰正在融化。|Băng ở Bắc Cực đang tan.
+两极|liǎngjí|d|hai cực||地球的两极非常寒冷。|Hai cực Trái Đất vô cùng lạnh giá.
+# Thời tiết và thiên tai
+晴朗|qínglǎng|a|trời quang, nắng ráo|☀️|今天天气晴朗，适合出游。|Hôm nay trời quang, hợp đi chơi.
+炎热|yánrè|a|nóng bức|🥵|炎热的夏天人们都去海边。|Mùa hè nóng bức mọi người đều đi biển.
+严寒|yánhán|a|rét buốt|🥶|他们在严寒中工作。|Họ làm việc trong giá rét.
+寒冬|hándōng|d|mùa đông giá rét|❄️|寒冬过去，春天就来了。|Mùa đông giá rét qua đi, mùa xuân sẽ tới.
+潮湿|cháoshī|a|ẩm ướt|💧|南方的春天非常潮湿。|Mùa xuân miền Nam rất ẩm.
+湿度|shīdù|d|độ ẩm|💧|今天的空气湿度很大。|Độ ẩm không khí hôm nay rất cao.
+干燥|gānzào|a|khô, hanh khô|🏜️|北京的冬天很干燥。|Mùa đông Bắc Kinh rất hanh khô.
+干旱|gānhàn|a|khô hạn|🏜️|干旱让农民受到很大损失。|Hạn hán khiến nông dân thiệt hại lớn.
+旱灾|hànzāi|d|nạn hạn hán|🏜️|这个地区去年发生了旱灾。|Khu vực này năm ngoái bị hạn hán.
+洪水|hóngshuǐ|d|lũ lụt|🌊|洪水淹没了整个村庄。|Lũ nhấn chìm cả ngôi làng.
+台风|táifēng|d|bão|🌀|台风要来了，不要出门。|Bão sắp đến, đừng ra ngoài.
+风力|fēnglì|d|sức gió|🌬️|今天风力很大。|Hôm nay gió rất mạnh.
+风雨|fēngyǔ|d|mưa gió; gian truân|🌧️|他们一起经历了很多风雨。|Họ đã cùng nhau trải qua nhiều gian truân.
+阵雨|zhènyǔ|d|mưa rào|🌦️|下午可能有阵雨。|Buổi chiều có thể có mưa rào.
+打雷|dǎléi|v|sấm nổ|⛈️|外面又打雷又下雨。|Bên ngoài vừa sấm vừa mưa.
+雷|léi|d|sấm|⛈️|雷声把孩子吓哭了。|Tiếng sấm làm đứa bé sợ khóc.
+闪电|shǎndiàn|d|tia chớp|⚡|天空中出现一道闪电。|Trên trời xuất hiện một tia chớp.
+彩虹|cǎihóng|d|cầu vồng|🌈|雨后天空出现了彩虹。|Sau mưa trên trời xuất hiện cầu vồng.
+滴|dī|q|giọt; nhỏ giọt|💧|一滴水也不要浪费。|Một giọt nước cũng đừng lãng phí.
+灾|zāi|d|tai họa||今年不下雨，这里又要受灾了。|Năm nay không mưa, nơi này lại sắp gặp thiên tai.
+灾害|zāihài|d|thiên tai|🌪️|我们要做好应对自然灾害的准备。|Chúng ta phải chuẩn bị ứng phó với thiên tai.
+灾难|zāinàn|d|thảm họa|🌋|战争给人们带来了灾难。|Chiến tranh mang lại thảm họa cho con người.
+灾区|zāiqū|d|vùng bị thiên tai||很多志愿者去了灾区。|Nhiều tình nguyện viên đã đến vùng thiên tai.
+受灾|shòuzāi|v|bị thiên tai||全国各地都为受灾群众捐款。|Cả nước quyên góp cho người dân bị thiên tai.
+火灾|huǒzāi|d|hỏa hoạn|🔥|这次火灾没有造成伤亡。|Vụ hỏa hoạn này không gây thương vong.
+消防|xiāofáng|v|phòng cháy chữa cháy|🚒|消防员很快赶到了火灾现场。|Lính cứu hỏa nhanh chóng đến hiện trường vụ cháy.
+扑灭|pūmiè|v|dập tắt|🧯|大火终于被扑灭了。|Đám cháy lớn cuối cùng đã được dập tắt.
+救灾|jiùzāi|v|cứu trợ thiên tai||军队参加了救灾工作。|Quân đội tham gia công tác cứu trợ thiên tai.
+救援|jiùyuán|v|cứu viện|🚁|救援队正在寻找受伤的人。|Đội cứu hộ đang tìm người bị thương.
+淹|yān|v|ngập, chết đuối|🌊|大雨过后，街道被淹了。|Sau trận mưa lớn, đường phố bị ngập.
+淹没|yānmò|v|nhấn chìm|🌊|海水淹没了那座小岛。|Nước biển nhấn chìm hòn đảo nhỏ đó.
+伤亡|shāngwáng|d|thương vong||这次事故伤亡很大。|Tai nạn này thương vong rất lớn.
+爆炸|bàozhà|v|nổ|💥|工厂里发生了爆炸。|Trong nhà máy xảy ra vụ nổ.
+爆发|bàofā|v|bùng nổ, bùng phát|🌋|两国之间爆发了战争。|Giữa hai nước bùng nổ chiến tranh.
+爆|bào|v|nổ, bùng|💥|气球突然爆了。|Quả bóng bay đột nhiên nổ.
+# Môi trường và năng lượng
+生态|shēngtài|d|sinh thái|🌿|保护生态环境非常重要。|Bảo vệ môi trường sinh thái vô cùng quan trọng.
+绿化|lǜhuà|v|phủ xanh|🌳|这个小区的绿化做得很好。|Cây xanh trong khu này làm rất tốt.
+低碳|dītàn|a|ít các-bon|🌱|骑车上班是一种低碳生活方式。|Đạp xe đi làm là lối sống ít các-bon.
+二氧化碳|èryǎnghuàtàn|d|khí các-bô-níc (CO₂)|💨|树木可以吸收二氧化碳。|Cây cối có thể hấp thụ khí CO₂.
+氧气|yǎngqì|d|khí ô-xy|🫧|山上氧气比较少。|Trên núi ít ô-xy hơn.
+气体|qìtǐ|d|chất khí|💨|这种气体对人体有害。|Loại khí này có hại cho cơ thể người.
+液体|yètǐ|d|chất lỏng|💧|飞机上不能带太多液体。|Không được mang nhiều chất lỏng lên máy bay.
+固体|gùtǐ|d|chất rắn|🧊|冰是固体，水是液体。|Băng là chất rắn, nước là chất lỏng.
+物体|wùtǐ|d|vật thể||他看见一个奇怪的物体飞过去。|Anh ấy thấy một vật thể lạ bay qua.
+污水|wūshuǐ|d|nước thải|🚱|工厂不能把污水排进河里。|Nhà máy không được xả nước thải xuống sông.
+排放|páifàng|v|thải ra, xả||汽车排放的气体会污染空气。|Khí thải ô tô làm ô nhiễm không khí.
+节能|jiénéng|v|tiết kiệm năng lượng|💡|这种节能灯很受欢迎。|Loại đèn tiết kiệm điện này rất được ưa chuộng.
+能源|néngyuán|d|năng lượng, nguồn năng lượng|⚡|我们要节约能源。|Chúng ta phải tiết kiệm năng lượng.
+新能源|xīnnéngyuán|d|năng lượng mới|🔋|新能源汽车越来越多。|Xe năng lượng mới ngày càng nhiều.
+太阳能|tàiyángnéng|d|năng lượng mặt trời|☀️|这个手机能用太阳能充电。|Điện thoại này sạc được bằng năng lượng mặt trời.
+石油|shíyóu|d|dầu mỏ|🛢️|这个国家石油很丰富。|Nước này rất giàu dầu mỏ.
+天然气|tiānránqì|d|khí đốt tự nhiên|🔥|我们家用天然气做饭。|Nhà tôi nấu ăn bằng khí đốt.
+煤|méi|d|than đá||以前人们冬天烧煤。|Trước đây mùa đông người ta đốt than.
+燃料|ránliào|d|nhiên liệu|⛽|飞机需要大量的燃料。|Máy bay cần lượng lớn nhiên liệu.
+电力|diànlì|d|điện lực, điện năng|⚡|夏天电力供应比较紧张。|Mùa hè cung ứng điện khá căng.
+发电|fādiàn|v|phát điện|🔌|这里用风力发电。|Ở đây phát điện bằng sức gió.
+发光|fāguāng|v|phát sáng|✨|这种虫子在夜里会发光。|Loại côn trùng này phát sáng vào ban đêm.
+点燃|diǎnrán|v|châm lửa, thắp|🕯️|他用火柴点燃了木头。|Anh ấy dùng diêm châm củi.
+再生|zàishēng|v|tái sinh, tái tạo|♻️|风能是可再生能源。|Năng lượng gió là năng lượng tái tạo.
+天然|tiānrán|a|tự nhiên, thiên nhiên||这种饮料是用天然水果做的。|Đồ uống này làm từ trái cây tự nhiên.
+有机|yǒujī|a|hữu cơ|🥬|她只买有机蔬菜。|Cô ấy chỉ mua rau hữu cơ.
+融化|rónghuà|v|tan chảy|🫠|太阳出来，雪就融化了。|Mặt trời lên, tuyết liền tan.
+金属|jīnshǔ|d|kim loại|🔩|这个箱子是金属做的。|Cái hộp này làm bằng kim loại.
+铜|tóng|d|đồng|🥉|这面鼓是用铜做的。|Chiếc trống này làm bằng đồng.
+银|yín|d|bạc|🥈|这双筷子是银的。|Đôi đũa này bằng bạc.
+金子|jīnzi|d|vàng|🪙|是金子总会发光的。|Đã là vàng thì sớm muộn cũng tỏa sáng.
+原材料|yuáncáiliào|d|nguyên vật liệu||原材料涨价了，成本也高了。|Nguyên vật liệu tăng giá, chi phí cũng cao lên.
+原料|yuánliào|d|nguyên liệu||做蛋糕需要哪些原料？|Làm bánh kem cần những nguyên liệu nào?
+材质|cáizhì|d|chất liệu||这个包的材质很好。|Chất liệu chiếc túi này rất tốt.
+元素|yuánsù|d|nguyên tố, yếu tố||设计中加入了很多传统元素。|Thiết kế có thêm nhiều yếu tố truyền thống.
+噪声|zàoshēng|d|tiếng ồn|🔊|工地的噪声影响了居民休息。|Tiếng ồn công trường ảnh hưởng cư dân nghỉ ngơi.
+消耗|xiāohào|v|tiêu hao||跑步会消耗很多热量。|Chạy bộ tiêu hao nhiều calo.
+# Địa danh và không gian
+大洋洲|Dàyángzhōu|d|châu Đại Dương|🌏|他打算去大洋洲留学。|Anh ấy định đi du học châu Đại Dương.
+北美洲|Běiměizhōu|d|Bắc Mỹ|🌎|北美洲在地球的西半边。|Bắc Mỹ nằm ở nửa phía tây Trái Đất.
+南美洲|Nánměizhōu|d|Nam Mỹ|🌎|南美洲有世界上最大的森林。|Nam Mỹ có khu rừng lớn nhất thế giới.
+南极洲|Nánjízhōu|d|châu Nam Cực|🐧|南极洲是最冷的地方。|Châu Nam Cực là nơi lạnh nhất.
+州|zhōu|d|bang, châu (đơn vị hành chính)||他住在美国的一个小州。|Anh ấy sống ở một bang nhỏ của Mỹ.
+祖国|zǔguó|d|tổ quốc||无论走到哪里，他都爱自己的祖国。|Dù đi đến đâu, ông vẫn yêu tổ quốc mình.
+本土|běntǔ|d|bản địa, trong nước||这是一个本土品牌。|Đây là một thương hiệu nội địa.
+海内外|hǎi nèiwài|e|trong và ngoài nước||这种茶在海内外都很有名。|Loại trà này nổi tiếng cả trong và ngoài nước.
+都市|dūshì|d|đô thị|🌃|都市生活节奏很快。|Nhịp sống đô thị rất nhanh.
+城镇|chéngzhèn|d|thành thị và thị trấn|🏘️|越来越多的农民到城镇工作。|Ngày càng nhiều nông dân ra thành thị làm việc.
+镇|zhèn|d|thị trấn|🏘️|他出生在南方的一个小镇。|Anh ấy sinh ra ở một thị trấn nhỏ miền Nam.
+村庄|cūnzhuāng|d|thôn làng|🏡|山脚下有一个安静的村庄。|Dưới chân núi có một ngôi làng yên tĩnh.
+郊外|jiāowài|d|ngoại ô|🌳|周末我们去郊外走走。|Cuối tuần chúng ta ra ngoại ô dạo chơi.
+地域|dìyù|d|vùng miền, địa vực||中国的饮食有很强的地域特色。|Ẩm thực Trung Quốc có nét vùng miền rất rõ.
+一带|yídài|d|vùng, khu vực quanh||这一带的交通很方便。|Giao thông vùng này rất thuận tiện.
+周边|zhōubiān|d|xung quanh, lân cận||学校周边有很多小饭馆。|Quanh trường có nhiều quán ăn nhỏ.
+方位|fāngwèi|d|phương hướng, vị trí|🧭|手机可以帮你找到方位。|Điện thoại có thể giúp bạn xác định phương hướng.
+内外|nèiwài|d|trong ngoài||学校内外都非常热闹。|Trong ngoài trường đều rất nhộn nhịp.
+侧|cè|d|bên, phía||超市在马路的右侧。|Siêu thị ở bên phải đường.
+中央|zhōngyāng|d|trung ương; ở giữa||广场中央有一棵大树。|Giữa quảng trường có một cây to.
+跟前|gēnqián|d|trước mặt, sát bên||孩子跑到妈妈跟前。|Đứa bé chạy đến trước mặt mẹ.
+远方|yuǎnfāng|d|phương xa||他常常想起远方的朋友。|Anh ấy thường nhớ đến bạn bè phương xa.
+外界|wàijiè|d|thế giới bên ngoài||他很少跟外界联系。|Ông ít liên lạc với bên ngoài.
+天下|tiānxià|d|thiên hạ, thế gian||天下没有免费的午餐。|Trên đời không có bữa trưa nào miễn phí.
+遥远|yáoyuǎn|a|xa xôi||他来自一个遥远的国家。|Anh ấy đến từ một đất nước xa xôi.
+广阔|guǎngkuò|a|rộng lớn, bao la||这家公司的发展前景很广阔。|Triển vọng phát triển của công ty này rất rộng mở.
+空地|kòngdì|d|bãi đất trống||孩子们在空地上踢球。|Bọn trẻ đá bóng trên bãi đất trống.
+场地|chǎngdì|d|sân bãi, địa điểm||比赛场地在学校后面。|Sân thi đấu ở phía sau trường.
+场馆|chǎngguǎn|d|nhà thi đấu, cung (thể thao)|🏟️|这座体育场馆可以坐八千人。|Nhà thi đấu này chứa được tám nghìn người.
+场合|chǎnghé|d|trường hợp, hoàn cảnh||说话要看场合。|Nói năng phải tùy hoàn cảnh.
+塔|tǎ|d|tháp|🗼|这座塔有七层。|Tòa tháp này có bảy tầng.
+宫|gōng|d|cung điện|🏯|皇帝的宫里有很多房间。|Trong cung của hoàng đế có rất nhiều phòng.
+建筑物|jiànzhùwù|d|công trình kiến trúc, tòa nhà|🏢|这是城里最高的建筑物。|Đây là tòa nhà cao nhất thành phố.
+园林|yuánlín|d|vườn cảnh, viên lâm|🎋|中国的古典园林非常优美。|Vườn cảnh cổ điển Trung Quốc rất đẹp.
+古迹|gǔjì|d|di tích cổ|🏛️|这座城市有很多名胜古迹。|Thành phố này có nhiều danh lam cổ tích.
+名胜|míngshèng|d|danh thắng, thắng cảnh|🏞️|我们参观了北京的名胜。|Chúng tôi đã tham quan danh thắng Bắc Kinh.
+遗址|yízhǐ|d|di chỉ, di tích|🏛️|考古队发现了一处古城遗址。|Đội khảo cổ phát hiện một di chỉ thành cổ.
+工地|gōngdì|d|công trường|🏗️|他在工地上干了三年。|Anh ấy làm việc ở công trường ba năm.
+仓库|cāngkù|d|kho hàng|📦|仓库里放着很多货。|Trong kho để rất nhiều hàng.
+店铺|diànpù|d|cửa hàng, cửa hiệu|🏪|这条街上有几十家店铺。|Phố này có mấy chục cửa hiệu.
+俱乐部|jùlèbù|d|câu lạc bộ|🎾|他参加了一个足球俱乐部。|Anh ấy tham gia một câu lạc bộ bóng đá.
+民宿|mínsù|d|homestay, nhà nghỉ gia đình|🏡|我们在海边订了一家民宿。|Chúng tôi đặt một homestay ven biển.
+报社|bàoshè|d|tòa soạn báo|📰|他毕业后去了一家报社。|Tốt nghiệp xong anh ấy vào làm ở tòa soạn báo.
+基地|jīdì|d|căn cứ, trung tâm (nghiên cứu, huấn luyện)||这里是熊猫研究基地。|Đây là trung tâm nghiên cứu gấu trúc.
+# Giao thông và du lịch
+机动车|jīdòngchē|d|xe cơ giới|🚗|机动车不能进入公园。|Xe cơ giới không được vào công viên.
+摩托车|mótuōchē|d|xe máy|🏍️|在越南，很多人骑摩托车上班。|Ở Việt Nam, nhiều người đi làm bằng xe máy.
+货车|huòchē|d|xe tải, tàu hàng|🚚|货车在夜里运送水果。|Xe tải chở trái cây vào ban đêm.
+客车|kèchē|d|xe khách|🚌|这辆客车能坐五十人。|Chiếc xe khách này chở được năm mươi người.
+轮船|lúnchuán|d|tàu thủy|🚢|他们坐轮船去旅行。|Họ đi du lịch bằng tàu thủy.
+船只|chuánzhī|d|tàu thuyền|⛴️|台风来了，船只都回到了港口。|Bão đến, tàu thuyền đều về cảng.
+艘|sōu|q|chiếc (tàu, thuyền)|🚢|码头停着三艘大船。|Ở bến đỗ ba chiếc tàu lớn.
+码头|mǎtóu|d|bến tàu, bến cảng|⚓|很多人在码头等船。|Nhiều người đợi tàu ở bến.
+港口|gǎngkǒu|d|cảng|⚓|这是全国最大的港口。|Đây là cảng lớn nhất cả nước.
+渡|dù|v|vượt qua, qua (sông)||我们坐船渡过了大河。|Chúng tôi đi thuyền qua con sông lớn.
+轮子|lúnzi|d|bánh xe||这个箱子的轮子坏了。|Bánh xe của chiếc va li này hỏng rồi.
+轮|lún|q|vòng, lượt; bánh xe||第一轮比赛已经结束了。|Vòng đấu thứ nhất đã kết thúc.
+轨道|guǐdào|d|đường ray; quỹ đạo|🛤️|列车在轨道上行驶。|Đoàn tàu chạy trên đường ray.
+路况|lùkuàng|d|tình trạng đường sá||出发前最好查一下路况。|Trước khi đi tốt nhất nên xem tình trạng đường.
+路面|lùmiàn|d|mặt đường||下雪以后，路面非常滑。|Sau khi tuyết rơi, mặt đường rất trơn.
+路程|lùchéng|d|quãng đường||从这儿到机场有一个小时的路程。|Từ đây đến sân bay mất một tiếng đi đường.
+人行道|rénxíngdào|d|vỉa hè|🚶|请不要在人行道上停车。|Xin đừng đỗ xe trên vỉa hè.
+桥梁|qiáoliáng|d|cầu, cầu nối|🌉|语言是交流的桥梁。|Ngôn ngữ là cầu nối giao lưu.
+通道|tōngdào|d|lối đi, đường thông||请走右边的安全通道。|Xin đi lối thoát hiểm bên phải.
+出入|chūrù|v|ra vào||出入小区要刷卡。|Ra vào khu dân cư phải quẹt thẻ.
+畅通|chàngtōng|a|thông suốt|🛣️|今天道路很畅通，没有堵车。|Hôm nay đường rất thông thoáng, không tắc.
+拥挤|yōngjǐ|a|chật chội, đông đúc|🚇|上班时间地铁非常拥挤。|Giờ đi làm tàu điện ngầm vô cùng đông đúc.
+高峰|gāofēng|d|đỉnh cao, cao điểm|🚦|早上八点是交通高峰。|Tám giờ sáng là giờ cao điểm giao thông.
+人山人海|rénshān-rénhǎi|e|biển người, đông nghịt|👥|放假的时候，这里人山人海。|Dịp nghỉ lễ, nơi này đông nghịt người.
+拐|guǎi|v|rẽ|↪️|往前走，到路口向左拐。|Đi thẳng, đến ngã tư rẽ trái.
+拐弯|guǎiwān|v|rẽ, quẹo|↪️|拐弯的时候要慢一点儿。|Khi rẽ phải đi chậm lại một chút.
+刹车|shāchē|v|phanh xe; cái phanh|🛑|他看见孩子，马上刹车。|Thấy đứa trẻ, anh ấy phanh ngay.
+倒车|dǎochē|v|đổi xe, đổi tàu; (dàochē) lùi xe||去那儿要倒两次车，倒车很麻烦。|Đến đó phải đổi xe hai lần, đổi xe rất phiền.
+时速|shísù|d|tốc độ (km/h)|🏎️|这种列车时速可以达到三百公里。|Loại tàu này có thể đạt tốc độ 300 km/h.
+滑行|huáxíng|v|trượt, lăn (trên đường băng)|🛬|飞机正在跑道上滑行。|Máy bay đang lăn trên đường băng.
+航空|hángkōng|d|hàng không|✈️|她在一家航空公司工作。|Cô ấy làm ở một hãng hàng không.
+抵达|dǐdá|v|đến nơi (trang trọng)||代表团今天下午抵达北京。|Đoàn đại biểu chiều nay đến Bắc Kinh.
+托运|tuōyùn|v|ký gửi (hành lý)|🧳|这个箱子太大，需要托运。|Vali này to quá, cần ký gửi.
+运送|yùnsòng|v|vận chuyển||飞机把药品运送到灾区。|Máy bay chở thuốc men đến vùng thiên tai.
+搭|dā|v|đi nhờ, đáp (xe); dựng, bắc||我可以搭你的车吗？|Tôi đi nhờ xe bạn được không?
+入境|rùjìng|v|nhập cảnh|🛂|入境时要检查护照。|Khi nhập cảnh phải kiểm tra hộ chiếu.
+出境|chūjìng|v|xuất cảnh|🛂|出境旅游的人越来越多。|Người đi du lịch nước ngoài ngày càng đông.
+免税|miǎnshuì|v|miễn thuế|🛍️|机场里有免税商店。|Trong sân bay có cửa hàng miễn thuế.
+退税|tuìshuì|v|hoàn thuế|💶|外国游客购物可以退税。|Khách nước ngoài mua hàng được hoàn thuế.
+观光|guānguāng|v|tham quan, ngắm cảnh|📸|每年有很多游客来这里观光。|Mỗi năm có nhiều du khách đến đây tham quan.
+出游|chūyóu|v|đi du lịch, đi chơi|🧳|春天是出游的好季节。|Mùa xuân là mùa đẹp để đi chơi.
+旅程|lǚchéng|d|hành trình||这是一次难忘的旅程。|Đây là một hành trình khó quên.
+旅途|lǚtú|d|dọc đường, chuyến đi||祝您旅途愉快！|Chúc ông chuyến đi vui vẻ!
+穿过|chuānguò|v|đi xuyên qua||穿过公园就到我家了。|Đi xuyên qua công viên là đến nhà tôi.
+远程|yuǎnchéng|a|từ xa, đường dài||医生可以给病人远程看病。|Bác sĩ có thể khám bệnh từ xa cho bệnh nhân.
+一帆风顺|yìfān-fēngshùn|e|thuận buồm xuôi gió|⛵|祝你工作一帆风顺！|Chúc công việc của bạn thuận buồm xuôi gió!
+# Trường học và nghiên cứu
+初等|chūděng|a|sơ đẳng, bậc tiểu học||他在初等教育方面很有经验。|Ông rất có kinh nghiệm về giáo dục tiểu học.
+高等|gāoděng|a|cao đẳng, bậc cao||越来越多的人接受高等教育。|Ngày càng nhiều người được học đại học.
+中等|zhōngděng|a|trung bình, bậc trung||他中等身材，戴着眼镜。|Anh ấy vóc người trung bình, đeo kính.
+专科|zhuānkē|d|chuyên khoa; hệ cao đẳng||这是一家儿童专科医院。|Đây là bệnh viện chuyên khoa nhi.
+科目|kēmù|d|môn học, môn thi||这次考试一共有四个科目。|Kỳ thi này có tất cả bốn môn.
+科|kē|d|khoa, môn||他每科成绩都很好。|Môn nào cậu ấy cũng đạt kết quả tốt.
+理科|lǐkē|d|khối khoa học tự nhiên|🔬|我哥哥是学理科的。|Anh trai tôi học khối tự nhiên.
+文科|wénkē|d|khối khoa học xã hội|📖|她更喜欢文科。|Cô ấy thích khối xã hội hơn.
+必修|bìxiū|a|bắt buộc (môn học)||这是一门必修课。|Đây là môn học bắt buộc.
+选修|xuǎnxiū|v|học tự chọn||我选修了一门书法课。|Tôi chọn học thêm một môn thư pháp.
+学位|xuéwèi|d|học vị|🎓|他在国外获得了博士学位。|Anh ấy nhận học vị tiến sĩ ở nước ngoài.
+学问|xuéwen|d|học vấn, kiến thức||这位老人很有学问。|Cụ già này rất có học vấn.
+学会|xuéhuì|d|hội học thuật||他是语言学会的成员。|Ông là thành viên của hội ngôn ngữ học.
+就读|jiùdú|v|theo học||她在一所名牌大学就读。|Cô ấy theo học một trường đại học danh tiếng.
+念书|niànshū|v|học hành, đi học|📖|他小时候没有机会念书。|Hồi nhỏ ông không có cơ hội đi học.
+升学|shēngxué|v|học lên cấp trên||高三学生的升学压力很大。|Học sinh lớp 12 chịu áp lực thi đại học rất lớn.
+招生|zhāoshēng|v|tuyển sinh||这所学校今年不招生。|Trường này năm nay không tuyển sinh.
+招收|zhāoshōu|v|tuyển, nhận (học viên)||学校每年招收两千名新生。|Trường mỗi năm nhận hai nghìn tân sinh viên.
+补课|bǔkè|v|học bù, dạy bù||老师病了，下周再给我们补课。|Cô giáo ốm, tuần sau sẽ dạy bù cho chúng tôi.
+补习|bǔxí|v|học thêm|📚|他周末去补习数学。|Cuối tuần cậu ấy đi học thêm Toán.
+辅导|fǔdǎo|v|phụ đạo, kèm cặp||姐姐每天辅导我学习。|Chị kèm tôi học mỗi ngày.
+讲解|jiǎngjiě|v|giảng giải||老师讲解得很清楚。|Thầy giảng giải rất rõ.
+解答|jiědá|v|giải đáp||谢谢您解答我的问题。|Cảm ơn ông đã giải đáp câu hỏi của tôi.
+传授|chuánshòu|v|truyền thụ||他把技术传授给了徒弟。|Ông truyền nghề cho học trò.
+示范|shìfàn|v|làm mẫu||教练先给我们示范了一遍。|Huấn luyện viên làm mẫu cho chúng tôi một lượt trước.
+朗读|lǎngdú|v|đọc to, đọc diễn cảm|📖|请大家一起朗读课文。|Mời cả lớp cùng đọc to bài khóa.
+抄|chāo|v|chép||考试时不能抄别人的答案。|Khi thi không được chép đáp án của người khác.
+书写|shūxiě|v|viết (chữ)|✍️|这些汉字书写起来很难。|Những chữ Hán này viết rất khó.
+入门|rùmén|v|nhập môn||这本书很适合汉语入门。|Quyển sách này rất hợp để nhập môn tiếng Trung.
+精通|jīngtōng|v|tinh thông||他精通三种外语。|Anh ấy tinh thông ba ngoại ngữ.
+认知|rènzhī|v|nhận thức||孩子的认知能力发展得很快。|Khả năng nhận thức của trẻ phát triển rất nhanh.
+文具|wénjù|d|văn phòng phẩm, đồ dùng học tập|✏️|开学前我去买文具。|Trước khi khai giảng tôi đi mua đồ dùng học tập.
+钢笔|gāngbǐ|d|bút máy|🖋️|他用钢笔写信。|Anh ấy viết thư bằng bút máy.
+夏令营|xiàlìngyíng|d|trại hè|🏕️|暑假我参加了一个汉语夏令营。|Kỳ nghỉ hè tôi tham gia một trại hè tiếng Trung.
+课题|kètí|d|đề tài (nghiên cứu)||他们正在研究一个新课题。|Họ đang nghiên cứu một đề tài mới.
+专题|zhuāntí|d|chuyên đề||今天的专题是环境保护。|Chuyên đề hôm nay là bảo vệ môi trường.
+研讨|yántǎo|v|nghiên cứu thảo luận||专家们一起研讨这个问题。|Các chuyên gia cùng nghiên cứu thảo luận vấn đề này.
+探讨|tàntǎo|v|tìm hiểu, bàn luận sâu||会上大家探讨了教育改革。|Trong hội nghị mọi người bàn về cải cách giáo dục.
+探索|tànsuǒ|v|tìm tòi, khám phá|🔭|人类一直在探索太空。|Loài người vẫn luôn khám phá vũ trụ.
+考察|kǎochá|v|khảo sát thực địa||他们去国外考察市场。|Họ ra nước ngoài khảo sát thị trường.
+考古|kǎogǔ|v|khảo cổ|🏺|他从事考古工作三十年了。|Ông làm công tác khảo cổ ba mươi năm rồi.
+考核|kǎohé|v|sát hạch, đánh giá||公司每年对员工进行考核。|Công ty hằng năm sát hạch nhân viên.
+文献|wénxiàn|d|tài liệu, văn hiến||写论文要查很多文献。|Viết luận văn phải tra nhiều tài liệu.
+著作|zhùzuò|d|tác phẩm, trước tác|📕|这是他最重要的著作。|Đây là trước tác quan trọng nhất của ông.
+科普|kēpǔ|v|phổ biến khoa học|🧪|他经常给孩子们做科普。|Anh ấy thường phổ biến khoa học cho trẻ em.
+原理|yuánlǐ|d|nguyên lý||请讲一下这台机器的工作原理。|Xin giảng về nguyên lý hoạt động của máy này.
+定义|dìngyì|d|định nghĩa||幸福的定义是什么？|Định nghĩa của hạnh phúc là gì?
+案例|ànlì|d|ca, trường hợp (điển hình)||老师用真实案例来讲课。|Thầy giảng bài bằng các trường hợp thực tế.
+# Ngôn ngữ và văn bản
+母语|mǔyǔ|d|tiếng mẹ đẻ|🗣️|汉语不是我的母语。|Tiếng Trung không phải tiếng mẹ đẻ của tôi.
+方言|fāngyán|d|phương ngữ, tiếng địa phương||爷爷只会说方言。|Ông chỉ biết nói tiếng địa phương.
+成语|chéngyǔ|d|thành ngữ||这个成语是什么意思？|Thành ngữ này nghĩa là gì?
+声调|shēngdiào|d|thanh điệu|🎶|汉语有四个声调。|Tiếng Trung có bốn thanh điệu.
+音节|yīnjié|d|âm tiết||这个词有两个音节。|Từ này có hai âm tiết.
+言语|yányǔ|d|lời nói, ngôn từ||他用言语伤害了朋友。|Anh ấy làm tổn thương bạn bằng lời nói.
+书面|shūmiàn|a|bằng văn bản, viết||请写一份书面申请。|Hãy viết một lá đơn bằng văn bản.
+口头|kǒutóu|a|bằng miệng||我们只有口头约定，没有合同。|Chúng tôi chỉ hẹn miệng, không có hợp đồng.
+口号|kǒuhào|d|khẩu hiệu||大家一边走一边喊口号。|Mọi người vừa đi vừa hô khẩu hiệu.
+实话|shíhuà|d|lời nói thật||说实话，我不太喜欢他。|Nói thật, tôi không thích anh ta lắm.
+含义|hányì|d|hàm nghĩa||这个词有几种含义。|Từ này có mấy tầng nghĩa.
+内涵|nèihán|d|nội hàm, chiều sâu||这部电影很有内涵。|Bộ phim này rất có chiều sâu.
+比方|bǐfang|d|ví dụ, so sánh||我给你打个比方吧。|Để tôi lấy một ví dụ cho bạn.
+符号|fúhào|d|ký hiệu|#️⃣|这个符号表示禁止停车。|Ký hiệu này nghĩa là cấm đỗ xe.
+要点|yàodiǎn|d|ý chính, điểm chính||请记下会议的要点。|Hãy ghi lại các ý chính của cuộc họp.
+结尾|jiéwěi|d|phần kết, đoạn cuối||这个故事的结尾很感人。|Phần kết câu chuyện này rất cảm động.
+开头|kāitóu|d|phần mở đầu||文章的开头写得很吸引人。|Phần mở đầu bài viết rất thu hút.
+目录|mùlù|d|mục lục|📑|先看看这本书的目录。|Hãy xem mục lục của quyển sách này trước.
+章|zhāng|q|chương||这本小说一共有二十章。|Cuốn tiểu thuyết này có hai mươi chương.
+书籍|shūjí|d|sách vở|📚|他家里有各种各样的书籍。|Nhà ông ấy có đủ các loại sách.
+散文|sǎnwén|d|tản văn||我很喜欢读他的散文。|Tôi rất thích đọc tản văn của ông.
+诗歌|shīgē|d|thơ ca|📜|他从小喜欢诗歌。|Từ nhỏ ông đã thích thơ ca.
+诗词|shīcí|d|thơ từ (cổ điển)|📜|古代诗词非常优美。|Thơ từ cổ đại rất đẹp.
+童话|tónghuà|d|truyện cổ tích|🧚|妈妈每天晚上给我讲童话。|Tối nào mẹ cũng kể truyện cổ tích cho tôi.
+情节|qíngjié|d|tình tiết||这部小说的情节很复杂。|Tình tiết cuốn tiểu thuyết này rất phức tạp.
+描写|miáoxiě|v|miêu tả||这篇散文描写了家乡的风光。|Bài tản văn này miêu tả phong cảnh quê hương.
+描绘|miáohuì|v|vẽ nên, khắc họa||他用画笔描绘了美丽的草原。|Anh ấy dùng cọ vẽ nên thảo nguyên tươi đẹp.
+叙述|xùshù|v|thuật lại||请叙述一下事情的经过。|Hãy thuật lại diễn biến sự việc.
+编|biān|v|biên soạn; bịa; tết||这本教材是我们老师编的。|Giáo trình này do thầy chúng tôi biên soạn.
+编辑|biānjí|v|biên tập; biên tập viên|✏️|她在出版社当编辑。|Cô ấy làm biên tập ở nhà xuất bản.
+编写|biānxiě|v|biên soạn, viết||他们用两年时间编写了这本词典。|Họ mất hai năm biên soạn quyển từ điển này.
+改编|gǎibiān|v|chuyển thể, cải biên|🎬|这部电影是根据小说改编的。|Bộ phim này chuyển thể từ tiểu thuyết.
+修订|xiūdìng|v|hiệu đính, sửa đổi||这本词典又修订了一次。|Quyển từ điển này lại được hiệu đính một lần.
+稿子|gǎozi|d|bản thảo||演讲的稿子写好了吗？|Bản thảo bài diễn thuyết viết xong chưa?
+稿件|gǎojiàn|d|bài viết (gửi đăng)||报社每天收到很多稿件。|Tòa soạn mỗi ngày nhận được nhiều bài viết.
+启事|qǐshì|d|thông báo (tìm người, tìm đồ), cáo thị|📌|墙上贴着一张找人启事。|Trên tường dán một tờ thông báo tìm người.
+公告|gōnggào|d|thông cáo|📢|学校发布了一份公告。|Trường đã đăng một thông cáo.
+附件|fùjiàn|d|tệp đính kèm|📎|请看邮件里的附件。|Xin xem tệp đính kèm trong email.
+文档|wéndàng|d|tài liệu, văn bản|📄|我把文档发给你了。|Tôi gửi tài liệu cho bạn rồi.
+档案|dàng'àn|d|hồ sơ|🗂️|公司里有每个员工的档案。|Công ty có hồ sơ của từng nhân viên.
+简介|jiǎnjiè|d|giới thiệu tóm tắt||书的后面有作者简介。|Sau sách có phần giới thiệu tác giả.
+字幕|zìmù|d|phụ đề|🎬|这部电影没有字幕，我看不懂。|Bộ phim này không có phụ đề, tôi xem không hiểu.
+# Văn hóa, lịch sử và nghệ thuật
+文明|wénmíng|d|văn minh|🏛️|中国是世界文明古国。|Trung Quốc là một trong những nền văn minh cổ của thế giới.
+文物|wénwù|d|văn vật, cổ vật|🏺|这些文物有两千年历史了。|Những cổ vật này đã có lịch sử hai nghìn năm.
+文艺|wényì|d|văn nghệ|🎭|学校经常举办文艺活动。|Trường thường tổ chức hoạt động văn nghệ.
+遗产|yíchǎn|d|di sản|🏛️|长城是世界文化遗产。|Trường Thành là di sản văn hóa thế giới.
+朝代|cháodài|d|triều đại|👑|这个朝代只有三十多年。|Triều đại này chỉ kéo dài hơn ba mươi năm.
+公元|gōngyuán|d|Công nguyên||这座塔建于公元八世纪。|Ngôi tháp này xây vào thế kỷ 8 sau Công nguyên.
+古典|gǔdiǎn|a|cổ điển|🎻|她喜欢听古典音乐。|Cô ấy thích nghe nhạc cổ điển.
+古人|gǔrén|d|người xưa||古人早就明白这个道理。|Người xưa đã sớm hiểu đạo lý này.
+民间|mínjiān|d|dân gian||这是一个有名的民间故事。|Đây là một câu chuyện dân gian nổi tiếng.
+民俗|mínsú|d|phong tục dân gian|🎎|他专门研究民俗文化。|Ông chuyên nghiên cứu văn hóa dân gian.
+民歌|míngē|d|dân ca|🎶|奶奶会唱很多民歌。|Bà biết hát nhiều bài dân ca.
+习俗|xísú|d|tập tục|🧧|各地的过年习俗不太一样。|Tập tục đón Tết các nơi không giống nhau lắm.
+传承|chuánchéng|v|kế thừa và truyền lại||我们要传承传统文化。|Chúng ta phải kế thừa văn hóa truyền thống.
+继承|jìchéng|v|thừa kế, kế thừa||他继承了父亲的公司。|Anh ấy thừa kế công ty của bố.
+拜年|bàinián|v|chúc Tết|🧧|大年初一我们去给老师拜年。|Mùng một Tết chúng tôi đến chúc Tết thầy.
+典礼|diǎnlǐ|d|lễ, buổi lễ|🎓|毕业典礼在六月举行。|Lễ tốt nghiệp tổ chức vào tháng Sáu.
+仪式|yíshì|d|nghi thức, nghi lễ||婚礼的仪式很简单。|Nghi thức đám cưới rất đơn giản.
+吉祥|jíxiáng|a|cát tường, may mắn|🍀|在中国，红色代表吉祥。|Ở Trung Quốc, màu đỏ tượng trưng cho may mắn.
+绘画|huìhuà|d|hội họa|🎨|他从小学习绘画。|Từ nhỏ anh ấy đã học hội họa.
+书画|shūhuà|d|thư họa|🖌️|老人收藏了很多书画作品。|Ông cụ sưu tầm nhiều tác phẩm thư họa.
+漫画|mànhuà|d|truyện tranh|📖|弟弟最爱看漫画。|Em trai thích đọc truyện tranh nhất.
+动漫|dòngmàn|d|hoạt hình và truyện tranh, anime|🎌|很多年轻人喜欢动漫。|Nhiều bạn trẻ thích anime.
+戏曲|xìqǔ|d|hí khúc, kịch hát truyền thống|🎭|爷爷每天听戏曲。|Ngày nào ông cũng nghe hí khúc.
+相声|xiàngsheng|d|tấu hài đối đáp (Trung Quốc)|🎙️|他说的相声特别好笑。|Tiết mục tấu hài của anh ấy buồn cười lắm.
+剧本|jùběn|d|kịch bản|📜|导演对这个剧本很满意。|Đạo diễn rất hài lòng với kịch bản này.
+主演|zhǔyǎn|v|đóng vai chính|🌟|这部电影由他主演。|Bộ phim này do anh ấy đóng chính.
+扮演|bànyǎn|v|đóng vai|🎭|她在电影里扮演一位医生。|Trong phim cô ấy đóng vai một bác sĩ.
+排练|páiliàn|v|tập dượt||演出前他们排练了一个月。|Trước buổi diễn họ tập dượt một tháng.
+出场|chūchǎng|v|ra sân, ra sân khấu||主角一出场，观众就鼓掌。|Nhân vật chính vừa ra, khán giả liền vỗ tay.
+上台|shàngtái|v|lên sân khấu; lên nắm quyền|🎤|他上台时非常紧张。|Khi lên sân khấu anh ấy rất hồi hộp.
+演奏|yǎnzòu|v|diễn tấu, chơi (nhạc cụ)|🎻|她演奏了一首钢琴曲。|Cô ấy chơi một bản piano.
+乐器|yuèqì|d|nhạc cụ|🎸|你会什么乐器？|Bạn biết chơi nhạc cụ gì?
+乐曲|yuèqǔ|d|nhạc khúc, bản nhạc|🎼|这首乐曲非常动听。|Bản nhạc này rất êm tai.
+曲|qǔ|d|bài hát, khúc nhạc|🎵|他为这首诗写了曲。|Anh ấy phổ nhạc cho bài thơ này.
+歌唱|gēchàng|v|ca hát|🎤|孩子们在歌唱春天。|Bọn trẻ đang ca hát mùa xuân.
+动听|dòngtīng|a|êm tai, du dương|🎶|她的歌声很动听。|Giọng hát của cô ấy rất êm tai.
+节奏|jiézòu|d|nhịp điệu, tiết tấu|🥁|这首歌的节奏很快。|Nhịp điệu bài hát này rất nhanh.
+话筒|huàtǒng|d|micrô; ống nghe|🎤|请对着话筒说话。|Hãy nói vào micrô.
+麦克风|màikèfēng|d|micrô|🎤|麦克风没有声音了。|Micrô mất tiếng rồi.
+题材|tícái|d|đề tài||这部小说的题材很新颖。|Đề tài cuốn tiểu thuyết này rất mới mẻ.
+场景|chǎngjǐng|d|cảnh, bối cảnh|🎬|这个场景是在上海拍的。|Cảnh này quay ở Thượng Hải.
+场面|chǎngmiàn|d|cảnh tượng, quang cảnh||婚礼的场面十分热闹。|Quang cảnh đám cưới rất náo nhiệt.
+镜头|jìngtóu|d|ống kính; cảnh quay|📷|她对着镜头微笑。|Cô ấy mỉm cười trước ống kính.
+造型|zàoxíng|d|tạo hình, kiểu dáng||这座建筑造型很特别。|Kiểu dáng công trình này rất đặc biệt.
+手法|shǒufǎ|d|thủ pháp||作者的写作手法很独特。|Thủ pháp viết của tác giả rất độc đáo.
+技艺|jìyì|d|tay nghề, kỹ nghệ||这种传统技艺需要有人继承。|Kỹ nghệ truyền thống này cần có người kế thừa.
+技巧|jìqiǎo|d|kỹ xảo, kỹ thuật||学习语言也有技巧。|Học ngôn ngữ cũng có kỹ thuật.
+创意|chuàngyì|d|ý tưởng sáng tạo|💡|这个广告很有创意。|Quảng cáo này rất sáng tạo.
+审美|shěnměi|d|thẩm mỹ||每个人的审美都不同。|Thẩm mỹ mỗi người mỗi khác.
+观赏|guānshǎng|v|ngắm, thưởng ngoạn||很多游客来这里观赏日出。|Nhiều du khách đến đây ngắm bình minh.
+收藏|shōucáng|v|sưu tầm, cất giữ|🖼️|他喜欢收藏老照片。|Anh ấy thích sưu tầm ảnh cũ.
+塑造|sùzào|v|xây dựng (hình tượng), nặn||他在电影里塑造了一个英雄形象。|Anh ấy xây dựng hình tượng anh hùng trong phim.
+修复|xiūfù|v|phục hồi, phục chế|🔧|专家正在修复这件文物。|Chuyên gia đang phục chế cổ vật này.
+# Truyền thông và công nghệ
+报刊|bàokān|d|báo chí|📰|图书馆里有各种报刊。|Thư viện có đủ loại báo chí.
+新媒体|xīnméitǐ|d|truyền thông mới|📲|她在一家新媒体公司工作。|Cô ấy làm ở một công ty truyền thông mới.
+频道|píndào|d|kênh|📺|体育频道正在直播比赛。|Kênh thể thao đang phát trực tiếp trận đấu.
+访谈|fǎngtán|v|phỏng vấn, tọa đàm|🎙️|我喜欢看名人访谈节目。|Tôi thích xem chương trình phỏng vấn người nổi tiếng.
+解说|jiěshuō|v|thuyết minh, bình luận (trận đấu)|🎙️|他负责解说这场足球比赛。|Anh ấy phụ trách bình luận trận bóng này.
+播|bō|v|phát (sóng)|📡|电视上正在播新闻。|Trên tivi đang phát thời sự.
+录制|lùzhì|v|thu, ghi hình (chương trình)|🎥|节目明天开始录制。|Chương trình mai bắt đầu ghi hình.
+录像|lùxiàng|v|quay video; băng hình|📹|朋友帮我们的婚礼录像。|Bạn tôi quay video đám cưới giúp chúng tôi.
+摄像|shèxiàng|v|quay phim|📹|这里禁止摄像。|Ở đây cấm quay phim.
+摄像头|shèxiàngtóu|d|camera|📷|楼道里安装了摄像头。|Hành lang có lắp camera.
+图像|túxiàng|d|hình ảnh|🖼️|电视的图像不太清楚。|Hình ảnh tivi không rõ lắm.
+图表|túbiǎo|d|biểu đồ|📊|请看这张图表。|Xin xem biểu đồ này.
+卡片|kǎpiàn|d|tấm thẻ, thiệp|🎴|我用卡片记生词。|Tôi dùng thẻ để nhớ từ mới.
+多媒体|duōméitǐ|d|đa phương tiện|🖥️|教室里有多媒体设备。|Trong lớp có thiết bị đa phương tiện.
+通讯|tōngxùn|d|thông tin liên lạc|📡|山里的通讯不太方便。|Liên lạc trong núi không thuận tiện lắm.
+通信|tōngxìn|v|liên lạc, viễn thông|📶|他在通信公司上班。|Anh ấy làm ở công ty viễn thông.
+通话|tōnghuà|v|gọi điện, đàm thoại|📞|我们每天晚上通话。|Tối nào chúng tôi cũng gọi điện.
+热线|rèxiàn|d|đường dây nóng|☎️|有问题可以打服务热线。|Có vấn đề có thể gọi đường dây nóng.
+传真|chuánzhēn|d|fax|📠|请把文件用传真发给我。|Hãy fax tài liệu cho tôi.
+传输|chuánshū|v|truyền tải||数据传输的速度很快。|Tốc độ truyền dữ liệu rất nhanh.
+链接|liànjiē|d|đường dẫn, liên kết|🔗|请点击下面的链接。|Hãy bấm vào liên kết bên dưới.
+点击|diǎnjī|v|nhấp chuột, bấm|🖱️|点击这里就能下载。|Bấm vào đây là tải được.
+浏览器|liúlǎnqì|d|trình duyệt|🌐|请更新您的浏览器。|Hãy cập nhật trình duyệt của bạn.
+联网|liánwǎng|v|kết nối mạng|📶|这台电视可以联网。|Tivi này có thể kết nối mạng.
+网|wǎng|d|lưới; mạng|🕸️|他用网捕鱼。|Anh ấy dùng lưới bắt cá.
+流量|liúliàng|d|lưu lượng; dung lượng mạng|📶|我这个月的流量用完了。|Dung lượng mạng tháng này của tôi hết rồi.
+存储|cúnchǔ|v|lưu trữ|💾|手机存储空间不够了。|Bộ nhớ điện thoại không đủ nữa.
+查询|cháxún|v|tra cứu|🔍|成绩可以上网查询。|Điểm có thể tra cứu trên mạng.
+粘贴|zhāntiē|v|dán (văn bản)|📋|先复制，再粘贴。|Sao chép trước rồi dán.
+粘|zhān|v|dán, dính||请把照片粘在这儿。|Hãy dán ảnh vào đây.
+扫描|sǎomiáo|v|quét (ảnh, mã)|📠|请把护照扫描一份给我。|Hãy quét cho tôi một bản hộ chiếu.
+撤回|chèhuí|v|thu hồi||他把刚才的短信撤回了。|Anh ấy thu hồi tin nhắn vừa rồi.
+漏洞|lòudòng|d|lỗ hổng||这个软件有安全漏洞。|Phần mềm này có lỗ hổng bảo mật.
+性能|xìngnéng|d|tính năng, hiệu năng||这辆车的性能非常好。|Tính năng của chiếc xe này rất tốt.
+型号|xínghào|d|kiểu máy, mẫu mã||你的手机是什么型号？|Điện thoại của bạn là mẫu nào?
+人工智能|réngōng zhìnéng|e|trí tuệ nhân tạo|🤖|人工智能正在改变我们的生活。|Trí tuệ nhân tạo đang thay đổi cuộc sống chúng ta.
+高新技术|gāoxīn-jìshù|e|công nghệ cao và mới|🚀|政府支持高新技术企业。|Chính phủ hỗ trợ doanh nghiệp công nghệ cao.
+数字化|shùzìhuà|v|số hóa|💾|图书馆正在把古书数字化。|Thư viện đang số hóa sách cổ.
+机械|jīxiè|d|máy móc, cơ khí|⚙️|现在种地都用机械了。|Bây giờ làm ruộng đều dùng máy móc rồi.
+仪器|yíqì|d|dụng cụ, máy móc (khoa học)|🔬|实验室里有很多先进的仪器。|Trong phòng thí nghiệm có nhiều thiết bị tiên tiến.
+启动|qǐdòng|v|khởi động|▶️|电脑启动得很慢。|Máy tính khởi động rất chậm.
+运行|yùnxíng|v|vận hành, chạy||列车正常运行。|Đoàn tàu vận hành bình thường.
+故障|gùzhàng|d|sự cố, trục trặc|⚠️|电梯出故障了。|Thang máy gặp sự cố rồi.
+检测|jiǎncè|v|kiểm tra, xét nghiệm||这批产品要经过检测。|Lô sản phẩm này phải qua kiểm tra.
+检验|jiǎnyàn|v|kiểm nghiệm||实践可以检验理论。|Thực tiễn có thể kiểm nghiệm lý thuyết.
+监测|jiāncè|v|giám sát, theo dõi (số liệu)|📡|这台机器可以监测空气质量。|Máy này có thể theo dõi chất lượng không khí.
+定位|dìngwèi|v|định vị|📍|手机可以给我们定位。|Điện thoại có thể định vị cho chúng ta.
+模拟|mónǐ|v|mô phỏng||考试前我们做了一次模拟考试。|Trước kỳ thi chúng tôi làm một bài thi thử.
+模型|móxíng|d|mô hình|✈️|他喜欢做飞机模型。|Anh ấy thích làm mô hình máy bay.
+科幻|kēhuàn|d|khoa học viễn tưởng|🛸|我最爱看科幻电影。|Tôi thích xem phim khoa học viễn tưởng nhất.
+专利|zhuānlì|d|bằng sáng chế|📜|他有好几项专利。|Anh ấy có mấy bằng sáng chế.
+# Thể thao và trò chơi
+田径|tiánjìng|d|điền kinh|🏃|他是一名田径运动员。|Anh ấy là vận động viên điền kinh.
+棒球|bàngqiú|d|bóng chày|⚾|美国人很喜欢打棒球。|Người Mỹ rất thích chơi bóng chày.
+台球|táiqiú|d|bi-a|🎱|周末他常跟朋友打台球。|Cuối tuần anh ấy thường chơi bi-a với bạn.
+体操|tǐcāo|d|thể dục dụng cụ|🤸|她六岁就开始练体操。|Cô ấy bắt đầu tập thể dục dụng cụ từ sáu tuổi.
+滑冰|huábīng|v|trượt băng|⛸️|冬天我们去湖上滑冰。|Mùa đông chúng tôi ra hồ trượt băng.
+滑雪|huáxuě|v|trượt tuyết|⛷️|我还没学会滑雪。|Tôi vẫn chưa biết trượt tuyết.
+跳水|tiàoshuǐ|v|nhảy cầu|🤿|她获得了跳水比赛的冠军。|Cô ấy vô địch cuộc thi nhảy cầu.
+射击|shèjī|v|bắn súng|🎯|他是射击比赛的第一名。|Anh ấy đứng nhất cuộc thi bắn súng.
+射|shè|v|bắn, sút|🏹|他一脚把球射进了球门。|Anh ấy sút một cú vào khung thành.
+箭|jiàn|d|mũi tên|🏹|这支箭射得很准。|Mũi tên này bắn rất chuẩn.
+剑|jiàn|d|kiếm|⚔️|爷爷早上在公园练剑。|Sáng ông tập kiếm trong công viên.
+围棋|wéiqí|d|cờ vây|⚫|爸爸教我下围棋。|Bố dạy tôi chơi cờ vây.
+象棋|xiàngqí|d|cờ tướng|♟️|两位老人在树下下象棋。|Hai cụ già chơi cờ tướng dưới gốc cây.
+棋子|qízǐ|d|quân cờ|♟️|少了一个棋子，不能下了。|Thiếu một quân cờ, không chơi được nữa.
+钓鱼|diàoyú|v|câu cá|🎣|他周末喜欢去湖边钓鱼。|Cuối tuần anh ấy thích ra hồ câu cá.
+竞赛|jìngsài|d|cuộc thi, thi đua|🏅|她参加了全国数学竞赛。|Cô ấy tham gia cuộc thi Toán toàn quốc.
+赛事|sàishì|d|giải đấu, sự kiện thi đấu|🏟️|这是今年最重要的赛事。|Đây là giải đấu quan trọng nhất năm nay.
+场次|chǎngcì|d|suất (chiếu, diễn), số trận|🎟️|这部电影一天有八个场次。|Bộ phim này một ngày có tám suất chiếu.
+亚军|yàjūn|d|á quân|🥈|我们队得了亚军。|Đội chúng tôi được á quân.
+季军|jìjūn|d|hạng ba|🥉|他在比赛中获得季军。|Anh ấy giành hạng ba trong cuộc thi.
+金牌|jīnpái|d|huy chương vàng|🥇|中国队又得了一块金牌。|Đội Trung Quốc lại giành thêm một huy chương vàng.
+银牌|yínpái|d|huy chương bạc|🥈|她拿到了一块银牌。|Cô ấy giành được một huy chương bạc.
+铜牌|tóngpái|d|huy chương đồng|🥉|这是他们国家的第一块铜牌。|Đây là huy chương đồng đầu tiên của nước họ.
+奖牌|jiǎngpái|d|huy chương|🏅|墙上挂着他的奖牌。|Trên tường treo huy chương của anh ấy.
+奖品|jiǎngpǐn|d|phần thưởng|🎁|第一名的奖品是一台电脑。|Phần thưởng giải nhất là một máy tính.
+抽奖|chōujiǎng|v|bốc thăm trúng thưởng|🎰|买东西可以参加抽奖。|Mua hàng được tham gia bốc thăm trúng thưởng.
+中奖|zhòngjiǎng|v|trúng thưởng|🎉|我买彩票从来没中奖。|Tôi mua vé số chưa bao giờ trúng.
+彩票|cǎipiào|d|vé số|🎫|他每周买一张彩票。|Tuần nào anh ấy cũng mua một tờ vé số.
+国旗|guóqí|d|quốc kỳ|🚩|运动员举着国旗进场。|Vận động viên cầm quốc kỳ tiến vào sân.
+国歌|guógē|d|quốc ca|🎼|大家站起来唱国歌。|Mọi người đứng dậy hát quốc ca.
+排名|páimíng|v|xếp hạng|📊|他在全班排名第三。|Cậu ấy xếp thứ ba trong lớp.
+击败|jībài|v|đánh bại|🥊|他们击败了去年的冠军。|Họ đã đánh bại nhà vô địch năm ngoái.
+战胜|zhànshèng|v|chiến thắng, vượt qua||她终于战胜了疾病。|Cuối cùng cô ấy đã chiến thắng bệnh tật.
+败|bài|v|thua, thất bại||这场比赛我们败了。|Trận này chúng tôi thua rồi.
+淘汰|táotài|v|loại, đào thải||第一轮就有十个人被淘汰。|Ngay vòng một đã có mười người bị loại.
+入选|rùxuǎn|v|được chọn vào||她入选了国家队。|Cô ấy được chọn vào đội tuyển quốc gia.
+选拔|xuǎnbá|v|tuyển chọn||学校正在选拔参赛的选手。|Trường đang tuyển chọn thí sinh dự thi.
+评选|píngxuǎn|v|bình chọn|🗳️|观众可以评选最喜欢的演员。|Khán giả có thể bình chọn diễn viên yêu thích nhất.
+夺取|duóqǔ|v|giành lấy||他们夺取了最后的胜利。|Họ đã giành thắng lợi cuối cùng.
+夺|duó|v|đoạt, giật||她在比赛中夺得金牌。|Cô ấy đoạt huy chương vàng trong cuộc thi.
+争夺|zhēngduó|v|tranh giành||两个队争夺冠军。|Hai đội tranh chức vô địch.
+奔跑|bēnpǎo|v|chạy, phi nước đại|🏃|孩子们在草地上奔跑。|Bọn trẻ chạy nhảy trên bãi cỏ.
+# Kinh tế và tài chính
+金融|jīnróng|d|tài chính|💹|上海是中国的金融中心。|Thượng Hải là trung tâm tài chính của Trung Quốc.
+贸易|màoyì|d|thương mại, mậu dịch|🚢|两国贸易发展很快。|Thương mại hai nước phát triển rất nhanh.
+货币|huòbì|d|tiền tệ|💱|每个国家都有自己的货币。|Nước nào cũng có tiền tệ riêng.
+金钱|jīnqián|d|tiền bạc|💰|金钱买不到时间。|Tiền bạc không mua được thời gian.
+财富|cáifù|d|của cải, tài sản|💎|健康是最大的财富。|Sức khỏe là tài sản lớn nhất.
+财产|cáichǎn|d|tài sản||他把全部财产捐给了学校。|Ông đã quyên toàn bộ tài sản cho trường học.
+财务|cáiwù|d|tài vụ, tài chính (công ty)|🧾|她在公司负责财务工作。|Cô ấy phụ trách tài chính ở công ty.
+财物|cáiwù|d|tiền của, đồ có giá trị||请保管好您的个人财物。|Xin giữ gìn tài sản cá nhân của quý khách.
+理财|lǐcái|v|quản lý tài chính|📈|年轻人应该学会理财。|Người trẻ nên học cách quản lý tài chính.
+资本|zīběn|d|tư bản, vốn||年轻就是最大的资本。|Tuổi trẻ chính là vốn quý nhất.
+资产|zīchǎn|d|tài sản (doanh nghiệp)||这家公司资产超过十亿。|Tài sản công ty này vượt quá một tỷ.
+基金|jījīn|d|quỹ|💵|他买了一些基金。|Anh ấy mua một ít chứng chỉ quỹ.
+股票|gǔpiào|d|cổ phiếu|📈|很多人想通过股票赚钱。|Nhiều người muốn kiếm tiền từ cổ phiếu.
+股市|gǔshì|d|thị trường chứng khoán|📉|最近股市变化很大。|Dạo này thị trường chứng khoán biến động lớn.
+炒股|chǎogǔ|v|chơi chứng khoán|📈|他因为炒股亏了很多钱。|Anh ấy lỗ nhiều tiền vì chơi chứng khoán.
+投资|tóuzī|v|đầu tư|💰|很多外国公司来这里投资。|Nhiều công ty nước ngoài đến đây đầu tư.
+贷款|dàikuǎn|v|vay (ngân hàng); khoản vay|🏦|他向银行贷款买房子。|Anh ấy vay ngân hàng mua nhà.
+利息|lìxī|d|tiền lãi||把钱存进银行可以拿到利息。|Gửi tiền vào ngân hàng được nhận lãi.
+储蓄|chǔxù|v|gửi tiết kiệm|🐷|父母有储蓄的习惯。|Bố mẹ có thói quen tiết kiệm.
+汇款|huìkuǎn|v|chuyển tiền|💸|我要去银行给儿子汇款。|Tôi phải ra ngân hàng chuyển tiền cho con trai.
+汇|huì|v|chuyển (tiền); tụ lại||我已经把钱汇给你了。|Tôi đã chuyển tiền cho bạn rồi.
+余额|yú'é|d|số dư||请查一下卡里的余额。|Hãy kiểm tra số dư trong thẻ.
+金额|jīn'é|d|số tiền||请写上具体金额。|Hãy ghi số tiền cụ thể.
+账单|zhàngdān|d|hóa đơn (cần trả)|🧾|我收到了这个月的电费账单。|Tôi nhận được hóa đơn tiền điện tháng này.
+发票|fāpiào|d|hóa đơn (thuế)|🧾|请给我开一张发票。|Xin xuất cho tôi một hóa đơn.
+支出|zhīchū|d|khoản chi, chi tiêu||这个月的支出比收入还多。|Chi tiêu tháng này còn nhiều hơn thu nhập.
+收益|shōuyì|d|lợi ích, lợi tức||这项投资的收益很好。|Lợi tức của khoản đầu tư này rất tốt.
+亏损|kuīsǔn|v|thua lỗ|📉|公司去年亏损了两百万。|Năm ngoái công ty lỗ hai triệu.
+破产|pòchǎn|v|phá sản||他的公司破产了。|Công ty của anh ấy phá sản rồi.
+倒闭|dǎobì|v|đóng cửa, phá sản||经济不好，很多工厂倒闭了。|Kinh tế kém, nhiều nhà máy đóng cửa.
+成交|chéngjiāo|v|giao dịch thành công, chốt giá|🤝|好，两百块，成交！|Được, 200 tệ, chốt!
+定价|dìngjià|v|định giá; giá niêm yết||这本书定价三十元。|Quyển sách này giá niêm yết 30 tệ.
+性价比|xìngjiàbǐ|d|hiệu quả so với giá tiền||这款手机性价比很高。|Mẫu điện thoại này rất đáng tiền.
+昂贵|ángguì|a|đắt đỏ|💸|这种药非常昂贵。|Loại thuốc này vô cùng đắt đỏ.
+实惠|shíhuì|a|có lợi, phải chăng||这家饭店的菜好吃又实惠。|Món ăn quán này vừa ngon vừa phải chăng.
+贵重|guìzhòng|a|quý giá||贵重物品请自己保管。|Đồ quý giá xin tự bảo quản.
+富裕|fùyù|a|giàu có, dư dả||人们的生活越来越富裕。|Đời sống người dân ngày càng dư dả.
+贫困|pínkùn|a|nghèo khó||他帮助了很多贫困学生。|Ông đã giúp đỡ nhiều học sinh nghèo.
+补贴|bǔtiē|d|trợ cấp||公司每月有交通补贴。|Công ty có trợ cấp đi lại hằng tháng.
+福利|fúlì|d|phúc lợi||这家公司的福利非常好。|Phúc lợi của công ty này rất tốt.
+薪水|xīnshui|d|tiền lương|💵|他对自己的薪水很满意。|Anh ấy rất hài lòng với tiền lương của mình.
+跌|diē|v|giảm, tụt (giá); ngã|📉|他买的股票跌了不少。|Cổ phiếu anh ấy mua giảm khá nhiều.
+供应|gōngyìng|v|cung ứng||这里二十四小时供应热水。|Ở đây cung cấp nước nóng 24 giờ.
+供给|gōngjǐ|v|cung cấp||粮食供给十分充足。|Nguồn cung lương thực vô cùng dồi dào.
+短缺|duǎnquē|v|thiếu hụt||战争使粮食短缺。|Chiến tranh khiến lương thực thiếu hụt.
+# Mua bán và sản xuất
+厂家|chǎngjiā|d|nhà sản xuất, xưởng|🏭|我们直接从厂家进货。|Chúng tôi nhập hàng trực tiếp từ xưởng.
+厂商|chǎngshāng|d|hãng sản xuất||这家厂商生产手机。|Hãng này sản xuất điện thoại.
+百货|bǎihuò|d|bách hóa|🏬|妈妈在百货商店工作。|Mẹ làm việc ở cửa hàng bách hóa.
+经商|jīngshāng|v|kinh doanh, buôn bán||他辞职以后开始经商。|Anh ấy nghỉ việc rồi bắt đầu kinh doanh.
+订单|dìngdān|d|đơn hàng|📋|今天我们收到两百个订单。|Hôm nay chúng tôi nhận được 200 đơn hàng.
+下单|xiàdān|v|đặt hàng, lên đơn|🛒|现在下单，明天就能到。|Đặt hàng bây giờ, mai là đến.
+采购|cǎigòu|v|thu mua, mua sắm (số lượng lớn)|🛒|过年前家家都忙着采购。|Trước Tết nhà nhà bận mua sắm.
+推销|tuīxiāo|v|chào hàng, tiếp thị||他每天到处推销产品。|Ngày nào anh ấy cũng đi khắp nơi chào hàng.
+畅销|chàngxiāo|v|bán chạy|🔥|这本小说非常畅销。|Cuốn tiểu thuyết này bán rất chạy.
+现货|xiànhuò|d|hàng có sẵn||这款鞋没有现货，要等一周。|Mẫu giày này không có sẵn, phải đợi một tuần.
+上市|shàngshì|v|ra mắt thị trường; lên sàn||新手机下个月上市。|Điện thoại mới tháng sau ra mắt.
+商标|shāngbiāo|d|nhãn hiệu|®️|每个品牌都有自己的商标。|Thương hiệu nào cũng có nhãn hiệu riêng.
+产地|chǎndì|d|nơi sản xuất||请看一下茶叶的产地。|Hãy xem nơi sản xuất của trà.
+产出|chǎnchū|v|tạo ra, cho sản lượng||这块地每年产出很多粮食。|Mảnh đất này mỗi năm cho nhiều lương thực.
+国产|guóchǎn|a|hàng trong nước||现在国产手机质量很好。|Bây giờ điện thoại nội địa chất lượng rất tốt.
+高端|gāoduān|a|cao cấp||这个品牌专门做高端产品。|Thương hiệu này chuyên làm sản phẩm cao cấp.
+制品|zhìpǐn|d|chế phẩm, sản phẩm||这家商店卖各种银制品。|Cửa hàng này bán đủ loại đồ bằng bạc.
+工序|gōngxù|d|công đoạn||做这种瓷器要经过很多工序。|Làm loại đồ sứ này phải qua nhiều công đoạn.
+流程|liúchéng|d|quy trình||请先了解一下工作流程。|Xin tìm hiểu quy trình làm việc trước.
+定制|dìngzhì|v|đặt làm riêng||这套西装是定制的。|Bộ vest này là đặt may riêng.
+打造|dǎzào|v|tạo dựng, xây dựng||我们要打造自己的品牌。|Chúng ta phải tạo dựng thương hiệu riêng.
+保修|bǎoxiū|v|bảo hành|🛠️|这台冰箱保修三年。|Tủ lạnh này bảo hành ba năm.
+保管|bǎoguǎn|v|bảo quản, giữ hộ||这些文件由秘书保管。|Những tài liệu này do thư ký giữ.
+收购|shōugòu|v|thu mua, mua lại||他们收购了一家小公司。|Họ đã mua lại một công ty nhỏ.
+收取|shōuqǔ|v|thu (phí)||停车场每小时收取五元。|Bãi xe thu 5 tệ mỗi giờ.
+转让|zhuǎnràng|v|chuyển nhượng, sang lại||这家店铺正在转让。|Cửa hàng này đang sang lại.
+代理|dàilǐ|v|đại lý; làm thay||他代理这个品牌的服装。|Anh ấy làm đại lý quần áo của thương hiệu này.
+赔偿|péicháng|v|bồi thường||航空公司要赔偿乘客的损失。|Hãng hàng không phải bồi thường thiệt hại cho hành khách.
+补偿|bǔcháng|v|bù đắp, đền bù||他想补偿自己给家人造成的伤害。|Anh ấy muốn bù đắp tổn thương mình gây ra cho gia đình.
+归还|guīhuán|v|trả lại||请按时归还图书。|Xin trả sách đúng hạn.
+参展|cānzhǎn|v|tham gia triển lãm||今年有三百家企业参展。|Năm nay có 300 doanh nghiệp tham gia triển lãm.
+博览会|bólǎnhuì|d|hội chợ triển lãm|🎪|这次博览会吸引了很多外国企业。|Hội chợ lần này thu hút nhiều doanh nghiệp nước ngoài.
+券|quàn|d|phiếu, vé|🎟️|这张优惠券明天到期。|Phiếu ưu đãi này mai hết hạn.
+正规|zhèngguī|a|chính quy, chính thống||买药要去正规药店。|Mua thuốc phải đến hiệu thuốc chính quy.
+# Công việc và tổ chức
+岗位|gǎngwèi|d|vị trí công việc, cương vị||他在这个岗位上工作了十年。|Anh ấy làm ở vị trí này mười năm rồi.
+职位|zhíwèi|d|chức vị||他对这个职位很感兴趣。|Anh ấy rất hứng thú với chức vị này.
+职务|zhíwù|d|chức vụ||请写上你的姓名和职务。|Hãy ghi họ tên và chức vụ của bạn.
+职责|zhízé|d|chức trách, trách nhiệm||保护病人是医生的职责。|Bảo vệ bệnh nhân là chức trách của bác sĩ.
+求职|qiúzhí|v|xin việc, tìm việc||他正忙着写求职信。|Anh ấy đang bận viết thư xin việc.
+录用|lùyòng|v|tuyển dụng, nhận vào làm||我被这家公司录用了。|Tôi được công ty này nhận rồi.
+用人|yòngrén|v|dùng người, tuyển người||很多用人单位更看重经验。|Nhiều đơn vị tuyển dụng coi trọng kinh nghiệm hơn.
+从业|cóngyè|v|hành nghề, làm trong ngành||这个行业有几百万从业人员。|Ngành này có mấy triệu người làm.
+兼职|jiānzhí|v|làm thêm, kiêm nhiệm||他周末在咖啡店兼职。|Cuối tuần anh ấy làm thêm ở quán cà phê.
+值班|zhíbān|v|trực ca|🌙|这个周末轮到我值班。|Cuối tuần này đến lượt tôi trực.
+打卡|dǎkǎ|v|chấm công; check-in|⏱️|上班前别忘了打卡。|Trước giờ làm đừng quên chấm công.
+劳动力|láodònglì|d|sức lao động, lực lượng lao động||农村缺少年轻劳动力。|Nông thôn thiếu lao động trẻ.
+分工|fēngōng|v|phân công lao động||我们分工合作，很快就做完了。|Chúng tôi phân công hợp tác nên làm xong rất nhanh.
+人事|rénshì|d|nhân sự||她在人事部门工作。|Cô ấy làm ở phòng nhân sự.
+调动|diàodòng|v|điều động; huy động||公司最近有一些人事调动。|Dạo này công ty có một số điều động nhân sự.
+事务|shìwù|d|công việc, sự vụ||他每天要处理很多事务。|Mỗi ngày anh ấy phải xử lý nhiều công việc.
+事项|shìxiàng|d|mục, việc (cần chú ý)||请看一下注意事项。|Xin đọc các điều cần lưu ý.
+业|yè|x|nghiệp, ngành (hậu tố)||旅游业给当地带来了很多机会。|Ngành du lịch mang lại nhiều cơ hội cho địa phương.
+协会|xiéhuì|d|hiệp hội||他加入了作家协会。|Ông gia nhập hội nhà văn.
+社|shè|d|hội, nhà (xuất bản), xã||他们一起成立了一个读书社。|Họ cùng nhau lập một câu lạc bộ đọc sách.
+集团|jítuán|d|tập đoàn|🏢|这个集团有二十家公司。|Tập đoàn này có hai mươi công ty.
+团体|tuántǐ|d|đoàn thể, nhóm||团体票比较便宜。|Vé đoàn rẻ hơn.
+论坛|lùntán|d|diễn đàn|💬|他经常在论坛上发表看法。|Anh ấy thường phát biểu ý kiến trên diễn đàn.
+体系|tǐxì|d|hệ thống||学校有完整的教学体系。|Trường có hệ thống giảng dạy hoàn chỉnh.
+机制|jīzhì|d|cơ chế||公司需要新的管理机制。|Công ty cần cơ chế quản lý mới.
+高层|gāocéng|d|cấp cao; cao tầng||公司高层正在开会。|Lãnh đạo cấp cao của công ty đang họp.
+创办|chuàngbàn|v|sáng lập, mở||他创办了一所学校。|Ông đã sáng lập một ngôi trường.
+创建|chuàngjiàn|v|xây dựng, thành lập||他们一起创建了这个网站。|Họ cùng nhau lập ra trang web này.
+创立|chuànglì|v|sáng lập||这个品牌创立于一百年前。|Thương hiệu này sáng lập cách đây một trăm năm.
+开创|kāichuàng|v|mở ra, khai sáng||他们开创了新的事业。|Họ đã mở ra sự nghiệp mới.
+开设|kāishè|v|mở (lớp, chi nhánh)||学校开设了三门新课程。|Trường mở ba khóa học mới.
+运营|yùnyíng|v|vận hành, điều hành||地铁新线路开始运营了。|Tuyến tàu điện ngầm mới đã bắt đầu vận hành.
+主办|zhǔbàn|v|đứng ra tổ chức||这次比赛由我们学校主办。|Cuộc thi này do trường chúng tôi tổ chức.
+承办|chéngbàn|v|nhận tổ chức, đảm nhận||这座城市承办了亚洲运动会。|Thành phố này đã đăng cai Đại hội thể thao châu Á.
+筹备|chóubèi|v|trù bị, chuẩn bị||婚礼正在筹备中。|Đám cưới đang được chuẩn bị.
+策划|cèhuà|v|lên kế hoạch, lên ý tưởng||这个活动是她策划的。|Hoạt động này do cô ấy lên kế hoạch.
+策略|cèlüè|d|chiến lược, sách lược|♟️|我们要改变市场策略。|Chúng ta phải thay đổi chiến lược thị trường.
+规划|guīhuà|d|quy hoạch, kế hoạch dài hạn||你对未来有什么规划？|Bạn có kế hoạch gì cho tương lai?
+决策|juécè|v|quyết sách, ra quyết định||公司的决策非常正确。|Quyết sách của công ty vô cùng đúng đắn.
+汇报|huìbào|v|báo cáo (lên trên)||我每周向经理汇报工作。|Hằng tuần tôi báo cáo công việc với giám đốc.
+指挥|zhǐhuī|v|chỉ huy|🎼|警察在路口指挥交通。|Cảnh sát chỉ huy giao thông ở ngã tư.
+指示|zhǐshì|d|chỉ thị||我们按照上级的指示办事。|Chúng tôi làm việc theo chỉ thị của cấp trên.
+指定|zhǐdìng|v|chỉ định||请把垃圾放到指定的地方。|Xin bỏ rác vào nơi quy định.
+委托|wěituō|v|ủy thác||他委托律师处理这件事。|Anh ấy ủy thác luật sư xử lý việc này.
+带领|dàilǐng|v|dẫn dắt, dẫn đầu||老师带领学生参观工厂。|Thầy dẫn học sinh tham quan nhà máy.
+率领|shuàilǐng|v|dẫn đầu, chỉ huy||教练率领队员参加比赛。|Huấn luyện viên dẫn đội đi thi đấu.
+率先|shuàixiān|f|dẫn đầu, là người đầu tiên||他率先举手回答问题。|Cậu ấy là người đầu tiên giơ tay trả lời.
+主导|zhǔdǎo|v|chủ đạo, dẫn dắt||这个项目由中方主导。|Dự án này do phía Trung Quốc chủ đạo.
+协助|xiézhù|v|hỗ trợ, trợ giúp||请大家协助警察工作。|Xin mọi người hỗ trợ công việc của cảnh sát.
+辅助|fǔzhù|v|phụ trợ||电脑可以辅助教学。|Máy tính có thể hỗ trợ giảng dạy.
+协调|xiétiáo|v|điều phối, phối hợp; hài hòa||经理负责协调各部门的工作。|Quản lý phụ trách điều phối công việc các phòng ban.
+# Chính trị và pháp luật
+政策|zhèngcè|d|chính sách||国家出台了新的教育政策。|Nhà nước ban hành chính sách giáo dục mới.
+民主|mínzhǔ|a|dân chủ||班长是大家民主选出来的。|Lớp trưởng được mọi người bầu ra một cách dân chủ.
+权力|quánlì|d|quyền lực||他没有权力这样做。|Ông ta không có quyền làm như vậy.
+革命|gémìng|v|cách mạng||这是一次技术革命。|Đây là một cuộc cách mạng công nghệ.
+外交|wàijiāo|d|ngoại giao|🤝|两国建立了外交关系。|Hai nước đã thiết lập quan hệ ngoại giao.
+联合国|Liánhéguó|d|Liên Hợp Quốc|🇺🇳|他在联合国工作过几年。|Ông từng làm việc ở Liên Hợp Quốc vài năm.
+国情|guóqíng|d|tình hình đất nước||每个国家的国情不同。|Tình hình mỗi nước mỗi khác.
+官方|guānfāng|d|chính thức, phía nhà nước||请看官方发布的消息。|Hãy xem thông tin chính thức.
+投票|tóupiào|v|bỏ phiếu, bầu chọn|🗳️|大家投票选出了班长。|Mọi người bỏ phiếu bầu lớp trưởng.
+当选|dāngxuǎn|v|trúng cử||他当选为新一届主席。|Ông trúng cử chủ tịch khóa mới.
+会见|huìjiàn|v|hội kiến, tiếp||总理会见了外国客人。|Thủ tướng tiếp khách nước ngoài.
+谈判|tánpàn|v|đàm phán||双方的谈判很顺利。|Cuộc đàm phán của hai bên rất thuận lợi.
+法规|fǎguī|d|quy định pháp luật||开公司要了解有关法规。|Mở công ty phải nắm các quy định pháp luật liên quan.
+法定|fǎdìng|a|theo luật định||国庆是法定假日。|Quốc khánh là ngày nghỉ theo luật định.
+违规|wéiguī|v|vi phạm quy định||违规停车会被罚款。|Đỗ xe sai quy định sẽ bị phạt tiền.
+犯|fàn|v|phạm, mắc (lỗi)||他又犯了同样的错误。|Anh ấy lại mắc lỗi y như vậy.
+罪|zuì|d|tội||他没有罪，警察抓错人了。|Anh ấy vô tội, cảnh sát bắt nhầm người rồi.
+杀|shā|v|giết||他们认为杀动物是不对的。|Họ cho rằng giết động vật là sai.
+偷|tōu|v|trộm|🥷|我的自行车被偷了。|Xe đạp của tôi bị trộm mất rồi.
+暴力|bàolì|d|bạo lực||暴力解决不了问题。|Bạo lực không giải quyết được vấn đề.
+处罚|chǔfá|v|xử phạt||违反规定的人会受到处罚。|Người vi phạm quy định sẽ bị xử phạt.
+惩罚|chéngfá|v|trừng phạt||父母不应该用打骂来惩罚孩子。|Bố mẹ không nên phạt con bằng đánh mắng.
+追究|zhuījiū|v|truy cứu||公司会追究他的责任。|Công ty sẽ truy cứu trách nhiệm của anh ta.
+监督|jiāndū|v|giám sát||请大家监督我们的工作。|Mong mọi người giám sát công việc của chúng tôi.
+治理|zhìlǐ|v|quản lý, xử lý (môi trường)||政府正在治理空气污染。|Chính phủ đang xử lý ô nhiễm không khí.
+许可|xǔkě|v|cho phép||没有许可，不能进入。|Không được phép thì không được vào.
+不许|bùxǔ|v|không được phép||妈妈不许我晚上出去。|Mẹ không cho tôi ra ngoài buổi tối.
+不得|bùdé|v|không được (văn bản)||参观时不得拍照。|Khi tham quan không được chụp ảnh.
+严禁|yánjìn|v|nghiêm cấm|⛔|这里严禁烟火。|Ở đây nghiêm cấm lửa.
+规范|guīfàn|d|quy phạm, chuẩn mực||你的发音不太规范。|Phát âm của bạn chưa chuẩn lắm.
+纪律|jìlǜ|d|kỷ luật||学生要遵守学校纪律。|Học sinh phải tuân thủ kỷ luật nhà trường.
+秩序|zhìxù|d|trật tự||请大家保持秩序，排队上车。|Xin mọi người giữ trật tự, xếp hàng lên xe.
+正义|zhèngyì|d|chính nghĩa, công lý|⚖️|法官要为正义说话。|Thẩm phán phải lên tiếng vì công lý.
+公正|gōngzhèng|a|công chính, công minh||裁判必须公正。|Trọng tài phải công minh.
+平等|píngděng|a|bình đẳng||男女应该平等。|Nam nữ phải bình đẳng.
+公开|gōngkāi|a|công khai||他公开承认了自己的错误。|Anh ấy công khai thừa nhận lỗi của mình.
+公益|gōngyì|d|công ích, từ thiện|🎗️|她经常参加公益活动。|Cô ấy thường tham gia hoạt động công ích.
+公|gōng|a|công (chung, nhà nước); đực||这是公事，跟个人感情无关。|Đây là việc công, không liên quan tình cảm cá nhân.
+纠纷|jiūfēn|d|tranh chấp||两家因为土地发生了纠纷。|Hai nhà xảy ra tranh chấp đất đai.
+投诉|tóusù|v|khiếu nại||顾客投诉服务员态度不好。|Khách khiếu nại thái độ phục vụ không tốt.
+真相|zhēnxiàng|d|sự thật, chân tướng||大家都想知道事情的真相。|Mọi người đều muốn biết sự thật.
+线索|xiànsuǒ|d|manh mối|🔍|警察找到了重要线索。|Cảnh sát tìm được manh mối quan trọng.
+隐私|yǐnsī|d|riêng tư, đời tư|🔐|我们要尊重别人的隐私。|Chúng ta phải tôn trọng đời tư người khác.
+# Chiến tranh và quân đội
+战争|zhànzhēng|d|chiến tranh|⚔️|战争结束了，大家都很高兴。|Chiến tranh kết thúc rồi, ai cũng vui.
+和平|hépíng|d|hòa bình|🕊️|人们希望世界永远和平。|Mọi người mong thế giới mãi hòa bình.
+军队|jūnduì|d|quân đội|🪖|军队帮助灾区重建家园。|Quân đội giúp vùng thiên tai dựng lại nhà cửa.
+部队|bùduì|d|đơn vị quân đội||他在部队生活了五年。|Anh ấy sống trong quân ngũ năm năm.
+武器|wǔqì|d|vũ khí|🔫|机场禁止携带武器。|Sân bay cấm mang vũ khí.
+枪|qiāng|d|súng|🔫|警察拿出了枪。|Cảnh sát rút súng ra.
+战斗|zhàndòu|v|chiến đấu||士兵们战斗到最后。|Binh sĩ chiến đấu đến cùng.
+打仗|dǎzhàng|v|đánh trận||爷爷从来不提打仗的事。|Ông không bao giờ nhắc chuyện đánh trận.
+斗争|dòuzhēng|v|đấu tranh||人们为自由而斗争。|Con người đấu tranh vì tự do.
+攻击|gōngjī|v|tấn công, công kích||狗突然攻击了一位老人。|Con chó đột nhiên tấn công một cụ già.
+抵抗|dǐkàng|v|chống lại, kháng cự||多运动可以增强抵抗力。|Vận động nhiều có thể tăng sức đề kháng.
+对抗|duìkàng|v|đối kháng, chống đối||两支强队的对抗非常精彩。|Cuộc đối đầu của hai đội mạnh rất hấp dẫn.
+解放|jiěfàng|v|giải phóng||洗衣机解放了人们的双手。|Máy giặt giải phóng đôi tay con người.
+消灭|xiāomiè|v|tiêu diệt||我们终于消灭了家里的老鼠。|Cuối cùng chúng tôi đã diệt hết chuột trong nhà.
+逃|táo|v|trốn, chạy trốn|🏃|小偷儿从窗户逃走了。|Tên trộm trốn qua cửa sổ.
+逃跑|táopǎo|v|bỏ chạy|🏃|他看见警察就逃跑了。|Thấy cảnh sát là hắn bỏ chạy.
+躲避|duǒbì|v|tránh né||他们在树下躲避大雨。|Họ trú mưa to dưới gốc cây.
+号召|hàozhào|v|kêu gọi||学校号召大家节约用水。|Trường kêu gọi mọi người tiết kiệm nước.
+服从|fúcóng|v|phục tùng||军人必须服从命令。|Quân nhân phải phục tùng mệnh lệnh.
+命令|mìnglìng|d|mệnh lệnh|📣|将军向士兵下了命令。|Tướng quân ra lệnh cho binh sĩ.
+装备|zhuāngbèi|d|trang bị||登山前要准备好装备。|Trước khi leo núi phải chuẩn bị đủ trang bị.
+危机|wēijī|d|khủng hoảng, nguy cơ||公司面临着严重的经济危机。|Công ty đang đối mặt khủng hoảng kinh tế nghiêm trọng.
+# Động tác và thao tác
+扑|pū|v|nhào tới, vồ||孩子扑到妈妈怀里。|Đứa bé nhào vào lòng mẹ.
+闯|chuǎng|v|xông vào, vượt (đèn đỏ)|🚨|他闯红灯被罚了。|Anh ấy vượt đèn đỏ bị phạt.
+闪|shǎn|v|lóe; né sang||远处有灯光在闪。|Đằng xa có ánh đèn nhấp nháy.
+踩|cǎi|v|giẫm, đạp|👣|对不起，我踩到你的脚了。|Xin lỗi, tôi giẫm vào chân bạn rồi.
+蹲|dūn|v|ngồi xổm||他蹲在地上看蚂蚁。|Cậu bé ngồi xổm xem kiến.
+跪|guì|v|quỳ|🧎|他跪下来向她求婚。|Anh ấy quỳ xuống cầu hôn cô.
+仰|yǎng|v|ngửa (mặt)||孩子仰着头看星星。|Đứa bé ngửa đầu ngắm sao.
+迈|mài|v|bước, cất bước||他终于迈出了第一步。|Cuối cùng anh ấy cũng bước được bước đầu tiên.
+转身|zhuǎnshēn|v|quay người||她转身离开了。|Cô ấy quay người bỏ đi.
+转动|zhuàndòng|v|quay, xoay||轮子开始慢慢转动。|Bánh xe bắt đầu từ từ quay.
+旋转|xuánzhuǎn|v|xoay tròn, quay|💫|地球在不停地旋转。|Trái Đất không ngừng quay.
+扭|niǔ|v|vặn, xoay; trẹo||他跑步时扭了脚。|Anh ấy bị trẹo chân khi chạy bộ.
+回头|huítóu|v|quay đầu lại; lát nữa||她走了几步，又回头看了看。|Cô ấy đi vài bước rồi lại ngoái nhìn.
+后退|hòutuì|v|lùi lại|🔙|他吓得后退了两步。|Anh ấy sợ đến mức lùi lại hai bước.
+招手|zhāoshǒu|v|vẫy tay|👋|他站在门口向我们招手。|Anh ấy đứng ở cửa vẫy tay với chúng tôi.
+手势|shǒushì|d|cử chỉ tay|🤟|我不会说汉语，只能用手势。|Tôi không biết tiếng Trung, chỉ có thể ra hiệu bằng tay.
+睁|zhēng|v|mở (mắt)|👀|孩子睁大了眼睛。|Đứa bé mở to mắt.
+闭|bì|v|nhắm, đóng|😌|请闭上眼睛休息一会儿。|Hãy nhắm mắt nghỉ một lát.
+瞧|qiáo|v|nhìn, xem (khẩu ngữ)|👀|你瞧，那边有彩虹！|Nhìn kìa, đằng kia có cầu vồng!
+望|wàng|v|nhìn xa, trông||他站在窗前望着远处。|Anh ấy đứng trước cửa sổ nhìn ra xa.
+捧|pěng|v|bưng, nâng (hai tay)||她手里捧着一束花。|Tay cô ấy ôm một bó hoa.
+披|pī|v|khoác||他把外套披在她身上。|Anh ấy khoác áo lên người cô.
+抛|pāo|v|ném, tung||他把球抛给了我。|Anh ấy tung bóng cho tôi.
+撒|sǎ|v|rắc, vãi||在汤里撒一点儿盐。|Rắc một chút muối vào canh.
+泼|pō|v|hắt, tạt|💦|他把水泼在了地上。|Anh ấy hắt nước xuống đất.
+喷|pēn|v|phun, xịt|⛲|她在衣服上喷了一点儿香水。|Cô ấy xịt chút nước hoa lên áo.
+淋|lín|v|dầm (mưa), dội|🌧️|我没带伞，全身都淋湿了。|Tôi không mang ô, ướt hết cả người.
+泡|pào|v|ngâm, pha|🫖|爸爸喜欢泡茶喝。|Bố thích pha trà uống.
+挖|wā|v|đào|⛏️|他们在院子里挖了一口井。|Họ đào một cái giếng trong sân.
+埋|mái|v|chôn, vùi||小狗把骨头埋在树下。|Chú chó chôn khúc xương dưới gốc cây.
+割|gē|v|cắt, gặt|🌾|农民正在田里割水稻。|Nông dân đang gặt lúa ngoài đồng.
+砍|kǎn|v|chặt, đốn|🪓|这里不许砍树。|Ở đây không được chặt cây.
+折|zhé|v|gấp; bẻ gãy||她用纸折了一只小鸟。|Cô ấy gấp một con chim bằng giấy.
+卷|juǎn|v|cuộn, cuốn||他把画卷了起来。|Anh ấy cuộn bức tranh lại.
+夹|jiā|v|kẹp, gắp|🥢|妈妈给我夹了一块鱼。|Mẹ gắp cho tôi một miếng cá.
+叉|chā|d|cái nĩa; dấu chéo|❌|答案不对，请打一个叉。|Đáp án sai thì đánh dấu chéo.
+扎|zhā|v|châm, chích, đâm|💉|小心别扎到手。|Cẩn thận kẻo đâm vào tay.
+钻|zuān|v|chui; khoan||小猫钻到床下面去了。|Mèo con chui xuống gầm giường rồi.
+塞|sāi|v|nhét; tắc||他把衣服塞进了箱子。|Anh ấy nhét quần áo vào vali.
+掏|tāo|v|móc, lấy ra||他从口袋里掏出一把钥匙。|Anh ấy móc trong túi ra một chiếc chìa khóa.
+牵|qiān|v|dắt, nắm (tay)||她牵着孩子的手过马路。|Cô ấy dắt tay con qua đường.
+拖|tuō|v|kéo; lau (nhà); trì hoãn||他拖着一个大箱子。|Anh ấy kéo một chiếc vali lớn.
+吊|diào|v|treo, móc lên||房间中间吊着一个大灯笼。|Giữa phòng treo một chiếc đèn lồng lớn.
+撑|chēng|v|chống, đỡ; giương (ô); no căng|☂️|他撑着一把黑色的雨伞。|Anh ấy che một chiếc ô màu đen.
+拦|lán|v|chặn, cản||警察拦住了那辆车。|Cảnh sát chặn chiếc xe đó lại.
+端|duān|v|bưng|🍲|服务员端来了一碗汤。|Phục vụ bưng ra một bát canh.
+扣|kòu|v|cài (cúc); trừ||把衣服扣好，外面很冷。|Cài cúc áo cẩn thận, bên ngoài lạnh lắm.
+竖|shù|v|dựng đứng; dọc||他把箱子竖着放在墙边。|Anh ấy dựng đứng chiếc thùng bên tường.
+捉|zhuō|v|bắt||孩子们在河边捉鱼。|Bọn trẻ bắt cá bên sông.
+捕|bǔ|v|bắt, đánh (cá)|🎣|他们每天出海捕鱼。|Ngày nào họ cũng ra khơi đánh cá.
+拾|shí|v|nhặt||他把地上的垃圾拾了起来。|Anh ấy nhặt rác trên đất lên.
+添|tiān|v|thêm||请再给我添一点儿饭。|Cho tôi thêm chút cơm nữa.
+添加|tiānjiā|v|thêm vào||这种食品没有添加糖。|Thực phẩm này không thêm đường.
+放大|fàngdà|v|phóng to|🔍|请把这张照片放大一点儿。|Hãy phóng to bức ảnh này một chút.
+放飞|fàngfēi|v|thả bay||孩子们放飞了手里的气球。|Bọn trẻ thả bay những quả bóng trên tay.
+漂|piāo|v|trôi, nổi||一只小船漂在湖上。|Một chiếc thuyền nhỏ trôi trên hồ.
+飘|piāo|v|bay phất phơ, bồng bềnh|🍃|天空中飘着几朵白云。|Trên trời lững lờ mấy đám mây trắng.
+浮|fú|v|nổi||木头可以浮在水面上。|Gỗ có thể nổi trên mặt nước.
+碰撞|pèngzhuàng|v|va chạm|💥|两辆车发生了碰撞。|Hai chiếc xe xảy ra va chạm.
+灭|miè|v|tắt; diệt||风太大，火灭了。|Gió to quá, lửa tắt rồi.
+歇|xiē|v|nghỉ||走累了，我们歇一会儿吧。|Đi mệt rồi, chúng ta nghỉ một lát đi.
+打架|dǎjià|v|đánh nhau|🤼|两个孩子在教室里打架。|Hai đứa trẻ đánh nhau trong lớp.
+使劲|shǐjìn|v|gắng sức, dùng sức|💪|大家一起使劲推车。|Mọi người cùng ra sức đẩy xe.
+有劲|yǒujìn|a|khỏe, có sức||他胳膊真有劲。|Tay anh ấy khỏe thật.
+出力|chūlì|v|góp sức||大家出钱出力，一起重建学校。|Mọi người góp tiền góp sức, cùng dựng lại trường.
+# Giao tiếp và ứng xử
+称呼|chēnghu|v|xưng hô, gọi||请问怎么称呼您？|Xin hỏi xưng hô với ông thế nào ạ?
+称作|chēngzuò|v|gọi là||人们把这种花称作“月月红”。|Người ta gọi loại hoa này là “nguyệt nguyệt hồng”.
+称号|chēnghào|d|danh hiệu|🎖️|他获得了“最佳员工”的称号。|Anh ấy nhận danh hiệu “Nhân viên xuất sắc nhất”.
+拜访|bàifǎng|v|đến thăm (trang trọng)||明天我要去拜访一位老教授。|Mai tôi sẽ đến thăm một vị giáo sư già.
+招待|zhāodài|v|tiếp đãi, chiêu đãi||主人热情地招待了我们。|Chủ nhà nhiệt tình tiếp đãi chúng tôi.
+宴会|yànhuì|d|tiệc, yến tiệc|🥂|今天晚上有一个欢迎宴会。|Tối nay có một buổi tiệc chào mừng.
+来往|láiwǎng|v|qua lại, giao thiệp||我们两家常常来往。|Hai nhà chúng tôi thường qua lại.
+往来|wǎnglái|v|đi lại, giao dịch qua lại||两国人民友好往来。|Nhân dân hai nước giao lưu hữu nghị.
+打交道|dǎ jiāodao|e|giao thiệp, tiếp xúc||他很会跟人打交道。|Anh ấy rất khéo giao thiệp.
+交际|jiāojì|v|giao tiếp xã hội||她不太喜欢交际。|Cô ấy không thích giao tiếp xã hội lắm.
+交谈|jiāotán|v|trò chuyện|💬|他们用汉语交谈。|Họ trò chuyện bằng tiếng Trung.
+谈论|tánlùn|v|bàn luận, nói về||大家都在谈论这部新电影。|Mọi người đều đang bàn về bộ phim mới này.
+议论|yìlùn|v|bàn tán||不要在背后议论别人。|Đừng bàn tán sau lưng người khác.
+评论|pínglùn|v|bình luận|💬|很多人在网上评论这件事。|Nhiều người bình luận việc này trên mạng.
+热议|rèyì|v|bàn luận sôi nổi||这个话题引起了网友热议。|Chủ đề này khiến cư dân mạng bàn luận sôi nổi.
+争论|zhēnglùn|v|tranh luận||他们为这个问题争论了很久。|Họ tranh luận rất lâu về vấn đề này.
+争议|zhēngyì|d|tranh cãi, tranh chấp||这个决定引起了很大争议。|Quyết định này gây tranh cãi lớn.
+争吵|zhēngchǎo|v|cãi vã|🗯️|夫妻俩常常为小事争吵。|Hai vợ chồng thường cãi vã vì chuyện nhỏ.
+吵架|chǎojià|v|cãi nhau|🗯️|他们昨天吵架了，现在还不说话。|Hôm qua họ cãi nhau, giờ vẫn chưa nói chuyện.
+自言自语|zìyán-zìyǔ|e|lẩm bẩm một mình||他一边走一边自言自语。|Anh ấy vừa đi vừa lẩm bẩm một mình.
+承诺|chéngnuò|v|hứa, cam kết|🤞|他承诺一定按时完成工作。|Anh ấy cam kết hoàn thành công việc đúng hạn.
+答复|dáfù|v|trả lời, phúc đáp||公司还没有答复我。|Công ty vẫn chưa trả lời tôi.
+提示|tíshì|v|gợi ý, nhắc nhở|💡|老师，能给我们一点儿提示吗？|Thưa thầy, thầy có thể gợi ý cho chúng em một chút không?
+暗示|ànshì|v|ám chỉ, ra hiệu ngầm||他用眼睛暗示我别说话。|Anh ấy dùng mắt ra hiệu cho tôi đừng nói.
+警告|jǐnggào|v|cảnh cáo|⚠️|医生警告他不能再喝酒了。|Bác sĩ cảnh cáo anh ấy không được uống rượu nữa.
+指责|zhǐzé|v|chỉ trích||大家都指责他没有责任心。|Mọi người đều chỉ trích anh ta vô trách nhiệm.
+嘲笑|cháoxiào|v|chế giễu, cười nhạo||不要嘲笑别人的错误。|Đừng cười nhạo lỗi của người khác.
+教训|jiàoxùn|d|bài học (rút ra); dạy dỗ, mắng||这次失败是一个深刻的教训。|Thất bại lần này là một bài học sâu sắc.
+夸|kuā|v|khen|👍|老师夸我写得好。|Cô giáo khen tôi viết đẹp.
+夸奖|kuājiǎng|v|khen ngợi|👏|听到妈妈的夸奖，孩子笑了。|Nghe mẹ khen, đứa bé cười.
+夸张|kuāzhāng|a|khoa trương, phóng đại||他说得太夸张了，别信。|Anh ấy nói quá lên đấy, đừng tin.
+赞赏|zànshǎng|v|tán thưởng||老板很赞赏他的做法。|Sếp rất tán thưởng cách làm của anh ấy.
+赞同|zàntóng|v|tán đồng||我完全赞同你的意见。|Tôi hoàn toàn tán đồng ý kiến của bạn.
+认可|rènkě|v|công nhận, chấp nhận||他的能力得到了大家的认可。|Năng lực của anh ấy được mọi người công nhận.
+认同|rèntóng|v|đồng tình||我不认同这种看法。|Tôi không đồng tình với cách nhìn này.
+公认|gōngrèn|v|được mọi người công nhận||他是大家公认的好人。|Anh ấy là người tốt được mọi người công nhận.
+认错|rèncuò|v|nhận lỗi||他向妈妈认错了。|Cậu bé đã nhận lỗi với mẹ.
+误解|wùjiě|v|hiểu lầm||你误解了我的意思。|Bạn hiểu lầm ý tôi rồi.
+欺骗|qīpiàn|v|lừa dối||他欺骗了所有的朋友。|Anh ta đã lừa dối tất cả bạn bè.
+上当|shàngdàng|v|bị lừa, mắc lừa||这是骗子，别上当！|Đây là kẻ lừa đảo, đừng mắc lừa!
+求|qiú|v|xin, cầu||求你帮我这一次吧。|Xin bạn giúp tôi lần này đi.
+求助|qiúzhù|v|nhờ giúp đỡ||遇到困难可以向老师求助。|Gặp khó khăn có thể nhờ thầy cô giúp.
+求救|qiújiù|v|kêu cứu|🆘|有人在水里大声求救。|Có người ở dưới nước kêu cứu.
+救命|jiùmìng|v|cứu mạng, cứu với|🆘|救命！有人掉进河里了！|Cứu với! Có người rơi xuống sông!
+救助|jiùzhù|v|cứu trợ, giúp đỡ||他们救助了很多小动物。|Họ đã cứu giúp nhiều con vật nhỏ.
+互助|hùzhù|v|giúp đỡ lẫn nhau||同学之间应该互助。|Bạn học nên giúp đỡ lẫn nhau.
+捐款|juānkuǎn|v|quyên tiền|💝|他给灾区捐款一万元。|Anh ấy quyên mười nghìn tệ cho vùng thiên tai.
+捐赠|juānzèng|v|quyên tặng||他向图书馆捐赠了五百本书。|Anh ấy quyên tặng thư viện năm trăm quyển sách.
+奉献|fèngxiàn|v|cống hiến, dâng hiến||她把一生奉献给了教育事业。|Cô dành trọn đời cống hiến cho giáo dục.
+给予|jǐyǔ|v|dành cho, cho (trang trọng)||感谢大家给予我们的支持。|Cảm ơn mọi người đã ủng hộ chúng tôi.
+赋予|fùyǔ|v|giao cho, ban cho||这是法律赋予我们的权利。|Đây là quyền pháp luật trao cho chúng ta.
+转交|zhuǎnjiāo|v|chuyển giúp||请把这封信转交给他。|Nhờ chuyển giúp lá thư này cho anh ấy.
+传达|chuándá|v|truyền đạt||他向员工传达了公司的决定。|Anh ấy truyền đạt quyết định của công ty đến nhân viên.
+陪同|péitóng|v|tháp tùng, đi cùng||校长陪同客人参观了学校。|Hiệu trưởng cùng khách tham quan trường.
+跟随|gēnsuí|v|đi theo||孩子跟随父母去了国外。|Đứa bé theo bố mẹ ra nước ngoài.
+跟踪|gēnzōng|v|theo dõi, bám theo||他觉得有人在跟踪他。|Anh ấy cảm thấy có người đang theo dõi mình.
+打动|dǎdòng|v|làm cảm động, lay động||他的话打动了所有人。|Lời của anh ấy lay động tất cả mọi người.
+鼓舞|gǔwǔ|v|cổ vũ, khích lệ||这个好消息鼓舞了大家。|Tin vui này đã khích lệ mọi người.
+激励|jīlì|v|khích lệ, truyền động lực||他的故事激励了很多年轻人。|Câu chuyện của anh ấy truyền động lực cho nhiều người trẻ.
+引导|yǐndǎo|v|dẫn dắt, hướng dẫn||老师引导学生自己思考。|Thầy hướng dẫn học sinh tự suy nghĩ.
+强迫|qiǎngpò|v|ép buộc||不要强迫孩子做他不喜欢的事。|Đừng ép trẻ làm điều nó không thích.
+逼|bī|v|ép, bức bách||别逼我，我真的不想去。|Đừng ép tôi, tôi thật sự không muốn đi.
+逗|dòu|v|trêu, chọc cười|😄|他常常逗孩子笑。|Anh ấy hay chọc trẻ con cười.
+看不起|kànbuqǐ|v|coi thường||不要看不起比你差的人。|Đừng coi thường người kém mình.
+看得起|kàndeqǐ|v|coi trọng||你要是看得起我，就收下吧。|Nếu bạn coi trọng tôi thì hãy nhận đi.
+看重|kànzhòng|v|xem trọng||老板很看重他的能力。|Sếp rất xem trọng năng lực của anh ấy.
+看中|kànzhòng|v|ưng, chấm, vừa mắt||她看中了一条红裙子。|Cô ấy ưng một chiếc váy đỏ.
+看好|kànhǎo|v|đánh giá có triển vọng||很多人看好这家公司的未来。|Nhiều người tin tưởng tương lai công ty này.
+看待|kàndài|v|nhìn nhận||你怎么看待这个问题？|Bạn nhìn nhận vấn đề này thế nào?
+祝福|zhùfú|v|chúc phúc|🙏|大家都祝福他们。|Mọi người đều chúc phúc cho họ.
+祝愿|zhùyuàn|v|chúc, cầu chúc||祝愿祖国越来越好。|Cầu chúc tổ quốc ngày càng tốt đẹp.
+信赖|xìnlài|v|tin cậy||他是值得信赖的朋友。|Anh ấy là người bạn đáng tin cậy.
+# Suy nghĩ và phán đoán
+猜测|cāicè|v|đoán, suy đoán||这只是我的猜测。|Đây chỉ là suy đoán của tôi.
+推测|tuīcè|v|suy đoán, suy luận||专家推测这座塔有一千年历史。|Chuyên gia suy đoán ngôi tháp này có lịch sử nghìn năm.
+假设|jiǎshè|v|giả sử, giả thiết||假设你有一百万，你想做什么？|Giả sử bạn có một triệu, bạn muốn làm gì?
+设想|shèxiǎng|v|hình dung, tưởng tượng||后果不敢设想。|Hậu quả không dám hình dung.
+联想|liánxiǎng|v|liên tưởng||这首歌让我联想到童年。|Bài hát này làm tôi liên tưởng đến tuổi thơ.
+幻想|huànxiǎng|v|ảo tưởng, mơ mộng|💭|小时候我幻想自己会飞。|Hồi nhỏ tôi tưởng tượng mình biết bay.
+预料|yùliào|v|dự liệu, lường trước||结果跟我预料的一样。|Kết quả đúng như tôi dự đoán.
+预期|yùqī|v|kỳ vọng trước, dự kiến||活动达到了预期的效果。|Hoạt động đạt hiệu quả như dự kiến.
+反思|fǎnsī|v|tự nhìn lại, suy ngẫm||失败后要好好反思。|Sau thất bại phải tự nhìn lại kỹ càng.
+反馈|fǎnkuì|v|phản hồi||我们收到了很多用户的反馈。|Chúng tôi nhận được nhiều phản hồi của người dùng.
+回顾|huígù|v|nhìn lại, ôn lại||让我们回顾一下上节课的内容。|Chúng ta hãy ôn lại nội dung bài trước.
+评估|pínggū|v|đánh giá, định giá||专家评估了这个项目的风险。|Chuyên gia đánh giá rủi ro của dự án này.
+衡量|héngliáng|v|cân nhắc, đo lường||不能只用金钱衡量成功。|Không thể chỉ dùng tiền để đo thành công.
+鉴定|jiàndìng|v|giám định||经过鉴定，这幅画是真的。|Qua giám định, bức tranh này là thật.
+测量|cèliáng|v|đo đạc|📏|工人正在测量土地的面积。|Công nhân đang đo diện tích đất.
+验证|yànzhèng|v|kiểm chứng, xác minh||请输入手机号进行验证。|Hãy nhập số điện thoại để xác minh.
+证实|zhèngshí|v|chứng thực, xác nhận là đúng||这个消息已经得到了证实。|Tin này đã được xác nhận.
+认定|rèndìng|v|cho rằng, xác định||警察认定这不是意外。|Cảnh sát xác định đây không phải tai nạn.
+质疑|zhìyí|v|nghi ngờ, chất vấn||很多人质疑这个结果。|Nhiều người nghi ngờ kết quả này.
+疑惑|yíhuò|v|nghi hoặc, thắc mắc|🤔|他疑惑地看着我。|Anh ấy nhìn tôi vẻ nghi hoặc.
+识别|shíbié|v|nhận dạng, phân biệt||手机可以识别人的脸。|Điện thoại có thể nhận dạng khuôn mặt.
+识|shí|v|biết, nhận biết||这个字我不识，你认识吗？|Chữ này tôi không biết, bạn có biết không?
+区分|qūfēn|v|phân biệt||孩子还不能区分好坏。|Trẻ con vẫn chưa phân biệt được tốt xấu.
+得知|dézhī|v|biết được tin||得知消息后，他马上赶回家。|Biết tin xong, anh ấy lập tức chạy về nhà.
+忽略|hūlüè|v|bỏ qua, xem nhẹ||我们忽略了一个重要的问题。|Chúng tôi đã bỏ qua một vấn đề quan trọng.
+倾听|qīngtīng|v|lắng nghe|👂|好朋友会倾听你的烦恼。|Bạn tốt sẽ lắng nghe nỗi phiền muộn của bạn.
+听取|tīngqǔ|v|lắng nghe (ý kiến)||学校听取了学生的意见。|Nhà trường đã lắng nghe ý kiến học sinh.
+征求|zhēngqiú|v|trưng cầu, xin (ý kiến)||我想征求一下大家的意见。|Tôi muốn xin ý kiến mọi người.
+采纳|cǎinà|v|tiếp thu, chấp nhận (ý kiến)||经理采纳了我的建议。|Giám đốc đã tiếp thu đề nghị của tôi.
+搜集|sōují|v|sưu tầm, thu thập||他搜集了很多历史资料。|Anh ấy sưu tầm nhiều tư liệu lịch sử.
+采集|cǎijí|v|thu thập, hái lượm||他们在山上采集植物。|Họ thu thập thực vật trên núi.
+筛选|shāixuǎn|v|sàng lọc||公司从一百份简历中筛选出十份。|Công ty sàng lọc ra mười hồ sơ từ một trăm bản.
+提取|tíqǔ|v|chiết xuất; rút ra||这种药是从植物中提取的。|Thuốc này được chiết xuất từ thực vật.
+借鉴|jièjiàn|v|học hỏi, tham khảo||我们可以借鉴别人的经验。|Chúng ta có thể học hỏi kinh nghiệm người khác.
+模仿|mófǎng|v|bắt chước, mô phỏng|🦜|孩子喜欢模仿大人说话。|Trẻ con thích bắt chước người lớn nói.
+解读|jiědú|v|giải mã, lý giải||专家解读了这项新政策。|Chuyên gia lý giải chính sách mới này.
+解|jiě|v|cởi, tháo; giải (bài)||这道题太难，我解不出来。|Bài này khó quá, tôi không giải được.
+启发|qǐfā|v|gợi mở, khơi gợi|💡|这本书对我很有启发。|Quyển sách này gợi mở cho tôi rất nhiều.
+启示|qǐshì|d|bài học, điều gợi ra||这个故事给了我们什么启示？|Câu chuyện này cho chúng ta bài học gì?
+吸取|xīqǔ|v|rút ra (bài học), hấp thu||我们要吸取这次的教训。|Chúng ta phải rút ra bài học lần này.
+思路|sīlù|d|mạch suy nghĩ, hướng suy nghĩ||他的思路非常清晰。|Mạch suy nghĩ của anh ấy vô cùng rõ ràng.
+理念|lǐniàn|d|triết lý, quan niệm||我很喜欢这家公司的理念。|Tôi rất thích triết lý của công ty này.
+信念|xìnniàn|d|niềm tin||他始终没有放弃自己的信念。|Anh ấy chưa bao giờ từ bỏ niềm tin của mình.
+立场|lìchǎng|d|lập trường||双方的立场不同。|Lập trường hai bên khác nhau.
+主张|zhǔzhāng|v|chủ trương||他主张先调查再决定。|Anh ấy chủ trương điều tra trước rồi mới quyết định.
+眼光|yǎnguāng|d|con mắt, tầm nhìn||你挑衣服的眼光真好。|Bạn có mắt chọn quần áo thật.
+智力|zhìlì|d|trí lực, trí thông minh|🧠|玩具可以发展孩子的智力。|Đồ chơi có thể phát triển trí thông minh của trẻ.
+势力|shìlì|d|thế lực||他在当地很有势力。|Ông ta rất có thế lực ở địa phương.
+# Tiến trình và biến chuyển
+进度|jìndù|d|tiến độ|📊|这项工程的进度很慢。|Tiến độ công trình này rất chậm.
+进展|jìnzhǎn|v|tiến triển||谈判进展得很顺利。|Đàm phán tiến triển rất thuận lợi.
+进化|jìnhuà|v|tiến hóa|🐒|动物在不断地进化。|Động vật không ngừng tiến hóa.
+步骤|bùzhòu|d|bước, trình tự||请按照下面的步骤操作。|Hãy thao tác theo các bước dưới đây.
+过渡|guòdù|v|quá độ, chuyển tiếp||春天是从冷到热的过渡季节。|Mùa xuân là mùa chuyển tiếp từ lạnh sang nóng.
+期限|qīxiàn|d|thời hạn, kỳ hạn|⏳|还款的期限快到了。|Kỳ hạn trả nợ sắp đến rồi.
+前期|qiánqī|d|giai đoạn đầu||前期的准备工作非常重要。|Công tác chuẩn bị giai đoạn đầu rất quan trọng.
+后期|hòuqī|d|giai đoạn sau||电影的后期制作要半年时间。|Hậu kỳ của bộ phim mất nửa năm.
+周期|zhōuqī|d|chu kỳ|🔄|月亮的变化周期是一个月。|Chu kỳ biến đổi của mặt trăng là một tháng.
+循环|xúnhuán|v|tuần hoàn, lặp vòng|🔁|运动能促进血液循环。|Vận động giúp tuần hoàn máu.
+起点|qǐdiǎn|d|điểm xuất phát|🏁|比赛的起点在学校门口。|Điểm xuất phát của cuộc thi ở cổng trường.
+终点|zhōngdiǎn|d|đích, điểm cuối|🏁|他第一个跑到终点。|Anh ấy là người đầu tiên chạy đến đích.
+起源|qǐyuán|v|bắt nguồn; nguồn gốc||足球起源于哪个国家？|Bóng đá bắt nguồn từ nước nào?
+由来|yóulái|d|nguồn gốc, lai lịch||请介绍一下这个节日的由来。|Xin giới thiệu nguồn gốc của ngày lễ này.
+源于|yuányú|v|bắt nguồn từ||这个故事源于真实的生活。|Câu chuyện này bắt nguồn từ đời thực.
+兴起|xīngqǐ|v|nổi lên, dấy lên||网上购物在年轻人中兴起。|Mua sắm trên mạng nổi lên trong giới trẻ.
+涌现|yǒngxiàn|v|xuất hiện hàng loạt||近年来涌现了很多优秀作品。|Những năm gần đây xuất hiện nhiều tác phẩm xuất sắc.
+呈现|chéngxiàn|v|hiện ra, thể hiện||眼前呈现出一片美丽的景象。|Trước mắt hiện ra một quang cảnh tươi đẹp.
+来临|láilín|v|đến, tới gần||春天即将来临。|Mùa xuân sắp đến.
+开启|kāiqǐ|v|mở ra, khởi đầu||毕业开启了人生的新阶段。|Tốt nghiệp mở ra giai đoạn mới của cuộc đời.
+发动|fādòng|v|phát động; nổ máy||汽车发动不起来了。|Ô tô không nổ máy được.
+发行|fāxíng|v|phát hành||这位歌手发行了新歌。|Ca sĩ này phát hành bài hát mới.
+发放|fāfàng|v|phát, cấp phát||公司每月十号发放工资。|Công ty phát lương vào ngày 10 hằng tháng.
+推行|tuīxíng|v|thi hành rộng rãi||全国都在推行垃圾分类。|Cả nước đang thực hiện phân loại rác.
+突破|tūpò|v|đột phá||研究有了新的突破。|Nghiên cứu đã có đột phá mới.
+超越|chāoyuè|v|vượt qua, vượt lên||他要超越自己。|Anh ấy muốn vượt qua chính mình.
+加剧|jiājù|v|trầm trọng thêm||战争加剧了当地的贫困。|Chiến tranh làm trầm trọng thêm nghèo khó ở địa phương.
+加重|jiāzhòng|v|nặng thêm||他的病情加重了。|Bệnh tình của anh ấy nặng thêm rồi.
+加倍|jiābèi|f|gấp đôi, bội phần||你要加倍努力才行。|Bạn phải nỗ lực gấp đôi mới được.
+倍增|bèizēng|v|tăng gấp bội||听了他的话，我信心倍增。|Nghe anh ấy nói, tôi tự tin gấp bội.
+减弱|jiǎnruò|v|yếu đi, giảm bớt||下午风力会减弱。|Buổi chiều sức gió sẽ giảm.
+强化|qiánghuà|v|tăng cường, củng cố||学校强化了安全管理。|Trường đã tăng cường quản lý an toàn.
+巩固|gǒnggù|v|củng cố||复习可以巩固学过的知识。|Ôn tập có thể củng cố kiến thức đã học.
+优化|yōuhuà|v|tối ưu hóa||公司优化了服务流程。|Công ty đã tối ưu quy trình dịch vụ.
+简化|jiǎnhuà|v|đơn giản hóa||办签证的手续已经简化了。|Thủ tục làm thị thực đã được đơn giản hóa.
+改造|gǎizào|v|cải tạo||这座老工厂改造成了博物馆。|Nhà máy cũ này được cải tạo thành bảo tàng.
+重建|chóngjiàn|v|xây dựng lại|🏗️|洪水过后，人们重建家园。|Sau trận lũ, người dân dựng lại nhà cửa.
+拆除|chāichú|v|dỡ bỏ, tháo dỡ||那座旧楼已经被拆除了。|Tòa nhà cũ đó đã bị dỡ bỏ.
+还原|huányuán|v|khôi phục nguyên trạng||这部电影还原了真实的历史。|Bộ phim này tái hiện lịch sử chân thực.
+转换|zhuǎnhuàn|v|chuyển đổi||你需要转换一下思路。|Bạn cần chuyển đổi cách nghĩ một chút.
+转移|zhuǎnyí|v|di dời, chuyển||灾区的群众已经安全转移了。|Người dân vùng thiên tai đã được di dời an toàn.
+取代|qǔdài|v|thay thế||机器不能完全取代人。|Máy móc không thể hoàn toàn thay thế con người.
+合并|hébìng|v|sáp nhập||两家公司合并了。|Hai công ty đã sáp nhập.
+合成|héchéng|v|tổng hợp, ghép thành||这张照片是用电脑合成的。|Tấm ảnh này được ghép bằng máy tính.
+生成|shēngchéng|v|tạo ra, sinh ra||这个软件可以自动生成图片。|Phần mềm này có thể tự động tạo ảnh.
+融合|rónghé|v|hòa quyện, dung hợp||这座建筑融合了中西方的风格。|Công trình này hòa quyện phong cách Đông Tây.
+融入|róngrù|v|hòa nhập||她很快融入了新的集体。|Cô ấy nhanh chóng hòa nhập vào tập thể mới.
+混合|hùnhé|v|trộn lẫn, hỗn hợp||把面粉和水混合在一起。|Trộn bột mì với nước.
+混|hùn|v|trộn, lẫn; sống qua ngày||别把干净衣服和脏衣服混在一起。|Đừng để lẫn quần áo sạch với quần áo bẩn.
+分散|fēnsàn|v|phân tán||手机会分散孩子的注意力。|Điện thoại làm phân tán sự chú ý của trẻ.
+分期|fēnqī|v|chia kỳ, trả góp|💳|他分期付款买了一台电脑。|Anh ấy mua trả góp một máy tính.
+分级|fēnjí|v|phân cấp||这些书按难度分级。|Những quyển sách này phân cấp theo độ khó.
+划分|huàfēn|v|phân chia||全国划分为几个大区。|Cả nước được chia thành mấy vùng lớn.
+压缩|yāsuō|v|nén, rút gọn|🗜️|文件太大，要压缩一下。|Tệp quá lớn, cần nén lại.
+扩展|kuòzhǎn|v|mở rộng||公司正在扩展海外市场。|Công ty đang mở rộng thị trường nước ngoài.
+延伸|yánshēn|v|kéo dài ra, vươn tới||这条路一直延伸到海边。|Con đường này kéo dài ra tận bờ biển.
+延续|yánxù|v|tiếp nối, kéo dài||这个传统延续到了今天。|Truyền thống này tiếp nối đến ngày nay.
+延期|yánqī|v|hoãn, lùi ngày||因为下雨，比赛延期了。|Vì mưa, trận đấu hoãn lại.
+拖延|tuōyán|v|trì hoãn||不要总是拖延，马上开始吧。|Đừng trì hoãn mãi, bắt đầu ngay đi.
+中断|zhōngduàn|v|gián đoạn||通话突然中断了。|Cuộc gọi đột nhiên bị ngắt.
+截止|jiézhǐ|v|hết hạn, chốt (thời gian)|⏰|报名今天下午五点截止。|Hạn đăng ký đến năm giờ chiều nay.
+撤销|chèxiāo|v|hủy bỏ, bãi bỏ||公司撤销了这个决定。|Công ty đã hủy bỏ quyết định này.
+消除|xiāochú|v|xóa bỏ, loại trừ||我们终于消除了误会。|Cuối cùng chúng tôi đã xóa bỏ hiểu lầm.
+排除|páichú|v|loại trừ||不能排除这种可能。|Không thể loại trừ khả năng này.
+除|chú|v|trừ bỏ; chia; ngoài||六除以二等于三。|Sáu chia hai bằng ba.
+丧失|sàngshī|v|mất, đánh mất (khả năng)||他在事故中丧失了听力。|Anh ấy mất thính lực trong vụ tai nạn.
+损坏|sǔnhuài|v|làm hỏng||损坏东西要赔偿。|Làm hỏng đồ phải bồi thường.
+释放|shìfàng|v|phóng thích; giải tỏa||运动可以释放压力。|Vận động có thể giải tỏa áp lực.
+散发|sànfā|v|tỏa ra||花散发出香味。|Hoa tỏa hương thơm.
+散|sàn|v|tan, giải tán; (sǎn) rời, lỏng||电影散场后，大家都散了。|Phim hết, mọi người ra về cả.
+流动|liúdòng|v|chảy, lưu động||河水慢慢地流动。|Nước sông chầm chậm chảy.
+流入|liúrù|v|chảy vào||这条河流入大海。|Con sông này chảy ra biển.
+流通|liútōng|v|lưu thông||打开窗户让空气流通。|Mở cửa sổ cho không khí lưu thông.
+输出|shūchū|v|xuất ra, xuất khẩu||这台机器能输出高质量的图像。|Máy này xuất được hình ảnh chất lượng cao.
+输送|shūsòng|v|chuyển, cung cấp||这所大学为社会输送了很多人才。|Trường đại học này cung cấp nhiều nhân tài cho xã hội.
+调节|tiáojié|v|điều tiết, điều chỉnh||空调可以调节室内温度。|Điều hòa có thể điều chỉnh nhiệt độ trong phòng.
+抑制|yìzhì|v|ức chế, kìm nén||他抑制不住心里的激动。|Anh ấy không kìm nén được xúc động trong lòng.
+约束|yuēshù|v|ràng buộc, gò bó||法律可以约束人的行为。|Pháp luật có thể ràng buộc hành vi con người.
+封闭|fēngbì|v|phong tỏa, đóng kín||因为大雪，道路封闭了。|Vì tuyết lớn, đường bị phong tỏa.
+覆盖|fùgài|v|bao phủ||大雪覆盖了整个村庄。|Tuyết lớn bao phủ cả ngôi làng.
+隐藏|yǐncáng|v|ẩn giấu||他隐藏了自己的真实想法。|Anh ấy giấu suy nghĩ thật của mình.
+暴露|bàolù|v|bộc lộ, bại lộ||这次事故暴露出很多问题。|Tai nạn lần này bộc lộ nhiều vấn đề.
+透露|tòulù|v|tiết lộ||他不愿意透露自己的收入。|Anh ấy không muốn tiết lộ thu nhập của mình.
+露|lù|v|lộ ra; (lòu) khẩu ngữ||她的脸上露出了笑容。|Trên mặt cô ấy lộ ra nụ cười.
+透|tòu|v|thấu, xuyên qua; hẳn||衣服被雨淋透了。|Quần áo bị mưa ướt sũng.
+透过|tòuguò|v|xuyên qua||阳光透过窗户照进来。|Ánh nắng xuyên qua cửa sổ chiếu vào.
+落地|luòdì|v|chạm đất, hạ cánh; được thực hiện|🛬|飞机已经安全落地。|Máy bay đã hạ cánh an toàn.
+突发|tūfā|v|xảy ra đột ngột||我们要学会处理突发情况。|Chúng ta phải học cách xử lý tình huống đột xuất.
+# Tác động và ứng phó
+激发|jīfā|v|khơi dậy||老师激发了学生的学习兴趣。|Cô giáo khơi dậy hứng thú học tập của học sinh.
+引发|yǐnfā|v|gây ra, dẫn đến||抽烟可能引发火灾。|Hút thuốc có thể gây hỏa hoạn.
+引入|yǐnrù|v|đưa vào||学校引入了新的教学方法。|Trường đưa vào phương pháp dạy mới.
+引|yǐn|v|dẫn, gợi ra||他的话引得大家都笑了。|Lời anh ấy khiến mọi người đều cười.
+招|zhāo|v|tuyển; vẫy; chuốc lấy||公司正在招新员工。|Công ty đang tuyển nhân viên mới.
+打击|dǎjī|v|đả kích, giáng đòn||这次失败对他打击很大。|Thất bại này là cú sốc lớn với anh ấy.
+冲击|chōngjī|v|va đập mạnh, tác động mạnh||电商冲击了传统商店。|Thương mại điện tử tác động mạnh đến cửa hàng truyền thống.
+冲突|chōngtū|v|xung đột, trùng (giờ)||这两个会议的时间冲突了。|Giờ của hai cuộc họp này bị trùng nhau.
+干扰|gānrǎo|v|làm phiền, gây nhiễu||请不要干扰别人工作。|Xin đừng làm phiền người khác làm việc.
+困扰|kùnrǎo|v|gây phiền muộn, làm khổ sở||失眠一直困扰着他。|Chứng mất ngủ luôn làm khổ anh ấy.
+妨碍|fáng'ài|v|cản trở||把车停在这里会妨碍交通。|Đỗ xe ở đây sẽ cản trở giao thông.
+阻碍|zǔ'ài|v|cản trở, trở ngại||语言问题阻碍了他们的交流。|Vấn đề ngôn ngữ cản trở họ giao lưu.
+阻挡|zǔdǎng|v|ngăn cản||什么困难也阻挡不了他。|Khó khăn gì cũng không ngăn được anh ấy.
+障碍|zhàng'ài|d|chướng ngại, trở ngại|🚧|语言是最大的障碍。|Ngôn ngữ là trở ngại lớn nhất.
+耽误|dānwu|v|làm lỡ, trễ||别耽误我的时间。|Đừng làm mất thời gian của tôi.
+误|wù|v|lỡ, nhầm||快走，别误了火车。|Đi nhanh lên, kẻo lỡ tàu.
+害|hài|v|làm hại, khiến||他昨天没来，害我等了一个小时。|Hôm qua anh ấy không đến, hại tôi đợi một tiếng.
+遭到|zāodào|v|gặp phải, bị||他的计划遭到了大家的反对。|Kế hoạch của anh ấy bị mọi người phản đối.
+遭受|zāoshòu|v|chịu, hứng chịu||农民遭受了巨大的损失。|Nông dân chịu tổn thất to lớn.
+遭遇|zāoyù|v|gặp phải; cảnh ngộ||他们在路上遭遇了大雪。|Họ gặp phải tuyết lớn trên đường.
+陷入|xiànrù|v|rơi vào||听到这个消息，大家都陷入了沉默。|Nghe tin này, mọi người đều chìm vào im lặng.
+忍受|rěnshòu|v|chịu đựng||我忍受不了这种噪声。|Tôi không chịu nổi tiếng ồn này.
+历经|lìjīng|v|trải qua||他历经困难，终于成功了。|Anh ấy trải qua khó khăn, cuối cùng đã thành công.
+挫折|cuòzhé|d|thất bại, trắc trở||他遇到了挫折，但没有灰心。|Anh ấy gặp trắc trở nhưng không nản lòng.
+摆脱|bǎituō|v|thoát khỏi||他终于摆脱了贫困的生活。|Cuối cùng anh ấy đã thoát khỏi cuộc sống nghèo khó.
+冒险|màoxiǎn|v|mạo hiểm|🧗|为了安全，不要冒险。|Vì an toàn, đừng mạo hiểm.
+冒|mào|v|bốc lên; bất chấp, liều||锅里冒着热气。|Trong nồi bốc hơi nóng.
+考验|kǎoyàn|v|thử thách||这次比赛考验了我们的实力。|Trận đấu này thử thách thực lực chúng tôi.
+弥补|míbǔ|v|bù đắp||他想用行动弥补自己的错误。|Anh ấy muốn bù đắp lỗi lầm bằng hành động.
+纠正|jiūzhèng|v|sửa cho đúng, uốn nắn||老师纠正了我的发音。|Cô giáo sửa phát âm cho tôi.
+补|bǔ|v|vá; bù; bổ||牙坏了要及时去补。|Răng sâu phải đi trám kịp thời.
+保障|bǎozhàng|v|bảo đảm||法律保障公民的权利。|Pháp luật bảo đảm quyền của công dân.
+维护|wéihù|v|bảo vệ, giữ gìn||大家都要维护公共秩序。|Mọi người đều phải giữ gìn trật tự công cộng.
+履行|lǚxíng|v|thực hiện (nghĩa vụ, hợp đồng)||双方都要履行合同。|Hai bên đều phải thực hiện hợp đồng.
+确立|quèlì|v|xác lập||两国确立了合作关系。|Hai nước đã xác lập quan hệ hợp tác.
+树立|shùlì|v|xây dựng, nêu (gương)||他为大家树立了榜样。|Anh ấy nêu gương cho mọi người.
+立|lì|v|đứng, dựng; lập||门口立着一块牌子。|Trước cửa dựng một tấm biển.
+支撑|zhīchēng|v|chống đỡ, trụ vững||是信念支撑他走到了今天。|Chính niềm tin giúp anh ấy trụ vững đến hôm nay.
+依赖|yīlài|v|phụ thuộc, ỷ lại||孩子太依赖父母了。|Đứa bé quá ỷ lại vào bố mẹ.
+赖|lài|v|ỷ, ỳ ra; đổ lỗi||这件事不赖他，是我的错。|Việc này không trách anh ấy được, là lỗi của tôi.
+借助|jièzhù|v|nhờ vào||他借助词典看完了这本书。|Anh ấy đọc xong quyển sách này nhờ từ điển.
+配备|pèibèi|v|trang bị||每个房间都配备了空调。|Phòng nào cũng được trang bị điều hòa.
+配套|pèitào|v|đồng bộ, đi kèm||小区的配套设施很完善。|Tiện ích đi kèm của khu dân cư rất đầy đủ.
+搭配|dāpèi|v|phối, kết hợp||这件外套搭配裙子很好看。|Áo khoác này phối với váy rất đẹp.
+对接|duìjiē|v|kết nối, bàn giao khớp nối||请跟客户对接一下具体要求。|Hãy trao đổi với khách về yêu cầu cụ thể.
+储存|chǔcún|v|dự trữ, lưu trữ||冬天来临前要储存粮食。|Trước khi mùa đông đến phải dự trữ lương thực.
+聚集|jùjí|v|tụ tập||广场上聚集了很多人。|Trên quảng trường tụ tập rất đông người.
+团结|tuánjié|v|đoàn kết|🤝|只要团结，就能克服困难。|Chỉ cần đoàn kết là vượt qua được khó khăn.
+占有|zhànyǒu|v|chiếm hữu, chiếm||这家公司占有很大的市场。|Công ty này chiếm thị phần lớn.
+占据|zhànjù|v|chiếm giữ||工作占据了他全部的时间。|Công việc chiếm hết thời gian của anh ấy.
+持有|chíyǒu|v|sở hữu, nắm giữ||持有学生证的人可以免费参观。|Người có thẻ học sinh được tham quan miễn phí.
+携带|xiédài|v|mang theo||请随身携带护照。|Xin luôn mang hộ chiếu bên mình.
+出示|chūshì|v|xuất trình|🪪|请出示您的身份证。|Xin xuất trình chứng minh thư.
+涉及|shèjí|v|liên quan đến, đề cập||这个问题涉及很多方面。|Vấn đề này liên quan đến nhiều mặt.
+关联|guānlián|v|liên quan, gắn kết||这两件事没有关联。|Hai việc này không liên quan nhau.
+贴近|tiējìn|v|gần gũi, áp sát||这部小说很贴近生活。|Cuốn tiểu thuyết này rất gần gũi đời sống.
+顾|gù|v|để ý, lo; ngoảnh nhìn||他忙得顾不上吃饭。|Anh ấy bận đến mức không kịp ăn cơm.
+不顾|búgù|v|bất chấp, không màng||他不顾危险跳进了水里。|Anh ấy bất chấp nguy hiểm nhảy xuống nước.
+避|bì|v|tránh||我们先进去避避雨吧。|Chúng ta vào trong tránh mưa đã.
+寻求|xúnqiú|v|tìm kiếm, tìm đến||他向医生寻求帮助。|Anh ấy tìm đến bác sĩ nhờ giúp đỡ.
+试图|shìtú|v|cố gắng, thử||他试图打开那扇门。|Anh ấy cố mở cánh cửa đó.
+下功夫|xià gōngfu|e|bỏ công sức||学外语要下功夫。|Học ngoại ngữ phải bỏ công sức.
+自助|zìzhù|v|tự phục vụ|🍽️|酒店早餐是自助的。|Bữa sáng khách sạn là tự phục vụ.
+# Mốc thời gian
+此刻|cǐkè|d|lúc này, giây phút này||此刻，我只想回家。|Lúc này tôi chỉ muốn về nhà.
+当初|dāngchū|d|lúc đầu, hồi đó||当初是你自己要来的。|Lúc đầu chính bạn đòi đến mà.
+当代|dāngdài|d|đương đại, thời nay||他是当代有名的作家。|Ông là nhà văn đương đại nổi tiếng.
+当今|dāngjīn|d|ngày nay, hiện nay||当今社会，竞争越来越激烈。|Xã hội ngày nay cạnh tranh ngày càng gay gắt.
+当下|dāngxià|d|hiện tại, ngay lúc này||我们要珍惜当下。|Chúng ta phải trân trọng hiện tại.
+当天|dàngtiān|d|ngay trong ngày||上海不远，可以当天去当天回。|Thượng Hải không xa, có thể đi về trong ngày.
+近来|jìnlái|d|gần đây||近来天气一直很好。|Gần đây thời tiết luôn rất đẹp.
+以往|yǐwǎng|d|trước đây, trước kia||今年的冬天比以往更冷。|Mùa đông năm nay lạnh hơn mọi năm.
+往年|wǎngnián|d|mọi năm, những năm trước||今年的游客比往年多。|Du khách năm nay đông hơn mọi năm.
+历年|lìnián|d|các năm qua||请找一下历年的考试题。|Hãy tìm đề thi các năm qua.
+先前|xiānqián|d|trước đó, lúc trước||他先前不是这样说的。|Trước đó anh ấy không nói như vậy.
+原先|yuánxiān|d|ban đầu, trước kia||这里原先是一家工厂。|Nơi này trước kia là một nhà máy.
+起初|qǐchū|d|lúc đầu, thoạt đầu||起初，他反对这个计划。|Lúc đầu anh ấy phản đối kế hoạch này.
+其间|qíjiān|d|trong khoảng đó||他在国外住了五年，其间回来过一次。|Anh ấy sống ở nước ngoài năm năm, trong thời gian đó về một lần.
+事后|shìhòu|d|sau khi việc xảy ra||事后他觉得很后悔。|Sau đó anh ấy thấy rất hối hận.
+过后|guòhòu|d|sau đó, về sau||台风过后，天气变得晴朗。|Bão qua, trời trở nên quang đãng.
+往后|wǎnghòu|d|từ nay về sau||往后的日子会越来越好。|Những ngày sau này sẽ ngày càng tốt hơn.
+日后|rìhòu|d|sau này, mai sau||这些经验日后会有用的。|Những kinh nghiệm này sau này sẽ có ích.
+日前|rìqián|d|mấy hôm trước||这部电影日前在北京上演。|Mấy hôm trước bộ phim này chiếu ở Bắc Kinh.
+日夜|rìyè|d|ngày đêm||工人们日夜不停地工作。|Công nhân làm việc không ngừng ngày đêm.
+清晨|qīngchén|d|sáng sớm tinh mơ|🌅|清晨的公园非常安静。|Công viên lúc sáng sớm rất yên tĩnh.
+凌晨|língchén|d|rạng sáng, sau nửa đêm|🌌|他凌晨两点才睡。|Hai giờ sáng anh ấy mới ngủ.
+深夜|shēnyè|d|đêm khuya|🌃|他每天工作到深夜。|Ngày nào anh ấy cũng làm đến đêm khuya.
+上旬|shàngxún|d|thượng tuần, mười ngày đầu tháng|📅|我五月上旬去上海。|Đầu tháng năm tôi đi Thượng Hải.
+中旬|zhōngxún|d|trung tuần, giữa tháng|📅|考试在六月中旬举行。|Kỳ thi tổ chức vào giữa tháng sáu.
+下旬|xiàxún|d|hạ tuần, mười ngày cuối tháng|📅|七月下旬天气最热。|Cuối tháng bảy trời nóng nhất.
+年度|niándù|d|năm, thường niên||公司正在做年度计划。|Công ty đang lập kế hoạch năm.
+年终|niánzhōng|d|cuối năm||年终奖什么时候发？|Khi nào phát thưởng cuối năm?
+钟头|zhōngtóu|d|tiếng đồng hồ (khẩu ngữ)|⏰|我等了你两个钟头。|Tôi đợi bạn hai tiếng đồng hồ rồi.
+片刻|piànkè|d|chốc lát||请您稍等片刻。|Xin ông đợi một lát.
+瞬间|shùnjiān|d|khoảnh khắc, trong chớp mắt||这张照片拍下了最美的瞬间。|Tấm ảnh này chụp lại khoảnh khắc đẹp nhất.
+一时|yìshí|f|nhất thời, trong chốc lát||我一时想不起他的名字。|Nhất thời tôi không nhớ ra tên anh ấy.
+一阵|yízhèn|q|một hồi, một cơn||外面突然响起一阵掌声。|Bên ngoài bỗng vang lên một tràng vỗ tay.
+工夫|gōngfu|d|thời gian, công sức||他一会儿工夫就把饭做好了。|Chỉ một loáng anh ấy đã nấu xong cơm.
+时机|shíjī|d|thời cơ||现在是投资的好时机。|Bây giờ là thời cơ tốt để đầu tư.
+机遇|jīyù|d|cơ hội, vận hội||这对我们是一次难得的机遇。|Đây là một cơ hội hiếm có đối với chúng ta.
+全程|quánchéng|d|toàn bộ hành trình, suốt quá trình||他跑完了全程，中间没有休息。|Anh ấy chạy hết cả chặng, giữa đường không nghỉ.
+定时|dìngshí|v|đúng giờ, hẹn giờ|⏲️|吃饭要定时。|Ăn uống phải đúng giờ.
+实时|shíshí|f|theo thời gian thực||这里可以实时查询列车信息。|Ở đây có thể tra thông tin tàu theo thời gian thực.
+空闲|kòngxián|a|rảnh rỗi||空闲时间他喜欢看书。|Lúc rảnh rỗi anh ấy thích đọc sách.
+过时|guòshí|a|lỗi thời||这件衣服的款式已经过时了。|Kiểu áo này đã lỗi thời rồi.
+截至|jiézhì|v|tính đến||截至昨天，已有五百人报名。|Tính đến hôm qua đã có 500 người đăng ký.
+为期|wéiqī|v|kéo dài (trong thời hạn)||为期三天的会议结束了。|Hội nghị kéo dài ba ngày đã kết thúc.
+为止|wéizhǐ|v|cho đến, dừng ở||到现在为止，我们还没收到通知。|Cho đến nay chúng tôi vẫn chưa nhận được thông báo.
+# Tần suất và cách diễn ra
+从未|cóngwèi|f|chưa từng||我从未见过这么美的地方。|Tôi chưa từng thấy nơi nào đẹp thế này.
+不曾|bùcéng|f|chưa từng||他不曾忘记自己的家乡。|Anh ấy chưa từng quên quê hương.
+未|wèi|f|chưa, không||他至今未结婚。|Đến nay anh ấy vẫn chưa kết hôn.
+不时|bùshí|f|thỉnh thoảng, chốc chốc||他不时看看手表。|Chốc chốc anh ấy lại nhìn đồng hồ.
+频繁|pínfán|a|thường xuyên, dồn dập||他最近频繁出差。|Dạo này anh ấy đi công tác liên tục.
+频率|pínlǜ|d|tần suất||这个词使用的频率很高。|Tần suất sử dụng từ này rất cao.
+次数|cìshù|d|số lần||他迟到的次数太多了。|Số lần anh ấy đến muộn nhiều quá.
+一再|yízài|f|nhiều lần, hết lần này đến lần khác||医生一再强调要多休息。|Bác sĩ nhiều lần nhấn mạnh phải nghỉ ngơi nhiều.
+再三|zàisān|f|năm lần bảy lượt||经过再三考虑，他决定辞职。|Sau khi cân nhắc nhiều lần, anh ấy quyết định nghỉ việc.
+接连|jiēlián|f|liên tiếp||他接连赢了三场比赛。|Anh ấy thắng liên tiếp ba trận.
+一向|yíxiàng|f|luôn luôn, xưa nay||他一向很准时。|Anh ấy xưa nay rất đúng giờ.
+一贯|yíguàn|a|nhất quán, trước sau như một||这是他一贯的做法。|Đây là cách làm nhất quán của anh ấy.
+仍旧|réngjiù|f|vẫn như cũ||他仍旧住在那座小城。|Ông vẫn sống ở thành phố nhỏ đó.
+依旧|yījiù|f|vẫn như xưa||十年没见，她依旧那么漂亮。|Mười năm không gặp, cô ấy vẫn đẹp như xưa.
+日益|rìyì|f|ngày càng||两国关系日益密切。|Quan hệ hai nước ngày càng mật thiết.
+匆匆|cōngcōng|a|vội vã||他匆匆吃完早饭就走了。|Anh ấy vội vã ăn sáng rồi đi ngay.
+匆忙|cōngmáng|a|vội vàng||他走得太匆忙，忘了带钱包。|Anh ấy đi vội quá, quên mang ví.
+赶忙|gǎnmáng|f|vội, hối hả||看见老师，他赶忙站起来。|Thấy thầy, cậu ấy vội đứng dậy.
+顿时|dùnshí|f|lập tức, tức thì||老师一进来，教室里顿时安静了。|Thầy vừa bước vào, lớp học lập tức im lặng.
+飞速|fēisù|f|nhanh như bay||科技正在飞速发展。|Khoa học công nghệ đang phát triển như bay.
+快捷|kuàijié|a|nhanh gọn||网上付款又安全又快捷。|Thanh toán trên mạng vừa an toàn vừa nhanh gọn.
+便捷|biànjié|a|thuận tiện nhanh chóng||地铁给人们带来便捷的生活。|Tàu điện ngầm mang lại cuộc sống tiện lợi.
+眼看|yǎnkàn|f|sắp sửa, sắp||眼看就要下雨了，快回家吧。|Sắp mưa đến nơi rồi, mau về nhà đi.
+轮流|lúnliú|v|luân phiên||我们轮流照顾奶奶。|Chúng tôi luân phiên chăm sóc bà.
+一一|yīyī|f|từng cái một||他一一回答了记者的问题。|Anh ấy lần lượt trả lời từng câu hỏi của phóng viên.
+一口气|yìkǒuqì|f|một mạch||他一口气跑上了十楼。|Anh ấy chạy một mạch lên tầng mười.
+一道|yídào|f|cùng nhau||我们一道去参观吧。|Chúng ta cùng đi tham quan đi.
+一同|yìtóng|f|cùng nhau||他们一同来到中国学习。|Họ cùng nhau đến Trung Quốc học.
+当场|dāngchǎng|f|ngay tại chỗ||小偷儿当场被抓住了。|Tên trộm bị bắt ngay tại chỗ.
+当面|dāngmiàn|f|trước mặt, trực tiếp||有意见请当面提出来。|Có ý kiến xin nêu trực tiếp.
+默默|mòmò|f|lặng lẽ, âm thầm||他一直默默地支持我。|Anh ấy luôn âm thầm ủng hộ tôi.
+偷偷|tōutōu|f|lén lút||孩子偷偷地吃了一块糖。|Đứa bé lén ăn một viên kẹo.
+特地|tèdì|f|đặc biệt, cất công||他特地从国外赶回来参加婚礼。|Anh ấy cất công từ nước ngoài về dự đám cưới.
+特意|tèyì|f|cố ý, riêng (vì ai)||这是我特意为你准备的。|Đây là tôi chuẩn bị riêng cho bạn.
+预定|yùdìng|v|định trước||会议按预定的时间开始。|Cuộc họp bắt đầu theo giờ đã định.
+# Số lượng và đo lường
+百分点|bǎifēndiǎn|d|điểm phần trăm|📈|利润比去年提高了两个百分点。|Lợi nhuận tăng hai điểm phần trăm so với năm ngoái.
+比重|bǐzhòng|d|tỷ trọng||农业在经济中占很大比重。|Nông nghiệp chiếm tỷ trọng lớn trong nền kinh tế.
+占比|zhànbǐ|d|tỷ lệ chiếm||女性员工占比超过一半。|Nhân viên nữ chiếm hơn một nửa.
+率|lǜ|x|tỷ lệ (hậu tố); (shuài) dẫn đầu||今年的就业率比去年高。|Tỷ lệ có việc làm năm nay cao hơn năm ngoái.
+概率|gàilǜ|d|xác suất|🎲|明天下雨的概率很小。|Xác suất mưa ngày mai rất thấp.
+幅度|fúdù|d|biên độ, mức||这次涨价的幅度不大。|Mức tăng giá lần này không lớn.
+大幅|dàfú|f|mạnh, với mức lớn||今年的销量大幅提高。|Doanh số năm nay tăng mạnh.
+力度|lìdù|d|cường độ, mức độ mạnh||政府加大了保护环境的力度。|Chính phủ tăng cường mức độ bảo vệ môi trường.
+体积|tǐjī|d|thể tích, kích thước||这个箱子体积大，但不重。|Cái thùng này to nhưng không nặng.
+容量|róngliàng|d|dung lượng, dung tích||这个手机的容量很大。|Điện thoại này dung lượng rất lớn.
+密度|mìdù|d|mật độ||这个城市的人口密度很高。|Mật độ dân số thành phố này rất cao.
+数目|shùmù|d|con số, số lượng||这不是一个小数目。|Đây không phải con số nhỏ.
+名额|míng'é|d|suất, chỉ tiêu||参加夏令营的名额只有二十个。|Trại hè chỉ có hai mươi suất.
+限度|xiàndù|d|giới hạn, mức||我的忍受是有限度的。|Sự chịu đựng của tôi có giới hạn.
+长短|chángduǎn|d|dài ngắn, độ dài||这条裤子长短正合适。|Chiếc quần này độ dài vừa đẹp.
+平方|píngfāng|q|mét vuông; bình phương||他家的客厅有三十平方。|Phòng khách nhà anh ấy rộng 30 mét vuông.
+平方米|píngfāngmǐ|q|mét vuông||这套房子有一百平方米。|Căn nhà này rộng 100 mét vuông.
+毫米|háomǐ|q|mi-li-mét|📏|这块玻璃只有五毫米厚。|Tấm kính này chỉ dày 5 mi-li-mét.
+毫升|háoshēng|q|mi-li-lít|🧪|孩子每天喝五百毫升牛奶。|Mỗi ngày đứa bé uống 500 mi-li-lít sữa.
+尺|chǐ|q|thước (≈ 1/3 mét); cái thước|📏|这块布有三尺长。|Tấm vải này dài ba thước.
+寸|cùn|q|tấc (≈ 3,3 cm); inch||这台电视是五十五寸的。|Tivi này 55 inch.
+成|chéng|q|phần mười (10%); trở thành||这批货有八成已经卖出去了。|Lô hàng này đã bán được tám phần.
+成千上万|chéngqiān-shàngwàn|e|hàng nghìn hàng vạn||成千上万的人来到广场。|Hàng nghìn hàng vạn người đến quảng trường.
+共计|gòngjì|v|tổng cộng||参加活动的人共计三百名。|Người tham gia hoạt động tổng cộng 300 người.
+总计|zǒngjì|v|tổng cộng, tính gộp||这次捐款总计五十万元。|Lần quyên góp này tổng cộng 500 nghìn tệ.
+人均|rénjūn|v|bình quân đầu người||这家饭店人均消费一百元。|Nhà hàng này bình quân mỗi người 100 tệ.
+相差|xiāngchà|v|chênh lệch, cách nhau||他们俩年龄相差十岁。|Hai người họ chênh nhau mười tuổi.
+相等|xiāngděng|v|bằng nhau|🟰|这两个数字相等。|Hai con số này bằng nhau.
+剩余|shèngyú|v|còn thừa, còn lại||剩余的饭菜可以打包。|Cơm canh thừa có thể gói mang về.
+不止|bùzhǐ|f|không chỉ, hơn||他去过中国不止一次。|Anh ấy đến Trung Quốc không chỉ một lần.
+庞大|pángdà|a|đồ sộ, khổng lồ||这家公司有一个庞大的团队。|Công ty này có một đội ngũ khổng lồ.
+宏大|hóngdà|a|hoành tráng, to lớn||这部电影的场面非常宏大。|Cảnh trong phim này vô cùng hoành tráng.
+微小|wēixiǎo|a|nhỏ bé, rất nhỏ||他发现了一个微小的变化。|Anh ấy phát hiện một thay đổi rất nhỏ.
+诸多|zhūduō|a|nhiều, rất nhiều||工作中还存在诸多问题。|Trong công việc vẫn còn nhiều vấn đề.
+一系列|yíxìliè|a|một loạt||政府采取了一系列措施。|Chính phủ áp dụng một loạt biện pháp.
+系列|xìliè|d|loạt, sê-ri||这个系列的产品很受欢迎。|Dòng sản phẩm này rất được ưa chuộng.
+多元|duōyuán|a|đa dạng, đa nguyên||这是一个文化多元的国家。|Đây là một đất nước đa văn hóa.
+多余|duōyú|a|thừa, dư||你的担心是多余的。|Lo lắng của bạn là thừa.
+足|zú|a|đủ, đầy đủ; chân||准备的时间不足三天。|Thời gian chuẩn bị không đủ ba ngày.
+十足|shízú|a|đầy ắp, tràn đầy||他今天信心十足。|Hôm nay anh ấy đầy tự tin.
+足以|zúyǐ|v|đủ để||这些钱足以买一台电脑。|Số tiền này đủ để mua một máy tính.
+# Lượng từ nâng cao
+版|bǎn|q|phiên bản, ấn bản; trang báo||这是这本词典的第五版。|Đây là ấn bản thứ năm của quyển từ điển này.
+版本|bǎnběn|d|phiên bản|🔢|请下载最新版本。|Hãy tải phiên bản mới nhất.
+栋|dòng|q|tòa, căn (nhà)|🏢|前面那栋楼就是医院。|Tòa nhà phía trước chính là bệnh viện.
+番|fān|q|phen, lượt||他想了一番才回答。|Anh ấy nghĩ một hồi rồi mới trả lời.
+顶|dǐng|q|cái (mũ, lều); đỉnh; đội||我想买一顶帽子。|Tôi muốn mua một chiếc mũ.
+户|hù|q|hộ (gia đình)|🏠|这个村有八十户人家。|Làng này có tám mươi hộ.
+环|huán|d|vòng, vành đai; vây quanh|⭕|他住在北京三环附近。|Anh ấy sống gần đường vành đai 3 Bắc Kinh.
+局|jú|q|ván (cờ), hiệp; cục, sở|♟️|我们再下一局吧。|Chúng ta chơi thêm ván nữa đi.
+款|kuǎn|q|mẫu, kiểu; khoản tiền||这款手机卖得最好。|Mẫu điện thoại này bán chạy nhất.
+粒|lì|q|hạt, viên|🌾|每一粒米都来得不容易。|Mỗi hạt gạo đều không dễ mà có.
+盘|pán|q|đĩa; ván (cờ)|🍽️|桌子上有两盘水果。|Trên bàn có hai đĩa trái cây.
+圈|quān|q|vòng; khoanh|⭕|他每天早上跑五圈。|Sáng nào anh ấy cũng chạy năm vòng.
+串|chuàn|q|chuỗi, xâu, chùm|🍢|她买了一串香蕉。|Cô ấy mua một nải chuối.
+线|xiàn|d|sợi chỉ, đường, tuyến|🧵|地铁一号线正在维修。|Tuyến tàu điện ngầm số 1 đang bảo trì.
+样|yàng|q|thứ, loại, món||桌子上摆着四样菜。|Trên bàn bày bốn món.
+等级|děngjí|d|cấp bậc, đẳng cấp||茶叶按质量分为三个等级。|Trà được chia ba cấp theo chất lượng.
+层次|céngcì|d|tầng bậc, cấp độ||这篇文章层次很清楚。|Bài viết này bố cục tầng lớp rất rõ.
+层面|céngmiàn|d|phương diện, tầng||我们要从不同层面分析问题。|Chúng ta phải phân tích vấn đề từ nhiều phương diện.
+类别|lèibié|d|loại, hạng mục||图书按类别摆放。|Sách được xếp theo loại.
+同类|tónglèi|a|cùng loại||这是同类产品中最好的。|Đây là sản phẩm tốt nhất trong cùng loại.
+栏|lán|d|mục, cột; lan can||请在这一栏写上姓名。|Hãy ghi họ tên vào cột này.
+窗口|chuāngkǒu|d|cửa sổ; quầy giao dịch|🪟|请到三号窗口交费。|Xin đến quầy số 3 nộp phí.
+印|yìn|v|in; con dấu, dấu vết|🖨️|请把这份材料印二十份。|Hãy in tài liệu này hai mươi bản.
+影子|yǐngzi|d|cái bóng|👤|月光下，他的影子很长。|Dưới ánh trăng, bóng anh ấy rất dài.
+脚印|jiǎoyìn|d|dấu chân|👣|雪地上有一串脚印。|Trên tuyết có một hàng dấu chân.
+痕迹|hénjì|d|dấu vết||桌子上有用过的痕迹。|Trên bàn có dấu vết đã dùng.
+料|liào|d|nguyên liệu; liệu đoán||做这个菜需要什么料？|Làm món này cần nguyên liệu gì?
+怀|huái|d|lòng, vòng tay; ôm ấp||孩子在妈妈怀里睡着了。|Đứa bé ngủ thiếp trong vòng tay mẹ.
+# Đặc điểm của sự vật
+精美|jīngměi|a|tinh xảo, đẹp đẽ||这个礼物的包装很精美。|Bao bì món quà này rất đẹp.
+精致|jīngzhì|a|tinh tế, tinh xảo||这些点心做得非常精致。|Những chiếc bánh này làm rất tinh tế.
+精心|jīngxīn|a|công phu, dày công||这是她精心准备的晚餐。|Đây là bữa tối cô ấy dày công chuẩn bị.
+精确|jīngquè|a|chính xác, chuẩn xác||这台仪器测量得很精确。|Thiết bị này đo rất chính xác.
+精准|jīngzhǔn|a|chuẩn xác||手机的定位非常精准。|Định vị của điện thoại vô cùng chuẩn.
+巧妙|qiǎomiào|a|khéo léo, tài tình||他巧妙地回答了这个问题。|Anh ấy trả lời câu hỏi này rất khéo.
+妙|miào|a|hay, tuyệt||这个主意真妙！|Ý này hay thật!
+高超|gāochāo|a|điêu luyện, cao siêu||他的技术十分高超。|Kỹ thuật của anh ấy vô cùng điêu luyện.
+优异|yōuyì|a|xuất sắc, ưu tú||她以优异的成绩毕业。|Cô ấy tốt nghiệp với thành tích xuất sắc.
+一流|yīliú|a|hạng nhất, hàng đầu||这家医院的设备是一流的。|Thiết bị của bệnh viện này là hàng đầu.
+美观|měiguān|a|đẹp mắt||这种家具既美观又实用。|Loại nội thất này vừa đẹp vừa thiết thực.
+迷人|mírén|a|mê hồn, quyến rũ||她的笑容十分迷人。|Nụ cười của cô ấy rất quyến rũ.
+神奇|shénqí|a|thần kỳ||大自然真是太神奇了。|Thiên nhiên quả là quá kỳ diệu.
+神|shén|d|thần, vị thần; thần kỳ||古人认为太阳是神。|Người xưa cho rằng mặt trời là thần.
+酷|kù|a|ngầu|😎|你戴这副眼镜真酷！|Bạn đeo cặp kính này ngầu thật!
+新颖|xīnyǐng|a|mới mẻ, mới lạ||这个设计非常新颖。|Thiết kế này rất mới lạ.
+新兴|xīnxīng|a|mới nổi||这是一个新兴产业。|Đây là một ngành mới nổi.
+崭新|zhǎnxīn|a|mới tinh||他开着一辆崭新的汽车。|Anh ấy lái một chiếc ô tô mới tinh.
+鲜明|xiānmíng|a|rõ nét, tươi sáng||这部小说的人物个性鲜明。|Nhân vật trong tiểu thuyết này cá tính rõ nét.
+明亮|míngliàng|a|sáng sủa, sáng ngời||教室又大又明亮。|Lớp học vừa rộng vừa sáng.
+黑暗|hēi'àn|a|tối tăm||孩子害怕黑暗的地方。|Đứa bé sợ chỗ tối.
+清晰|qīngxī|a|rõ ràng, rõ nét||这张照片非常清晰。|Tấm ảnh này rất rõ nét.
+清|qīng|a|trong, rõ||河水很清，可以看见鱼。|Nước sông rất trong, có thể nhìn thấy cá.
+清醒|qīngxǐng|a|tỉnh táo||喝一点儿咖啡让头脑清醒一下。|Uống chút cà phê cho đầu óc tỉnh táo.
+透明|tòumíng|a|trong suốt; minh bạch||这个杯子是透明的。|Cái cốc này trong suốt.
+纯|chún|a|thuần, nguyên chất||这是纯牛奶，没有加糖。|Đây là sữa nguyên chất, không thêm đường.
+柔软|róuruǎn|a|mềm mại||这条围巾非常柔软。|Chiếc khăn này rất mềm.
+坚硬|jiānyìng|a|cứng rắn||这种木头十分坚硬。|Loại gỗ này vô cùng cứng.
+坚固|jiāngù|a|kiên cố, chắc chắn||这座老桥仍旧很坚固。|Cây cầu cũ này vẫn rất kiên cố.
+牢|láo|a|chắc, bền; nhà tù||老师讲的规则，我都记牢了。|Quy tắc thầy giảng tôi đều nhớ kỹ rồi.
+结实|jiēshi|a|chắc, bền; rắn chắc||这双鞋又便宜又结实。|Đôi giày này vừa rẻ vừa bền.
+脆弱|cuìruò|a|mong manh, yếu đuối||她的感情很脆弱。|Tình cảm của cô ấy rất mong manh.
+薄弱|bóruò|a|yếu, mỏng manh||数学是他最薄弱的科目。|Toán là môn yếu nhất của cậu ấy.
+弹性|tánxìng|d|độ đàn hồi; linh hoạt||这种材料很有弹性。|Loại vật liệu này rất đàn hồi.
+尖|jiān|a|nhọn; (mắt, tai) tinh|📌|这把刀的头很尖。|Mũi con dao này rất nhọn.
+歪|wāi|a|lệch, nghiêng||墙上的画挂歪了。|Bức tranh trên tường treo lệch rồi.
+弯曲|wānqū|a|cong queo, uốn khúc||山上的小路很弯曲。|Đường mòn trên núi rất quanh co.
+横|héng|a|ngang||请把箱子横着放。|Hãy đặt nằm ngang cái thùng.
+垂直|chuízhí|a|vuông góc, thẳng đứng|📐|这两条线互相垂直。|Hai đường này vuông góc với nhau.
+对称|duìchèn|a|đối xứng|🦋|蝴蝶的翅膀是对称的。|Cánh bướm đối xứng nhau.
+均匀|jūnyún|a|đều||请把酱均匀地放在面包上。|Hãy phết đều sốt lên bánh mì.
+密|mì|a|dày, rậm||这里的树长得很密。|Cây ở đây mọc rất dày.
+密集|mìjí|a|dày đặc||这个地区人口非常密集。|Khu vực này dân cư rất dày đặc.
+松|sōng|a|lỏng, rời|👟|你的鞋带松了。|Dây giày của bạn lỏng rồi.
+烂|làn|a|nát, thối rữa||这些水果都烂了。|Số trái cây này thối hết rồi.
+净|jìng|a|sạch; (phó từ) toàn, chỉ||你怎么净说这些不高兴的事？|Sao bạn toàn nói mấy chuyện không vui thế?
+暖|nuǎn|a|ấm|☀️|春天来了，天气暖了。|Xuân về, trời ấm lên rồi.
+杂|zá|a|tạp, lẫn lộn||这家店卖的东西很杂。|Cửa hàng này bán đủ thứ tạp nham.
+混乱|hùnluàn|a|hỗn loạn||火灾发生时，现场很混乱。|Khi xảy ra hỏa hoạn, hiện trường rất hỗn loạn.
+有序|yǒuxù|a|có trật tự||乘客们有序上车。|Hành khách lên xe có trật tự.
+和谐|héxié|a|hài hòa||他们的家庭关系很和谐。|Quan hệ gia đình họ rất hòa thuận.
+单调|dāndiào|a|đơn điệu||这里的生活有点儿单调。|Cuộc sống ở đây hơi đơn điệu.
+枯燥|kūzào|a|khô khan, tẻ nhạt||这本书的内容很枯燥。|Nội dung quyển sách này rất khô khan.
+抽象|chōuxiàng|a|trừu tượng||这幅画太抽象，我看不懂。|Bức tranh này trừu tượng quá, tôi không hiểu.
+充实|chōngshí|a|phong phú, đầy đặn||他的退休生活很充实。|Cuộc sống nghỉ hưu của ông rất phong phú.
+圆满|yuánmǎn|a|viên mãn, tốt đẹp||演出圆满结束了。|Buổi diễn kết thúc tốt đẹp.
+健全|jiànquán|a|kiện toàn, lành mạnh||公司的制度越来越健全。|Chế độ của công ty ngày càng kiện toàn.
+齐全|qíquán|a|đầy đủ mọi thứ||这家超市商品很齐全。|Siêu thị này hàng hóa rất đầy đủ.
+典型|diǎnxíng|a|điển hình||这是一个典型的案例。|Đây là một trường hợp điển hình.
+特定|tèdìng|a|nhất định, đặc định||这种花只在特定的季节开。|Loài hoa này chỉ nở vào mùa nhất định.

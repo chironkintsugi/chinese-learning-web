@@ -5,12 +5,12 @@ import FeedbackLink from '../components/FeedbackLink'
 import Modal from '../components/Modal'
 import { isDue, isMastered, MASTERED_DAYS, progressOf } from '../srs'
 import { useStore } from '../store'
-import { allWords, LEVELS } from '../vocab'
+import { learnedIds, LEVELS } from '../vocab'
 
 export default function Vocabulary() {
   const { cards, lists } = useStore()
   const [guide, setGuide] = useState(false)
-  const mine = [...allWords(lists).keys()].flatMap((id) => cards[id] ?? [])
+  const mine = learnedIds(cards, lists).map((id) => cards[id])
   const due = mine.filter((c) => isDue(c)).length
 
   return (

@@ -2,7 +2,7 @@ import { LESSONS, type Lesson } from './lessons'
 import { isDue, progressOf } from './srs'
 import { isPassed, type Mode, type State } from './store'
 import { TRANSCRIPTS } from './transcripts'
-import { allWords, findSet, LEVELS } from './vocab'
+import { findSet, learnedIds, LEVELS } from './vocab'
 
 export type Step =
   | { kind: 'review'; due: number }
@@ -12,7 +12,7 @@ export type Step =
 
 /** What to learn next: words that are due, else a lesson that was begun, else the first set with new words, else a new lesson. */
 export function nextStep({ cards, lists, dictation, shadowing }: Pick<State, 'cards' | 'lists' | 'dictation' | 'shadowing'>, now = Date.now()): Step {
-  const due = [...allWords(lists).keys()].filter((id) => isDue(cards[id], now)).length
+  const due = learnedIds(cards, lists).filter((id) => isDue(cards[id], now)).length
   if (due) return { kind: 'review', due }
 
   const scores = { dictation, shadowing }

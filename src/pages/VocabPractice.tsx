@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowLeftRight, Circle, CircleCheck, CreditCard, Keyboard, Maximize2, PartyPopper, Shuffle, Sparkles, TextCursorInput, Volume2, type LucideIcon } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import Modal from '../components/Modal'
+import WithWords from '../components/WithWords'
 import WordCard, { type CardMode } from '../components/WordCard'
 import { useMandarinVoice } from '../speech'
 import { isDue, type Card, type Rating } from '../srs'
 import { useStore } from '../store'
-import { allWords, findSet, type Word } from '../vocab'
+import { allWords, findSet, learnedIds, wordsOf, type Word } from '../vocab'
 import ComingSoon from './ComingSoon'
 
 type Mode = CardMode | 'mixed'
@@ -168,17 +169,19 @@ export default function VocabPractice() {
   const { key } = useParams()
   const { cards, lists } = useStore()
   // Freeze the review list when the page opens so a word just rated does not disappear mid-session
-  const [due] = useState(() => [...allWords(lists).values()].filter((w) => isDue(cards[w.id])))
+  const [due] = useState(() => learnedIds(cards, lists).filter((id) => isDue(cards[id])).map((id) => ({ id })))
+  // A due word may have been removed from its list during the session
+  const fromAll = (words: { id: string }[]) => {
+    const all = allWords(lists)
+    return words.flatMap((w) => all.get(w.id) ?? [])
+  }
   if (key === 'review') {
-    if (due.length) return <Session words={due} back="/vocabulary" />
+    if (due.length) return <WithWords className="choose" words={due}>{() => <Session words={fromAll(due)} back="/vocabulary" />}</WithWords>
     return <div className="empty"><CircleCheck size={28} /><p>Không có từ nào cần ôn hôm nay.</p><Link className="btn outline" to="/vocabulary">Về Luyện từ vựng</Link></div>
   }
   const list = key?.startsWith('list-') ? lists.find((l) => `list-${l.id}` === key) : undefined
-  if (list?.words.length) {
-    const all = allWords(lists)
-    return <Session key={key} words={list.words.map((w) => all.get(w.id)!)} back={`/word-lists/${list.id}`} />
-  }
+  if (list?.words.length) return <WithWords className="choose" words={list.words}>{() => <Session key={key} words={fromAll(list.words)} back={`/word-lists/${list.id}`} />}</WithWords>
   const set = findSet(key)
   if (!set) return <ComingSoon title="Không tìm thấy bộ từ" missing />
-  return <Session key={key} words={set.words} back={`/vocabulary/${set.level.slug}`} />
+  return <WithWords className="choose" words={set.words}>{() => <Session key={key} words={wordsOf(set.words)} back={`/vocabulary/${set.level.slug}`} />}</WithWords>
 }

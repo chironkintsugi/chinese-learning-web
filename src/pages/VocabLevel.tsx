@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowLeft, BookOpen, ChevronDown, Gamepad2, Play } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { progressOf } from '../srs'
 import { useStore } from '../store'
-import { LEVELS } from '../vocab'
+import { LEVELS, loadLevels } from '../vocab'
 import ComingSoon from './ComingSoon'
 
 const FILTERS = [
@@ -13,12 +13,17 @@ const FILTERS = [
   { key: 'done', label: 'Đã thuộc' },
 ] as const
 
+/** With more sets than this, each topic folds. */
+const MANY = 30
+
 export default function VocabLevel() {
   const { slug } = useParams()
   const { cards } = useStore()
   const [filter, setFilter] = useState<(typeof FILTERS)[number]['key']>('all')
-  const [open, setOpen] = useState(true)
+  const [toggled, setToggled] = useState<Record<string, boolean>>({})
   const level = LEVELS.find((l) => l.slug === slug && l.words.length)
+  // Ahead of time, for the set about to be chosen; the practice page tries again and tells of problems
+  useEffect(() => { if (level) loadLevels([level.level]).catch(() => {}) }, [level])
   if (!level) return <ComingSoon title="Không tìm thấy bộ từ" missing />
 
   const all = progressOf(level.words, cards)
@@ -27,6 +32,14 @@ export default function VocabLevel() {
     .filter((p) =>
       filter === 'all' || (filter === 'fresh' ? p.learned === 0
         : filter === 'done' ? p.mastered === p.words.length : p.learned > 0 && p.mastered < p.words.length))
+
+  const topics = level.parts.length > MANY ? [...new Set(parts.map((p) => p.topic))] : ['']
+  const next = (parts.find((p) => p.fresh) ?? parts[0])?.topic
+  const groups = topics.map((topic) => {
+    const own = topic ? parts.filter((p) => p.topic === topic) : parts
+    const words = topic ? own.flatMap((p) => p.words) : level.words
+    return { topic, parts: own, count: topic ? own.length : level.parts.length, words: words.length, percent: progressOf(words, cards).percent, open: toggled[topic] ?? (!topic || topic === next) }
+  })
 
   return (
     <div className="mid">
@@ -51,23 +64,27 @@ export default function VocabLevel() {
         {FILTERS.map((f) => <button key={f.key} aria-pressed={filter === f.key} onClick={() => setFilter(f.key)}>{f.label}</button>)}
       </div>
 
-      <button className="group-head" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <b>{level.name}</b>
-        <small>{level.parts.length} bộ · {level.words.length} từ</small>
-        <small className="push">{all.percent}%</small> <ChevronDown size={16} />
-      </button>
-      {open && (parts.length ? (
-        <ul className="parts">
-          {parts.map((p) => (
-            <li key={p.n} className="card-box column">
-              <div className="row part-top"><span className="tile gray"><b>{p.n}</b></span><div><b>{p.topic}</b><small>{`Phần ${p.n} · ${p.words.length} từ`}</small></div></div>
-              <progress max={p.words.length} value={p.mastered} aria-label={`Tiến độ phần ${p.n}`} />
-              <small className="counts"><i className="c-done">{p.mastered} đã thuộc</i> <i className="c-learning">{p.learning} đang học</i> <i>{p.fresh} mới</i></small>
-              <Link className="btn gray" to={`/vocabulary/${level.slug}-${p.n}/practice`} aria-label={`Bắt đầu luyện tập phần ${p.n}`}><Play size={14} /> {p.learned ? 'Tiếp tục luyện tập' : 'Bắt đầu luyện tập'}</Link>
-            </li>
-          ))}
-        </ul>
-      ) : <div className="empty"><p>Chưa có bộ từ nào ở nhóm này.</p></div>)}
+      {parts.length ? groups.map((g) => (
+        <section key={g.topic}>
+          <button className="group-head" aria-expanded={g.open} onClick={() => setToggled({ ...toggled, [g.topic]: !g.open })}>
+            <b>{g.topic || level.name}</b>
+            <small>{g.count} bộ · {g.words} từ</small>
+            <small className="push">{g.percent}%</small> <ChevronDown size={16} />
+          </button>
+          {g.open && (
+            <ul className="parts">
+              {g.parts.map((p) => (
+                <li key={p.n} className="card-box column">
+                  <div className="row part-top"><span className="tile gray"><b>{p.n}</b></span><div><b>{p.topic}</b><small>{`Phần ${p.n} · ${p.words.length} từ`}</small></div></div>
+                  <progress max={p.words.length} value={p.mastered} aria-label={`Tiến độ phần ${p.n}`} />
+                  <small className="counts"><i className="c-done">{p.mastered} đã thuộc</i> <i className="c-learning">{p.learning} đang học</i> <i>{p.fresh} mới</i></small>
+                  <Link className="btn gray" to={`/vocabulary/${level.slug}-${p.n}/practice`} aria-label={`Bắt đầu luyện tập phần ${p.n}`}><Play size={14} /> {p.learned ? 'Tiếp tục luyện tập' : 'Bắt đầu luyện tập'}</Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )) : <div className="empty"><p>Chưa có bộ từ nào ở nhóm này.</p></div>}
     </div>
   )
 }

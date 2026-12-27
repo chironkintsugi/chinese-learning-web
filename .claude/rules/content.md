@@ -1,6 +1,7 @@
 ---
 paths:
   - "src/vocab-data.ts"
+  - "src/vocab/**"
   - "src/lessons.ts"
   - "src/transcripts.ts"
   - "src/scenarios.ts"

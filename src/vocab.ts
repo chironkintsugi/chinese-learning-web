@@ -1,10 +1,12 @@
 import { hskLabel } from './scenarios'
-import { FORMER, HSK1, HSK2, HSK3, HSK4, HSK5, HSK6, HSK7 } from './vocab-data'
+import { FORMER, HSK1, HSK2, HSK3 } from './vocab-data'
+import { INDEX } from './vocab-data-index'
 
 /** id is the Chinese word itself, because progress is stored by id. */
 export type Word = { id: string; pinyin: string; pos: string; vi: string; emoji: string; example: string; exampleVi: string }
-export type Part = { n: number; topic: string; words: Word[] }
-export type Level = { level: number; slug: string; name: string; words: Word[]; parts: Part[]; planned: number }
+/** Sets hold ids only: the words of the higher levels load later, see loadLevels(). */
+export type Part = { n: number; topic: string; words: { id: string }[] }
+export type Level = { level: number; slug: string; name: string; words: { id: string }[]; parts: Part[]; planned: number }
 
 const POS: Record<string, string> = {
   d: 'Danh từ', v: 'Động từ', a: 'Tính từ', r: 'Đại từ', m: 'Số từ', q: 'Lượng từ',
@@ -12,42 +14,94 @@ const POS: Record<string, string> = {
 }
 
 const parse = (raw: string): Word[] =>
-  raw.trim().split('\n').map((line) => {
+  raw.trim().split('\n').filter((line) => !line.startsWith('# ')).map((line) => {
     const [id, pinyin, pos, vi, emoji, example, exampleVi] = line.split('|')
     return { id, pinyin, pos: POS[pos], vi, emoji, example, exampleVi }
   })
 
 /** The words of a level by topic. A topic of more than 25 words becomes several sets. */
-function split(raw: string): Part[] {
+function split(raw: string, ids: (block: string) => string[] = (block) => parse(block).map((w) => w.id)): Part[] {
   const sets = raw.trim().split(/^# /m).slice(1).flatMap((block) => {
     const end = block.indexOf('\n')
     const topic = block.slice(0, end)
-    const words = parse(block.slice(end))
+    const words = ids(block.slice(end)).map((id) => ({ id }))
     const n = Math.ceil(words.length / 25)
     return Array.from({ length: n }, (_, i) => ({ topic, words: words.slice(Math.floor((i * words.length) / n), Math.floor(((i + 1) * words.length) / n)) }))
   })
   return sets.map((set, i) => ({ n: i + 1, ...set }))
 }
 
+const inIndex = (block: string) => block.trim().split(' ')
+
 // planned: entries in the HSK 3.0 syllabus, shown for levels without data yet. Levels 7 to 9 share one list.
 export const LEVELS: Level[] = [
   { raw: HSK1, planned: 300 },
   { raw: HSK2, planned: 200 },
   { raw: HSK3, planned: 500 },
-  { raw: HSK4, planned: 1000 },
-  { raw: HSK5, planned: 1600 },
-  { raw: HSK6, planned: 1800 },
-  { raw: HSK7, planned: 5600 },
-].map(({ raw, planned }, i) => {
-  const parts = split(raw)
+  { index: INDEX[4], planned: 1000 },
+  { index: INDEX[5], planned: 1600 },
+  { index: INDEX[6], planned: 1800 },
+  { index: INDEX[7], planned: 5600 },
+].map(({ raw, index, planned }, i) => {
+  const parts = index ? split(index, inIndex) : split(raw!)
   return { level: i + 1, slug: `hsk-${i + 1}`, name: hskLabel(i + 1), words: parts.flatMap((p) => p.words), parts, planned }
 })
 
-/** Every word that can be learned or reviewed. */
-export const WORDS = new Map([...parse(FORMER), ...LEVELS.flatMap((l) => l.words)].map((w) => [w.id, w]))
+/** The level that teaches a word. Known for every word from the start. */
+export const LEVEL_OF = new Map(LEVELS.flatMap((l) => l.words.map((w) => [w.id, l.level] as const)))
 
-/** The words above plus words saved by the user (the latter may lack examples). */
-export function allWords(lists: { words: { id: string; pinyin: string; vi: string }[] }[]): Map<string, Word> {
+/** Words with their meaning and example: those of levels 1 to 3 and FORMER, and of each level loaded since. */
+export const WORDS = new Map([FORMER, HSK1, HSK2, HSK3].flatMap(parse).map((w) => [w.id, w]))
+
+// Written out, so that Vite finds the files
+const FILES: Record<number, URL> = {
+  4: new URL('./vocab/hsk-4.txt', import.meta.url),
+  5: new URL('./vocab/hsk-5.txt', import.meta.url),
+  6: new URL('./vocab/hsk-6.txt', import.meta.url),
+  7: new URL('./vocab/hsk-7.txt', import.meta.url),
+}
+const loaded = new Set([1, 2, 3])
+const loading = new Map<number, Promise<void>>()
+
+/** Adds the words of a level from the text of its file. */
+export function addLevel(level: number, raw: string) {
+  const words = new Map(parse(raw).map((w) => [w.id, w]))
+  // A server may answer with a page instead of the file
+  if (!LEVELS[level - 1].words.every((w) => words.get(w.id)?.vi)) throw new Error(`Incomplete words of level ${level}`)
+  words.forEach((w, id) => WORDS.set(id, w))
+  loaded.add(level)
+}
+
+function loadLevel(level: number): Promise<void> {
+  if (loaded.has(level)) return Promise.resolve()
+  let p = loading.get(level)
+  if (!p) {
+    p = fetch(FILES[level]).then(async (r) => {
+      if (!r.ok) throw new Error(String(r.status))
+      addLevel(level, await r.text())
+    }).finally(() => loading.delete(level)) // a failure can be tried again
+    loading.set(level, p)
+  }
+  return p
+}
+export const loadLevels = async (levels = LEVELS.map((l) => l.level)) => void await Promise.all(levels.map(loadLevel))
+
+/** The levels that must be loaded before WORDS has all of these words. */
+export const missingLevels = (words: { id: string }[]) => [...new Set(words.map((w) => LEVEL_OF.get(w.id)))].filter((l) => l !== undefined && !loaded.has(l)) as number[]
+
+/** After its level has loaded. */
+export const wordsOf = (words: { id: string }[]) => words.map((w) => WORDS.get(w.id)!)
+
+type Lists = { words: { id: string; pinyin: string; vi: string }[] }[]
+
+/** Learned words that can still be reviewed: those of a level, of FORMER or of a list. Needs no loading. */
+export function learnedIds(cards: Record<string, unknown>, lists: Lists): string[] {
+  const own = new Set(lists.flatMap((l) => l.words.map((w) => w.id)))
+  return Object.keys(cards).filter((id) => LEVEL_OF.has(id) || WORDS.has(id) || own.has(id))
+}
+
+/** The words loaded so far plus words saved by the user (the latter may lack examples). */
+export function allWords(lists: Lists): Map<string, Word> {
   const all = new Map(WORDS)
   for (const w of lists.flatMap((l) => l.words)) if (!all.has(w.id)) all.set(w.id, { ...w, pos: '', emoji: '', example: '', exampleVi: '' })
   return all

@@ -1,7 +1,7 @@
-import { LEVELS } from '../../src/vocab'
+import { WORDS } from '../../src/vocab'
 import { expect, stored, test } from './fixtures'
 
-const words = LEVELS.flatMap((l) => l.words)
+const words = [...WORDS.values()]
 const meaning = new Map(words.map((w) => [w.id, w.vi]))
 const hanzi = new Map(words.map((w) => [w.vi, w.id]))
 

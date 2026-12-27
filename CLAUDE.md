@@ -29,7 +29,7 @@ The user may have a dev server open. Never stop a process you did not start; if 
 - `src/store.tsx` all saved state and the functions that change it · `src/sync.ts` what is sent to and taken from the account
 - `src/theme.css` color tokens for 10 themes
 - `src/i18n/` translation built into the JSX runtime
-- `src/lessons.ts`, `src/transcripts.ts`, `src/vocab-data.ts`, `src/scenarios.ts` learning content
+- `src/lessons.ts`, `src/transcripts.ts`, `src/vocab-data.ts`, `src/vocab/`, `src/scenarios.ts` learning content
 - `shared/src/` contracts (Zod) and pure rules used by both sides · `server/src/` the API
 - `tests/unit/`, `tests/e2e/`, `server/test/`
 

@@ -8,6 +8,7 @@ import { useTokens } from '../pinyin'
 import { hskLabel, SCENARIOS, type Hint, type Scenario } from '../scenarios'
 import { canRecognize, isHanzi, useMandarinVoice, useRecorder, useSpeaker, type Gender } from '../speech'
 import { useStore } from '../store'
+import { useWords } from '../use-words'
 import { WORDS } from '../vocab'
 import ComingSoon from './ComingSoon'
 
@@ -31,6 +32,7 @@ function Bubble({ line, name, glossary, say }: { line: Line; name: string; gloss
   const [sample, setSample] = useState(false)
   const [picked, setPicked] = useState<number | null>(null)
   const word = picked === null ? null : tokens[picked]
+  const { ready, failed } = useWords(word ? [{ id: word.text }] : [])
   const vi = word && (WORDS.get(word.text)?.vi ?? glossary.get(word.text))
 
   return (
@@ -46,7 +48,7 @@ function Bubble({ line, name, glossary, say }: { line: Line; name: string; gloss
           ) : <span key={i}>{t.text}</span>)}
         </p>
         {word && (
-          <p className="lookup" role="status"><b lang="zh-CN">{word.text}</b> <span className="pinyin-text">{word.pinyin}</span> {vi ? <span translate="no">{vi}</span> : <span className="muted">Chưa có nghĩa trong bộ từ</span>} <SaveWord word={{ id: word.text, pinyin: word.pinyin, vi: vi ?? '' }} /></p>
+          <p className="lookup" role="status"><b lang="zh-CN">{word.text}</b> <span className="pinyin-text">{word.pinyin}</span> {vi ? <span translate="no">{vi}</span> : <span className="muted">{failed ? 'Không tải được nghĩa của từ' : ready ? 'Chưa có nghĩa trong bộ từ' : 'Đang tải nghĩa…'}</span>} <SaveWord word={{ id: word.text, pinyin: word.pinyin, vi: vi ?? '' }} /></p>
         )}
         {meaning && line.vi && <p className="translation" translate="no">{line.vi}</p>}
         {line.me && line.hints && line.hints.length > 0 && (

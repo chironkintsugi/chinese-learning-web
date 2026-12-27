@@ -3,11 +3,11 @@ import { BookOpen, ChevronDown, Search, SearchX, Volume2, X } from 'lucide-react
 import { useSearchParams } from 'react-router-dom'
 import SaveWord from '../components/SaveWord'
 import { antonymsOf, examplesOf, loadDictionary, search, synonymsOf, type Entry } from '../dictionary'
+import { hskLabel } from '../scenarios'
 import { useSpeaker, type Gender } from '../speech'
-import { LEVELS, WORDS } from '../vocab'
+import { LEVEL_OF, loadLevels, WORDS } from '../vocab'
 
 const TRIES = [['Tra bằng chữ Hán', '你好'], ['Tra bằng pinyin', 'nihao'], ['Nghĩa & ví dụ', 'quả táo'], ['Lưu vào danh sách từ', '学习']]
-const levelOf = (w: string) => LEVELS.find((l) => l.words.some((x) => x.id === w))?.level
 
 function Detail({ e, go, say }: { e: Entry; go: (q: string) => void; say: (t: string, g?: Gender) => void }) {
   const examples = useMemo(() => examplesOf(e.simp), [e.simp])
@@ -49,7 +49,7 @@ export default function Dictionary() {
   useEffect(() => {
     let live = true
     setFailed(false)
-    loadDictionary().then((d) => live && setData(d), () => live && setFailed(true))
+    Promise.all([loadDictionary(), loadLevels()]).then(([d]) => live && setData(d), () => live && setFailed(true))
     return () => { live = false }
   }, [attempt])
 
@@ -104,12 +104,12 @@ export default function Dictionary() {
           {results.map((e, i) => {
             const id = `${e.simp}|${e.pinyin}`
             const shown = open === null ? i === 0 : open === id
-            const level = levelOf(e.simp)
+            const level = LEVEL_OF.get(e.simp)
             return (
               <li key={`${id}|${e.trad}|${i}`}>
                 <button className="entry" aria-expanded={shown} onClick={() => setOpen(shown ? '' : id)}>
                   <b lang="zh-CN">{e.simp}</b><span className="pinyin-text">{e.pinyin}</span>
-                  {level && <span className="tag-hsk">HSK{level}</span>}
+                  {level && <span className="tag-hsk">{hskLabel(level)}</span>}
                   <span className="clip" translate="no">{shown ? '' : e.senses.join('; ')}</span><ChevronDown size={16} />
                 </button>
                 {shown && <Detail e={e} go={go} say={say} />}

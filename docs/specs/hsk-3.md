@@ -1,6 +1,6 @@
 # Vocabulary of HSK 3.0
 
-**Status:** approved; milestones 1 and 2 done, levels 1 to 3 read by the owner on 27 December 2026; the words of milestones 4 to 7 are written but not read by the owner, and milestone 3 is still needed before they are released
+**Status:** approved; milestones 1 to 3 done, levels 1 to 3 read by the owner on 27 December 2026; the words of milestones 4 to 7 are written and wait for the owner to read the marked entries and samples
 
 ## Problem and goal
 

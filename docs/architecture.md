@@ -26,7 +26,7 @@ A single-page React app. Everything a learner does is kept in `localStorage` fir
 | Lesson playback | `src/player.ts` |
 | Word splitting, pinyin input matching | `src/words.ts`, `src/pinyin.ts` |
 | Spaced repetition | `src/srs.ts` |
-| Vocabulary sets | `src/vocab.ts` (logic), `src/vocab-data.ts` (data) |
+| Vocabulary sets | `src/vocab.ts` (logic), `src/vocab-data.ts` (levels 1 to 3), `src/vocab/` (a file per higher level), `src/use-words.ts` and `src/components/WithWords.tsx` (loading) |
 | Lessons and transcripts | `src/lessons.ts`, `src/transcripts.ts` |
 | Lessons made from a user's video | `src/custom.ts` |
 | Speaking scenarios | `src/scenarios.ts` |
@@ -62,7 +62,9 @@ Identifiers are part of the saved data. Changing any of these silently detaches 
 
 These ids were Vietnamese until December 2026. `src/renamed-ids.ts` converts them when saved data or a backup is loaded.
 
-Vocabulary sets (`hsk-1-3`) follow the topics in `src/vocab-data.ts`, numbered from the start of the level, so adding words or topics moves words between sets. This is safe: progress is stored per word. A word stands only in its lowest level. `FORMER` keeps words that no level teaches any more but that learners may have to review.
+Words of level 4 and above are fetched when needed: for a set, a review, the list of learned words, the dictionary, or a word tapped in a conversation. Until then the app knows only their ids, topics and levels, from `src/vocab-data-index.ts`; `npm test -- -u` writes that file and `npm test` fails when it is outdated. Count progress with the ids in `LEVELS`; before reading a meaning or example from `WORDS`, wait with `useWords()` or `WithWords`.
+
+Vocabulary sets (`hsk-1-3`) follow the topics in the data, numbered from the start of the level, so adding words or topics moves words between sets. This is safe: progress is stored per word. A word stands only in its lowest level. `FORMER` keeps words that no level teaches any more but that learners may have to review.
 
 ## User lessons
 
