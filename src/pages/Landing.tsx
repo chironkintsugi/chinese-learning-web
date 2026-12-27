@@ -264,7 +264,7 @@ export default function Landing() {
         </section>
 
         <section>
-          <Title icon={<BookOpen size={14} />} tag="HSK 3.0" title="Lộ trình từ vựng HSK">Theo chuẩn HSK 3.0 của kỳ thi chính thức từ tháng 12/2026. HSK 1 và 2 đã sẵn sàng, các cấp còn lại đang được biên soạn.</Title>
+          <Title icon={<BookOpen size={14} />} tag="HSK 3.0" title="Lộ trình từ vựng HSK">Theo chuẩn HSK 3.0 của kỳ thi chính thức từ tháng 12/2026. HSK 1, 2 và 3 đã sẵn sàng, các cấp còn lại đang được biên soạn.</Title>
           <div className="land-levels">
             {LEVELS.map((l, i) => {
               const ready = l.words.length > 0

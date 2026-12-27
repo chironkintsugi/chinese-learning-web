@@ -99,9 +99,9 @@ test('word lists: create, rename, practice saved words, delete', async ({ page }
   await expect(page.getByRole('heading', { name: 'Sân bay' })).toBeVisible()
   const listUrl = page.url()
 
-  await page.goto('/dictionary?q=护照') // not an HSK 1–2 word, so it has no example sentence
-  expect(WORDS.has('护照')).toBe(false)
-  await page.getByRole('button', { name: 'Lưu 护照 vào danh sách từ' }).click()
+  await page.goto('/dictionary?q=登机牌') // in no HSK level, so it has no example sentence
+  expect(WORDS.has('登机牌')).toBe(false)
+  await page.getByRole('button', { name: 'Lưu 登机牌 vào danh sách từ' }).click()
   await page.getByRole('checkbox', { name: /Sân bay/ }).check()
   await page.keyboard.press('Escape')
   await expect(page.locator('.nav .badge')).toHaveText('1')
@@ -109,7 +109,7 @@ test('word lists: create, rename, practice saved words, delete', async ({ page }
   await page.goto(listUrl)
   await page.getByRole('link', { name: 'Luyện tập', exact: true }).click()
   await page.getByRole('button', { name: 'Bắt đầu luyện tập' }).click()
-  await expect(page.locator('.word-card .hanzi')).toHaveText('护照')
+  await expect(page.locator('.word-card .hanzi')).toHaveText('登机牌')
 
   await page.goto(listUrl)
   await page.getByRole('button', { name: 'Xóa', exact: true }).click()

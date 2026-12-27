@@ -1,5 +1,5 @@
 import { hskLabel } from './scenarios'
-import { FORMER, HSK1, HSK2 } from './vocab-data'
+import { FORMER, HSK1, HSK2, HSK3 } from './vocab-data'
 
 /** id is the Chinese word itself, because progress is stored by id. */
 export type Word = { id: string; pinyin: string; pos: string; vi: string; emoji: string; example: string; exampleVi: string }
@@ -33,7 +33,7 @@ function split(raw: string): Part[] {
 export const LEVELS: Level[] = [
   { raw: HSK1, planned: 300 },
   { raw: HSK2, planned: 200 },
-  { raw: '', planned: 500 },
+  { raw: HSK3, planned: 500 },
   { raw: '', planned: 1000 },
   { raw: '', planned: 1600 },
   { raw: '', planned: 1800 },

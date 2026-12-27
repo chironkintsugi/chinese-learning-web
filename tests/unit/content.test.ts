@@ -28,7 +28,7 @@ describe('HSK 3.0', () => {
     readings.set(word, [...(readings.get(word) ?? []), ...pinyin.split('/')])
   }
   const open = LEVELS.filter((l) => l.words.length)
-  const plain = (s: string) => s.toLowerCase().replace(/[\s'’]/g, '')
+  const plain = (s: string) => s.toLowerCase().replace(/[\s'’-]/g, '')
 
   it('knows the size of every level', () => {
     expect(LEVELS.map((l) => rows.filter(([level]) => Number(level[0]) === l.level).length)).toEqual(LEVELS.map((l) => l.planned))

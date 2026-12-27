@@ -1,6 +1,6 @@
 # Vocabulary of HSK 3.0
 
-**Status:** approved; milestone 1 done, levels 1 and 2 read by the owner on 27 December 2026
+**Status:** approved; milestones 1 and 2 done, levels 1 to 3 read by the owner on 27 December 2026
 
 ## Problem and goal
 

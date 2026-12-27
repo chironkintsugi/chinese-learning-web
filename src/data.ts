@@ -80,7 +80,7 @@ export const UPDATES: Update[] = [
   {
     version: '0.8.0', title: 'Từ vựng theo chuẩn HSK 3.0 📚', date: '27 thg 12, 2026',
     changes: [
-      { kind: 'new', text: 'HSK 1 và 2 đủ từ, chia theo chủ đề' },
+      { kind: 'new', text: 'HSK 1, 2 và 3 đủ từ, chia theo chủ đề' },
       { kind: 'improved', text: 'Từ bạn đã học vẫn giữ nguyên lịch ôn' },
     ],
   },
