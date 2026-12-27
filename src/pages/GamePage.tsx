@@ -32,7 +32,7 @@ export default function GamePage() {
   return (
     <div className="arena">
       <Link className="back" to={`/games?set=${set.key}`}><ArrowLeft size={14} /> Tất cả trò chơi</Link>
-      <header className="arena-head"><h1>{game.title}</h1><p>{run ? set.name : game.text}</p></header>
+      <header className="arena-head"><h1>{game.title}</h1><p>{run ? set.name : game.text}{run > 0 && set.topic && <> · <span>{set.topic}</span></>}</p></header>
 
       {!run ? (
         <>
@@ -42,7 +42,7 @@ export default function GamePage() {
           </div>
           <div className="pills solid small" role="group" aria-label="Phần">
             <button aria-pressed={set.key === set.level.slug} onClick={() => pick(set.level.slug)}>Cả cấp ({set.level.words.length} từ)</button>
-            {set.level.parts.map((p) => <button key={p.n} aria-pressed={set.key === `${set.level.slug}-${p.n}`} onClick={() => pick(`${set.level.slug}-${p.n}`)}>Phần {p.n}</button>)}
+            {set.level.parts.map((p) => <button key={p.n} aria-pressed={set.key === `${set.level.slug}-${p.n}`} onClick={() => pick(`${set.level.slug}-${p.n}`)}>{p.n}. <span>{p.topic}</span></button>)}
           </div>
           <ol className="steps card-box column">{game.how.map((h) => <li key={h}>{h}</li>)}</ol>
           {best[game.id] > 0 && <p className="muted center"><Trophy size={14} /> Kỷ lục của bạn: {best[game.id]} điểm</p>}

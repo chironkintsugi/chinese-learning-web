@@ -78,6 +78,13 @@ export type Update = {
 
 export const UPDATES: Update[] = [
   {
+    version: '0.8.0', title: 'Từ vựng theo chuẩn HSK 3.0 📚', date: '27 thg 12, 2026',
+    changes: [
+      { kind: 'new', text: 'HSK 1 và 2 đủ từ, chia theo chủ đề' },
+      { kind: 'improved', text: 'Từ bạn đã học vẫn giữ nguyên lịch ôn' },
+    ],
+  },
+  {
     version: '0.7.0', title: 'Thư viện, từ điển và cá nhân hóa 🎨', date: '24 thg 12, 2026',
     changes: [
       { kind: 'new', text: 'Từ điển Trung – Việt hơn 122.000 mục' },

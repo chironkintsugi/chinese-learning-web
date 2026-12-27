@@ -54,6 +54,27 @@ test('mixed mode runs to the end and due words show up for review', async ({ pag
   expect(Object.keys((await stored(page)).cards)).toHaveLength(20)
 })
 
+test('words that left their level with HSK 3.0 are still reviewed', async ({ page }) => {
+  const card = { due: 0, days: 1, ease: 2.5 }
+  await seed(page, { cards: { 北京: card, 红: card } })
+  await page.goto('/vocabulary')
+  await expect(page.locator('.due-banner')).toContainText('Bạn có 2 từ cần ôn')
+  await page.getByRole('link', { name: 'Ôn ngay' }).click()
+  await page.getByRole('button', { name: 'Bắt đầu luyện tập' }).click()
+  await expect(page.locator('.drill-top h1')).toHaveText('1 / 2')
+  await page.goto('/vocabulary/learned')
+  await expect(page.locator('.word-list li')).toHaveCount(2)
+})
+
+test('sets carry the name of their topic', async ({ page }) => {
+  await page.goto('/vocabulary/hsk-1')
+  const [first, second] = LEVELS[0].parts
+  await expect(page.locator('.parts li').first()).toContainText(first.topic)
+  await expect(page.locator('.parts li').nth(1)).toContainText(`Phần 2 · ${second.words.length} từ`)
+  await page.goto('/games/quiz?set=hsk-1-2')
+  await expect(page.getByRole('group', { name: 'Phần' }).getByRole('button', { pressed: true })).toContainText(second.topic)
+})
+
 test('review page lists only due words', async ({ page }) => {
   const [a, b] = set
   await seed(page, { cards: { [a.id]: { due: 1, days: 1, ease: 2.5 }, [b.id]: { due: Date.now() + 9e8, days: 30, ease: 2.5 } } })

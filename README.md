@@ -1,6 +1,6 @@
 # SCHINESE
 
-A web app for Vietnamese speakers learning Chinese: dictation, shadowing, scripted speaking practice, HSK 1–2 vocabulary with spaced repetition, word games, a Chinese–Vietnamese dictionary, and progress statistics. The interface is available in Vietnamese and Chinese, with ten color themes.
+A web app for Vietnamese speakers learning Chinese: dictation, shadowing, scripted speaking practice, HSK 3.0 vocabulary (levels 1 and 2 so far) with spaced repetition, word games, a Chinese–Vietnamese dictionary, and progress statistics. The interface is available in Vietnamese and Chinese, with ten color themes.
 
 Your progress is stored in your browser and synced with your account; the profile page can save and restore a backup file. Using the app needs an account, so the server in `server/` has to run.
 
@@ -60,3 +60,5 @@ npm run test:api   # server tests, need the test database from db:setup
 ## Credits
 
 Dictionary data: [CVDICT](https://github.com/ph0ngp/CVDICT) by Phong Phan, based on CC-CEDICT, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), converted to columns in `public/cvdict.txt`. The converted file is under the same license.
+
+HSK 3.0 word list: [aixwork/hsk-3.0-word-list](https://github.com/aixwork/hsk-3.0-word-list), from the syllabus of November 2025, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); `tests/data/hsk30.csv` keeps its level, word, pinyin and part of speech. Meanings and examples were written for this app.

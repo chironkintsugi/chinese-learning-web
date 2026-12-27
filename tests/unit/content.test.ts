@@ -1,9 +1,10 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { CATEGORIES, LESSONS } from '../../src/lessons'
 import { SCENARIOS } from '../../src/scenarios'
 import { isHanzi } from '../../src/speech'
 import { TRANSCRIPTS } from '../../src/transcripts'
-import { LEVELS } from '../../src/vocab'
+import { LEVELS, WORDS } from '../../src/vocab'
 
 const words = LEVELS.flatMap((l) => l.words)
 const repeated = (ids: string[]) => ids.filter((id, i) => ids.indexOf(id) !== i)
@@ -15,6 +16,54 @@ describe('vocabulary', () => {
     expect(words.filter((w) => !w.pinyin || !w.pos || !w.vi || !w.example || !w.exampleVi).map((w) => w.id)).toEqual([])
   })
   it('examples contain the exact word', () => expect(words.filter((w) => !w.example.includes(w.id)).map((w) => w.id)).toEqual([]))
+})
+
+describe('HSK 3.0', () => {
+  // The syllabus lists some words twice; here they stand in the lowest level only
+  const rows = readFileSync('tests/data/hsk30.csv', 'utf8').trim().split('\n').slice(1).map((l) => l.split(','))
+  const levelOf = new Map<string, number>()
+  const readings = new Map<string, string[]>()
+  for (const [level, word, pinyin] of rows) {
+    if (!levelOf.has(word)) levelOf.set(word, Number(level[0]))
+    readings.set(word, [...(readings.get(word) ?? []), ...pinyin.split('/')])
+  }
+  const open = LEVELS.filter((l) => l.words.length)
+  const plain = (s: string) => s.toLowerCase().replace(/[\s'’]/g, '')
+
+  it('knows the size of every level', () => {
+    expect(LEVELS.map((l) => rows.filter(([level]) => Number(level[0]) === l.level).length)).toEqual(LEVELS.map((l) => l.planned))
+  })
+  it('an open level has all its words and no others', () => {
+    for (const l of open) {
+      const wanted = [...levelOf].filter(([, level]) => level === l.level).map(([word]) => word)
+      expect(l.words.map((w) => w.id).sort(), l.name).toEqual(wanted.sort())
+    }
+  })
+  it('gives the pinyin of the syllabus', () => {
+    expect(words.filter((w) => !readings.get(w.id)!.some((p) => plain(p) === plain(w.pinyin))).map((w) => `${w.id} ${w.pinyin}`)).toEqual([])
+  })
+  it('sets hold 10 to 25 words of one topic', () => {
+    expect(open.flatMap((l) => l.parts).filter((p) => !p.topic || p.words.length < 10 || p.words.length > 25).map((p) => p.topic)).toEqual([])
+  })
+  it('examples differ and use words of the same level or below', () => {
+    expect(repeated(words.map((w) => w.example))).toEqual([])
+    // Names, and parts of 没有 and 跳舞 that also stand alone
+    const other = ['北京', '上海', '越南', '小明', '小白', '王', '李', '阮', '没', '跳']
+    const tooHard = open.flatMap((l) => l.words.flatMap((w) => (w.example.match(/\p{Script=Han}+/gu) ?? []).flatMap((text) => {
+      const unknown: string[] = []
+      for (let i = 0; i < text.length;) {
+        const n = [5, 4, 3, 2, 1].find((n) => i + n <= text.length && (other.includes(text.slice(i, i + n)) || (levelOf.get(text.slice(i, i + n)) ?? 99) <= l.level))
+        if (!n) unknown.push(`${w.id}: ${text[i]}`)
+        i += n ?? 1
+      }
+      return unknown
+    })))
+    expect(tooHard).toEqual([])
+  })
+  it('keeps the words that were taught before HSK 3.0', () => {
+    const former = ['北京', '小姐', '白', '帮助', '报纸', '宾馆', '唱歌', '打篮球', '第一', '服务员', '公共汽车', '黑', '红', '火车站', '面条', '铅笔', '踢足球', '西瓜', '羊肉']
+    expect(former.filter((w) => !WORDS.get(w)?.example)).toEqual([])
+  })
 })
 
 describe('lessons', () => {

@@ -23,17 +23,17 @@ export default function HomeLibrary() {
           </div>
           <Carousel label="Bộ từ vựng" perView={3}>
             {LEVELS.map((l) => {
-              const total = l.words.length || l.planned.words
+              const total = l.words.length || l.planned
               const { mastered, percent } = progressOf(l.words, cards)
               return (
                 <Link key={l.slug} to={l.words.length ? `/vocabulary/${l.slug}` : '/vocabulary'} className="mini">
                   <div className="vocab-cover"><span><BookOpen size={20} /></span></div>
                   <div className="mini-body">
-                    <h3>HSK{l.level}</h3>
+                    <h3>{l.name}</h3>
                     <span className="chip">{l.words.length ? 'Miễn phí' : 'Sắp có'}</span>
-                    <small>{l.parts.length || l.planned.sets} bộ · {total} từ</small>
+                    <small>{l.parts.length ? `${l.parts.length} bộ · ${total} từ` : `${total} từ`}</small>
                     <div className="progress-text"><span>{percent}%</span><b>{mastered}/{total}</b></div>
-                    <progress max={total} value={mastered} aria-label={`Tiến độ HSK${l.level}`} />
+                    <progress max={total} value={mastered} aria-label={`Tiến độ ${l.name}`} />
                   </div>
                 </Link>
               )

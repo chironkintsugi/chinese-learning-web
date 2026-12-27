@@ -21,7 +21,7 @@ const SENTENCE = TRANSCRIPTS[FIRST.id][0]
 const CHARS = [...SENTENCE.hanzi].filter((c) => /\p{Script=Han}/u.test(c)).map((c, i) => ({ c, pinyin: SENTENCE.pinyin[i] }))
 const WORD_COUNT = LEVELS.reduce((n, l) => n + l.words.length, 0)
 const WORD = WORDS.get('学习')!
-const LEVEL_NAMES = ['Cơ bản nhất', 'Sơ cấp', 'Trung cấp thấp', 'Trung cấp', 'Cao cấp', 'Thành thạo']
+const LEVEL_NAMES = ['Cơ bản nhất', 'Sơ cấp', 'Trung cấp thấp', 'Trung cấp', 'Trung cấp cao', 'Cao cấp', 'Thành thạo']
 const FAQ = [
   [`${BRAND} là gì?`, 'Ứng dụng web giúp người Việt học tiếng Trung bằng cách nghe chép, nói nhại, luyện hội thoại và ôn từ vựng HSK.'],
   ['Học có mất phí không?', `Không. Gói miễn phí dùng được mọi cách luyện, lưu được ${FREE_WORDS} từ và thêm được ${FREE_VIDEOS} video. Premium bỏ hai giới hạn này, hiện là bản dùng thử và chưa thu tiền.`],
@@ -264,15 +264,15 @@ export default function Landing() {
         </section>
 
         <section>
-          <Title icon={<BookOpen size={14} />} tag="HSK 1 – 6" title="Lộ trình từ vựng HSK">HSK 1 và 2 đã sẵn sàng. Các cấp còn lại đang được biên soạn.</Title>
+          <Title icon={<BookOpen size={14} />} tag="HSK 3.0" title="Lộ trình từ vựng HSK">Theo chuẩn HSK 3.0 của kỳ thi chính thức từ tháng 12/2026. HSK 1 và 2 đã sẵn sàng, các cấp còn lại đang được biên soạn.</Title>
           <div className="land-levels">
             {LEVELS.map((l, i) => {
               const ready = l.words.length > 0
               const body = (
                 <>
-                  <span className="row between"><span className="land-tag small">HSK {l.level}</span>{!ready && <small>Sắp có</small>}</span>
+                  <span className="row between"><span className="land-tag small">{l.name}</span>{!ready && <small>Sắp có</small>}</span>
                   <span>{LEVEL_NAMES[i]}</span>
-                  <span><b>{(ready ? l.words.length : l.planned.words).toLocaleString(locale)}</b> từ vựng</span>
+                  <span><b>{(ready ? l.words.length : l.planned).toLocaleString(locale)}</b> từ vựng</span>
                 </>
               )
               return ready

@@ -15,7 +15,7 @@ const [part1, part2] = LEVELS[0].parts
 
 describe('nextStep', () => {
   it('starts a newcomer with the first set of words', () => {
-    expect(nextStep(NONE, now)).toEqual({ kind: 'set', key: 'hsk-1-1', name: 'HSK1 · Phần 1', done: 0, total: part1.words.length })
+    expect(nextStep(NONE, now)).toEqual({ kind: 'set', key: 'hsk-1-1', name: 'HSK1 · Phần 1', topic: part1.topic, done: 0, total: part1.words.length })
   })
   it('puts due words first, also those of own lists', () => {
     const lists = [{ id: '1', name: 'x', words: [{ id: '自己的词', pinyin: '', vi: '' }] }]

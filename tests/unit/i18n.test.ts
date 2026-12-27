@@ -1,11 +1,12 @@
 import { expect, it } from 'vitest'
 import { PATTERNS, ZH } from '../../src/i18n/zh'
+import { LEVELS } from '../../src/vocab'
 import { uiStrings } from './ui-strings'
 
 /** Strings that need no entry in zh.ts. Add here only what really stays the same or is translated another way. */
 const SAME = new Set([
   // Keys, brands, units and Chinese text
-  'Enter', 'Ctrl', 'Space', 'Alt+R', '-A', '+A', 'HSK', 'XP', 'Lv.', 'v', 'CN', 'Beta', 'CVDICT', 'Google', 'CC BY-SA 4.0', 'VS', '小明', '字',
+  'Enter', 'Ctrl', 'Space', 'Alt+R', '-A', '+A', 'HSK', 'HSK 3.0', 'XP', 'Lv.', 'v', 'CN', 'Beta', 'CVDICT', 'Google', 'CC BY-SA 4.0', 'VS', '小明', '字',
   'https://www.youtube.com/watch?v=…',
   // Sample learners in the leaderboard
   'Thu Hà', 'Nam Trần', 'Khánh Vy', 'Đức Long', 'Hải Yến', 'Quốc Bảo', 'Tuấn Kiệt', 'Ngọc Diệp',
@@ -14,6 +15,11 @@ const SAME = new Set([
   // Learning content and a search example
   'Được rồi, hôm nay nói chuyện đến đây thôi, tạm biệt!', 'quả táo',
 ])
+
+// Topics stand in vocab-data.ts, which the search for strings leaves out
+it('every topic of the vocabulary has a Chinese name', () => {
+  expect(LEVELS.flatMap((l) => l.parts.map((p) => p.topic)).filter((t) => !(t in ZH))).toEqual([])
+})
 
 const translated = (text: string) => text in ZH || PATTERNS.some(([re]) => re.test(text))
 

@@ -26,7 +26,7 @@ export default function NextStep({ loading }: { loading: boolean }) {
         <>
           <div className="row next-body">
             <span className={`tile big ${tone}`}><Icon size={24} /></span>
-            <div className="grow"><strong>{title}</strong><p>{text}</p></div>
+            <div className="grow"><strong>{title}{step.kind === 'set' && <> · <span>{step.topic}</span></>}</strong><p>{text}</p></div>
             <Link className="btn white tall" to={to}>{action} <ArrowRight size={16} /></Link>
           </div>
           {'done' in step && step.done > 0 && <progress max={step.total} value={step.done} aria-label="Tiến độ" />}

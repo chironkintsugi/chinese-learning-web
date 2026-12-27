@@ -7,7 +7,7 @@ import { allWords, findSet, LEVELS } from './vocab'
 export type Step =
   | { kind: 'review'; due: number }
   | { kind: 'lesson'; mode: Mode; lesson: Lesson; done: number; total: number }
-  | { kind: 'set'; key: string; name: string; done: number; total: number }
+  | { kind: 'set'; key: string; name: string; topic: string; done: number; total: number }
   | { kind: 'talk' }
 
 /** What to learn next: words that are due, else a lesson that was begun, else the first set with new words, else a new lesson. */
@@ -28,7 +28,7 @@ export function nextStep({ cards, lists, dictation, shadowing }: Pick<State, 'ca
   for (const level of LEVELS) for (const part of level.parts) {
     const { fresh, learned } = progressOf(part.words, cards)
     const key = `${level.slug}-${part.n}`
-    if (fresh) return { kind: 'set', key, name: findSet(key)!.name, done: learned, total: part.words.length }
+    if (fresh) return { kind: 'set', key, name: findSet(key)!.name, topic: part.topic, done: learned, total: part.words.length }
   }
   return lessons[0] ? step(lessons[0]) : { kind: 'talk' }
 }

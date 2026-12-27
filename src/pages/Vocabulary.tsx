@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BookOpen, CircleHelp, Clock, GraduationCap, Trophy } from 'lucide-react'
+import { BookOpen, CircleHelp, Clock, GraduationCap, Info, Trophy } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import FeedbackLink from '../components/FeedbackLink'
 import Modal from '../components/Modal'
@@ -51,21 +51,23 @@ export default function Vocabulary() {
         </div>
       </section>
 
+      <p className="notice"><Info size={14} /> Các bộ từ theo chuẩn HSK 3.0, dùng trong kỳ thi chính thức từ tháng 12/2026. Nếu bạn học theo sách HSK cũ, một số từ sẽ nằm ở cấp khác.</p>
+
       <section className="levels" aria-label="Bộ từ theo cấp độ">
         {LEVELS.map((l) => {
           const ready = l.words.length > 0
-          const total = ready ? l.words.length : l.planned.words
+          const total = ready ? l.words.length : l.planned
           const p = progressOf(l.words, cards)
           const body = (
             <>
               <div className="level-top">
                 <span className="tile gray"><BookOpen size={20} /></span>
-                <div><h2>HSK{l.level}</h2><small>Từ vựng HSK{l.level} kèm nghĩa tiếng Việt</small></div>
+                <div><h2>{l.name}</h2><small>Từ vựng {l.name} kèm nghĩa tiếng Việt</small></div>
                 {!ready && <span className="chip">Sắp có</span>}
               </div>
-              <small>{ready ? l.parts.length : l.planned.sets} bộ từ <i>•</i> {total} từ</small>
+              <small>{ready && <>{l.parts.length} bộ từ <i>•</i> </>}{total} từ</small>
               <div className="level-progress"><span>{p.percent}% đã thuộc</span><b>{p.mastered}/{total}</b></div>
-              <progress max={total} value={p.mastered} aria-label={`Đã thuộc HSK${l.level}`} />
+              <progress max={total} value={p.mastered} aria-label={`Đã thuộc ${l.name}`} />
             </>
           )
           return ready
