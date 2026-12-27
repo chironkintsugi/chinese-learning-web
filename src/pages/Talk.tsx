@@ -6,7 +6,7 @@ import Modal from '../components/Modal'
 import SaveWord from '../components/SaveWord'
 import { useTokens } from '../pinyin'
 import { hskLabel, SCENARIOS, type Hint, type Scenario } from '../scenarios'
-import { canRecognize, isHanzi, useMandarinVoice, useRecorder, useSpeaker, type Gender } from '../speech'
+import { canRecognize, isHanzi, useMaleVoice, useMandarinVoice, useRecorder, useSpeaker, type Gender } from '../speech'
 import { useStore } from '../store'
 import { useWords } from '../use-words'
 import { WORDS } from '../vocab'
@@ -84,6 +84,7 @@ function Conversation({ scenario: s }: { scenario: Scenario }) {
   const [text, setText] = useState('')
   const [notice, setNotice] = useState('')
   const hasVoice = useMandarinVoice()
+  const hasMale = useMaleVoice()
   const speaker = useSpeaker(() => {})
   const timer = useRef(0)
   const startedAt = useRef(0)
@@ -169,7 +170,7 @@ function Conversation({ scenario: s }: { scenario: Scenario }) {
         <Link className="icon-btn" to="/speaking" aria-label="Quay lại"><ArrowLeft size={16} /></Link>
         <span className="face on" lang="zh-CN">{s.partner[0]}</span>
         <div className="grow"><h1 lang="zh-CN">{s.partner}</h1><small><span className="tag-hsk">{hskLabel(s.hsk)}</span> {s.title}</small></div>
-        <button className="btn outline" title="Đổi giọng đọc" aria-label={`Giọng ${voice.name}, nhấn để đổi`} onClick={() => setGender(gender === 'female' ? 'male' : 'female')}><Volume2 size={15} /> <small>CN</small> {voice.name}</button>
+        {hasMale && <button className="btn outline" title="Đổi giọng đọc" aria-label={`Giọng ${voice.name}, nhấn để đổi`} onClick={() => setGender(gender === 'female' ? 'male' : 'female')}><Volume2 size={15} /> <small>CN</small> {voice.name}</button>}
         <button className="btn outline" onClick={leave} disabled={ended || recorder.status !== 'idle'}><LogOut size={15} /> Kết thúc</button>
       </header>
 
@@ -229,8 +230,8 @@ function Conversation({ scenario: s }: { scenario: Scenario }) {
             <section className="turn"><h3><Target size={14} /> Lượt của bạn</h3><p>Lắng nghe, sau đó nhấn vào micro để trả lời. Hãy thử dùng các từ gợi ý để cuộc hội thoại trôi chảy tự nhiên.</p></section>
           </div>
           <div className="scene-options">
-            <h3>Giọng</h3>
-            <div className="picks" role="group" aria-label="Giọng">{VOICES.map((v) => <button key={v.id} aria-pressed={gender === v.id} onClick={() => { setGender(v.id); speaker.speak('你好', rate, v.id) }}><small>CN</small> {v.name} <small>{v.text}</small></button>)}</div>
+            {hasMale && <><h3>Giọng</h3>
+            <div className="picks" role="group" aria-label="Giọng">{VOICES.map((v) => <button key={v.id} aria-pressed={gender === v.id} onClick={() => { setGender(v.id); speaker.speak('你好', rate, v.id) }}><small>CN</small> {v.name} <small>{v.text}</small></button>)}</div></>}
             <h3>Tốc độ</h3>
             <div className="picks even" role="group" aria-label="Tốc độ">{SPEEDS.map((x) => <button key={x.rate} aria-pressed={rate === x.rate} onClick={() => setRate(x.rate)}>{x.label}</button>)}</div>
           </div>

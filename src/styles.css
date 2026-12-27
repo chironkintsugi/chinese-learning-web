@@ -254,7 +254,7 @@ progress::-moz-progress-bar { background: var(--green-ink); }
 
   .dialog, .menu, .user-menu, .submenu { animation: unfold var(--normal) var(--ease); }
   .dialog::backdrop, .scrim { animation: fade var(--normal); }
-  .entry-body, .parts, .answer, .talk-end { animation: rise var(--normal) var(--ease); }
+  .entry-body, .parts, .answer, .card-answer, .talk-end { animation: rise var(--normal) var(--ease); }
 
   :is(.lessons, .list-grid, .levels) > :nth-child(-n + 8), .finish-stats li { animation: rise var(--slow) var(--ease) backwards; }
   :is(.lessons, .list-grid, .levels, .finish-stats) > :nth-child(2) { animation-delay: 40ms; }

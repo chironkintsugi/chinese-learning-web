@@ -4,19 +4,22 @@ import { useSearchParams } from 'react-router-dom'
 import SaveWord from '../components/SaveWord'
 import { antonymsOf, examplesOf, loadDictionary, search, synonymsOf, type Entry } from '../dictionary'
 import { hskLabel } from '../scenarios'
-import { useSpeaker, type Gender } from '../speech'
+import { useMaleVoice, useSpeaker, type Gender } from '../speech'
 import { LEVEL_OF, loadLevels, WORDS } from '../vocab'
 
 const TRIES = [['Tra bằng chữ Hán', '你好'], ['Tra bằng pinyin', 'nihao'], ['Nghĩa & ví dụ', 'quả táo'], ['Lưu vào danh sách từ', '学习']]
 
 function Detail({ e, go, say }: { e: Entry; go: (q: string) => void; say: (t: string, g?: Gender) => void }) {
+  const hasMale = useMaleVoice()
   const examples = useMemo(() => examplesOf(e.simp), [e.simp])
   const related = [['Từ gần nghĩa', synonymsOf(e.simp)], ['Từ trái nghĩa', antonymsOf(e.simp)]] as const
   return (
     <div className="entry-body">
       <div className="row wrap entry-tools">
-        <button className="btn outline" onClick={() => say(e.simp, 'female')}><Volume2 size={15} /> Giọng nữ</button>
-        <button className="btn outline" onClick={() => say(e.simp, 'male')}><Volume2 size={15} /> Giọng nam</button>
+        {hasMale ? <>
+          <button className="btn outline" onClick={() => say(e.simp, 'female')}><Volume2 size={15} /> Giọng nữ</button>
+          <button className="btn outline" onClick={() => say(e.simp, 'male')}><Volume2 size={15} /> Giọng nam</button>
+        </> : <button className="btn outline" onClick={() => say(e.simp)}><Volume2 size={15} /> Nghe phát âm</button>}
         <SaveWord label word={{ id: e.simp, pinyin: e.pinyin, vi: WORDS.get(e.simp)?.vi ?? e.senses.slice(0, 2).join('; ') }} />
         {e.trad && <span className="muted">Phồn thể: <span lang="zh-CN">{e.trad}</span></span>}
       </div>

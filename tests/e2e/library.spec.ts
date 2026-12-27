@@ -9,7 +9,7 @@ test('dictionary: fast typing keeps every letter, details, back button', async (
   await input.fill('漂亮')
   await expect(page.locator('.entry-body')).toContainText('美丽') // synonym
   await expect(page.locator('.entry-body')).toContainText('难看') // antonym
-  await page.getByRole('button', { name: 'Giọng nữ' }).click()
+  await page.getByRole('button', { name: 'Nghe phát âm' }).click()
   expect((await spoken(page)).at(-1)).toBe('漂亮')
   await input.fill('zzzzqq')
   await expect(page.getByText('Không tìm thấy từ nào.')).toBeVisible()

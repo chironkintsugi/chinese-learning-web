@@ -14,6 +14,56 @@ function mandarinVoice(gender?: Gender) {
   return voices.find((v) => /natural|google/i.test(v.name)) ?? voices[0]
 }
 
+const hasMaleVoice = () => 'speechSynthesis' in window && speechSynthesis.getVoices().some((v) => isMandarin(v) && MALE.test(v.name))
+
+/** Whether the device has a male Mandarin voice; Chrome on a computer has none. Without one, offer no choice of voice. */
+export function useMaleVoice() {
+  const [has, setHas] = useState(hasMaleVoice)
+  useEffect(() => {
+    if (!('speechSynthesis' in window)) return
+    const check = () => setHas(hasMaleVoice())
+    check()
+    speechSynthesis.addEventListener('voiceschanged', check)
+    return () => speechSynthesis.removeEventListener('voiceschanged', check)
+  }, [])
+  return has
+}
+
+/** Runs fn once the browser has its list of voices, after a second at the latest. Returns a way to call it off. */
+function whenVoicesLoaded(fn: () => void) {
+  const off = () => {
+    clearTimeout(timer)
+    speechSynthesis.removeEventListener('voiceschanged', run)
+  }
+  const run = () => {
+    off()
+    fn()
+  }
+  const timer = setTimeout(run, 1000)
+  if (speechSynthesis.getVoices().length) run()
+  else speechSynthesis.addEventListener('voiceschanged', run)
+  return off
+}
+
+const silence = () => {
+  if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel()
+}
+
+let prepared: SpeechSynthesisUtterance | null = null
+/** Reads something without sound, once: the first word then starts after about 0.1 instead of 0.5 seconds in Chrome. */
+export function prepareVoice() {
+  // Browsers let a page speak only after a click
+  if (prepared || !('speechSynthesis' in window) || !navigator.userActivation?.hasBeenActive) return
+  const u = (prepared = new SpeechSynthesisUtterance('好'))
+  u.lang = 'zh-CN'
+  u.volume = 0
+  whenVoicesLoaded(() => {
+    if (speechSynthesis.speaking || speechSynthesis.pending) return
+    u.voice = mandarinVoice() ?? null
+    speechSynthesis.speak(u)
+  })
+}
+
 /** true/false once we know whether the device has a Chinese voice; null while loading. */
 export function useMandarinVoice() {
   const [has, setHas] = useState<boolean | null>(null)
@@ -36,40 +86,50 @@ export function useMandarinVoice() {
 /** onDone receives the number of seconds played. */
 export function useSpeaker(onDone: (seconds: number) => void) {
   const [speaking, setSpeaking] = useState(false)
+  const [loading, setLoading] = useState(false) // asked for, but no sound yet
+  const callOff = useRef(() => {})
   const current = useRef<SpeechSynthesisUtterance | null>(null) // keep a reference so Chrome does not garbage-collect it too early
   const done = useRef(onDone)
   done.current = onDone
 
   const stop = useCallback(() => {
+    callOff.current()
+    if (current.current) silence() // what others say goes on
     current.current = null
-    if ('speechSynthesis' in window) speechSynthesis.cancel()
     setSpeaking(false)
+    setLoading(false)
   }, [])
 
   const speak = useCallback((text: string, rate: number, gender?: Gender) => {
     if (!('speechSynthesis' in window)) return
-    speechSynthesis.cancel()
+    callOff.current()
+    silence()
     const u = new SpeechSynthesisUtterance(text)
     u.lang = 'zh-CN'
     u.rate = rate
-    u.voice = mandarinVoice(gender) ?? null
-    // No male voice on this device: lower the pitch of the available one
-    if (gender === 'male' && !MALE.test(u.voice?.name ?? '')) u.pitch = 0.6
     let started = 0
-    u.onstart = () => (started = performance.now())
+    u.onstart = () => {
+      started = performance.now()
+      if (current.current === u) setLoading(false)
+    }
     u.onend = u.onerror = () => {
       if (current.current !== u) return
       current.current = null
       setSpeaking(false)
+      setLoading(false)
       if (started) done.current((performance.now() - started) / 1000)
     }
     current.current = u
     setSpeaking(true)
-    speechSynthesis.speak(u)
+    setLoading(true)
+    callOff.current = whenVoicesLoaded(() => {
+      u.voice = mandarinVoice(gender) ?? null
+      speechSynthesis.speak(u)
+    })
   }, [])
 
   useEffect(() => stop, [stop])
-  return { speaking, speak, stop }
+  return { speaking, loading, speak, stop }
 }
 
 /* ---------- Recording + recognition ---------- */

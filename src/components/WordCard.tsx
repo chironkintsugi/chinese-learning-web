@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Eye, Lightbulb, Volume2 } from 'lucide-react'
-import { useSpeaker, type Gender } from '../speech'
+import { Eye, Volume2 } from 'lucide-react'
+import { useMaleVoice, useSpeaker, type Gender } from '../speech'
 import { intervalLabel, RATINGS, type Card, type Rating } from '../srs'
 import type { Word } from '../vocab'
 import { isAnswer } from '../words'
@@ -24,13 +24,14 @@ function Example({ word, blank }: { word: Word; blank?: boolean }) {
 
 export default function WordCard({ word, mode, card, onRate }: Props) {
   const typing = mode === 'type' || mode === 'cloze'
-  const [shown, setShown] = useState(false)
+  const [shown, setShown] = useState(false) // the answer has been seen, so the word can be rated
+  const [flipped, setFlipped] = useState(false) // which side is up
   const [input, setInput] = useState('')
-  const [hint, setHint] = useState(false)
   const [right, setRight] = useState<boolean | null>(null) // null: the user revealed the answer
-  const { speak, speaking } = useSpeaker(() => {})
+  const { speak, speaking, loading } = useSpeaker(() => {})
+  const hasMale = useMaleVoice()
   const say = (g?: Gender) => speak(word.id, 0.8, g)
-  const suggested: Rating = right ? (hint ? 2 : 3) : 1
+  const suggested: Rating = right ? 3 : 1
 
   useEffect(() => {
     if (mode === 'listen') speak(word.id, 0.8)
@@ -39,8 +40,10 @@ export default function WordCard({ word, mode, card, onRate }: Props) {
   const reveal = (ok: boolean | null = null) => {
     setRight(ok)
     setShown(true)
+    setFlipped(true)
     say()
   }
+  const flip = () => (shown ? setFlipped(!flipped) : reveal())
   const check = (e: React.FormEvent) => {
     e.preventDefault()
     if (input.trim()) reveal(isAnswer(input, word))
@@ -54,8 +57,8 @@ export default function WordCard({ word, mode, card, onRate }: Props) {
     if (el.closest('button, a')) return // let the focused button handle it
     if (e.key === ' ' || e.key === 'Enter') {
       e.preventDefault()
-      if (!shown) reveal()
-      else if (typing) onRate(suggested)
+      if (shown && typing) onRate(suggested)
+      else flip()
     }
   }
   useEffect(() => {
@@ -64,69 +67,92 @@ export default function WordCard({ word, mode, card, onRate }: Props) {
     return () => window.removeEventListener('keydown', h)
   }, [])
 
-  const voices = (label = '') => (
-    <div className="voices">
+  const voices = (label = '') => hasMale ? (
+    <div className="voices" aria-busy={loading}>
       <button onClick={() => say('female')} aria-label="Nghe giọng nữ"><Volume2 size={16} /> {label}♀</button>
       <button onClick={() => say('male')} aria-label="Nghe giọng nam"><Volume2 size={16} /> {label}♂</button>
+    </div>
+  ) : !label && (
+    <div className="voices" aria-busy={loading}>
+      <button onClick={() => say()}><Volume2 size={16} /> Nghe phát âm</button>
+    </div>
+  )
+
+  // The button that turns the card covers it and stays still, so a click also counts while the card turns
+  const frontLabel = mode === 'flashcard' ? 'Nhấn để xem nghĩa' : mode === 'listen' ? 'Nhấn để lật thẻ' : 'Nhấn để xem từ'
+  const backLabel = 'Nhấn để lật lại'
+  const label = (text: string) => <span className="flip" aria-hidden="true">{text} <kbd>Space</kbd></span>
+
+  const wordLine = <div className="card-word"><b lang="zh-CN">{word.id}</b><span>{word.pinyin}</span><SaveWord word={word} />{voices()}</div>
+  const back = (
+    <div className="card-back">
+      {wordLine}
+      <h3>Nghĩa</h3>
+      <p className="card-meaning" translate="no">{word.vi}</p>
+      {word.pos && <span className="pos">{word.pos}</span>}
+      {word.example && <div className="card-example">
+        <h3>Ví dụ</h3>
+        <p><Example word={word} /></p>
+        <small translate="no">{word.exampleVi}</small>
+      </div>}
+      {label(backLabel)}
+    </div>
+  )
+  const front = mode === 'flashcard' ? (
+    <div className="card-front">
+      <b className="hanzi" lang="zh-CN">{word.id}</b>
+      <span className="pinyin">{word.pinyin}</span>
+      {voices()}
+      {word.pos && <span className="pos">{word.pos}</span>}
+      {label(frontLabel)}
+    </div>
+  ) : mode === 'listen' ? (
+    <div className="card-front middle">
+      <h3>Nghe và nhớ lại từ</h3>
+      <button className={`big-sound ${speaking ? 'on' : ''}`} onClick={() => say()} aria-busy={loading} aria-label="Phát lại"><Volume2 size={40} /></button>
+      {voices('Phát lại ')}
+      {label(frontLabel)}
+    </div>
+  ) : mode === 'reverse' ? (
+    <div className="card-back">
+      <h3>Nghĩa</h3>
+      <p className="card-meaning" translate="no">{word.vi}</p>
+      {word.pos && <span className="pos">{word.pos}</span>}
+      {word.example && <div className="card-example">
+        <h3>Ví dụ</h3>
+        <p><Example word={word} blank /></p>
+        <small translate="no">{word.exampleVi}</small>
+      </div>}
+      {label(frontLabel)}
+    </div>
+  ) : null
+
+  // Typing: the question stays where it is, and the answer opens below it
+  const question = (
+    <div className="card-front middle">
+      <h3>{mode === 'type' ? 'Gõ pinyin cho:' : 'Điền từ còn thiếu'}</h3>
+      {mode === 'type' ? <p className="ask" translate="no">{word.vi}</p> : (
+        <><p className="ask sentence"><Example word={word} blank={!shown} /></p><small translate="no">{word.exampleVi}</small></>
+      )}
+    </div>
+  )
+  const answer = (
+    <div className="card-answer">
+      <p className={`verdict ${right ? 'good' : right === false ? 'bad' : ''}`} role="status">{right ? 'Chính xác!' : right === false ? <>Chưa đúng. Bạn gõ: <s>{input}</s></> : 'Đáp án'}</p>
+      {wordLine}
+      {mode === 'cloze' ? <p className="card-meaning" translate="no">{word.vi}</p>
+        : word.example && <div><p><Example word={word} /></p><small translate="no">{word.exampleVi}</small></div>}
     </div>
   )
 
   return (
     <>
-      <div className={`word-card ${typing && !shown ? 'short' : ''}`}>
-        {shown ? (
-          <div className="card-back">
-            {typing && <p className={`verdict ${right ? 'good' : 'bad'}`} role="status">
-              {right ? 'Chính xác!' : right === false ? <>Chưa đúng. Bạn gõ: <s>{input}</s></> : 'Đáp án'}
-            </p>}
-            <div className="card-word"><b lang="zh-CN">{word.id}</b><span>{word.pinyin}</span><SaveWord word={word} />{voices()}</div>
-            <h3>Nghĩa</h3>
-            <p className="card-meaning" translate="no">{word.vi}</p>
-            {word.pos && <span className="pos">{word.pos}</span>}
-            {word.example && <div className="card-example">
-              <h3>Ví dụ</h3>
-              <p><Example word={word} /></p>
-              <small translate="no">{word.exampleVi}</small>
-            </div>}
-          </div>
-        ) : mode === 'flashcard' ? (
-          <div className="card-front">
-            {word.emoji && <span className="picture" aria-hidden="true">{word.emoji}</span>}
-            <b className="hanzi" lang="zh-CN">{word.id}</b>
-            <span className="pinyin">{word.pinyin}</span>
-            {voices()}
-            {word.pos && <span className="pos">{word.pos}</span>}
-            <button className="flip" onClick={() => reveal()}>Nhấn để xem nghĩa <kbd>Space</kbd></button>
-          </div>
-        ) : mode === 'listen' ? (
-          <div className="card-front middle">
-            <h3>Nghe và nhớ lại từ</h3>
-            <button className={`big-sound ${speaking ? 'on' : ''}`} onClick={() => say()} aria-label="Phát lại"><Volume2 size={40} /></button>
-            {voices('Phát lại ')}
-            <button className="flip" onClick={() => reveal()}>Nhấn để lật thẻ <kbd>Space</kbd></button>
-          </div>
-        ) : mode === 'reverse' ? (
-          <div className="card-back">
-            <h3>Nghĩa</h3>
-            <p className="card-meaning" translate="no">{word.vi}</p>
-            {word.pos && <span className="pos">{word.pos}</span>}
-            {word.example && <div className="card-example">
-              <h3>Ví dụ</h3>
-              <p><Example word={word} blank /></p>
-              <small translate="no">{word.exampleVi}</small>
-            </div>}
-            <button className="flip" onClick={() => reveal()}>Nhấn để xem từ <kbd>Space</kbd></button>
-          </div>
-        ) : (
-          <div className="card-front middle">
-            <h3>{mode === 'type' ? 'Gõ pinyin cho:' : 'Điền từ còn thiếu'}</h3>
-            {mode === 'type' ? <p className="ask" translate="no">{word.vi}</p> : (
-              <><p className="ask sentence"><Example word={word} blank /></p><small translate="no">{word.exampleVi}</small></>
-            )}
-            {hint && <p className="hint">{mode === 'type' ? <>Chữ Hán: <span lang="zh-CN">{word.id}</span></> : <>{word.pos} <span translate="no">“{word.vi}”</span></>}</p>}
-          </div>
-        )}
-      </div>
+      {typing ? <div className="word-card short">{question}{shown && answer}</div> : (
+        <div className="word-card turns">
+          <button className="turn-over" aria-label={flipped ? backLabel : frontLabel} onClick={flip} />
+          <div className={`sides ${flipped ? 'turned' : ''}`}><div>{front}</div><div>{back}</div></div>
+        </div>
+      )}
 
       {!shown && typing && (
         <form className="answer-form" onSubmit={check}>
@@ -134,7 +160,6 @@ export default function WordCard({ word, mode, card, onRate }: Props) {
             autoFocus value={input} onChange={(e) => setInput(e.target.value)} autoComplete="off" autoCapitalize="off" spellCheck={false}
             aria-label="Câu trả lời" placeholder={mode === 'type' ? 'Nhập pinyin (có hoặc không dấu)…' : 'Nhập chữ Hán hoặc pinyin…'}
           />
-          <button type="button" className="btn outline tall" onClick={() => setHint(true)} disabled={hint}><Lightbulb size={16} /> Gợi ý</button>
           <button type="button" className="btn outline tall" onClick={() => reveal()}><Eye size={16} /> Hiện đáp án</button>
           <button className="btn white tall" disabled={!input.trim()}>Kiểm tra</button>
         </form>

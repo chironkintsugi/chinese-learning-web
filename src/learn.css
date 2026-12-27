@@ -123,12 +123,23 @@ a.level-card:hover { border-color: var(--g-666); }
 .drill progress::-webkit-progress-value { background: var(--g-e5e5e5); }
 .word-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); min-height: 400px; padding: 24px; border: 1px solid var(--border); border-radius: 12px; }
 .word-card.short { min-height: 200px; }
+.short > .card-front { min-height: 150px; }
+.card-answer { display: grid; gap: 8px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border); }
+.card-answer > * { margin: 0; }
+/* A card with two sides that turns over. Both lie in one grid cell, so the taller one sets the height */
+.word-card.turns { padding: 0; border: 0; perspective: 1400px; }
+/* Lies under the sides, which let clicks through except on their own buttons */
+.turn-over { position: absolute; inset: 0; border-radius: 12px; }
+.sides { pointer-events: none; display: grid; grid-template-columns: minmax(0, 1fr); transform-style: preserve-3d; transition: transform .5s var(--ease); }
+.sides > * { position: relative; grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr); padding: 24px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); backface-visibility: hidden; transition: visibility .5s; }
+.sides button { pointer-events: auto; }
+.sides.turned, .sides > :last-child { transform: rotateY(180deg); }
+/* Out of reach for keyboard and screen reader once it faces away */
+.sides:not(.turned) > :last-child, .sides.turned > :first-child { visibility: hidden; }
 .word-card h3 { font-size: 12px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--muted); }
 .card-front { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
 .card-front.middle { justify-content: center; gap: 20px; }
-.picture { display: grid; place-items: center; width: 128px; height: 128px; border-radius: 12px; background: #fdf0d5; font-size: 72px; line-height: 1; }
 .word-card .hanzi { font-size: 40px; line-height: 52px; }
-.picture:first-child ~ .hanzi { margin-top: 0; }
 .card-front > .hanzi:first-child { margin-top: 56px; font-size: 64px; line-height: 76px; }
 .pinyin { margin-top: -8px; font-size: 16px; }
 .voices { display: flex; gap: 16px; color: var(--muted); }
@@ -138,9 +149,7 @@ a.level-card:hover { border-color: var(--g-666); }
 .middle .voices button { height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; }
 .pos { padding: 0 10px; border-radius: 99px; background: var(--surface); color: var(--muted); font-size: 12px; line-height: 20px; }
 .flip { margin-top: auto; align-self: center; color: var(--muted); font-size: 13px; }
-/* The whole card is clickable to flip; the speaker buttons sit above that layer */
-.flip::after { content: ''; position: absolute; inset: 0; border-radius: 12px; }
-.voices, .big-sound { position: relative; z-index: 1; }
+.voices[aria-busy='true'] svg, .big-sound[aria-busy='true'] svg { animation: skeleton .5s .2s infinite alternate; }
 .big-sound { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; background: var(--g-333); color: var(--g-ddd); }
 .big-sound:hover { background: var(--g-404040); }
 .big-sound.on { box-shadow: 0 0 0 6px #ffffff1f; }
@@ -158,8 +167,7 @@ a.level-card:hover { border-color: var(--g-666); }
 .blank { display: inline-block; width: 48px; margin: 0 4px; border-bottom: 2px solid var(--g-a1a1a1); }
 .ask { font-size: 24px; line-height: 32px; font-weight: 700; }
 .ask.sentence { font-weight: 600; }
-.hint { color: var(--ink-fbbf24); }
-.answer-form { display: grid; grid-template-columns: auto 1fr 1fr; gap: 10px 8px; }
+.answer-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 8px; }
 .answer-form input { grid-column: 1 / -1; height: 48px; padding: 0 16px; border: 1px solid var(--g-a1a1a1); border-radius: 10px; background: var(--bg); text-align: center; font-size: 16px; }
 .answer-form input:focus { outline: none; border-color: var(--g-fff); }
 .ratings { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -380,8 +388,6 @@ a.level-card:hover { border-color: var(--g-666); }
   .speaking-hero .hero-actions { width: 100%; }
   .scenario a > div:last-child { padding: 12px; }
   .level-head { flex-wrap: wrap; }
-  .answer-form { grid-template-columns: 1fr 1fr; }
-  .answer-form .white { grid-column: 1 / -1; }
   .talk-head { gap: 8px; padding: 8px 10px; }
   .talk-head .btn { padding: 0 9px; }
   .talk-head .grow > small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import Modal from '../components/Modal'
 import WithWords from '../components/WithWords'
 import WordCard, { type CardMode } from '../components/WordCard'
-import { useMandarinVoice } from '../speech'
+import { prepareVoice, useMandarinVoice } from '../speech'
 import { isDue, type Card, type Rating } from '../srs'
 import { useStore } from '../store'
 import { allWords, findSet, learnedIds, wordsOf, type Word } from '../vocab'
@@ -38,7 +38,7 @@ function ClozeIntro({ onStart, onClose }: { onStart: (never: boolean) => void; o
       <p className="muted center">Mỗi từ có một câu ví dụ bị che đi đúng từ đó. Hãy điền lại cho đủ câu.</p>
       <ol className="steps">
         <li>Đọc câu và nhập từ còn thiếu.</li>
-        <li>Dùng gợi ý hoặc hiện đáp án nếu bạn bí — vẫn được tính là luyện tập.</li>
+        <li>Hiện đáp án nếu bạn bí — vẫn được tính là luyện tập.</li>
         <li>Đánh giá của bạn sẽ cập nhật lịch ôn tập cách quãng.</li>
       </ol>
       <label className="check"><input type="checkbox" checked={never} onChange={(e) => setNever(e.target.checked)} /> Không hiện lại</label>
@@ -65,7 +65,10 @@ function Session({ words, back }: { words: Word[]; back: string }) {
 
   useEffect(() => { since.current = performance.now() }, [at, started])
 
+  useEffect(prepareVoice, [])
+
   const start = () => {
+    prepareVoice()
     setQueue(buildQueue(words, cards))
     setAt(0)
     setRatings([])

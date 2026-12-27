@@ -1,5 +1,5 @@
 import { LEVELS, WORDS, wordsOf } from '../../src/vocab'
-import { agree, expect, seed, stored, test } from './fixtures'
+import { agree, expect, seed, spoken, stored, test } from './fixtures'
 
 const set = wordsOf(LEVELS[0].parts[0].words)
 
@@ -21,6 +21,78 @@ test('flashcards: flip, rate, forgotten words come back', async ({ page }) => {
   await expect(counter).toHaveText('3 / 21')
 })
 
+for (const [mode, front, back] of [['Thẻ flashcard', '.pinyin', '.card-meaning'], ['Đảo ngược', '.blank', '.card-word']]) {
+  test(`${mode}: the card turns over and back`, async ({ page }) => {
+    await page.goto('/vocabulary/hsk-1-1/practice')
+    await page.locator('.mode', { hasText: mode }).click()
+    await page.getByRole('button', { name: 'Bắt đầu luyện tập' }).click()
+    const card = page.locator('.word-card')
+    await expect(card.locator(front)).toBeVisible()
+    await page.keyboard.press('Space')
+    await expect(card.locator(back)).toBeVisible()
+    await page.keyboard.press('Space')
+    await expect(card.locator(front)).toBeVisible()
+    await card.click({ position: { x: 20, y: 200 } })
+    await expect(card.locator(front)).toBeHidden()
+    await expect(card.locator(back)).toBeVisible()
+    await card.click({ position: { x: 20, y: 200 } })
+    await expect(card.locator(front)).toBeVisible()
+    await expect(card.locator(back)).toBeHidden()
+    await page.keyboard.press('Space') // twice in a hurry: over and back
+    await page.keyboard.press('Space')
+    await expect(card.locator(back)).toBeHidden()
+    await expect(card.locator(front)).toBeVisible()
+    expect(await spoken(page)).toEqual([set[0].id]) // read out only the first time
+    await page.keyboard.press('3') // the answer has been seen, so either side can be rated
+    await expect(page.locator('.drill-top h1')).toHaveText('2 / 20')
+    await expect(page.locator('.ratings')).toBeHidden()
+    await page.keyboard.press('Space')
+    await expect(card.locator(back)).toBeVisible()
+    await page.keyboard.press('3') // rated with the back up: the next word starts with its front
+    await expect(page.locator('.drill-top h1')).toHaveText('3 / 20')
+    await expect(card.locator('.turned')).toHaveCount(0)
+    await expect(card.locator(back)).toBeHidden()
+  })
+}
+
+test('the card also turns with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/vocabulary/hsk-1-1/practice')
+  await page.getByRole('button', { name: 'Bắt đầu luyện tập' }).click()
+  await page.keyboard.press('Space')
+  await expect(page.locator('.card-meaning')).toBeVisible()
+  await page.keyboard.press('Space')
+  await expect(page.locator('.card-meaning')).toBeHidden()
+})
+
+test('one voice: a single sound button, which does not turn the card', async ({ page }) => {
+  await page.goto('/vocabulary/hsk-1-1/practice')
+  await page.getByRole('button', { name: 'Bắt đầu luyện tập' }).click()
+  const card = page.locator('.word-card')
+  await expect(card.locator('.hanzi')).toHaveText(set[0].id)
+  await expect(card).not.toContainText(set[0].emoji)
+  await expect(card.getByRole('button', { name: 'Nghe phát âm' })).toHaveCount(1)
+  await card.getByRole('button', { name: 'Nghe phát âm' }).click()
+  await expect.poll(() => spoken(page)).toEqual([set[0].id])
+  await expect(card.locator('.hanzi')).toBeVisible()
+  await card.getByRole('button', { name: 'Nhấn để xem nghĩa' }).click({ position: { x: 20, y: 200 } })
+  await card.getByRole('button', { name: /Lưu .* vào danh sách từ/ }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await expect(card.locator('.card-meaning')).toBeVisible()
+})
+
+test.describe('a device with a male and a female voice', () => {
+  const [female, male] = ['Microsoft Xiaoxiao Online (Natural)', 'Microsoft Yunxi Online (Natural)']
+  test.use({ voices: [female, male] })
+  test('each button uses its own voice, unchanged', async ({ page }) => {
+    await page.goto('/vocabulary/hsk-1-1/practice')
+    await page.getByRole('button', { name: 'Bắt đầu luyện tập' }).click()
+    await page.getByRole('button', { name: 'Nghe giọng nam' }).click()
+    await page.getByRole('button', { name: 'Nghe giọng nữ' }).click()
+    await expect.poll(() => page.evaluate(() => window.__spoken)).toEqual([male, female].map((voice) => ({ text: set[0].id, voice })))
+  })
+})
+
 test('typing: accepts pinyin without tones and suggests a rating', async ({ page }) => {
   await page.goto('/vocabulary/hsk-1-1/practice')
   await page.locator('.mode', { hasText: 'Gõ từ' }).click()
@@ -35,6 +107,47 @@ test('typing: accepts pinyin without tones and suggests a rating', async ({ page
   await page.keyboard.press('Enter')
   await expect(page.locator('.verdict')).toContainText('Chưa đúng')
   await expect(page.locator('.suggested')).toContainText('Lại')
+})
+
+test('typing: the answer opens below the question, in place of the input', async ({ page }) => {
+  await page.goto('/vocabulary/hsk-1-1/practice')
+  await page.locator('.mode', { hasText: 'Gõ từ' }).click()
+  await page.getByRole('button', { name: 'Bắt đầu luyện tập' }).click()
+  const card = page.locator('.word-card')
+  const input = page.getByRole('textbox', { name: 'Câu trả lời' })
+  await expect(page.locator('.answer-form button')).toHaveText(['Hiện đáp án', 'Kiểm tra'])
+  await page.getByRole('button', { name: 'Hiện đáp án' }).click()
+  await expect(card.getByText('Gõ pinyin cho:')).toBeVisible()
+  await expect(card.locator('.ask')).toHaveText(set[0].vi)
+  await expect(card.locator('.card-word')).toContainText(set[0].id)
+  await expect(input).toBeHidden()
+  await expect(card.locator('.sides')).toHaveCount(0)
+  await page.keyboard.press('1')
+
+  await expect(card.locator('.ask')).toHaveText(set[1].vi)
+  await expect(input).toBeFocused()
+  await input.fill('zzz')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.verdict')).toHaveText('Chưa đúng. Bạn gõ: zzz')
+  await expect(input).toBeHidden()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.drill-top h1')).toHaveText('3 / 22')
+  await expect(input).toHaveValue('')
+  await expect(input).toBeFocused()
+})
+
+test('fill in the blank: the word appears in its sentence', async ({ page }) => {
+  await seed(page, { skipClozeIntro: true })
+  await page.goto('/vocabulary/hsk-1-1/practice')
+  await page.locator('.mode', { hasText: 'Điền vào chỗ trống' }).click()
+  await page.getByRole('button', { name: 'Bắt đầu luyện tập' }).click()
+  const sentence = page.locator('.word-card .sentence')
+  await expect(sentence.locator('.blank')).toBeVisible()
+  await page.getByRole('textbox', { name: 'Câu trả lời' }).fill(set[0].id)
+  await page.keyboard.press('Enter')
+  await expect(sentence.locator('mark')).toHaveText(set[0].id)
+  await expect(sentence).toHaveText(set[0].example)
+  await expect(page.locator('.card-meaning')).toHaveText(set[0].vi)
 })
 
 test('mixed mode runs to the end and due words show up for review', async ({ page }) => {

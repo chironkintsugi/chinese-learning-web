@@ -15,20 +15,21 @@ declare global {
     /** What the fake recognizer returns: '' = silence, 'ERR' = service error. */
     __heard: string
     /** Every text sent to speech synthesis. */
-    __spoken: { text: string; rate: number; pitch: number }[]
+    __spoken: { text: string; voice?: string; pitch?: number }[]
   }
 }
 
 /** Fake Chinese voice and speech recognizer; real ones need a voice pack and a network service. */
-function mockSpeech(supported: boolean) {
+function mockSpeech({ recognition: supported, voices: names }: { recognition: boolean; voices: string[] }) {
   window.__heard = ''
   window.__spoken = []
-  const voices = [{ lang: 'zh-CN', name: 'Mock' }]
+  const voices = names.map((name) => ({ lang: 'zh-CN', name }))
   const synth = Object.assign(new EventTarget(), {
     getVoices: () => voices,
     cancel() {},
     speak(u: any) {
-      window.__spoken.push({ text: u.text, rate: u.rate, pitch: u.pitch })
+      if (u.volume === 0) return // only prepares the voice
+      window.__spoken.push({ text: u.text, voice: u.voice?.name, pitch: u.pitch })
       setTimeout(() => u.onstart?.(), 10)
       setTimeout(() => u.onend?.(), 300)
     },
@@ -200,6 +201,8 @@ async function fakeApi(page: Page, visitor: boolean, synced = new Map<string, Fa
 type Options = {
   /** false: a browser without speech recognition. */
   recognition: boolean
+  /** Names of the Mandarin voices of the device. */
+  voices: string[]
   /** true: nobody is signed in, so the app shows only the start page and the sign-in pages. */
   visitor: boolean
   /** Statuses the test provokes on purpose. Chrome reports every failed request in the console, and the app cannot prevent it. */
@@ -216,21 +219,22 @@ const apis = new WeakMap<Page, Fixtures['api']>()
 
 export const test = base.extend<Options & Fixtures>({
   recognition: [true, { option: true }],
+  voices: [['Mock'], { option: true }],
   visitor: [false, { option: true }],
   failures: [[], { option: true }],
   // Only tests that ask for it get the object, but every page needs the answers
   api: async ({ page }, use) => use(apis.get(page)!),
-  page: async ({ page, recognition, visitor, failures }, use) => {
-    const problems = await prepare(page, { recognition, visitor, failures })
+  page: async ({ page, recognition, voices, visitor, failures }, use) => {
+    const problems = await prepare(page, { recognition, voices, visitor, failures })
     await use(page)
     expect(problems, 'errors and warnings in the browser console').toEqual([])
   },
-  openDevice: async ({ browser, page, contextOptions, baseURL, recognition, visitor, failures }, use) => {
+  openDevice: async ({ browser, page, contextOptions, baseURL, recognition, voices, visitor, failures }, use) => {
     const opened: { context: Awaited<ReturnType<Browser['newContext']>>; problems: string[] }[] = []
     await use(async () => {
       const context = await browser.newContext({ ...contextOptions, baseURL })
       const other = await context.newPage()
-      const problems = await prepare(other, { recognition, visitor, failures }, apis.get(page)!.synced)
+      const problems = await prepare(other, { recognition, voices, visitor, failures }, apis.get(page)!.synced)
       opened.push({ context, problems })
       return { page: other, api: apis.get(other)! }
     })
@@ -242,13 +246,13 @@ export const test = base.extend<Options & Fixtures>({
 })
 
 /** Gives a page its fake server, voice and account. Returns the list that collects console errors. */
-async function prepare(page: Page, { recognition, visitor, failures }: Options, synced?: Api['synced']) {
+async function prepare(page: Page, { recognition, voices, visitor, failures }: Options, synced?: Api['synced']) {
   apis.set(page, await fakeApi(page, visitor, synced))
   const problems: string[] = []
   page.on('pageerror', (e) => problems.push(e.message))
   const expected = (text: string) => failures.some((s) => text.startsWith(`Failed to load resource: the server responded with a status of ${s} `))
   page.on('console', (m) => ['error', 'warning'].includes(m.type()) && !expected(m.text()) && problems.push(m.text()))
-  await page.addInitScript(mockSpeech, recognition)
+  await page.addInitScript(mockSpeech, { recognition, voices })
   if (!visitor) await page.addInitScript((email) => {
     if (sessionStorage.signedIn) return
     sessionStorage.signedIn = '1'
