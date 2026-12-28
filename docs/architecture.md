@@ -38,6 +38,8 @@ A single-page React app. Everything a learner does is kept in `localStorage` fir
 
 `useStore()` returns the saved fields, values derived from them (`streak`, `xp`, `isPremium`, `savedIds`…) and the only functions that may change them.
 
+`src/components/ErrorScreen.tsx` surrounds the whole app: when drawing a page fails, it offers to reload and leaves the saved data alone.
+
 - Every change is written to `localStorage['chinese-learning-web:v1']`.
 - Every change goes through `change()`, where `track()` compares the state before and after and notes in `clw:sync` what the server has to be told. A function that changes data needs no code for syncing, but sets `updatedAt` on things that can be edited. When requests are sent is decided in `src/store.tsx`; `prepare()` and `receive()` build a request and apply the answer. The server decides every conflict.
 - `clean()` runs on load and on restoring a backup. For each key of `EMPTY` it keeps the saved value only if its basic type matches. It does not look inside objects or arrays.
@@ -72,7 +74,7 @@ A video with subtitles becomes a lesson. `registerLesson()` adds it to the share
 
 ## Playback
 
-`usePlayer()` hides two engines behind one interface. A lesson with a `youtubeId` and timed sentences plays through the YouTube player; anything else is read out by the browser's Mandarin voice.
+`usePlayer()` hides two engines behind one interface. A lesson with a `youtubeId` and timed sentences plays through the YouTube player; anything else is read out by the browser's Mandarin voice, and so is a video that YouTube refuses to play.
 
 ## Speech
 
@@ -82,7 +84,7 @@ A video with subtitles becomes a lesson. `registerLesson()` adds it to the share
 
 ## Dictionary
 
-`public/cvdict.txt` is about 10 MB, fetched on first use, not bundled. Its CC BY-SA 4.0 license requires the credit shown on the dictionary page. Despite the "Từ điển AI" label no AI is involved.
+`public/cvdict.txt` is about 10 MB, fetched on first use, not bundled. A search reads all of it once, so the page waits for a pause in typing. Each entry has its meanings a second time without accents (`vi`), so that "bac si" finds 医生; words of the HSK levels come first. Its CC BY-SA 4.0 license requires the credit shown on the dictionary page. Despite the "Từ điển AI" label no AI is involved.
 
 ## Interface language
 

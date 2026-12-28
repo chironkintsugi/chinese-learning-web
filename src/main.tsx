@@ -12,19 +12,22 @@ import './landing.css'
 import './phone.css'
 import App from './App'
 import { AccountProvider } from './account'
+import ErrorScreen from './components/ErrorScreen'
 import { StoreProvider } from './store'
 import { ToastProvider } from './toast'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
-      <ToastProvider>
-        <AccountProvider>
-          <StoreProvider>
-            <App />
-          </StoreProvider>
-        </AccountProvider>
-      </ToastProvider>
-    </BrowserRouter>
+    <ErrorScreen>
+      <BrowserRouter>
+        <ToastProvider>
+          <AccountProvider>
+            <StoreProvider>
+              <App />
+            </StoreProvider>
+          </AccountProvider>
+        </ToastProvider>
+      </BrowserRouter>
+    </ErrorScreen>
   </StrictMode>,
 )

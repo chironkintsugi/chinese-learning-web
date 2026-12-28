@@ -21,10 +21,12 @@ function loadYouTube() {
 
 /**
  * Plays sentence by sentence. Lessons with a youtubeId and full timestamps play the matching video segment;
- * the rest use the browser's speech synthesis.
+ * the rest use the browser's speech synthesis, and so does a video that cannot be played.
  */
 export function usePlayer(lesson: Lesson, sentences: Sentence[], rate: number, loop: boolean, onPlayed: (seconds: number) => void) {
-  const isVideo = !!lesson.youtubeId && sentences.every((s) => s.start !== undefined && s.end !== undefined && s.end > s.start)
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
+  const timed = !!lesson.youtubeId && sentences.every((s) => s.start !== undefined && s.end !== undefined && s.end > s.start)
+  const isVideo = timed && status !== 'error'
   const holder = useRef<HTMLDivElement>(null)
   const yt = useRef<any>(null)
   const range = useRef<{ from: number; to: number } | null>(null)
@@ -32,7 +34,6 @@ export function usePlayer(lesson: Lesson, sentences: Sentence[], rate: number, l
   const latest = useRef({ rate, loop, onPlayed })
   latest.current = { rate, loop, onPlayed }
 
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [running, setRunning] = useState(false)
   const [clock, setClock] = useState({ time: 0, duration: 0 })
   const hasVoice = useMandarinVoice()
@@ -118,8 +119,9 @@ export function usePlayer(lesson: Lesson, sentences: Sentence[], rate: number, l
     isVideo, holder, play, stop, clock,
     playing: isVideo ? running : speaking,
     available: isVideo ? status === 'ready' : hasVoice !== false,
-    problem: isVideo
-      ? status === 'error' ? 'Không tải được video YouTube này.' : ''
+    problem: isVideo ? ''
+      : timed && hasVoice !== false ? 'Không phát được video YouTube này, nên câu được đọc bằng giọng của máy.'
+      : timed ? 'Không phát được video YouTube này, và máy chưa có giọng đọc tiếng Trung để đọc thay.'
       : hasVoice === false ? 'Máy chưa có giọng đọc tiếng Trung. Hãy mở bằng Chrome hoặc Edge, hoặc cài gói giọng nói tiếng Trung.' : '',
   }
 }

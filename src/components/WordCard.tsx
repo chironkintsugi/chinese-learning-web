@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Eye, Volume2 } from 'lucide-react'
 import { useMaleVoice, useSpeaker, type Gender } from '../speech'
-import { intervalLabel, RATINGS, type Card, type Rating } from '../srs'
+import { intervalLabel, isEarly, RATINGS, type Card, type Rating } from '../srs'
 import type { Word } from '../vocab'
 import { isAnswer } from '../words'
 import SaveWord from './SaveWord'
@@ -174,6 +174,7 @@ export default function WordCard({ word, mode, card, onRate }: Props) {
           ))}
         </div>
       )}
+      {shown && isEarly(card) && <p className="flip-note">Từ này chưa đến hạn ôn. Lịch ôn giữ nguyên, trừ khi bạn chọn Lại.</p>}
     </>
   )
 }

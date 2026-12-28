@@ -168,9 +168,12 @@ function registerVideos(before: Video[], after: Video[]) {
   for (const { lesson } of after) if (lesson && !before.some((v) => v.lesson === lesson)) registerLesson(lesson)
 }
 
-/** Longest check-in streak so far. */
-function longestStreak(checkins: string[]) {
-  const days = new Set(checkins)
+/** Days that count for the streak: practiced or checked in. */
+export const activeDays = ({ checkins, minutes }: Pick<State, 'checkins' | 'minutes'>) =>
+  new Set([...checkins, ...Object.keys(minutes).filter((day) => Object.values(minutes[day]).some((m) => m > 0))])
+
+/** Longest streak so far. */
+export function longestStreak(days: Set<string>) {
   let best = 0
   for (const day of days) {
     const [y, m, d] = day.split('-').map(Number)
@@ -183,10 +186,9 @@ function longestStreak(checkins: string[]) {
   return best
 }
 
-/** Current streak; if today is not checked in yet, the streak up to yesterday still counts. */
-function countStreak(checkins: string[]) {
-  const days = new Set(checkins)
-  let day = new Date()
+/** Current streak; if nothing was done today yet, the streak up to yesterday still counts. */
+export function countStreak(days: Set<string>, now = new Date()) {
+  let day = now
   if (!days.has(dayKey(day))) day = addDays(day, -1)
   let n = 0
   while (days.has(dayKey(day))) {
@@ -349,6 +351,7 @@ function useStoreValue() {
     .reduce((a, b) => a + b, 0)
 
   const isPremium = state.premiumUntil > Date.now()
+  const active = activeDays(state)
   const savedIds = new Set(state.lists.flatMap((l) => l.words.map((w) => w.id)))
   const editList = (id: string, f: (l: WordList) => WordList) =>
     change((s) => ({ ...s, lists: s.lists.map((l) => (l.id === id ? f(l) : l)) }))
@@ -372,8 +375,9 @@ function useStoreValue() {
     savedIds,
     canSave: (word: string) => isPremium || savedIds.has(word) || savedIds.size < FREE_WORDS,
     canAddVideo: isPremium || state.videos.length < FREE_VIDEOS,
-    streak: countStreak(state.checkins),
-    longest: longestStreak(state.checkins),
+    active,
+    streak: countStreak(active),
+    longest: longestStreak(active),
     totalMinutes,
     xp: state.checkins.length * XP_PER_CHECKIN + Object.values(state.minutes).reduce((n, m) => n + practiceXp(m), 0),
     addList: (id: string, name: string, words: SavedWord[] = []) =>
@@ -414,9 +418,9 @@ function useStoreValue() {
         const today = dayKey(new Date())
         return s.checkins.includes(today) ? s : { ...s, checkins: [...s.checkins, today] }
       }),
-    addVideo: (v: Video) => {
-      change((s) => ({ ...s, videos: [{ ...v, updatedAt: Date.now() }, ...s.videos.filter((x) => x.id !== v.id)] }))
-    },
+    /** A video that is already there keeps its lesson, unless a new one is given. */
+    addVideo: (v: Video) =>
+      change((s) => ({ ...s, videos: [{ ...s.videos.find((x) => x.id === v.id), ...v, updatedAt: Date.now() }, ...s.videos.filter((x) => x.id !== v.id)] })),
     saveScore: (mode: Mode, id: string, sentence: number, score: number | null) =>
       change((s) => {
         const mine = s[mode][id] ?? {}
@@ -429,7 +433,10 @@ function useStoreValue() {
         return { ...s, minutes: { ...s.minutes, [day]: { ...today, [skill]: (today[skill] ?? 0) + minutes } } }
       }),
     rateWord: (word: string, rating: Rating) =>
-      change((s) => ({ ...s, cards: { ...s.cards, [word]: review(s.cards[word] ?? EMPTY_CARD, rating) } })),
+      change((s) => {
+        const next = review(s.cards[word] ?? EMPTY_CARD, rating)
+        return next === s.cards[word] ? s : { ...s, cards: { ...s.cards, [word]: next } }
+      }),
     saveTalk: (t: Talk) => change((s) => ({ ...s, talks: [t, ...s.talks].slice(0, 50) })),
     addScenario: (x: Scenario) => change((s) => ({ ...s, scenarios: [{ ...x, updatedAt: Date.now() }, ...s.scenarios] })),
     removeScenario: (id: string) => change((s) => ({ ...s, scenarios: s.scenarios.filter((x) => x.id !== id) })),

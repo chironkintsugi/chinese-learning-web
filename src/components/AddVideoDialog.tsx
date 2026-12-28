@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Crown, FileUp } from 'lucide-react'
+import { Crown, FileUp, Info } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { toSentences } from '../custom'
 import { FREE_VIDEOS, useStore } from '../store'
@@ -23,23 +23,26 @@ function youtubeId(input: string) {
 export default function AddVideoDialog({ onClose }: { onClose: () => void }) {
   const [url, setUrl] = useState('')
   const [title, setTitle] = useState('')
-  const [hsk, setHsk] = useState(3)
+  const [level, setLevel] = useState<number | null>(null)
   const [subs, setSubs] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const { addVideo, canAddVideo, videos } = useStore()
   const navigate = useNavigate()
   const toast = useToast()
+  const known = videos.find((v) => v.id === youtubeId(url.trim()))
+  const hsk = level ?? known?.lesson?.hsk ?? 3
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     const id = youtubeId(url.trim())
     if (!id) return setError('Link YouTube chưa đúng. Ví dụ: https://youtu.be/xxxxxxxxxxx')
-    if (!canAddVideo && !videos.some((v) => v.id === id)) return setError('Bạn đã dùng hết số video của gói miễn phí.')
-    const name = title.trim() || 'Video chưa đặt tên'
+    if (!canAddVideo && !known) return setError('Bạn đã dùng hết số video của gói miễn phí.')
+    const name = title.trim() || known?.title || 'Video chưa đặt tên'
+    const done = { text: known ? 'Đã cập nhật video' : 'Đã thêm video', item: name }
     if (!subs.trim()) {
-      addVideo({ id, title: name })
-      toast({ text: 'Đã thêm video', item: name })
+      addVideo({ id, title: name, ...(known?.lesson && { lesson: { ...known.lesson, title: name, hsk } }) })
+      toast(done)
       onClose()
       return navigate('/video')
     }
@@ -50,7 +53,7 @@ export default function AddVideoDialog({ onClose }: { onClose: () => void }) {
       const minutes = Math.max(1, Math.round((sentences.at(-1)!.end ?? sentences.length * 5) / 60))
       const lesson = { id: `yt-${id}`, hsk, minutes, title: name, youtubeId: id, hanzi: '', emoji: '🎬', hue: 210, sentences }
       addVideo({ id, title: name, lesson })
-      toast({ text: 'Đã thêm video', item: name })
+      toast(done)
       onClose()
       navigate(`/dictation/${lesson.id}`)
     } catch {
@@ -68,10 +71,13 @@ export default function AddVideoDialog({ onClose }: { onClose: () => void }) {
           Link YouTube
           <input autoFocus value={url} aria-invalid={!!error} onChange={(e) => { setUrl(e.target.value); setError('') }} placeholder="https://www.youtube.com/watch?v=…" />
         </label>
+        {known && <p className="notice" role="status"><Info size={16} /> <span>{known.lesson
+          ? subs.trim() ? 'Bạn đã có video này. Phụ đề mới sẽ thay phụ đề cũ.' : 'Bạn đã có video này. Phụ đề cũ được giữ lại nếu bạn không dán phụ đề mới.'
+          : 'Bạn đã có video này. Dán phụ đề để biến nó thành bài luyện.'}</span></p>}
         <div className="two">
           <label>Tên video (không bắt buộc)<input value={title} onChange={(e) => setTitle(e.target.value)} /></label>
           <label>Cấp độ
-            <select value={hsk} onChange={(e) => setHsk(+e.target.value)}>{[1, 2, 3, 4, 5, 6].map((l) => <option key={l} value={l}>HSK {l}</option>)}</select>
+            <select value={hsk} onChange={(e) => setLevel(+e.target.value)}>{[1, 2, 3, 4, 5, 6].map((l) => <option key={l} value={l}>HSK {l}</option>)}</select>
           </label>
         </div>
         <label>
@@ -86,7 +92,7 @@ export default function AddVideoDialog({ onClose }: { onClose: () => void }) {
         {!canAddVideo && <p className="muted small-text"><Crown size={12} /> Gói miễn phí thêm được {FREE_VIDEOS} video. <Link className="link" to="/premium" onClick={onClose}>Nâng cấp Premium</Link></p>}
         <div className="row end">
           <button type="button" className="btn outline tall" onClick={onClose}>Huỷ</button>
-          <button className="btn green tall" disabled={busy} aria-busy={busy}>Thêm video</button>
+          <button className="btn green tall" disabled={busy} aria-busy={busy}>{known ? 'Cập nhật video' : 'Thêm video'}</button>
         </div>
       </form>
     </Modal>

@@ -8,6 +8,7 @@ import { useTokens } from '../pinyin'
 import { hskLabel, SCENARIOS, type Hint, type Scenario } from '../scenarios'
 import { canRecognize, isHanzi, useMaleVoice, useMandarinVoice, useRecorder, useSpeaker, type Gender } from '../speech'
 import { useStore } from '../store'
+import { useToast } from '../toast'
 import { useWords } from '../use-words'
 import { WORDS } from '../vocab'
 import ComingSoon from './ComingSoon'
@@ -74,6 +75,7 @@ function Bubble({ line, name, glossary, say }: { line: Line; name: string; gloss
 function Conversation({ scenario: s }: { scenario: Scenario }) {
   const { saveTalk, addPractice } = useStore()
   const navigate = useNavigate()
+  const toast = useToast()
   const [intro, setIntro] = useState(true)
   const [gender, setGender] = useState<Gender>('female')
   const [rate, setRate] = useState(SPEEDS[1].rate)
@@ -106,9 +108,8 @@ function Conversation({ scenario: s }: { scenario: Scenario }) {
     setLines([{ me: false, text: s.turns[0].say, vi: s.turns[0].vi }])
     say(s.turns[0].say)
   }
-  const finish = (all: Line[]) => {
+  const keep = (all: Line[]) => {
     const mine = all.filter((l) => l.me)
-    setEnded(true)
     addPractice('speaking', Math.min(60, (Date.now() - startedAt.current) / 60_000))
     saveTalk({
       id: String(Date.now()), scenarioId: s.id, title: s.title, partner: s.partner, at: Date.now(),
@@ -117,6 +118,18 @@ function Conversation({ scenario: s }: { scenario: Scenario }) {
       lines: all.map(({ me, text }) => ({ me, text })),
     })
   }
+  const finish = (all: Line[]) => {
+    setEnded(true)
+    keep(all)
+  }
+  // Leaving in the middle, whichever way, does not throw away what was said
+  const onLeave = useRef(() => {})
+  onLeave.current = () => {
+    if (ended || !answers.length) return
+    keep(lines)
+    toast({ text: 'Đã lưu buổi nói vào lịch sử' })
+  }
+  useEffect(() => () => onLeave.current(), [])
   const answer = (raw: string) => {
     const said = raw.trim()
     if (![...said].some(isHanzi)) return setNotice('Hãy trả lời bằng tiếng Trung (chữ Hán) nhé.')
@@ -184,7 +197,7 @@ function Conversation({ scenario: s }: { scenario: Scenario }) {
       <footer className="talk-foot">
         {ended ? (
           <div className="talk-end" role="status">
-            <h2>Hoàn thành hội thoại! 🎉</h2>
+            <h2>{answers.length < s.turns.length ? 'Đã kết thúc buổi luyện' : 'Hoàn thành hội thoại! 🎉'}</h2>
             <p>{answers.length}/{s.turns.length} lượt nói{total > 0 && <> · dùng <b>{used}/{total}</b> từ gợi ý</>}</p>
             <div className="row center-row"><Link className="btn outline tall" to="/speaking">Kịch bản khác</Link><button className="btn white tall" onClick={again}>Luyện lại</button></div>
           </div>

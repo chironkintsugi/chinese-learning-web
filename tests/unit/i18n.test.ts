@@ -11,7 +11,7 @@ const SAME = new Set([
   // Sample learners in the leaderboard
   'Thu Hà', 'Nam Trần', 'Khánh Vy', 'Đức Long', 'Hải Yến', 'Quốc Bảo', 'Tuấn Kiệt', 'Ngọc Diệp',
   // Fragments of longer strings that PATTERNS translates as a whole
-  'đã điểm danh', 'chưa điểm danh', ', hết mạng', 'Bắn trúng 7 thiên thạch7',
+  'chưa học', ', hết mạng', 'Bắn trúng 7 thiên thạch7',
   // Learning content and a search example
   'Được rồi, hôm nay nói chuyện đến đây thôi, tạm biệt!', 'quả táo',
 ])

@@ -23,6 +23,34 @@ test('a whole conversation by voice is saved to history', async ({ page }) => {
   expect(talks[0].lines).toHaveLength(scene.turns.length * 2 + 1)
 })
 
+test('leaving in the middle keeps what was said, once', async ({ page }) => {
+  await page.goto('/speaking')
+  await page.locator(`a[href="/speaking/${scene.id}"]`).first().click()
+  await page.getByRole('button', { name: 'Đã hiểu, bắt đầu nào!' }).click()
+  await page.getByRole('button', { name: 'Gõ thay vì nói' }).click()
+  await page.locator('.talk-type input').fill('你好')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.msg:not(.mine) .bubble:not(.dots)')).toHaveCount(2)
+  await page.goBack()
+  await expect(page.locator('.toast')).toContainText('Đã lưu buổi nói')
+  const { talks } = await stored(page)
+  expect(talks).toHaveLength(1)
+  expect(talks[0].lines).toHaveLength(3)
+})
+
+test('ending early is not called complete, and is saved once', async ({ page }) => {
+  await page.goto(`/speaking/${scene.id}`)
+  await page.getByRole('button', { name: 'Đã hiểu, bắt đầu nào!' }).click()
+  await page.getByRole('button', { name: 'Gõ thay vì nói' }).click()
+  await page.locator('.talk-type input').fill('你好')
+  await page.keyboard.press('Enter')
+  await page.getByRole('button', { name: 'Kết thúc' }).click()
+  await expect(page.locator('.talk-end h2')).toHaveText('Đã kết thúc buổi luyện')
+  await page.getByRole('link', { name: 'Quay lại' }).click()
+  await expect(page).toHaveURL(/\/speaking$/)
+  expect((await stored(page)).talks).toHaveLength(1)
+})
+
 test('a recognition error falls back to typing', async ({ page }) => {
   await page.goto(`/speaking/${scene.id}`)
   await page.getByRole('button', { name: 'Đã hiểu, bắt đầu nào!' }).click()

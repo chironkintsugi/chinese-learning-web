@@ -64,6 +64,19 @@ test('drag: by mouse and by clicking', async ({ page }) => {
   await expect(page.locator('.game-result')).toContainText('100 điểm')
 })
 
+test('drag: a mistake lowers the score at once', async ({ page }) => {
+  await page.goto('/games/drag-and-drop?set=hsk-1-3')
+  await page.locator('.start').click()
+  const [first, second] = await page.locator('.slots button').evaluateAll((all) => all.map((e) => (e as HTMLElement).dataset.slot!))
+  const chip = page.locator('.drag-chip').getByText(first, { exact: true })
+  await chip.click()
+  await page.locator(`[data-slot="${second}"]`).click()
+  await expect(page.locator('.game-bar')).toContainText('1 lần sai')
+  await chip.click()
+  await page.locator(`[data-slot="${first}"]`).click()
+  await expect(page.locator('.game-bar b')).toHaveText('7 điểm')
+})
+
 test('shooter: a hit scores, wrong shots end the game', async ({ page }) => {
   await page.goto('/games/word-shooter?set=hsk-1-1')
   await page.locator('.start').click()

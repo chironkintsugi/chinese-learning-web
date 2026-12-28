@@ -37,8 +37,8 @@ export default function VocabLevel() {
   const next = (parts.find((p) => p.fresh) ?? parts[0])?.topic
   const groups = topics.map((topic) => {
     const own = topic ? parts.filter((p) => p.topic === topic) : parts
-    const words = topic ? own.flatMap((p) => p.words) : level.words
-    return { topic, parts: own, count: topic ? own.length : level.parts.length, words: words.length, percent: progressOf(words, cards).percent, open: toggled[topic] ?? (!topic || topic === next) }
+    const words = own.flatMap((p) => p.words)
+    return { topic, parts: own, words: words.length, percent: progressOf(words, cards).percent, open: toggled[topic] ?? (!topic || topic === next) }
   })
 
   return (
@@ -68,7 +68,7 @@ export default function VocabLevel() {
         <section key={g.topic}>
           <button className="group-head" aria-expanded={g.open} onClick={() => setToggled({ ...toggled, [g.topic]: !g.open })}>
             <b>{g.topic || level.name}</b>
-            <small>{g.count} bộ · {g.words} từ</small>
+            <small>{g.parts.length} bộ · {g.words} từ</small>
             <small className="push">{g.percent}%</small> <ChevronDown size={16} />
           </button>
           {g.open && (

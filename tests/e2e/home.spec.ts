@@ -24,6 +24,14 @@ test('due words come first, then the lesson that was begun', async ({ page }) =>
   await expect(page.locator('main')).not.toContainText('Không có từ nào cần ôn')
 })
 
+test('practicing counts for the streak without checking in', async ({ page }) => {
+  await seed(page, { minutes: { [day()]: { vocab: 2 }, [day(-1)]: { dictation: 5 } } })
+  await page.goto('/')
+  await expect(page.locator('.stats')).toContainText('2 ngày')
+  await expect(page.locator('[aria-current="date"] .day')).toHaveClass(/done/)
+  await expect(page.getByRole('button', { name: 'NHẬN', exact: true })).toBeEnabled()
+})
+
 test('a begun lesson goes on where it stopped', async ({ page }) => {
   await seed(page, { minutes: { [day()]: { dictation: 5 } }, dictation: { 'animation-1': { 0: 100, 1: 100 } } })
   await page.goto('/')

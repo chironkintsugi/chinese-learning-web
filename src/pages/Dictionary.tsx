@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { BookOpen, ChevronDown, Search, SearchX, Volume2, X } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import SaveWord from '../components/SaveWord'
@@ -7,6 +7,8 @@ import { hskLabel } from '../scenarios'
 import { useMaleVoice, useSpeaker, type Gender } from '../speech'
 import { LEVEL_OF, loadLevels, WORDS } from '../vocab'
 
+/** Searching reads the whole dictionary, so it waits for a pause in typing. */
+const PAUSE = 150
 const TRIES = [['Tra bằng chữ Hán', '你好'], ['Tra bằng pinyin', 'nihao'], ['Nghĩa & ví dụ', 'quả táo'], ['Lưu vào danh sách từ', '学习']]
 
 function Detail({ e, go, say }: { e: Entry; go: (q: string) => void; say: (t: string, g?: Gender) => void }) {
@@ -42,7 +44,7 @@ export default function Dictionary() {
   // The input keeps its own text: the router updates the URL slower than typing, so reading from the URL would drop characters
   const [query, setQuery] = useState(urlQuery)
   const written = useRef(urlQuery)
-  const deferred = useDeferredValue(query)
+  const [asked, setAsked] = useState(urlQuery) // what the results belong to
   const [data, setData] = useState<Entry[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
@@ -56,6 +58,10 @@ export default function Dictionary() {
     return () => { live = false }
   }, [attempt])
 
+  useEffect(() => {
+    const t = setTimeout(() => setAsked(query), PAUSE)
+    return () => clearTimeout(t)
+  }, [query])
   useEffect(() => {
     if (query === urlQuery) return
     const t = setTimeout(() => {
@@ -71,7 +77,7 @@ export default function Dictionary() {
     written.current = urlQuery
   }, [urlQuery])
 
-  const results = useMemo(() => (data ? search(data, deferred) : []), [data, deferred])
+  const results = useMemo(() => (data ? search(data, asked) : []), [data, asked])
   const go = (q: string) => {
     setOpen(null)
     setQuery(q)
@@ -83,7 +89,7 @@ export default function Dictionary() {
       <h1 className="sr-only">Từ điển Trung – Việt</h1>
       <div className="search-box" role="search">
         <Search size={18} />
-        <input autoFocus={matchMedia('(hover: hover)').matches} value={query} onChange={(e) => go(e.target.value)} aria-label="Tìm trong từ điển" autoComplete="off" spellCheck={false} placeholder="Tìm bằng chữ Hán hoặc pinyin (vd: 你好 hay nihao)…" />
+        <input autoFocus={matchMedia('(hover: hover)').matches} value={query} onChange={(e) => go(e.target.value)} aria-label="Tìm trong từ điển" autoComplete="off" spellCheck={false} placeholder="Tìm chữ Hán, pinyin hoặc tiếng Việt…" />
         {query && <button className="icon-btn" aria-label="Xóa ô tìm" onClick={() => go('')}><X size={16} /></button>}
       </div>
 
@@ -96,9 +102,9 @@ export default function Dictionary() {
         </section>
       ) : failed ? (
         <div className="empty"><p>Không tải được từ điển.</p><button className="btn outline" onClick={() => setAttempt(attempt + 1)}>Thử lại</button></div>
-      ) : !data ? (
+      ) : !data || (query !== asked && !results.length) ? (
         <div className="entries" role="status">
-          <span className="sr-only">Đang tải từ điển…</span>
+          {!data && <span className="sr-only">Đang tải từ điển…</span>}
           {[0, 1, 2, 3].map((i) => <i key={i} className="skeleton tall" />)}
         </div>
       )

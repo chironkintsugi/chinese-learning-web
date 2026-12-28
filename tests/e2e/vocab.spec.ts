@@ -21,6 +21,27 @@ test('flashcards: flip, rate, forgotten words come back', async ({ page }) => {
   await expect(counter).toHaveText('3 / 21')
 })
 
+test('practicing a word before its day does not move its schedule', async ({ page }) => {
+  const at = new Date()
+  const card = { due: new Date(at.getFullYear(), at.getMonth(), at.getDate() + 3).getTime(), days: 5, ease: 2.5, reviewedAt: 1 }
+  await seed(page, { cards: Object.fromEntries(set.map((w) => [w.id, card])) })
+  await page.goto('/vocabulary/hsk-1-1/practice')
+  await page.getByRole('button', { name: 'Bắt đầu luyện tập' }).click()
+  await page.keyboard.press('Space')
+  await expect(page.locator('.flip-note')).toContainText('chưa đến hạn')
+  await expect(page.locator('.r-easy')).toContainText('3 ngày')
+  await page.keyboard.press('4')
+  await expect(page.locator('.drill-top h1')).toHaveText('2 / 20')
+  expect(Object.values((await stored(page)).cards)).toEqual(set.map(() => card))
+})
+
+test('the head of a level counts the sets that the filter leaves', async ({ page }) => {
+  await seed(page, { cards: { [set[0].id]: { due: 0, days: 1, ease: 2.5 } } })
+  await page.goto('/vocabulary/hsk-1')
+  await page.getByRole('button', { name: 'Đang học', exact: true }).click()
+  await expect(page.locator('.group-head small').first()).toHaveText(`1 bộ · ${LEVELS[0].parts[0].words.length} từ`)
+})
+
 for (const [mode, front, back] of [['Thẻ flashcard', '.pinyin', '.card-meaning'], ['Đảo ngược', '.blank', '.card-word']]) {
   test(`${mode}: the card turns over and back`, async ({ page }) => {
     await page.goto('/vocabulary/hsk-1-1/practice')

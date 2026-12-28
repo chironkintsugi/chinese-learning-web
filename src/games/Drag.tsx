@@ -23,6 +23,7 @@ export default function Drag({ words, onEnd }: GameProps) {
   const from = useRef<{ x: number; y: number } | null>(null)
   const moved = useRef(false)
   const { slots, chips } = rounds[at]
+  const score = Math.max(0, (at * PER_ROUND + placed.length) * 10 - mistakes * 3)
 
   useEffect(() => {
     if (!wrong) return
@@ -35,7 +36,7 @@ export default function Drag({ words, onEnd }: GameProps) {
       if (at === 0) {
         setAt(1)
         setPlaced([])
-      } else onEnd({ score: Math.max(0, PER_ROUND * 20 - mistakes * 3), missed, summary: `${mistakes} lần đặt sai` })
+      } else onEnd({ score, missed, summary: `${mistakes} lần đặt sai` })
     }, 800)
     return () => clearTimeout(t)
   }, [placed]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -76,7 +77,7 @@ export default function Drag({ words, onEnd }: GameProps) {
 
   return (
     <div>
-      <div className="game-bar"><span>Vòng {at + 1}/2: {at ? 'điền vào câu' : 'ghép với nghĩa'}</span><span>{mistakes} lần sai</span><b>{(at * PER_ROUND + placed.length) * 10} điểm</b></div>
+      <div className="game-bar"><span>Vòng {at + 1}/2: {at ? 'điền vào câu' : 'ghép với nghĩa'}</span><span>{mistakes} lần sai</span><b>{score} điểm</b></div>
       <div className="chips-row">
         {chips.map((w) => (
           <button key={`${at}-${w.id}`} lang="zh-CN" className={`drag-chip ${drag?.id === w.id ? 'dragging' : ''}`} disabled={placed.includes(w.id)} aria-pressed={picked === w.id}

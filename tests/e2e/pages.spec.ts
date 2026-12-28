@@ -11,6 +11,24 @@ const PAGES = [
 /** Interface text left in Vietnamese; study content marked translate="no" is meant to stay. */
 const VIETNAMESE = /[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i
 
+test('an error while drawing a page offers a way out and keeps the data', async ({ context }) => {
+  // A page of its own: the one of the fixture must not report errors
+  const page = await context.newPage()
+  await page.route((url) => url.pathname.startsWith('/api/'), (r) => r.fulfill({ json: { user: null, providers: [] } }))
+  await page.addInitScript(() => {
+    if (sessionStorage.broken) return
+    sessionStorage.broken = '1'
+    localStorage.setItem('kept', '1')
+    Number.prototype.toLocaleString = () => { throw new Error('on purpose') }
+  })
+  await page.goto('/')
+  await expect(page.getByRole('alert')).toContainText('Có lỗi xảy ra')
+  await page.getByRole('button', { name: 'Tải lại trang' }).click()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await expect(page.locator('main')).not.toBeEmpty()
+  expect(await page.evaluate(() => localStorage.getItem('kept'))).toBe('1')
+})
+
 const check = (path: string) =>
   test(`${path} fits a phone and is fully translated`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 740 })

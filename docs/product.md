@@ -31,8 +31,12 @@ Paths are Vietnamese without accents, in kebab-case.
 ## Rules
 
 - XP: 10 per check-in, 2 per practice minute, 100 per level.
+- Streak: a day counts when anything was practiced or when the learner checked in.
 - A sentence passes at 60 or above.
 - A word counts as mastered when its review interval reaches 21 days.
+- A word practiced before its day keeps its schedule; only "Lại" (forgotten) resets it.
+- A conversation left in the middle is saved to the history once the learner has answered.
+- Adding a video again keeps its subtitles unless new ones are given.
 - Free plan: 50 saved words, 3 videos. Premium removes both limits.
 
 ## Real, sample, missing

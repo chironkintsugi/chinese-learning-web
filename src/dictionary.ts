@@ -5,15 +5,17 @@ import { LEVEL_OF, WORDS } from './vocab'
 import { plain } from './words'
 
 // Data: CVDICT by Phong Phan (CC BY-SA 4.0), converted to columns in public/cvdict.txt
-export type Entry = { simp: string; trad: string; pinyin: string; senses: string[]; measures: string[]; key: string }
+export type Entry = { simp: string; trad: string; pinyin: string; senses: string[]; measures: string[]; key: string; vi: string }
 
 let loading: Promise<Entry[]> | null = null
 export function loadDictionary(): Promise<Entry[]> {
   loading ??= fetch('/cvdict.txt').then(async (r) => {
     if (!r.ok) throw new Error(String(r.status))
-    return (await r.text()).split('\n').map((line) => {
+    const text = await r.text()
+    const folded = fold(text).split('\n')
+    return text.split('\n').map((line, i) => {
       const [simp, trad, pinyin, senses, cl] = line.split('\t')
-      return { simp, trad, pinyin, senses: senses.split(' / '), measures: cl ? cl.split(' ') : [], key: letters(pinyin) }
+      return { simp, trad, pinyin, senses: senses.split(' / '), measures: cl ? cl.split(' ') : [], key: letters(pinyin), vi: `/ ${folded[i].split('\t')[3]} /` }
     })
   }).catch((e) => {
     loading = null // allow retrying
@@ -22,40 +24,101 @@ export function loadDictionary(): Promise<Entry[]> {
   return loading
 }
 
+const [SPACE, SLASH, TAB, LINE] = [...' /\t\n'].map((c) => c.charCodeAt(0))
+/**
+ * Makes a function that leaves only lower-case words with single spaces, and " / ", tabs and line ends, which separate things.
+ * It works on character codes in one pass: regular expressions take seconds for the whole dictionary.
+ */
+function simplifier(change: (c: string) => string) {
+  const known = new Uint16Array(65536)
+  return (s: string) => {
+    const out = new Uint16Array(s.length)
+    let n = 0
+    let gap = true // nothing or a space stands before this place
+    for (let i = 0; i < s.length; i++) {
+      const code = s.charCodeAt(i)
+      if (code === TAB || code === LINE) {
+        if (n && out[n - 1] === SPACE) n--
+        out[n++] = code
+        gap = true
+        continue
+      }
+      if (code === SLASH && gap && s.charCodeAt(i + 1) === SPACE) {
+        out[n++] = SLASH
+        gap = false
+        continue
+      }
+      const c = (known[code] ||= /[\p{L}\p{N}]/u.test(s[i]) ? change(s[i].toLowerCase()).charCodeAt(0) : SPACE)
+      if (c !== SPACE || !gap) out[n++] = c
+      gap = c === SPACE
+    }
+    return new TextDecoder('utf-16le').decode(out.subarray(0, n)).trimEnd()
+  }
+}
+const spaced = simplifier((c) => c)
+/** The same without Vietnamese accents. */
+const fold = simplifier((c) => (c === 'đ' ? 'd' : c.normalize('NFD')[0]))
 const letters = (s: string) => plain(s).replace(/[^a-z]/g, '')
 const segmenter = 'Segmenter' in Intl ? new Intl.Segmenter('zh', { granularity: 'word' }) : null
 
-/** Common words (in the HSK sets) first, then shorter ones; proper names and character variants last. */
+/** Common words (in the HSK sets) first, then shorter ones and those of lower levels; proper names and character variants last. */
 const rank = (e: Entry) =>
-  (LEVEL_OF.has(e.simp) || WORDS.has(e.simp) ? 0 : 10) + e.simp.length + (/^[A-ZĀÁǍÀĒÉĚÈ]/.test(e.pinyin) ? 20 : 0) + (/^(biến thể|họ |dạng cũ)/i.test(e.senses[0]) ? 20 : 0)
+  (LEVEL_OF.has(e.simp) || WORDS.has(e.simp) ? (LEVEL_OF.get(e.simp) ?? 0) / 10 : 10) + e.simp.length + (/^[A-ZĀÁǍÀĒÉĚÈ]/.test(e.pinyin) ? 20 : 0) + (/^(biến thể|họ |dạng cũ)/i.test(e.senses[0]) ? 20 : 0)
 const sorted = (list: Entry[]) => list.sort((a, b) => rank(a) - rank(b))
 
+/** Words that mean q, best first. Accents count only if they were typed. */
+function byMeaning(found: Entry[], q: string) {
+  const typed = spaced(q)
+  const accents = fold(q) !== typed
+  const scored = found.flatMap((e) => {
+    const text = accents ? `/ ${spaced(e.senses.join(' / '))} /` : e.vi
+    // A whole sense, the beginning of one, a word inside, the beginning of a word (still typing)
+    const how = [`/ ${typed} /`, `/ ${typed} `, ` ${typed} `, ` ${typed}`].findIndex((x) => text.includes(x))
+    return how < 0 ? [] : [{ e, score: rank(e) + (how === 3 ? 40 : how * 3) }]
+  })
+  return scored.sort((a, b) => a.score - b.score).map((x) => x.e)
+}
+
 export function search(all: Entry[], query: string, limit = 40): Entry[] {
-  const q = query.trim()
+  const q = query.trim().normalize('NFC')
   if (!q) return []
+  const exact: Entry[] = []
+  const starts: Entry[] = []
+  const others: Entry[] = []
   if ([...q].some(isHanzi)) {
-    const exact = sorted(all.filter((e) => e.simp === q || e.trad === q))
-    const starts = sorted(all.filter((e) => e.simp !== q && e.trad !== q && (e.simp.startsWith(q) || e.trad.startsWith(q))))
-    const inside = starts.length < limit ? sorted(all.filter((e) => e.simp.indexOf(q) > 0 || e.trad.indexOf(q) > 0)) : []
-    const found = [...exact, ...starts, ...inside]
+    for (const e of all) {
+      const at = [e.simp.indexOf(q), e.trad.indexOf(q)]
+      if (e.simp === q || e.trad === q) exact.push(e)
+      else if (at.includes(0)) starts.push(e)
+      else if (at[0] > 0 || at[1] > 0) others.push(e)
+    }
+    const found = [exact, starts, others].flatMap(sorted)
     if (found.length || !segmenter) return found.slice(0, limit)
     // Whole sentence: look up each word in it
     const parts = [...new Set(Array.from(segmenter.segment(q), (x) => x.segment).filter((x) => [...x].every(isHanzi)))]
-    return parts.flatMap((p) => sorted(all.filter((e) => e.simp === p || e.trad === p)).slice(0, 1)).slice(0, limit)
+    const words = new Map(parts.map((p) => [p, [] as Entry[]]))
+    for (const e of all) (words.get(e.simp) ?? words.get(e.trad))?.push(e)
+    return [...words.values()].flatMap((list) => sorted(list).slice(0, 1)).slice(0, limit)
   }
   const key = letters(q)
-  const low = q.toLowerCase()
-  const exact = key ? sorted(all.filter((e) => e.key === key)) : []
-  const meaning = sorted(all.filter((e) => e.senses.some((s) => s.toLowerCase() === low)))
-  const starts = key.length > 1 ? sorted(all.filter((e) => e.key !== key && e.key.startsWith(key))) : []
-  const loose = low.length > 2 ? sorted(all.filter((e) => e.senses.some((s) => s.toLowerCase().startsWith(low)))) : []
+  const inside = ` ${fold(q)}`
+  const byVi = inside.length > 1
+  for (const e of all) {
+    if (key && e.key === key) exact.push(e)
+    else if (key.length > 1 && e.key.startsWith(key)) starts.push(e)
+    if (byVi && e.vi.includes(inside)) others.push(e)
+  }
   // If the pinyin was typed with tone marks, prefer the exact tones
   const tone = q.toLowerCase().replace(/\s/g, '')
-  exact.sort((a, b) => Number(b.pinyin.toLowerCase().replace(/\s/g, '') === tone) - Number(a.pinyin.toLowerCase().replace(/\s/g, '') === tone))
+  const wrongTone = (e: Entry) => Number(e.pinyin.toLowerCase().replace(/\s/g, '') !== tone)
+  const heard = sorted(exact).sort((a, b) => wrongTone(a) - wrongTone(b))
+  const meaning = byMeaning(others, q)
   // Has diacritics unique to Vietnamese: search by meaning first
   const vietnamese = /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹãĩõũý]/i.test(q)
-  return [...new Set(vietnamese ? [...meaning, ...loose, ...exact] : [...exact, ...meaning, ...starts, ...loose])].slice(0, limit)
+  // Otherwise "tao" may be either, so the best of both come first
+  return [...new Set(vietnamese ? [...meaning, ...heard] : [...heard.slice(0, HALF), ...meaning.slice(0, HALF), ...heard, ...sorted(starts), ...meaning])].slice(0, limit)
 }
+const HALF = 12
 
 export type Example = { zh: string; vi: string }
 let corpus: Example[] | null = null

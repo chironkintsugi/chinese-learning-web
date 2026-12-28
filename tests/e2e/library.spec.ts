@@ -44,6 +44,44 @@ test('video with subtitles becomes a lesson and survives a reload', async ({ pag
   await expect(page.locator('.own-video')).toHaveCount(0)
 })
 
+test('adding a video again keeps its subtitles', async ({ page }) => {
+  const sentences = [{ hanzi: '你好！', pinyin: ['nǐ', 'hǎo'], vi: '', start: 1, end: 3 }]
+  const lesson = { id: 'yt-dQw4w9WgXcQ', hsk: 5, minutes: 1, title: 'Bài cũ', youtubeId: 'dQw4w9WgXcQ', hanzi: '', emoji: '🎬', hue: 210, sentences }
+  await seed(page, { videos: [{ id: 'dQw4w9WgXcQ', title: 'Bài cũ', lesson }] })
+  await page.goto('/video')
+  const again = async (title: string) => {
+    await page.getByRole('button', { name: /Thêm video/ }).click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByLabel('Link YouTube').fill('https://youtu.be/dQw4w9WgXcQ')
+    await expect(dialog.locator('.notice')).toContainText('Phụ đề cũ được giữ lại')
+    await dialog.getByLabel(/Tên video/).fill(title)
+    await dialog.getByRole('button', { name: 'Cập nhật video' }).click()
+    await expect(dialog).toBeHidden()
+    return (await stored(page)).videos
+  }
+  expect(await again('')).toMatchObject([{ title: 'Bài cũ', lesson }])
+  expect(await again('Bài mới')).toMatchObject([{ title: 'Bài mới', lesson: { ...lesson, title: 'Bài mới' } }])
+})
+
+test('a video that cannot be played is read out instead', async ({ page }) => {
+  await page.route(/youtube\.com\/iframe_api/, (r) => r.fulfill({
+    contentType: 'text/javascript',
+    body: 'window.YT = { Player: function (el, o) { setTimeout(() => o.events.onError({ data: 150 }), 50); this.destroy = () => {} } }; window.onYouTubeIframeAPIReady()',
+  }))
+  const sentences = [{ hanzi: '你好！', pinyin: ['nǐ', 'hǎo'], vi: '', start: 1, end: 3 }]
+  await seed(page, { videos: [{ id: 'dQw4w9WgXcQ', title: 'A', lesson: { id: 'yt-dQw4w9WgXcQ', hsk: 1, minutes: 1, title: 'A', youtubeId: 'dQw4w9WgXcQ', hanzi: '', emoji: '🎬', hue: 210, sentences } }] })
+  await page.goto('/dictation/yt-dQw4w9WgXcQ')
+  await expect(page.locator('.error')).toContainText('giọng của máy')
+  await page.getByRole('button', { name: 'Phát câu', exact: true }).click()
+  await expect.poll(() => spoken(page)).toEqual(['你好！'])
+})
+
+test('Vietnamese without accents finds words', async ({ page }) => {
+  await page.goto('/dictionary')
+  await page.getByLabel('Tìm trong từ điển').fill('bac si')
+  await expect(page.locator('.entry').first()).toContainText('医生')
+})
+
 test('premium demo says no money is taken and can be turned off', async ({ page }) => {
   await page.goto('/premium')
   await page.getByRole('button', { name: '1 Năm' }).click()
