@@ -81,6 +81,7 @@ A video with subtitles becomes a lesson. `registerLesson()` adds it to the share
 
 - Speaking uses `speechSynthesis`, listening uses `SpeechRecognition` (Chrome, Edge, Safari). `canRecognize` is false elsewhere, and screens then offer typing or self-assessment.
 - The voices are those of the device. `useMaleVoice()` is false where there is no male Mandarin voice (Chrome on a computer); screens then offer a single voice instead of an altered one. `prepareVoice()` makes the first word of a practice session start sooner.
+- Recordings of our own are planned; read [decisions/0004-voices.md](decisions/0004-voices.md) before adding another source of sound.
 - `src/speech.ts` reads `window` when imported. Unit tests define it in `tests/unit/setup.ts`; server code must not import this file.
 
 ## Dictionary

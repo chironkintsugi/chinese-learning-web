@@ -55,4 +55,4 @@ Say plainly in the interface when something is not real. Never present sample da
 | Transcripts | only some lessons have one; `src/transcripts.ts` lists them. Home shows only those; the libraries and topics show the others as "Sắp có" on request (`?soon=1`) or when the learner marked them |
 | `/community`, `/feedback` | placeholder pages; nothing in the app links to them until they are real |
 
-Known limits: speech recognition and the microphone have been tested with simulated input only; recognition needs a supporting browser and a network connection.
+Known limits: speech recognition and the microphone have been tested with simulated input only; recognition needs a supporting browser and a network connection. Words and sentences are read by the voice of the device, so the sound differs, and a male voice is not available everywhere; [recordings of our own](decisions/0004-voices.md) are planned.
