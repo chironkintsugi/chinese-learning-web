@@ -30,6 +30,15 @@ test('the bar leads to the main places and opens the menu', async ({ page }) => 
   }).toPass()
 })
 
+test('typing and recording need no scrolling', async ({ page }) => {
+  for (const [path, part] of [['/dictation/daily-life-5', '.dictation-input'], ['/shadowing/animation-1', '.record-panel']]) {
+    await page.goto(path)
+    const b = await box(page.locator(part))
+    expect(b.y + b.height, path).toBeLessThanOrEqual(740)
+    await expectNoOverflow(page)
+  }
+})
+
 test('the bar gives way to practice, games and typing', async ({ page }) => {
   test.slow() // opens many pages
   for (const path of ['/dictation/animation-1', '/speaking/greetings', '/games/quiz', '/vocabulary/hsk-1-1/practice']) {

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Menu } from 'lucide-react'
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import BottomNav from './components/BottomNav'
 import Sidebar from './components/Sidebar'
 import Home from './pages/Home'
@@ -29,6 +29,7 @@ import Landing from './pages/Landing'
 import SignIn from './pages/SignIn'
 import ResetPassword from './pages/ResetPassword'
 import { useAccount } from './account'
+import { useDeviceSettings } from './device-settings'
 import { useStore } from './store'
 import { lang, tr } from './i18n'
 import { appear } from './motion'
@@ -70,19 +71,31 @@ const PAGES = (
   </Routes>
 )
 
+/** Name of the page for the browser tab: its heading without decoration. */
+function heading() {
+  const h1 = document.querySelector('h1')?.cloneNode(true) as HTMLElement | undefined
+  h1?.querySelectorAll('[aria-hidden], .beta, .tag-hsk').forEach((x) => x.remove())
+  return h1?.textContent?.trim()
+}
+
 export default function App() {
-  const [collapsed, setCollapsed] = useState(false)
+  const [{ collapsed }, change] = useDeviceSettings()
   const [drawer, setDrawer] = useState(false)
-  const { pathname, search } = useLocation()
+  const { pathname, search, key } = useLocation()
+  const back = useNavigationType() === 'POP'
   const { user } = useAccount()
   const { sessionEnded } = useStore()
   const content = useRef<HTMLElement>(null)
   const oldLeft = useRef<number | null>(null)
+  const visit = useRef({ key, back })
+  visit.current = { key, back }
+  /** Scroll position by visited page. */
+  const spots = useRef(new Map<string, number>())
 
   const toggleSidebar = () => {
     if (drawer) return setDrawer(false)
     oldLeft.current = content.current!.getBoundingClientRect().left
-    setCollapsed((c) => !c)
+    change({ collapsed: !collapsed })
   }
 
   // The page takes its new width at once and then slides over from its old position.
@@ -101,13 +114,39 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'vi'
-    document.title = `${BRAND} – ${tr('Học tiếng Trung')}`
+    const note = () => spots.current.set(visit.current.key, window.scrollY)
+    window.addEventListener('scroll', note, { passive: true })
+    return () => window.removeEventListener('scroll', note)
   }, [])
 
   useEffect(() => {
-    setDrawer(false)
-    window.scrollTo(0, 0)
+    const name = pathname === '/' ? '' : heading()
+    document.title = name ? `${name} – ${BRAND}` : `${BRAND} – ${tr('Học tiếng Trung')}`
   }, [pathname])
+
+  useEffect(() => {
+    setDrawer(false)
+    const y = visit.current.back ? spots.current.get(visit.current.key) ?? 0 : 0
+    window.scrollTo(0, y)
+    if (!y || !content.current) return
+    // Libraries draw their cards a moment later, and only then is the page long enough
+    const again = new ResizeObserver(() => window.scrollTo(0, y))
+    const stop = () => again.disconnect()
+    again.observe(content.current)
+    const timer = window.setTimeout(stop, 1500)
+    const moves = ['wheel', 'touchstart', 'pointerdown', 'keydown']
+    moves.forEach((m) => window.addEventListener(m, stop, { passive: true }))
+    return () => {
+      stop()
+      clearTimeout(timer)
+      moves.forEach((m) => window.removeEventListener(m, stop))
+    }
+  }, [pathname])
+
+  // A filter gives the page a new key without scrolling it
+  useEffect(() => {
+    spots.current.set(key, window.scrollY)
+  }, [key])
 
   useEffect(() => {
     if (!drawer) return

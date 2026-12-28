@@ -60,6 +60,14 @@ export const ZH: Record<string, string> = {
   "Luyện nói ✨": "口语练习 ✨",
   "Chủ đề luyện nói": "口语话题",
   "Đã luyện": "已练习",
+  "Tổng kết sau mỗi bài và luyện riêng câu chưa đạt": "每课结束后有总结，可单独练习未达标的句子",
+  "Nhớ tốc độ, bố cục và các tùy chọn khi luyện": "记住练习时的速度、布局和选项",
+  "Bạn đã đi hết bài": "本课已练完一遍",
+  "Hoàn thành bài học!": "课程完成！",
+  "điểm trung bình": "平均分",
+  "câu đạt": "句达标",
+  "Bài tiếp theo": "下一课",
+  "Bài tiếp theo:": "下一课：",
   "Chưa bắt đầu": "未开始",
   "Bài học mới": "最新课程",
   "Bài nghe và nói theo": "听力与跟读课程",
@@ -1245,6 +1253,7 @@ export const ZH: Record<string, string> = {
 
 /** Strings with variable parts. The first match wins, so narrow patterns come before broad ones. */
 export const PATTERNS: [RegExp, string][] = [
+  [/^Luyện (\d+) câu chưa đạt$/, "练习未达标的 $1 句"],
   [/^(\S+) là gì\?$/, "$1 是什么？"],
   [/^Không\. Gói miễn phí dùng được mọi cách luyện, lưu được (\d+) từ và thêm được (\d+) video\..+$/, "不用。免费版可使用所有练习方式，保存 $1 个词、添加 $2 个视频。会员没有这两项限制，目前为试用，不收费。"],
   [/^(\d+) thg (\d+)$/, "$2月$1日"],

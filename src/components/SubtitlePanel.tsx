@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Captions, Check, ChevronRight, RotateCcw, Sparkles } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { siblingsOf } from '../custom'
-import { LESSONS, type Lesson } from '../lessons'
+import { nearestLessons } from '../custom'
+import { useDeviceSettings } from '../device-settings'
+import type { Lesson } from '../lessons'
 import { isHanzi } from '../speech'
 import { isPassed, type LessonScores, type Mode } from '../store'
 import { TRANSCRIPTS, type Sentence } from '../transcripts'
@@ -18,15 +19,9 @@ function Boxes({ text }: { text: string }) {
   return <>{[...text].map((c, i) => (isHanzi(c) ? <i key={i} className="box" /> : <span key={i}>{c}</span>))}</>
 }
 
-function suggestions(lesson: Lesson) {
-  const siblings = siblingsOf(lesson)
-  const distance = (l: Lesson) => (siblings.includes(l) ? 0 : 1) + Math.abs(l.hsk - lesson.hsk)
-  return LESSONS.filter((l) => l !== lesson && l.id in TRANSCRIPTS).sort((a, b) => distance(a) - distance(b)).slice(0, 5)
-}
-
 export default function SubtitlePanel({ lesson, mode, sentences, scores, index, onSelect, onReplay }: Props) {
   const [tab, setTab] = useState<'subs' | 'more'>('subs')
-  const [show, setShow] = useState(true)
+  const [{ subtitles: show }, change] = useDeviceSettings()
   const panel = useRef<HTMLDivElement>(null)
   const passed = sentences.filter((_, i) => isPassed(scores[i])).length
   const percent = Math.round((passed / sentences.length) * 100)
@@ -51,7 +46,7 @@ export default function SubtitlePanel({ lesson, mode, sentences, scores, index, 
         </div>
         {tab === 'subs' && (
           <>
-            <div className="row between"><span>{passed}/{sentences.length}</span><Toggle label="Hiện" checked={show} onChange={setShow} /></div>
+            <div className="row between"><span>{passed}/{sentences.length}</span><Toggle label="Hiện" checked={show} onChange={(subtitles) => change({ subtitles })} /></div>
             <div className="row between"><span>Tiến độ</span><b>{percent}%</b></div>
             <progress max={100} value={percent} aria-label="Tiến độ bài học" />
           </>
@@ -90,7 +85,7 @@ export default function SubtitlePanel({ lesson, mode, sentences, scores, index, 
         </ol>
       ) : (
         <ul className="more-lessons">
-          {suggestions(lesson).map((l) => (
+          {nearestLessons(lesson).slice(0, 5).map((l) => (
             <li key={l.id}>
               <Link to={`/${mode}/${l.id}`}>
                 <Cover {...l} />

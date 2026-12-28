@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Settings2 } from 'lucide-react'
-import { useStore, type Skill } from '../store'
+import { addDays, dayKey, useStore, type Skill } from '../store'
 import DayChart from './DayChart'
 import Segmented from './Segmented'
 
@@ -8,14 +8,20 @@ export const SKILLS: { value: Skill; label: string }[] = [
   { value: 'dictation', label: 'Dictation' },
   { value: 'shadowing', label: 'Shadowing' },
   { value: 'vocab', label: 'Từ vựng' },
+  { value: 'speaking', label: 'Luyện nói' },
 ]
 const RANGES = [7, 14, 30]
 export default function PracticeChart() {
   const { minutes } = useStore()
-  const [skill, setSkill] = useState<Skill>('dictation')
+  const [chosen, setChosen] = useState<Skill | null>(null)
   const [range, setRange] = useState(7)
   const [open, setOpen] = useState(false)
   const menu = useRef<HTMLDivElement>(null)
+
+  // Until something is chosen: what was practiced most in these days
+  const days = Array.from({ length: range }, (_, i) => minutes[dayKey(addDays(new Date(), -i))])
+  const total = (s: Skill) => days.reduce((sum, day) => sum + (day?.[s] ?? 0), 0)
+  const skill = chosen ?? SKILLS.map((s) => s.value).reduce((most, s) => (total(s) > total(most) ? s : most))
 
   useEffect(() => {
     if (!open) return
@@ -32,7 +38,7 @@ export default function PracticeChart() {
   return (
     <section className="panel chart-panel">
       <div className="row between">
-        <Segmented label="Loại luyện tập" value={skill} options={SKILLS} onChange={setSkill} />
+        <Segmented label="Loại luyện tập" value={skill} options={SKILLS} onChange={setChosen} />
         <div className="menu-wrap" ref={menu}>
           <button className="icon-btn" aria-label="Chọn khoảng thời gian" aria-expanded={open} onClick={() => setOpen(!open)}>
             <Settings2 size={16} />

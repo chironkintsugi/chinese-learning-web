@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { ArrowLeft, Play, RotateCcw, Trophy } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
+import SaveWord from '../components/SaveWord'
 import { GAMES, type Result } from '../games'
 import { useStore } from '../store'
 import { useWords } from '../use-words'
@@ -60,7 +61,7 @@ export default function GamePage() {
           {result.record ? <p className="good">Kỷ lục mới! 🎉</p> : <p className="muted">Kỷ lục: {best[game.id]} điểm</p>}
           {result.missed.length > 0 && (
             <div className="card-box column missed"><b>Các từ cần xem lại</b>
-              <ul>{result.missed.map((w) => <li key={w.id}><b lang="zh-CN">{w.id}</b> <span className="muted">{w.pinyin}</span> <span translate="no">{w.vi}</span></li>)}</ul>
+              <ul>{result.missed.map((w) => <li key={w.id}><b lang="zh-CN">{w.id}</b> <span className="muted">{w.pinyin}</span> <span translate="no">{w.vi}</span> <SaveWord word={w} /></li>)}</ul>
             </div>
           )}
           <div className="row center-row">

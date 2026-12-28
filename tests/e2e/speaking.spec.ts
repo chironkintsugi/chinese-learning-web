@@ -1,5 +1,5 @@
 import { SCENARIOS } from '../../src/scenarios'
-import { agree, expect, hear, spoken, stored, test } from './fixtures'
+import { agree, expect, hear, seed, spoken, stored, test } from './fixtures'
 
 const scene = SCENARIOS[0]
 
@@ -93,4 +93,10 @@ test.describe('without speech recognition', () => {
     await page.getByRole('button', { name: 'Đã hiểu, bắt đầu nào!' }).click()
     await expect(page.locator('.talk-type input')).toBeVisible()
   })
+})
+
+test('a practiced scenario is marked', async ({ page }) => {
+  await seed(page, { talks: [{ id: '1', scenarioId: scene.id, title: scene.title, partner: scene.partner, at: 1, lines: [], used: 1, total: 2 }] })
+  await page.goto('/speaking')
+  await expect(page.locator('.scenario', { hasText: 'Đã luyện' })).toHaveCount(1)
 })

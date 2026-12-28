@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, BookOpen, Check, Combine, Eye, EyeOff, Mic, Pause, Play, RotateCcw, SkipBack, Square } from 'lucide-react'
+import { useDeviceSettings, type DeviceSettings } from '../device-settings'
 import type { Player } from '../player'
 import { canRecognize, compare, MAX_SECONDS, useRecorder, useSpeaker, type Take } from '../speech'
 import { PASS_SCORE, useStore } from '../store'
@@ -8,16 +9,16 @@ import { toWords } from '../words'
 import SpeedPicker, { type Speed } from './SpeedPicker'
 import Toggle from './Toggle'
 
-type Options = { model: boolean; pinyin: boolean; meaning: boolean; scoring: boolean }
+type Options = Pick<DeviceSettings, 'model' | 'pinyin' | 'meaning' | 'scoring'>
 type Props = {
   lessonId: string; index: number; sentences: Sentence[]; player: Player; speed: Speed; onSpeed: (s: Speed) => void
-  span: number; onSpan: (n: number) => void; onMove: (i: number) => void; onNext: () => void
+  isLast: boolean; span: number; onSpan: (n: number) => void; onMove: (i: number) => void; onNext: () => void
 }
 
 const feedback = (s: number) =>
   s >= 90 ? 'Xuất sắc!' : s >= PASS_SCORE ? 'Tốt lắm, luyện thêm các từ màu đỏ nhé.' : 'Nghe lại câu mẫu rồi thử lần nữa nhé.'
 
-function Exercise({ lessonId, index, sentences, player, speed, onSpeed, span, onSpan, onMove, onNext, options, toggle }: Props & {
+function Exercise({ lessonId, index, sentences, player, speed, onSpeed, isLast, span, onSpan, onMove, onNext, options, toggle }: Props & {
   options: Options; toggle: (k: keyof Options) => void
 }) {
   const { saveScore, addPractice } = useStore()
@@ -98,7 +99,7 @@ function Exercise({ lessonId, index, sentences, player, speed, onSpeed, span, on
       listen()
     } else if (e.key.toLowerCase() === 'r') record()
     else if (e.key === 'ArrowLeft' && index > 0) onMove(index - 1)
-    else if (e.key === 'ArrowRight' && index < sentences.length - 1) onNext()
+    else if (e.key === 'ArrowRight' && !isLast) onNext()
   }
   useEffect(() => {
     const h = (e: KeyboardEvent) => keys.current(e)
@@ -185,7 +186,7 @@ function Exercise({ lessonId, index, sentences, player, speed, onSpeed, span, on
       </div>
 
       <div className="row end work-foot">
-        <button className="btn big gray" onClick={onNext}>{index + span >= sentences.length - 1 ? 'Hoàn thành' : 'Tiếp theo'} <ArrowRight size={16} /></button>
+        <button className="btn big gray" onClick={onNext}>{isLast ? 'Hoàn thành' : 'Tiếp theo'} <ArrowRight size={16} /></button>
       </div>
       <p className="privacy">
         Bản ghi chỉ nằm trên máy bạn và mất khi chuyển câu.
@@ -197,9 +198,10 @@ function Exercise({ lessonId, index, sentences, player, speed, onSpeed, span, on
 }
 
 export default function ShadowingWork(props: Props) {
-  const [options, setOptions] = useState<Options>({ model: true, pinyin: true, meaning: false, scoring: canRecognize })
+  const [saved, change] = useDeviceSettings()
+  const options = { ...saved, scoring: saved.scoring && canRecognize }
   return (
     <Exercise key={`${props.index}-${props.span}`} {...props} options={options}
-      toggle={(k) => setOptions((o) => ({ ...o, [k]: !o[k] }))} />
+      toggle={(k) => change({ [k]: !options[k] })} />
   )
 }

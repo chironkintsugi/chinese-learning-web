@@ -133,3 +133,17 @@ test('leaderboard and stats use real practice time', async ({ page }) => {
   await page.locator('.heat .heat-4').hover()
   await expect(page.locator('.heat-foot')).toContainText('150')
 })
+
+test('going back returns to the same place, and the tab names the page', async ({ page }) => {
+  await page.goto('/dictation?soon=1')
+  await expect(page).toHaveTitle('Luyện Dictation – SCHINESE')
+  await expect(page.locator('.lesson').nth(30)).toBeAttached()
+  await page.evaluate(() => window.scrollTo(0, 1200))
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(1200)
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
+  await page.locator('.sidebar').getByRole('link', { name: 'Thống kê' }).click()
+  await expect(page).toHaveTitle('Tiến trình học tập – SCHINESE')
+  expect(await page.evaluate(() => scrollY)).toBe(0)
+  await page.goBack()
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(1200)
+})

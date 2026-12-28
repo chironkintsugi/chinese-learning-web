@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { History, Mic, Plus, SearchX, Sparkles, Speech, Trash2 } from 'lucide-react'
+import { Check, History, Mic, Plus, SearchX, Sparkles, Speech, Trash2 } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import ConfirmDialog from '../components/ConfirmDialog'
 import Cover from '../components/Cover'
@@ -12,12 +12,13 @@ import { useToast } from '../toast'
 const LEVELS = [1, 2, 3, 4, 5, 6, 7]
 
 function ScenarioCard({ s, onRemove }: { s: Scenario; onRemove?: () => void }) {
+  const { talks } = useStore()
   return (
     <article className="scenario">
       <Link to={`/speaking/${s.id}`}>
         <Cover hue={s.hue} emoji={s.emoji} hanzi={s.partner} />
         <span className="chip level">{hskLabel(s.hsk)}</span>
-        <div><h3>{s.title}</h3><p>{s.context}</p></div>
+        <div><h3>{s.title}</h3><p>{s.context}</p>{talks.some((t) => t.scenarioId === s.id) && <small className="c-done"><Check size={13} strokeWidth={3} /> Đã luyện</small>}</div>
       </Link>
       {onRemove && <button className="icon-btn" aria-label={`Xóa ${s.title}`} onClick={onRemove}><Trash2 size={14} /></button>}
     </article>

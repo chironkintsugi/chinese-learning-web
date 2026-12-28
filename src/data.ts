@@ -83,6 +83,8 @@ export const UPDATES: Update[] = [
       { kind: 'improved', text: 'Ngày nào có luyện tập đều được tính vào chuỗi' },
       { kind: 'improved', text: 'Tra từ điển bằng tiếng Việt, có dấu hay không' },
       { kind: 'improved', text: 'Trang chủ và thư viện chỉ hiện bài luyện được' },
+      { kind: 'new', text: 'Tổng kết sau mỗi bài và luyện riêng câu chưa đạt' },
+      { kind: 'new', text: 'Nhớ tốc độ, bố cục và các tùy chọn khi luyện' },
     ],
   },
   {

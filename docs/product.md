@@ -8,8 +8,8 @@ A Chinese learning app for Vietnamese speakers. Interface in Vietnamese or Chine
 |---|---|---|
 | Start page: shown at `/` to everybody who is not signed in; all other pages lead to signing in | `/` | `src/pages/Landing.tsx` |
 | Home: what to learn next (`src/next-step.ts`), weekly check-in, progress; a newcomer sees a guide instead of the numbers | `/` | `src/pages/Home.tsx` |
-| Dictation: hear a sentence, type characters or pinyin | `/dictation`, `/dictation/:id` | `src/pages/PracticeLibrary.tsx`, `src/pages/PracticePage.tsx` |
-| Shadowing: record yourself, get a score | `/shadowing`, `/shadowing/:id` | the same two pages |
+| Dictation: hear a sentence, type characters or pinyin; ends with a summary and practice of the sentences not passed | `/dictation`, `/dictation/:id` | `src/pages/PracticeLibrary.tsx`, `src/pages/PracticePage.tsx` |
+| Shadowing: record yourself, get a score; same summary | `/shadowing`, `/shadowing/:id` | the same two pages |
 | Speaking: scripted conversations, own scenarios | `/speaking`, `/speaking/:id` | `src/pages/Speaking.tsx`, `src/pages/Talk.tsx` |
 | Vocabulary by HSK level | `/vocabulary`, `/vocabulary/:slug` | `src/pages/Vocabulary.tsx`, `src/pages/VocabLevel.tsx` |
 | Practice a set (`hsk-1-3`, `review` = due today, `list-<list id>`) | `/vocabulary/:key/practice` | `src/pages/VocabPractice.tsx` |

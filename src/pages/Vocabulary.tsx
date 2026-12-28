@@ -64,8 +64,8 @@ export default function Vocabulary() {
                 {!ready && <span className="chip">Sắp có</span>}
               </div>
               <small>{ready && <>{l.parts.length} bộ từ <i>•</i> </>}{total} từ</small>
-              <div className="level-progress"><span>{p.percent}% đã thuộc</span><b>{p.mastered}/{total}</b></div>
-              <progress max={total} value={p.mastered} aria-label={`Đã thuộc ${l.name}`} />
+              <div className="level-progress"><span>Đã học <b>{p.learned}/{total}</b></span><span className="c-done">{p.mastered} đã thuộc</span></div>
+              <progress max={total} value={p.learned} aria-label={`Tiến độ ${l.name}`} />
             </>
           )
           return ready

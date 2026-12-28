@@ -3,19 +3,20 @@ import {
   ArrowLeft, Headphones, Keyboard, Maximize, Mic, Minimize, PanelLeft, Pause, Play, Repeat, RotateCcw,
   Rows2, Rows3, SkipBack, SkipForward, Star, Video, Volume2,
 } from 'lucide-react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import Cover from '../components/Cover'
 import DictationWork from '../components/DictationWork'
+import LessonFinish from '../components/LessonFinish'
 import ShadowingWork from '../components/ShadowingWork'
-import SpeedPicker, { type Speed } from '../components/SpeedPicker'
+import SpeedPicker from '../components/SpeedPicker'
 import SubtitlePanel from '../components/SubtitlePanel'
+import { useDeviceSettings } from '../device-settings'
 import { LESSONS } from '../lessons'
 import { usePlayer } from '../player'
 import { isPassed, useStore, type Mode } from '../store'
 import { TRANSCRIPTS, type Sentence } from '../transcripts'
 import ComingSoon from './ComingSoon'
 
-type Layout = 'side' | 'stack' | 'focus'
 const LAYOUTS = [
   { value: 'side', label: 'Video bên trái', icon: PanelLeft },
   { value: 'stack', label: 'Video phía trên', icon: Rows2 },
@@ -29,17 +30,20 @@ const SHORTCUTS: Record<Mode, [string, string][]> = {
 
 const clockText = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
-function Practice({ mode, id, sentences }: { mode: Mode; id: string; sentences: Sentence[] }) {
+type Props = { mode: Mode; id: string; sentences: Sentence[] }
+
+/** `only`: the sentences to go through; without it, the whole lesson. */
+function Practice({ mode, id, sentences, only, onFinish }: Props & { only?: number[]; onFinish: () => void }) {
   const lesson = LESSONS.find((l) => l.id === id)!
   const store = useStore()
-  const navigate = useNavigate()
   const scores = store[mode][id] ?? {}
   const saved = store.favorites.includes(id)
   const [index, setIndex] = useState(() => Math.max(0, sentences.findIndex((_, i) => !isPassed(scores[i]))))
   const [span, setSpan] = useState(0)
-  const [layout, setLayout] = useState<Layout>(mode === 'dictation' ? 'stack' : 'side')
-  const [audioOnly, setAudioOnly] = useState(false)
-  const [speed, setSpeed] = useState<Speed>('1')
+  const [settings, change] = useDeviceSettings()
+  const { speed, audioOnly } = settings
+  const layoutKey = mode === 'dictation' ? 'dictationLayout' : 'shadowingLayout'
+  const layout = settings[layoutKey]
   const [loop, setLoop] = useState(false)
   const [full, setFull] = useState(false)
   const shell = useRef<HTMLDivElement>(null)
@@ -58,13 +62,12 @@ function Practice({ mode, id, sentences }: { mode: Mode; id: string; sentences: 
     setIndex(i)
     if (player.available) player.play(i)
   }
+  const following = sentences.findIndex((_, i) => i > index + span && (!only || only.includes(i)))
+  const isLast = following < 0
   const next = () => {
-    const i = index + span + 1
-    if (i < sentences.length) select(i)
-    else {
-      player.stop()
-      navigate(`/${mode}`)
-    }
+    if (!isLast) return select(following)
+    player.stop()
+    onFinish()
   }
   const { time, duration } = player.clock
 
@@ -84,12 +87,12 @@ function Practice({ mode, id, sentences }: { mode: Mode; id: string; sentences: 
         <span className="grow" />
         <div className="seg layouts" role="group" aria-label="Bố cục">
           {LAYOUTS.filter((l) => mode === 'dictation' || l.value !== 'focus').map(({ value, label, icon: Icon }) => (
-            <button key={value} aria-label={label} title={label} aria-pressed={layout === value} onClick={() => setLayout(value)}><Icon size={16} /></button>
+            <button key={value} aria-label={label} title={label} aria-pressed={layout === value} onClick={() => change({ [layoutKey]: value })}><Icon size={16} /></button>
           ))}
         </div>
         <div className="seg" role="group" aria-label="Hiển thị">
-          <button aria-pressed={!audioOnly} onClick={() => setAudioOnly(false)}><Video size={15} /> Video</button>
-          <button aria-pressed={audioOnly} onClick={() => setAudioOnly(true)}><Volume2 size={15} /> Âm thanh</button>
+          <button aria-pressed={!audioOnly} onClick={() => change({ audioOnly: false })}><Video size={15} /> Video</button>
+          <button aria-pressed={audioOnly} onClick={() => change({ audioOnly: true })}><Volume2 size={15} /> Âm thanh</button>
         </div>
         {document.fullscreenEnabled && (
           <button className="icon-btn" aria-label={full ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
@@ -130,7 +133,7 @@ function Practice({ mode, id, sentences }: { mode: Mode; id: string; sentences: 
                   <button className={`icon-btn ${loop ? 'saved' : ''}`} aria-label="Lặp lại câu" aria-pressed={loop} onClick={() => setLoop(!loop)}><Repeat size={16} /></button>
                   <button className="icon-btn" aria-label="Câu sau" disabled={index === sentences.length - 1} onClick={() => select(index + 1)}><SkipForward size={17} /></button>
                 </div>
-                <SpeedPicker value={speed} onChange={setSpeed} />
+                <SpeedPicker value={speed} onChange={(speed) => change({ speed })} />
               </div>
               {player.problem && <p className="error">{player.problem}</p>}
             </div>
@@ -138,10 +141,10 @@ function Practice({ mode, id, sentences }: { mode: Mode; id: string; sentences: 
         </div>
 
         {mode === 'dictation' ? (
-          <DictationWork lessonId={id} index={index} sentence={sentences[index]} isLast={index === sentences.length - 1} onNext={next} onListen={listen} />
+          <DictationWork lessonId={id} index={index} sentence={sentences[index]} isLast={isLast} onNext={next} onListen={listen} />
         ) : (
-          <ShadowingWork lessonId={id} index={index} sentences={sentences} player={player} speed={speed} onSpeed={setSpeed}
-            span={span} onSpan={(n) => { player.stop(); setSpan(n) }} onMove={select} onNext={next} />
+          <ShadowingWork lessonId={id} index={index} sentences={sentences} player={player} speed={speed} onSpeed={(speed) => change({ speed })}
+            isLast={isLast} span={span} onSpan={(n) => { player.stop(); setSpan(n) }} onMove={select} onNext={next} />
         )}
 
         <SubtitlePanel lesson={lesson} mode={mode} sentences={sentences} scores={scores} index={index} onSelect={select} onReplay={listen} />
@@ -150,9 +153,25 @@ function Practice({ mode, id, sentences }: { mode: Mode; id: string; sentences: 
   )
 }
 
+function Lesson({ mode, id, sentences }: Props) {
+  const [finished, setFinished] = useState(false)
+  const [only, setOnly] = useState<number[]>()
+  const again = (rest?: number[]) => {
+    setOnly(rest)
+    setFinished(false)
+    window.scrollTo(0, 0)
+  }
+  const finish = () => {
+    setFinished(true)
+    window.scrollTo(0, 0)
+  }
+  if (finished) return <LessonFinish lesson={LESSONS.find((l) => l.id === id)!} mode={mode} onAgain={again} />
+  return <Practice mode={mode} id={id} sentences={sentences} only={only} onFinish={finish} />
+}
+
 export default function PracticePage({ mode }: { mode: Mode }) {
   const { id = '' } = useParams()
   const sentences = Object.hasOwn(TRANSCRIPTS, id) ? TRANSCRIPTS[id] : undefined
   if (!sentences) return <ComingSoon title="Bài này chưa có lời thoại" />
-  return <Practice key={`${mode}/${id}`} mode={mode} id={id} sentences={sentences} />
+  return <Lesson key={`${mode}/${id}`} mode={mode} id={id} sentences={sentences} />
 }

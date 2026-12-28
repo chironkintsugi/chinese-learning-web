@@ -20,6 +20,10 @@ test('quiz: one wrong answer, then a perfect run', async ({ page }) => {
   }
   await expect(page.locator('.game-result')).toContainText('9/10')
   expect((await stored(page)).best['quiz']).toBeGreaterThan(0)
+  await page.locator('.missed .save-icon').click()
+  await page.getByLabel('Tên danh sách mới').fill('Từ sai')
+  await page.getByRole('button', { name: 'Tạo và lưu' }).click()
+  expect((await stored(page)).lists[0].words).toHaveLength(1)
 })
 
 test('match: pairs can be picked from either side', async ({ page }) => {

@@ -17,6 +17,12 @@ export function registerLesson({ sentences, ...lesson }: CustomLesson) {
 }
 export const siblingsOf = (lesson: Lesson) =>
   CATEGORIES.find((c) => c.lessons.includes(lesson))?.lessons ?? LESSONS.filter((l) => l.id.startsWith('yt-'))
+/** Other lessons that can be practiced, the most similar first. */
+export function nearestLessons(lesson: Lesson) {
+  const siblings = siblingsOf(lesson)
+  const distance = (l: Lesson) => (siblings.includes(l) ? 0 : 1) + Math.abs(l.hsk - lesson.hsk)
+  return LESSONS.filter((l) => l.id !== lesson.id && l.id in TRANSCRIPTS).sort((a, b) => distance(a) - distance(b))
+}
 
 type Cue = { start?: number; end?: number; lines: string[] }
 const TIME = String.raw`(?:(\d+):)?(\d{1,2}):(\d{2})(?:[.,](\d{1,3}))?`

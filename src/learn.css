@@ -196,6 +196,7 @@ a.level-card:hover { border-color: var(--g-666); }
 .scenario a > div:last-child { padding: 16px; }
 .scenario h3 { font-size: 14px; line-height: 20px; font-weight: 700; }
 .scenario p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 8px; font-size: 12px; line-height: 19px; color: var(--muted); }
+.scenario .c-done { display: flex; align-items: center; gap: 4px; margin-top: 8px; }
 .scenario > .icon-btn { position: absolute; top: 8px; right: 8px; background: #000000a6; }
 .talks { display: grid; gap: 10px; }
 .talks details { border: 1px solid var(--border); border-radius: 12px; }

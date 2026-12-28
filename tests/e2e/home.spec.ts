@@ -50,3 +50,9 @@ test('a begun lesson goes on where it stopped', async ({ page }) => {
   await expect(page).toHaveURL('/dictation/animation-1')
   await expect(page.getByText('Câu 3 / 6')).toBeVisible()
 })
+
+test('the chart opens on what was practiced most', async ({ page }) => {
+  await seed(page, { minutes: { [day()]: { dictation: 5, speaking: 2 }, [day(-1)]: { speaking: 9 } } })
+  await page.goto('/')
+  await expect(page.locator('.chart-panel').getByRole('button', { name: 'Luyện nói' })).toHaveAttribute('aria-pressed', 'true')
+})

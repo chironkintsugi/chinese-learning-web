@@ -28,7 +28,7 @@ export default function HomeLibrary() {
           <Carousel label="Bộ từ vựng" perView={3}>
             {LEVELS.map((l) => {
               const total = l.words.length || l.planned
-              const { mastered, percent } = progressOf(l.words, cards)
+              const { learned } = progressOf(l.words, cards)
               return (
                 <Link key={l.slug} to={l.words.length ? `/vocabulary/${l.slug}` : '/vocabulary'} className="mini">
                   <div className="vocab-cover"><span><BookOpen size={20} /></span></div>
@@ -36,8 +36,8 @@ export default function HomeLibrary() {
                     <h3>{l.name}</h3>
                     <span className="chip">{l.words.length ? 'Miễn phí' : 'Sắp có'}</span>
                     <small>{l.parts.length ? `${l.parts.length} bộ · ${total} từ` : `${total} từ`}</small>
-                    <div className="progress-text"><span>{percent}%</span><b>{mastered}/{total}</b></div>
-                    <progress max={total} value={mastered} aria-label={`Tiến độ ${l.name}`} />
+                    <div className="progress-text"><span>Đã học</span><b>{learned}/{total}</b></div>
+                    <progress max={total} value={learned} aria-label={`Tiến độ ${l.name}`} />
                   </div>
                 </Link>
               )

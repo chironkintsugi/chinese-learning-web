@@ -69,7 +69,7 @@ export default function Stats() {
       <section>
         <div className="row between wrap daily-head">
           <h2>Luyện tập hàng ngày (30 ngày gần đây)</h2>
-          <Segmented label="Loại luyện tập" value={skill} onChange={setSkill} options={[...SKILLS, { value: 'speaking', label: 'Luyện nói' }]} />
+          <Segmented label="Loại luyện tập" value={skill} onChange={setSkill} options={SKILLS} />
         </div>
         <div className="two-charts">
           <div><p className="chart-title">Phút luyện tập</p><DayChart range={30} unit="phút" label="Phút luyện tập theo ngày" valueOf={valueOf} /></div>

@@ -1,4 +1,4 @@
-import { expect, hear, spoken, stored, test } from './fixtures'
+import { expect, hear, seed, spoken, stored, test } from './fixtures'
 
 const LESSON = 'animation-1'
 
@@ -72,4 +72,41 @@ test('lesson list: filter, favorite, switch mode', async ({ page }) => {
   await page.goto(`/shadowing/${LESSON}`)
   await page.locator(`.seg [href="/dictation/${LESSON}"]`).click()
   await expect(page.locator('.dictation-input')).toBeVisible()
+})
+
+test('the end of a lesson sums up and leads to the sentences still to pass, then to another lesson', async ({ page }) => {
+  await seed(page, { dictation: { 'daily-life-5': { 0: 80, 1: 40, 2: 100, 3: 100 } } })
+  await page.goto('/dictation/daily-life-5')
+  await expect(page.locator('.nth')).toHaveText('#2')
+  await page.locator('.line').last().click()
+  await page.getByRole('button', { name: 'Hoàn thành' }).click()
+
+  const finish = page.locator('.finish')
+  await expect(finish).toContainText('Bạn đã đi hết bài')
+  await expect(finish).toContainText('80%')
+  await expect(finish).toContainText('3/5')
+  await finish.getByRole('button', { name: 'Luyện 2 câu chưa đạt' }).click()
+
+  await expect(page.locator('.nth')).toHaveText('#2')
+  await page.locator('.dictation-input').fill('我们去看电影好吗')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.nth')).toHaveText('#5') // the passed ones in between are left out
+  await page.locator('.dictation-input').fill('太好了明天见')
+  await page.keyboard.press('Enter')
+  await expect(finish).toContainText('Hoàn thành bài học!')
+  await expect(finish).toContainText('5/5')
+  await finish.getByRole('link', { name: 'Bài tiếp theo' }).click()
+  await expect(page.locator('.dictation-input')).toBeVisible()
+  await expect(page).not.toHaveURL(/daily-life-5/)
+})
+
+test('options stay chosen on this device', async ({ page }) => {
+  await page.goto(`/dictation/${LESSON}`)
+  await page.getByRole('button', { name: '1.25x' }).click()
+  await page.getByRole('switch', { name: 'Ẩn dịch' }).click()
+  await page.getByRole('button', { name: 'Video bên trái' }).click()
+  await page.reload()
+  await expect(page.getByRole('button', { name: '1.25x' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('switch', { name: 'Ẩn dịch' })).toHaveAttribute('aria-checked', 'true')
+  await expect(page.locator('.pp')).toHaveClass(/\bside\b/)
 })

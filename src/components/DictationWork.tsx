@@ -1,11 +1,12 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Eye, EyeOff } from 'lucide-react'
+import { useDeviceSettings, type DeviceSettings } from '../device-settings'
 import { useStore } from '../store'
 import type { Sentence } from '../transcripts'
 import { matchInput, toneOf, toWords, type Extra } from '../words'
 import Toggle from './Toggle'
 
-type Options = { auto: boolean; hideMeaning: boolean; tones: boolean; size: number }
+type Options = Pick<DeviceSettings, 'auto' | 'hideMeaning' | 'tones' | 'size'>
 type Props = { lessonId: string; index: number; sentence: Sentence; isLast: boolean; onNext: () => void; onListen: () => void }
 
 function Exercise({ lessonId, index, sentence, isLast, onNext, onListen, options, setOptions }: Props & {
@@ -167,6 +168,6 @@ function Exercise({ lessonId, index, sentence, isLast, onNext, onListen, options
 }
 
 export default function DictationWork(props: Props) {
-  const [options, setOptions] = useState<Options>({ auto: false, hideMeaning: false, tones: false, size: 1 })
-  return <Exercise key={props.index} {...props} options={options} setOptions={(o) => setOptions((x) => ({ ...x, ...o }))} />
+  const [options, setOptions] = useDeviceSettings()
+  return <Exercise key={props.index} {...props} options={options} setOptions={setOptions} />
 }
