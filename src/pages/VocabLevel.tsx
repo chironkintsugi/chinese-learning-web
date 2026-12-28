@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, BookOpen, ChevronDown, Gamepad2, Play } from 'lucide-react'
+import { ArrowLeft, BookOpen, ChevronDown, Gamepad2, List, Play } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { progressOf } from '../srs'
 import { useStore } from '../store'
@@ -51,7 +51,10 @@ export default function VocabLevel() {
           <p>Từ vựng {level.name} kèm nghĩa tiếng Việt</p>
           <p className="small">{level.parts.length} bộ từ <i>•</i> {level.words.length} từ</p>
         </div>
-        <Link className="btn outline tall" to={`/games?set=${level.slug}`}><Gamepad2 size={16} /> Trò chơi</Link>
+        <div className="row end wrap">
+          <Link className="btn outline tall" to={`/vocabulary/${level.slug}/words`}><List size={16} /> Xem tất cả từ</Link>
+          <Link className="btn outline tall" to={`/games?set=${level.slug}`}><Gamepad2 size={16} /> Trò chơi</Link>
+        </div>
       </header>
 
       <div className="card-box column">
@@ -78,7 +81,10 @@ export default function VocabLevel() {
                   <div className="row part-top"><span className="tile gray"><b>{p.n}</b></span><div><b>{p.topic}</b><small>{`Phần ${p.n} · ${p.words.length} từ`}</small></div></div>
                   <progress max={p.words.length} value={p.mastered} aria-label={`Tiến độ phần ${p.n}`} />
                   <small className="counts"><i className="c-done">{p.mastered} đã thuộc</i> <i className="c-learning">{p.learning} đang học</i> <i>{p.fresh} mới</i></small>
-                  <Link className="btn gray" to={`/vocabulary/${level.slug}-${p.n}/practice`} aria-label={`Bắt đầu luyện tập phần ${p.n}`}><Play size={14} /> {p.learned ? 'Tiếp tục luyện tập' : 'Bắt đầu luyện tập'}</Link>
+                  <div className="row even">
+                    <Link className="btn outline" to={`/vocabulary/${level.slug}-${p.n}/words`} aria-label={`Xem từ phần ${p.n}`}><List size={14} /> Xem từ</Link>
+                    <Link className="btn gray" to={`/vocabulary/${level.slug}-${p.n}/practice`} aria-label={`Luyện tập phần ${p.n}`}><Play size={14} /> Luyện tập</Link>
+                  </div>
                 </li>
               ))}
             </ul>

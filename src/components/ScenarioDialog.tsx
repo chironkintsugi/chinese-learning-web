@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { isHanzi } from '../speech'
 import { useStore } from '../store'
 import Modal from './Modal'
+import PickMenu from './PickMenu'
 
 const MAX_TURNS = 8
 const hasHanzi = (s: string) => [...s].some(isHanzi)
@@ -50,11 +51,10 @@ export default function ScenarioDialog({ onClose }: { onClose: () => void }) {
         <label>Bối cảnh (không bắt buộc)<input value={context} onChange={(e) => setContext(e.target.value)} placeholder="Bạn ở đâu, muốn làm gì?" /></label>
         <div className="two">
           <label>Tên đối tác<input value={partner} onChange={(e) => setPartner(e.target.value)} placeholder="小明" /></label>
-          <label>Cấp độ
-            <select value={hsk} onChange={(e) => setHsk(+e.target.value)}>
-              {[1, 2, 3, 4, 5, 6, 7].map((l) => <option key={l} value={l}>{l === 7 ? 'HSK 7-9' : `HSK ${l}`}</option>)}
-            </select>
-          </label>
+          <div className="pick-field">
+            <span aria-hidden="true">Cấp độ</span>
+            <PickMenu className="set-picker" label="Cấp độ" value={String(hsk)} onChange={(v) => setHsk(+v)} options={[1, 2, 3, 4, 5, 6, 7].map((l) => ({ value: String(l), label: l === 7 ? 'HSK 7-9' : `HSK ${l}` }))} />
+          </div>
         </div>
         {turns.map((t, i) => (
           <fieldset key={i}>

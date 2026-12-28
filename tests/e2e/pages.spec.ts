@@ -5,6 +5,7 @@ const PAGES = [
   '/', '/video', '/word-lists', '/dictionary', '/dictionary?q=学习', '/leaderboard', '/stats', '/profile', '/premium',
   '/dictation', '/dictation/animation-1', '/shadowing', '/shadowing/animation-1', '/speaking', '/speaking/greetings',
   '/vocabulary', '/vocabulary/hsk-1', '/vocabulary/hsk-7', '/vocabulary/hsk-1-1/practice', '/vocabulary/hsk-4-1/practice', '/vocabulary/learned', '/vocabulary/review/practice',
+  '/vocabulary/hsk-1-1/words', '/vocabulary/hsk-7/words', '/vocabulary/hsk-1-1/practice?mode=write', '/writing', '/writing?q=爱',
   '/games', '/games/word-shooter', '/games/quiz', '/games/quiz?set=hsk-7', '/games/matching', '/games/drag-and-drop',
   '/topics/shopping', '/lessons/journey-to-the-west-3', '/changelog', '/community', '/feedback', '/reset-password', '/does-not-exist',
 ]
@@ -35,7 +36,8 @@ const check = (path: string) =>
     await seed(page, {}, { lang: 'zh', theme: 'light' })
     await page.goto(path)
     await expect(page.locator('main')).not.toBeEmpty()
-    if (path.includes('q=')) await expect(page.locator('.entry-body')).toBeVisible()
+    if (path.startsWith('/dictionary?q=')) await expect(page.locator('.entry-body')).toBeVisible()
+    if (path.startsWith('/writing')) await expect(page.locator('.pad-sheet svg')).toBeVisible()
     await expectNoOverflow(page)
     const left = await page.evaluate((re) => {
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)

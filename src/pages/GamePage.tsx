@@ -2,10 +2,11 @@ import { useRef, useState } from 'react'
 import { ArrowLeft, Play, RotateCcw, Trophy } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import SaveWord from '../components/SaveWord'
+import SetPicker from '../components/SetPicker'
 import { GAMES, type Result } from '../games'
 import { useStore } from '../store'
 import { useWords } from '../use-words'
-import { findSet, LEVELS, wordsOf } from '../vocab'
+import { findSet, wordsOf } from '../vocab'
 import ComingSoon from './ComingSoon'
 
 export default function GamePage() {
@@ -40,13 +41,7 @@ export default function GamePage() {
       {!run ? (
         <>
           <h2 className="section-title">Chọn bộ từ</h2>
-          <div className="pills solid" role="group" aria-label="Cấp độ">
-            {LEVELS.filter((l) => l.words.length).map((l) => <button key={l.slug} aria-pressed={set.level === l} onClick={() => pick(l.slug)}>{l.name}</button>)}
-          </div>
-          <select className="set-picker" aria-label="Phần" value={set.key} onChange={(e) => pick(e.target.value)}>
-            <option value={set.level.slug}>{`Cả cấp (${set.level.words.length} từ)`}</option>
-            {set.level.parts.map((p) => <option key={p.n} value={`${set.level.slug}-${p.n}`}>{p.n}{'. '}{p.topic}</option>)}
-          </select>
+          <SetPicker set={set} whole onPick={pick} />
           <ol className="steps card-box column">{game.how.map((h) => <li key={h}>{h}</li>)}</ol>
           {best[game.id] > 0 && <p className="muted center"><Trophy size={14} /> Kỷ lục của bạn: {best[game.id]} điểm</p>}
           {failed

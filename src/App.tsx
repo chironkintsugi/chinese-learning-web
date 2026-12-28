@@ -19,6 +19,8 @@ import Speaking from './pages/Speaking'
 import Talk from './pages/Talk'
 import Games from './pages/Games'
 import GamePage from './pages/GamePage'
+import SetWords from './pages/SetWords'
+import Writing from './pages/Writing'
 import WordLists, { WordListPage } from './pages/WordLists'
 import Dictionary from './pages/Dictionary'
 import LeaderboardPage from './pages/LeaderboardPage'
@@ -56,6 +58,8 @@ const PAGES = (
     <Route path="/vocabulary/learned" element={<LearnedWords />} />
     <Route path="/vocabulary/:slug" element={<VocabLevel />} />
     <Route path="/vocabulary/:key/practice" element={<VocabPractice />} />
+    <Route path="/vocabulary/:key/words" element={<SetWords />} />
+    <Route path="/writing" element={<Writing />} />
     <Route path="/games" element={<Games />} />
     <Route path="/games/:game" element={<GamePage />} />
     <Route path="/topics/:slug" element={<CategoryPage />} />

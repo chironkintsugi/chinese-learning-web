@@ -5,8 +5,9 @@ import { intervalLabel, isEarly, RATINGS, type Card, type Rating } from '../srs'
 import type { Word } from '../vocab'
 import { isAnswer } from '../words'
 import SaveWord from './SaveWord'
+import WriteWord from './WriteWord'
 
-export type CardMode = 'flashcard' | 'type' | 'listen' | 'reverse' | 'cloze'
+export type CardMode = 'flashcard' | 'type' | 'listen' | 'reverse' | 'cloze' | 'write'
 
 type Props = { word: Word; mode: CardMode; card?: Card; onRate: (r: Rating) => void }
 
@@ -24,6 +25,8 @@ function Example({ word, blank }: { word: Word; blank?: boolean }) {
 
 export default function WordCard({ word, mode, card, onRate }: Props) {
   const typing = mode === 'type' || mode === 'cloze'
+  const writing = mode === 'write'
+  const asking = typing || writing // the question stays, and the answer opens below it
   const [shown, setShown] = useState(false) // the answer has been seen, so the word can be rated
   const [flipped, setFlipped] = useState(false) // which side is up
   const [input, setInput] = useState('')
@@ -31,7 +34,8 @@ export default function WordCard({ word, mode, card, onRate }: Props) {
   const { speak, speaking, loading } = useSpeaker(() => {})
   const hasMale = useMaleVoice()
   const say = (g?: Gender) => speak(word.id, 0.8, g)
-  const suggested: Rating = right ? 3 : 1
+  const [written, setWritten] = useState<Rating>() // how well the characters were written
+  const suggested: Rating = written ?? (right ? 3 : 1)
 
   useEffect(() => {
     if (mode === 'listen') speak(word.id, 0.8)
@@ -57,8 +61,8 @@ export default function WordCard({ word, mode, card, onRate }: Props) {
     if (el.closest('button, a')) return // let the focused button handle it
     if (e.key === ' ' || e.key === 'Enter') {
       e.preventDefault()
-      if (shown && typing) onRate(suggested)
-      else flip()
+      if (shown && asking) onRate(suggested)
+      else if (!writing) flip()
     }
   }
   useEffect(() => {
@@ -66,6 +70,11 @@ export default function WordCard({ word, mode, card, onRate }: Props) {
     window.addEventListener('keydown', h)
     return () => window.removeEventListener('keydown', h)
   }, [])
+
+  const finishWriting = (r: Rating) => {
+    setWritten(r)
+    reveal(true)
+  }
 
   const voices = (label = '') => hasMale ? (
     <div className="voices" aria-busy={loading}>
@@ -128,7 +137,14 @@ export default function WordCard({ word, mode, card, onRate }: Props) {
   ) : null
 
   // Typing: the question stays where it is, and the answer opens below it
-  const question = (
+  const question = writing ? (
+    <div className="card-front write-front">
+      <h3 className="sr-only">Viết từ này</h3>
+      <p className="ask" translate="no">{word.vi}</p>
+      <div className="row"><span className="pinyin">{word.pinyin}</span>{!shown && voices()}</div>
+      {!shown && <WriteWord word={word.id} known={!!card} onDone={finishWriting} onGiveUp={() => reveal()} />}
+    </div>
+  ) : (
     <div className="card-front middle">
       <h3>{mode === 'type' ? 'Gõ pinyin cho:' : 'Điền từ còn thiếu'}</h3>
       {mode === 'type' ? <p className="ask" translate="no">{word.vi}</p> : (
@@ -138,7 +154,7 @@ export default function WordCard({ word, mode, card, onRate }: Props) {
   )
   const answer = (
     <div className="card-answer">
-      <p className={`verdict ${right ? 'good' : right === false ? 'bad' : ''}`} role="status">{right ? 'Chính xác!' : right === false ? <>Chưa đúng. Bạn gõ: <s>{input}</s></> : 'Đáp án'}</p>
+      <p className={`verdict ${right ? 'good' : right === false ? 'bad' : ''}`} role="status">{written === 2 ? 'Viết xong rồi! Vẫn còn nét cần luyện thêm.' : right ? 'Chính xác!' : right === false ? <>Chưa đúng. Bạn gõ: <s>{input}</s></> : 'Đáp án'}</p>
       {wordLine}
       {mode === 'cloze' ? <p className="card-meaning" translate="no">{word.vi}</p>
         : word.example && <div><p><Example word={word} /></p><small translate="no">{word.exampleVi}</small></div>}
@@ -147,7 +163,7 @@ export default function WordCard({ word, mode, card, onRate }: Props) {
 
   return (
     <>
-      {typing ? <div className="word-card short">{question}{shown && answer}</div> : (
+      {asking ? <div className="word-card short">{question}{shown && answer}</div> : (
         <div className="word-card turns">
           <button className="turn-over" aria-label={flipped ? backLabel : frontLabel} onClick={flip} />
           <div className={`sides ${flipped ? 'turned' : ''}`}><div>{front}</div><div>{back}</div></div>
@@ -164,11 +180,11 @@ export default function WordCard({ word, mode, card, onRate }: Props) {
           <button className="btn white tall" disabled={!input.trim()}>Kiểm tra</button>
         </form>
       )}
-      {!shown && !typing && <p className="flip-note">Lật thẻ để đánh giá</p>}
+      {!shown && !asking && <p className="flip-note">Lật thẻ để đánh giá</p>}
       {shown && (
         <div className="ratings" role="group" aria-label="Bạn nhớ từ này thế nào?">
           {RATINGS.map((r) => (
-            <button key={r.value} className={`r-${r.tone} ${typing && r.value === suggested ? 'suggested' : ''}`} onClick={() => onRate(r.value)}>
+            <button key={r.value} className={`r-${r.tone} ${asking && r.value === suggested ? 'suggested' : ''}`} onClick={() => onRate(r.value)}>
               <b>{r.label} <small>({r.value})</small></b><small>{intervalLabel(card, r.value)}</small>
             </button>
           ))}

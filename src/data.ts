@@ -1,7 +1,7 @@
 // Sample data and configuration. Replace with a real API once there is a backend.
 import {
   BookOpen, ChartNoAxesColumn, Gamepad2, Headphones, House, ListChecks,
-  Mic, BookA, Speech, Star, Trophy, type LucideIcon,
+  Mic, BookA, PenLine, Speech, Star, Trophy, type LucideIcon,
 } from 'lucide-react'
 
 export const BRAND = 'SCHINESE'
@@ -17,6 +17,7 @@ export const NAV: { title: string; items: NavItem[] }[] = [
       { to: '/shadowing', label: 'Shadowing', icon: Mic },
       { to: '/speaking', label: 'Luyện nói', icon: Speech },
       { to: '/vocabulary', label: 'Luyện từ vựng', icon: BookOpen },
+      { to: '/writing', label: 'Luyện viết', icon: PenLine },
       { to: '/games', label: 'Trò chơi', icon: Gamepad2 },
     ],
   },

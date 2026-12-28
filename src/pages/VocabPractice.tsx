@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowLeftRight, Circle, CircleCheck, CreditCard, Keyboard, Maximize2, PartyPopper, Shuffle, Sparkles, TextCursorInput, Volume2, type LucideIcon } from 'lucide-react'
-import { Link, useParams } from 'react-router-dom'
+import { ArrowLeft, ArrowLeftRight, Circle, CircleCheck, CreditCard, Keyboard, Maximize2, PartyPopper, PenLine, Shuffle, Sparkles, TextCursorInput, Volume2, type LucideIcon } from 'lucide-react'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import Modal from '../components/Modal'
 import WithWords from '../components/WithWords'
 import WordCard, { type CardMode } from '../components/WordCard'
 import { prepareVoice, useMandarinVoice } from '../speech'
 import { isDue, type Card, type Rating } from '../srs'
 import { useStore } from '../store'
+import { hanziOf } from '../strokes'
 import { allWords, findSet, learnedIds, wordsOf, type Word } from '../vocab'
 import ComingSoon from './ComingSoon'
 
@@ -19,6 +20,7 @@ const MODES: { key: Mode; label: string; text: string; icon: LucideIcon }[] = [
   { key: 'listen', label: 'Nghe', text: 'Nghe và nhớ lại từ', icon: Volume2 },
   { key: 'reverse', label: 'Đảo ngược', text: 'Xem bản dịch, nhớ lại từ tiếng Trung', icon: ArrowLeftRight },
   { key: 'cloze', label: 'Điền vào chỗ trống', text: 'Điền từ còn thiếu vào chỗ trống', icon: TextCursorInput },
+  { key: 'write', label: 'Viết chữ', text: 'Viết chữ Hán theo đúng thứ tự nét', icon: PenLine },
   { key: 'mixed', label: 'Hỗn hợp', text: 'Chế độ ngẫu nhiên để tối đa thách thức', icon: Shuffle },
 ]
 
@@ -52,7 +54,8 @@ function ClozeIntro({ onStart, onClose }: { onStart: (never: boolean) => void; o
 
 function Session({ words, back }: { words: Word[]; back: string }) {
   const { cards, rateWord, addPractice, skipClozeIntro, hideClozeIntro } = useStore()
-  const [mode, setMode] = useState<Mode>('flashcard')
+  const [params] = useSearchParams()
+  const [mode, setMode] = useState<Mode>(() => MODES.find((m) => m.key === params.get('mode'))?.key ?? 'flashcard')
   const [started, setStarted] = useState(false)
   const [asking, setAsking] = useState(false) // the Fill in the blank intro box
   const [queue, setQueue] = useState<Word[]>([])
@@ -100,7 +103,6 @@ function Session({ words, back }: { words: Word[]; back: string }) {
   if (!started) {
     return (
       <div className="choose">
-        <Link className="back" to={back}><ArrowLeft size={14} /> Quay lại</Link>
         <h1>Chọn chế độ luyện tập</h1>
         <p className="muted">Chọn cách bạn muốn luyện từ</p>
         <div className="modes" role="radiogroup" aria-label="Chế độ luyện tập">
@@ -142,11 +144,13 @@ function Session({ words, back }: { words: Word[]; back: string }) {
 
   const word = queue[at]
   if (mode === 'mixed' && !picks.current[at]) {
+    // Without writing, which takes much longer than the others
     const pool: CardMode[] = ['flashcard', 'type', 'listen', 'reverse', 'cloze'].filter((m) => m !== 'listen' || hasVoice !== false) as CardMode[]
     picks.current[at] = pool[Math.floor(Math.random() * pool.length)]
   }
   const wanted = mode === 'mixed' ? picks.current[at] : mode
-  const cardMode = wanted === 'cloze' && !word.example ? 'type' : wanted // words saved by the user may have no example sentence
+  // Words saved by the user may have no example sentence, or no Chinese character
+  const cardMode = (wanted === 'cloze' && !word.example) || (wanted === 'write' && !hanziOf(word.id).length) ? 'type' : wanted
 
   return (
     <div className="drill" ref={root}>

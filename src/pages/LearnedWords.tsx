@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { ArrowLeft, Volume2 } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import WithWords from '../components/WithWords'
+import WordRow from '../components/WordRow'
 import { useSpeaker } from '../speech'
 import { isDue, isMastered } from '../srs'
 import { locale } from '../i18n'
@@ -28,11 +29,9 @@ export default function LearnedWords() {
       {words.length ? (
         <WithWords words={words}>{() => <><ul className="word-list">
           {visible().map((w) => (
-            <li key={w.id}>
-              <button className="icon-btn" aria-label={`Nghe ${w.id}`} onClick={() => speaker.speak(w.id, 0.8)}><Volume2 size={16} /></button>
-              <b lang="zh-CN">{w.id}</b><span className="muted">{w.pinyin}</span><span className="grow" translate="no">{w.vi}</span>
+            <WordRow key={w.id} word={w} speak={speaker.speak}>
               <small>{isMastered(cards[w.id]) ? <i className="c-done">Đã thuộc</i> : <i className="c-learning">Đang học</i>} · Ôn: {when(cards[w.id].due)}</small>
-            </li>
+            </WordRow>
           ))}
         </ul>
         {words.length > shown && <div className="row center-row"><button className="btn outline tall" onClick={() => setShown(shown + STEP)}>Xem thêm từ</button></div>}</>}</WithWords>

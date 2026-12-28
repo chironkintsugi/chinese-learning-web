@@ -5,7 +5,7 @@ A single-page React app. Everything a learner does is kept in `localStorage` fir
 ## Startup
 
 1. An inline script in `index.html` puts the saved theme on `<html data-theme>` before first paint.
-2. `src/main.tsx` loads the font, then the seven stylesheets in a fixed order: theme, styles, library, practice, learn, account, landing. Later files may override earlier ones, so the order matters.
+2. `src/main.tsx` loads the font, then the seven stylesheets in a fixed order: theme, styles, library, practice, learn, account, landing. Later files may override earlier ones, so the order matters. The font for Chinese is loaded after the first drawing.
 3. `StoreProvider` (`src/store.tsx`) reads saved data; `src/App.tsx` draws the sidebar and the routes. The sign-in pages and the start page are drawn without the sidebar.
 
 ## Where things live
@@ -27,6 +27,7 @@ A single-page React app. Everything a learner does is kept in `localStorage` fir
 | Word splitting, pinyin input matching | `src/words.ts`, `src/pinyin.ts` |
 | Spaced repetition | `src/srs.ts` |
 | Vocabulary sets | `src/vocab.ts` (logic), `src/vocab-data.ts` (levels 1 to 3), `src/vocab/` (a file per higher level), `src/use-words.ts` and `src/components/WithWords.tsx` (loading) |
+| Strokes of characters, suggested rating for writing | `src/strokes.ts`; drawn by `src/components/HanziPad.tsx` |
 | Lessons and transcripts | `src/lessons.ts`, `src/transcripts.ts` |
 | Lessons made from a user's video | `src/custom.ts` |
 | Speaking scenarios | `src/scenarios.ts` |
@@ -87,6 +88,10 @@ A video with subtitles becomes a lesson. `registerLesson()` adds it to the share
 ## Dictionary
 
 `public/cvdict.txt` is about 10 MB, fetched on first use, not bundled. A search reads all of it once, so the page waits for a pause in typing. Each entry has its meanings a second time without accents (`vi`), so that "bac si" finds 医生; words of the HSK levels come first. Its CC BY-SA 4.0 license requires the credit shown on the dictionary page.
+
+## Writing
+
+`loadStrokes()` in `src/strokes.ts` fetches `/strokes/<group>.json`, where 32 neighbors in Unicode share a file; it answers `null` for a character without data and fails when there is no connection. A plugin in `vite.config.ts` serves these files from the package `hanzi-writer-data` and writes them into the build, so they are not in Git. `HanziPad` checks the strokes with `hanzi-writer`, which needs real color values, so it reads the tokens and draws again when the theme changes. Read [decisions/0005-hanzi-font-and-strokes.md](decisions/0005-hanzi-font-and-strokes.md) before changing the font or the data. The credit on the page and the texts in `public/licenses/` are required by the licenses.
 
 ## Interface language
 

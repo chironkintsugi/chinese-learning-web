@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs'
+import type { Page } from '@playwright/test'
 import { LEVELS, WORDS, wordsOf } from '../../src/vocab'
-import { agree, expect, seed, spoken, stored, test } from './fixtures'
+import { agree, day, expect, expectNoOverflow, seed, spoken, stored, test } from './fixtures'
 
 const set = wordsOf(LEVELS[0].parts[0].words)
 
@@ -206,7 +208,7 @@ test('sets carry the name of their topic', async ({ page }) => {
   await expect(page.locator('.parts li').first()).toContainText(first.topic)
   await expect(page.locator('.parts li').nth(1)).toContainText(`Phần 2 · ${second.words.length} từ`)
   await page.goto('/games/quiz?set=hsk-1-2')
-  await expect(page.getByRole('combobox', { name: 'Phần' }).locator('option:checked')).toHaveText(`2. ${second.topic}`)
+  await expect(page.getByRole('button', { name: /^Phần/ })).toContainText(`2. ${second.topic}`)
 })
 
 test.describe('when a file does not load', () => {
@@ -268,6 +270,158 @@ test('somebody who has learned every word', async ({ page }) => {
   await expect(page.locator('.level-progress')).toContainText('100% đã thuộc')
   await page.goto('/')
   await expect(page.locator('.next')).toContainText('Bạn có 5 từ cần ôn')
+})
+
+for (const [width, height] of [[1366, 650], [375, 667]]) {
+  test(`choosing how to practice fits the screen at ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/vocabulary/hsk-1-1/practice')
+    await expect(page.locator('.mode')).toHaveCount(7)
+    await expect(page.locator('main').getByRole('link')).toHaveCount(0) // no way back that takes room
+    await expect(page.locator('.start')).toBeInViewport({ ratio: 1 })
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0)
+  })
+}
+
+test('the words of a set can be read through, saved and practiced', async ({ page }) => {
+  await seed(page, { cards: { [set[0].id]: { due: 0, days: 1, ease: 2.5 }, [set[1].id]: { due: 0, days: 30, ease: 2.5 } } })
+  await page.goto('/vocabulary/hsk-1')
+  await page.getByRole('link', { name: 'Xem từ phần 1', exact: true }).click()
+  await expect(page).toHaveURL('/vocabulary/hsk-1-1/words')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(LEVELS[0].parts[0].topic)
+  const rows = page.locator('.word-list li')
+  await expect(rows).toHaveCount(set.length)
+  await expect(rows.nth(0)).toContainText('Đang học')
+  await expect(rows.nth(1)).toContainText('Đã thuộc')
+  await expect(rows.nth(2)).toContainText('Chưa học')
+  for (const text of [set[2].id, set[2].pinyin, set[2].vi, set[2].example, set[2].exampleVi]) await expect(rows.nth(2)).toContainText(text)
+  await rows.nth(2).getByRole('button', { name: `Nghe ${set[2].id}` }).click()
+  expect(await spoken(page)).toEqual([set[2].id])
+  await page.getByRole('link', { name: 'Luyện tập', exact: true }).click()
+  await expect(page).toHaveURL('/vocabulary/hsk-1-1/practice')
+
+  // A whole level comes in portions, a higher one after its file has loaded
+  await page.goto('/vocabulary/hsk-4')
+  await page.getByRole('link', { name: 'Xem tất cả từ' }).click()
+  await expect(rows).toHaveCount(100)
+  await page.getByRole('button', { name: 'Xem thêm từ' }).click()
+  await expect(rows).toHaveCount(200)
+  await page.goto('/vocabulary/hsk-1-99/words')
+  await expect(page.getByText('Không tìm thấy bộ từ')).toBeVisible()
+})
+
+/** Draws strokes of a character the way they are meant to be written. */
+async function draw(page: Page, char: string, wrong = false) {
+  const { medians } = JSON.parse(readFileSync(`node_modules/hanzi-writer-data/${char}.json`, 'utf8')) as { medians: [number, number][][] }
+  const sheet = (await page.locator('.pad-sheet svg').boundingBox())!
+  const scale = (280 - 24) / 1024
+  const at = ([x, y]: [number, number]) => [sheet.x + 12 + x * scale, sheet.y + 280 - 12 - (y + 124) * scale] as const
+  if (wrong) medians.unshift(...Array.from({ length: medians.length }, () => [[20, -100], [60, -100]] as [number, number][]))
+  for (const line of medians) {
+    await page.mouse.move(...at(line[0]))
+    await page.mouse.down()
+    for (const p of line.slice(1)) await page.mouse.move(...at(p), { steps: 3 })
+    await page.mouse.up()
+  }
+}
+
+test('writing: every stroke counts, the result suggests a rating', async ({ page }) => {
+  await page.goto('/vocabulary/hsk-1-1/practice?mode=write')
+  await page.getByRole('button', { name: 'Bắt đầu luyện tập' }).click()
+  await expect(page.locator('.drill-tabs [aria-pressed="true"]')).toHaveText('Viết chữ')
+  await expect(page.getByRole('switch', { name: 'Hiện chữ mờ' })).toBeChecked() // a new word is traced
+  await page.keyboard.press('Space') // must not give the answer away
+  await expect(page.locator('.ratings')).toHaveCount(0)
+  for (const [i, char] of [...set[0].id].entries()) {
+    await expect(page.locator('.write-slots [aria-current]')).toHaveCount(1)
+    await expect(page.locator('.write-slots li').nth(i)).toHaveAttribute('aria-current', 'true')
+    await expect(page.getByText(/^Nét 0\/\d+$/)).toBeVisible()
+    await draw(page, char)
+  }
+  await expect(page.locator('.verdict')).toHaveText('Chính xác!')
+  await expect(page.locator('.suggested')).toContainText('Tốt')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.drill-top h1')).toHaveText('2 / 20')
+  expect((await stored(page)).cards[set[0].id].days).toBe(1)
+})
+
+test('writing a known word: from memory, and looking at it counts', async ({ page }) => {
+  const id = '您'
+  await seed(page, { cards: { [id]: { due: 1, days: 1, ease: 2.5 } } })
+  await page.goto('/vocabulary/review/practice?mode=write')
+  await page.getByRole('button', { name: 'Bắt đầu luyện tập' }).click()
+  await expect(page.getByRole('switch', { name: 'Hiện chữ mờ' })).not.toBeChecked()
+  await expect(page.locator('.word-card')).not.toContainText(id)
+  await expect(page.getByText(/^Nét 0\/\d+$/)).toBeVisible()
+  await draw(page, id, true) // as many mistakes as strokes
+  await expect(page.locator('.verdict')).toContainText('nét cần luyện thêm')
+  await expect(page.locator('.suggested')).toContainText('Khó')
+  await page.reload()
+  await page.getByRole('button', { name: 'Bắt đầu luyện tập' }).click()
+  await page.getByRole('button', { name: 'Hiện đáp án' }).click()
+  await expect(page.locator('.suggested')).toContainText('Lại')
+})
+
+test('the writing page: a set, own characters, order of the strokes, no change to the schedule', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('.sidebar').getByRole('link', { name: 'Luyện viết' }).click()
+  await expect(page.locator('.write-word')).toContainText(set[0].vi)
+  await page.getByRole('button', { name: /^Phần/ }).click()
+  await page.getByRole('group', { name: 'Phần' }).getByRole('button', { name: /^2\. / }).click()
+  await expect(page).toHaveURL('/writing?set=hsk-1-2')
+  await expect(page.locator('.write-word b')).toHaveText(LEVELS[0].parts[1].words[0].id)
+
+  await page.getByLabel('Chữ muốn viết').fill('学习 abc')
+  await page.getByRole('button', { name: 'Viết', exact: true }).click()
+  await expect(page.locator('.write-word b')).toHaveText('学习')
+  await expect(page.locator('.write-word')).toContainText('xuéxí')
+  await expect(page.getByText('Nét 0/8')).toBeVisible()
+  await page.getByRole('button', { name: 'Xem thứ tự nét' }).click()
+  await page.getByRole('button', { name: 'Viết lại' }).click()
+  await draw(page, '学')
+  await expect(page.getByText('Viết đúng rồi!')).toBeVisible()
+  await page.getByRole('button', { name: 'Chữ tiếp theo' }).click()
+  await expect(page.getByText('Nét 0/3')).toBeVisible()
+  await expect(page.locator('.write-word .now')).toHaveText('习')
+  const saved = await stored(page)
+  expect(saved.cards).toEqual({})
+  expect(saved.minutes[day()].vocab).toBeGreaterThan(0)
+
+  await page.getByLabel('Chữ muốn viết').fill('abc')
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('Hãy nhập chữ Hán')).toBeVisible()
+})
+
+test.describe('when strokes are missing', () => {
+  test.use({ failures: [404, 500] })
+  test('the learner can try again, skip the character or see the answer', async ({ page }) => {
+    const strokes = '**/strokes/*.json'
+    await page.route(strokes, (r) => r.fulfill({ status: 500, body: '' }))
+    await page.goto('/vocabulary/hsk-1-1/practice?mode=write')
+    await page.getByRole('button', { name: 'Bắt đầu luyện tập' }).click()
+    await expect(page.getByRole('alert')).toContainText('Không tải được nét chữ')
+    await page.unroute(strokes)
+    await page.getByRole('button', { name: 'Thử lại' }).click()
+    await expect(page.getByText(/^Nét 0\/\d+$/)).toBeVisible()
+
+    // What a server may answer instead of 404
+    await page.route(strokes, (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html>' }))
+    await page.reload()
+    await page.getByRole('button', { name: 'Bắt đầu luyện tập' }).click()
+    for (const _ of set[0].id) {
+      await expect(page.getByText('Chưa có dữ liệu nét')).toBeVisible()
+      await page.getByRole('button', { name: 'Bỏ qua chữ này' }).click()
+    }
+    await expect(page.locator('.ratings')).toBeVisible()
+  })
+})
+
+test('the sheet for writing is on the first screen of a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 740 })
+  await page.goto('/vocabulary/hsk-1-1/practice?mode=write')
+  await page.getByRole('button', { name: 'Bắt đầu luyện tập' }).click()
+  await expect(page.locator('.pad-sheet')).toBeInViewport({ ratio: 1 })
+  await expectNoOverflow(page)
 })
 
 test('review page lists only due words', async ({ page }) => {

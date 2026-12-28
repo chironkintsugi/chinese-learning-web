@@ -36,7 +36,10 @@ i { font-style: normal; }
 .modal-x { position: absolute; top: 12px; right: 12px; }
 .wide-modal { width: min(600px, calc(100vw - 32px)); }
 .wide-modal .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.wide-modal select, .set-picker { height: 38px; padding: 0 10px; border: 1px solid var(--g-404040); border-radius: 8px; background: var(--bg); color: inherit; font: inherit; }
+.pick-field { display: grid; align-content: start; gap: 6px; font-size: 13px; }
+.wide-modal .pick-field .set-picker { max-width: none; margin: 0; }
+.wide-modal .pick-field .btn { height: 38px; border-color: var(--g-404040); background: var(--bg); font-weight: inherit; }
+.wide-modal .pick-field .menu { min-width: 0; }
 .wide-modal fieldset { position: relative; display: grid; gap: 8px; min-width: 0; margin: 0; padding: 8px 12px 12px; border: 1px solid var(--g-333); border-radius: 10px; }
 .wide-modal legend { padding: 0 6px; font-size: 12px; color: var(--muted); }
 .wide-modal fieldset input { min-width: 0; width: 100%; }
@@ -86,17 +89,23 @@ a.level-card:hover { border-color: var(--g-666); }
 .part-top { gap: 12px; }
 .part-top small { display: block; }
 .counts { display: flex; flex-wrap: wrap; gap: 2px 8px; }
-.parts .btn { margin-top: 4px; }
+.parts .row { gap: 8px; }
+.parts .row > .btn { flex: 1; margin-top: 4px; }
 .word-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 8px 4px; border-bottom: 1px solid var(--border); }
 .word-list b { font-size: 18px; }
+.word-list .save-icon { display: grid; place-items: center; width: 32px; height: 32px; }
+.word-list .word-example { flex-basis: 100%; padding-left: 44px; font-size: 13px; line-height: 20px; }
+.word-list .word-example span { margin-right: 8px; color: var(--g-c4c4c4); }
 
 /* Vocabulary: practice */
 .choose, .drill { max-width: 480px; margin: 0 auto; }
 .choose h1, .choose > p { text-align: center; }
-.modes { display: grid; gap: 12px; margin: 24px 0; }
-.mode { position: relative; display: flex; align-items: center; gap: 16px; padding: 16px; border: 2px solid var(--border); border-radius: 12px; cursor: pointer; }
+.choose:has(> .modes) { max-width: 680px; }
+.modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 20px 0; }
+.mode { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px; border: 2px solid var(--border); border-radius: 12px; cursor: pointer; }
 .mode:hover { border-color: var(--g-525252); }
-.mode .tile { width: 48px; height: 48px; color: var(--g-c4c4c4); }
+.mode:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.mode .tile { color: var(--g-c4c4c4); }
 .mode b, .mode small { display: block; }
 .mode:has(:checked) { border-color: var(--g-fff); background: var(--g-141414); }
 .mode:has(:checked) .tile { background: var(--primary); color: var(--on-primary); }
@@ -115,7 +124,7 @@ a.level-card:hover { border-color: var(--g-666); }
 .drill:fullscreen { max-width: none; padding: 32px max(20px, calc(50vw - 240px)); align-content: start; background: var(--bg); overflow-y: auto; }
 .drill-top { display: flex; align-items: center; justify-content: space-between; }
 .drill-top h1 { font-size: 14px; line-height: 20px; font-weight: 600; letter-spacing: 0; color: var(--g-c4c4c4); }
-.drill-tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; padding: 4px; border-radius: 12px; background: var(--surface); color: var(--muted); }
+.drill-tabs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; padding: 4px; border-radius: 12px; background: var(--surface); color: var(--muted); }
 .drill-tabs button { display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 50px; padding: 4px 2px; border-radius: 9px; font-size: 10px; line-height: 11px; font-weight: 600; }
 .drill-tabs button:hover { color: var(--text); }
 .drill-tabs [aria-pressed='true'] { background: var(--bg); color: var(--text); }
@@ -175,6 +184,34 @@ a.level-card:hover { border-color: var(--g-666); }
 .ratings button { display: grid; justify-items: center; gap: 4px; padding: 9px 4px; border: 1px solid var(--border); border-radius: 10px; }
 .ratings button:hover { background: var(--hover); }
 .ratings .suggested { border-color: currentColor; background: var(--g-171717); }
+
+/* Writing characters */
+.pad { display: grid; justify-items: center; gap: 12px; }
+/* The four lines of a Chinese exercise book */
+.pad-sheet { --line: var(--border); position: relative; width: 282px; height: 282px; border: 1px solid var(--g-404040); border-radius: 12px; overflow: hidden; background: linear-gradient(var(--line), var(--line)) center / 1px 100% no-repeat, linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat, linear-gradient(45deg, transparent calc(50% - .5px), var(--line) calc(50% - .5px) calc(50% + .5px), transparent calc(50% + .5px)), linear-gradient(-45deg, transparent calc(50% - .5px), var(--line) calc(50% - .5px) calc(50% + .5px), transparent calc(50% + .5px)); touch-action: none; user-select: none; cursor: crosshair; }
+.pad-sheet svg { display: block; }
+.pad-sheet[aria-busy='true'] { animation: skeleton .5s .2s infinite alternate; }
+.pad-sheet p { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; background: var(--bg); text-align: center; }
+.pad-actions { flex-wrap: wrap; justify-content: center; gap: 8px; }
+.pad-actions small { min-width: 56px; text-align: center; font-variant-numeric: tabular-nums; }
+.write-slots { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.write-slots li { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--g-404040); border-radius: 8px; font-size: 20px; }
+.write-slots [aria-current] { border: 2px solid var(--primary); }
+.write-set { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 16px 0 24px; }
+.write-set .pills { flex-basis: 100%; }
+.write-set .set-picker { flex: 1 1 130px; min-width: 0; margin: 0; }
+.write-front { gap: 10px; }
+.write-front .ask { font-size: 20px; line-height: 28px; }
+.write-front .row { gap: 16px; }
+.write-front .pinyin { margin: 0; }
+.write-area { display: grid; grid-template: auto 1fr / 320px minmax(0, 1fr); gap: 20px 32px; margin-top: 24px; }
+.write-pad { grid-row: 1 / 3; display: grid; align-content: start; justify-items: center; gap: 12px; }
+.write-pad [role='status'] { min-height: 20px; }
+.write-word { grid-area: 1 / 2; }
+.write-word .card-word { align-items: center; }
+.write-word .now { color: var(--ink-60a5fa); }
+.write-area .picks { grid-area: 2 / 2; align-content: start; }
+.write-area .picks button { font-size: 16px; }
 
 /* Speaking: list */
 .speaking-hero { align-items: center; margin-bottom: 28px; }
@@ -312,6 +349,8 @@ a.level-card:hover { border-color: var(--g-666); }
 .arena-head { margin: 12px 0 20px; }
 .arena-head p { color: var(--muted); }
 .set-picker { width: 100%; max-width: 400px; margin-top: 12px; }
+.set-picker > .btn { justify-content: space-between; width: 100%; max-width: none; height: 36px; font-size: 14px; }
+.set-picker .menu { right: auto; left: 0; width: 100%; min-width: min(300px, 100vw - 32px); }
 .arena .steps { margin: 24px 0; }
 .arena .steps li { align-items: flex-start; }
 .game-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -380,9 +419,17 @@ a.level-card:hover { border-color: var(--g-666); }
 @media (max-width: 900px) {
   .talk { height: calc(100dvh - 52px); }
   .drill { margin-top: 0; }
+  .write-area { grid-template: none / minmax(0, 1fr); gap: 16px; }
+  .write-area > *, .write-area .picks { grid-area: auto; }
+  .write-word { order: -1; }
   .games { padding: 20px 16px 40px; }
 }
 @media (max-width: 700px) {
+  /* All choices and the button on one screen */
+  .modes { gap: 8px; margin: 16px 0; }
+  .mode { gap: 8px; min-height: 60px; padding: 8px 10px; }
+  .mode .tile { width: 32px; height: 32px; }
+  .mode small { display: none; }
   .vocab-hero h1 { font-size: 24px; line-height: 32px; }
   .vocab-stats, .levels, .game-list { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .vocab-stats .card-box { padding: 12px 16px; }

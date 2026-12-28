@@ -4,6 +4,7 @@ import Carousel from '../components/Carousel'
 import Cover from '../components/Cover'
 import Later, { LessonsLater } from '../components/Later'
 import LessonCard from '../components/LessonCard'
+import PickMenu from '../components/PickMenu'
 import Toggle from '../components/Toggle'
 import { CATEGORIES, NEW_LESSONS } from '../lessons'
 import { practiceStats, useStore, type Mode } from '../store'
@@ -27,13 +28,13 @@ export default function PracticeLibrary({ mode }: { mode: Mode }) {
   const stats = practiceStats(store[mode])
 
   const go = (next: { slug?: string | null; level?: number | null; topics?: boolean; soon?: boolean }) => {
-    const p = new URLSearchParams()
-    const s = next.slug === undefined ? slug : next.slug
-    const l = next.level === undefined ? level : next.level
-    if (s) p.set('topic', s)
-    if (l) p.set('hsk', String(l))
-    if (next.topics) p.set('view', 'topics')
-    if (next.soon ?? soon) p.set('soon', '1')
+    // From the address and not from the last drawing, which a quick second click would be ahead of
+    const p = new URLSearchParams(window.location.search)
+    const set = (key: string, value: string | number | null) => (value ? p.set(key, String(value)) : p.delete(key))
+    if (next.slug !== undefined) set('topic', next.slug)
+    if (next.level !== undefined) set('hsk', next.level)
+    if (next.soon !== undefined) set('soon', next.soon ? 1 : null)
+    set('view', next.topics ? 'topics' : null)
     setParams(p)
     window.scrollTo(0, 0)
   }
@@ -41,6 +42,7 @@ export default function PracticeLibrary({ mode }: { mode: Mode }) {
   // Lessons that already have a transcript come first. The others show only on request, or when the learner waits for them
   const ready = (id: string) => Number(id in TRANSCRIPTS)
   const categories = CATEGORIES.map((c) => ({ ...c, lessons: c.lessons.filter((l) => soon || ready(l.id) || store.favorites.includes(l.id)) }))
+    .filter((c) => c.lessons.length || c.slug === slug)
   const sections = categories.filter((c) => !slug || c.slug === slug)
     .map((c) => ({
       ...c,
@@ -69,20 +71,17 @@ export default function PracticeLibrary({ mode }: { mode: Mode }) {
             {topics ? <List size={14} /> : <LayoutGrid size={14} />} {topics ? 'Xem bài học' : 'Xem chủ đề'}
           </button>
         </header>
-        <div className="pills" role="group" aria-label="Lọc theo chủ đề">
-          <button aria-pressed={!slug} onClick={() => go({ slug: null })}>Tất cả</button>
-          {categories.map((c) => (
-            <button key={c.slug} aria-pressed={slug === c.slug} onClick={() => go({ slug: c.slug })}>
-              {c.title}{c.hanzi && <> - <span lang="zh-CN">{c.hanzi}</span></>} <small>({c.lessons.length})</small>
-            </button>
-          ))}
-        </div>
-        <div className="pills" role="group" aria-label="Lọc theo cấp độ">
+      </div>
+      <div className="lib-filters">
+        <div className="pills solid small" role="group" aria-label="Lọc theo cấp độ">
           <button aria-pressed={!level} onClick={() => go({ level: null })}>Tất cả cấp độ</button>
           {LEVELS.map((l) => (
             <button key={l} aria-pressed={level === l} onClick={() => go({ level: l })}>HSK {l}</button>
           ))}
         </div>
+        <Toggle label="Hiện bài sắp có" checked={soon} onChange={(v) => go({ topics, soon: v })} />
+        <PickMenu label="Lọc theo chủ đề" value={slug ?? ''} onChange={(v) => go({ slug: v || null })}
+          options={[{ value: '', label: 'Tất cả chủ đề' }, ...categories.map((c) => ({ value: c.slug, label: c.title, count: c.lessons.length }))]} />
       </div>
 
       <div className="lib-body">
@@ -97,7 +96,6 @@ export default function PracticeLibrary({ mode }: { mode: Mode }) {
           </div>
         ) : (
           <Later instead={<section className="block"><LessonsLater /></section>}>
-            <div className="row end lib-soon"><Toggle label="Hiện bài sắp có" checked={soon} onChange={(v) => go({ soon: v })} /></div>
             {own.length > 0 && (
               <section className="block">
                 <div className="head"><h2>Video của bạn</h2><span className="count">{own.length}</span></div>
@@ -133,7 +131,7 @@ export default function PracticeLibrary({ mode }: { mode: Mode }) {
         {!sections.length && !own.length && (
           <div className="empty">
             <SearchX size={28} />
-            <p>{slug ? `Chưa có bài HSK ${level} trong chủ đề này.` : `Chưa có bài HSK ${level}.`}</p>
+            <p>{!level ? 'Chủ đề này chưa có bài nào.' : slug ? `Chưa có bài HSK ${level} trong chủ đề này.` : `Chưa có bài HSK ${level}.`}</p>
             <button className="btn outline" onClick={() => go({ slug: null, level: null })}>Xóa bộ lọc</button>
           </div>
         )}

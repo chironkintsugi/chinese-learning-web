@@ -31,3 +31,6 @@ createRoot(document.getElementById('root')!).render(
     </ErrorScreen>
   </StrictMode>,
 )
+
+// The font for Chinese: its long stylesheets must not hold up the first page. Without them the font of the device stays
+Promise.all([import('cn-fontsource-975-maru-sc-regular/font.css'), import('cn-fontsource-975-maru-sc-bold/font.css')]).catch(() => {})

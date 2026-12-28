@@ -5,6 +5,7 @@ import { toSentences } from '../custom'
 import { FREE_VIDEOS, useStore } from '../store'
 import { useToast } from '../toast'
 import Modal from './Modal'
+import PickMenu from './PickMenu'
 
 function youtubeId(input: string) {
   try {
@@ -76,9 +77,10 @@ export default function AddVideoDialog({ onClose }: { onClose: () => void }) {
           : 'Bạn đã có video này. Dán phụ đề để biến nó thành bài luyện.'}</span></p>}
         <div className="two">
           <label>Tên video (không bắt buộc)<input value={title} onChange={(e) => setTitle(e.target.value)} /></label>
-          <label>Cấp độ
-            <select value={hsk} onChange={(e) => setLevel(+e.target.value)}>{[1, 2, 3, 4, 5, 6].map((l) => <option key={l} value={l}>HSK {l}</option>)}</select>
-          </label>
+          <div className="pick-field">
+            <span aria-hidden="true">Cấp độ</span>
+            <PickMenu className="set-picker" label="Cấp độ" value={String(hsk)} onChange={(v) => setLevel(+v)} options={[1, 2, 3, 4, 5, 6].map((l) => ({ value: String(l), label: `HSK ${l}` }))} />
+          </div>
         </div>
         <label>
           Phụ đề tiếng Trung (để luyện Dictation và Shadowing)

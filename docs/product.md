@@ -12,8 +12,10 @@ A Chinese learning app for Vietnamese speakers. Interface in Vietnamese or Chine
 | Shadowing: record yourself, get a score; same summary | `/shadowing`, `/shadowing/:id` | the same two pages |
 | Speaking: scripted conversations, own scenarios | `/speaking`, `/speaking/:id` | `src/pages/Speaking.tsx`, `src/pages/Talk.tsx` |
 | Vocabulary by HSK level | `/vocabulary`, `/vocabulary/:slug` | `src/pages/Vocabulary.tsx`, `src/pages/VocabLevel.tsx` |
-| Practice a set (`hsk-1-3`, `review` = due today, `list-<list id>`) | `/vocabulary/:key/practice` | `src/pages/VocabPractice.tsx` |
+| Practice a set (`hsk-1-3`, `review` = due today, `list-<list id>`); `?mode=write` picks a mode | `/vocabulary/:key/practice` | `src/pages/VocabPractice.tsx` |
+| Words of a set (`hsk-1-3`) or a whole level (`hsk-1`), with how well each is known | `/vocabulary/:key/words` | `src/pages/SetWords.tsx` |
 | Learned words | `/vocabulary/learned` | `src/pages/LearnedWords.tsx` |
+| Writing characters stroke by stroke (`?set=hsk-1-2` or any text with `?q=`) | `/writing` | `src/pages/Writing.tsx` |
 | Games (`?set=hsk-1-2` picks a set) | `/games`, `/games/:game` | `src/pages/Games.tsx`, `src/pages/GamePage.tsx` |
 | My videos | `/video` | `src/pages/Videos.tsx` |
 | Word lists | `/word-lists`, `/word-lists/:id` | `src/pages/WordLists.tsx` |
@@ -35,6 +37,7 @@ Paths are Vietnamese without accents, in kebab-case.
 - A sentence passes at 60 or above.
 - A word counts as mastered when its review interval reaches 21 days.
 - A word practiced before its day keeps its schedule; only "Lại" (forgotten) resets it.
+- Writing a word in vocabulary practice suggests a rating from the mistakes; the learner decides. The page `/writing` counts as practice time but leaves the review schedule alone. "Hỗn hợp" leaves writing out, because it takes much longer than the other modes.
 - A conversation left in the middle is saved to the history once the learner has answered.
 - Adding a video again keeps its subtitles unless new ones are given.
 - Free plan: 50 saved words, 3 videos. Premium removes both limits.
@@ -51,8 +54,9 @@ Say plainly in the interface when something is not real. Never present sample da
 | Dictionary, speaking partner | no AI: a dictionary file and written scripts |
 | Accounts | real when the server runs. Progress syncs between devices; signing out removes it from the browser. Erasing and restoring a backup apply to the account and all devices. Registering needs a code from the email. A lost password is replaced with a code from the email, which signs out all other devices. Google is offered only if the server is set up for it. Name and picture are saved in the account and show on every device; the name from Google is shown until another one is saved. The email cannot be changed |
 | Vocabulary | HSK 3.0, syllabus of November 2025: level 1 with 300, level 2 with 197, level 3 with 491, level 4 with 990, level 5 with 1,579, level 6 with 1,777 and levels 7–9 with 5,562 words. Meanings and examples were written with AI; the owner has read levels 1 to 3 and agreed, levels 4 to 9 were compared with the dictionary, checked by tests, and 466 of their entries reviewed by a second AI (Gemini), somebody fluent in Chinese has read none |
+| Strokes for writing | real data of Make Me a Hanzi: about 9,500 characters, among them all of the HSK words. A character without data says so |
 | HSK levels of lessons and conversations | estimates, made for the older HSK |
 | Transcripts | only some lessons have one; `src/transcripts.ts` lists them. Home shows only those; the libraries and topics show the others as "Sắp có" on request (`?soon=1`) or when the learner marked them |
 | `/community`, `/feedback` | placeholder pages; nothing in the app links to them until they are real |
 
-Known limits: speech recognition and the microphone have been tested with simulated input only; recognition needs a supporting browser and a network connection. Words and sentences are read by the voice of the device, so the sound differs, and a male voice is not available everywhere; [recordings of our own](decisions/0004-voices.md) are planned.
+Known limits: writing has been tested with a simulated mouse only, not with a finger on a real phone; speech recognition and the microphone have been tested with simulated input only; recognition needs a supporting browser and a network connection. Words and sentences are read by the voice of the device, so the sound differs, and a male voice is not available everywhere; [recordings of our own](decisions/0004-voices.md) are planned.

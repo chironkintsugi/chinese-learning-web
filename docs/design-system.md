@@ -30,6 +30,8 @@ Meaning of colors: green = success, progress, listening actions; orange = streak
 
 Quicksand, 14px/20px, weight 500. Weights used: 500 body, 600 controls, 700 headings and numbers.
 
+Chinese uses 975 Maru SC, whose round ends match Quicksand, in 400 and 700. It arrives in small pieces after the page is drawn; until then, and for rare characters it lacks, the font of the device shows. Mark Chinese text with `lang="zh-CN"`. Why this font: [decisions/0005-hanzi-font-and-strokes.md](decisions/0005-hanzi-font-and-strokes.md).
+
 | Element | Size |
 |---|---|
 | `h1` | 24/32, one per page (`.sr-only` if the design shows none) |
@@ -58,6 +60,7 @@ Breakpoints: 1180 (two columns become one), 900 (drawer), 700 (compact), 560 (ph
 | Saying that something is done, with undo if it can be taken back | `useToast()` from `src/toast.tsx` |
 | Link that leaves through the server, such as to Google | `src/components/AwayLink.tsx` |
 | Choice between 2–4 options | `src/components/Segmented.tsx`; filters use `.pills` |
+| Choice from a longer list, such as topics | `src/components/PickMenu.tsx`, not a bare `<select>`, whose list ignores the theme |
 | On/off | `src/components/Toggle.tsx` |
 | Lesson tile, cover | `src/components/LessonCard.tsx`, `src/components/Cover.tsx` |
 | Horizontal list | `src/components/Carousel.tsx` |
@@ -65,6 +68,9 @@ Breakpoints: 1180 (two columns become one), 900 (drawer), 700 (compact), 560 (ph
 | Password, with a button to show it | `src/components/PasswordField.tsx` |
 | Code from an email, six boxes | `src/components/CodeInput.tsx` |
 | Save a word | `src/components/SaveWord.tsx` |
+| Row of a word with sound, pinyin and meaning, inside `.word-list` | `src/components/WordRow.tsx` |
+| Choosing a vocabulary set, built on `PickMenu` | `src/components/SetPicker.tsx` |
+| Writing one character with checked strokes; a whole word | `src/components/HanziPad.tsx`; `src/components/WriteWord.tsx` |
 | Practice speed | `src/components/SpeedPicker.tsx` |
 | The learner's picture | `src/components/MyAvatar.tsx` |
 | Not found, not built yet | `src/pages/ComingSoon.tsx` (`missing` for not found) |

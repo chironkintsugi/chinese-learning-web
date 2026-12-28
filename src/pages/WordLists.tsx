@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { ArrowLeft, Book, BookA, GraduationCap, Pencil, Play, Plus, Repeat, Trash2, Volume2 } from 'lucide-react'
+import { ArrowLeft, Book, BookA, GraduationCap, Pencil, Play, Plus, Repeat, Trash2 } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import ConfirmDialog from '../components/ConfirmDialog'
 import Modal from '../components/Modal'
+import WordRow from '../components/WordRow'
 import { useSpeaker } from '../speech'
 import { isMastered, progressOf } from '../srs'
 import { useStore, type SavedWord } from '../store'
@@ -118,13 +119,10 @@ export function WordListPage() {
         <>
           <ul className="word-list">
             {list.words.map((w) => (
-              <li key={w.id}>
-                <button className="icon-btn" aria-label={`Nghe ${w.id}`} onClick={() => speaker.speak(w.id, 0.8)}><Volume2 size={16} /></button>
-                <Link to={`/dictionary?q=${encodeURIComponent(w.id)}`}><b lang="zh-CN">{w.id}</b></Link>
-                <span className="muted">{w.pinyin}</span><span className="grow clip" translate="no">{w.vi}</span>
+              <WordRow key={w.id} word={w} speak={speaker.speak} link clip>
                 {cards[w.id] && <small>{isMastered(cards[w.id]) ? <i className="c-done">Đã thuộc</i> : <i className="c-learning">Đang học</i>}</small>}
                 <button className="icon-btn" aria-label={`Bỏ ${w.id} khỏi danh sách`} onClick={() => removeWord(w)}><Trash2 size={14} /></button>
-              </li>
+              </WordRow>
             ))}
           </ul>
           <Link className="btn dashed add-more" to="/dictionary"><Plus size={14} /> Thêm từ bằng từ điển</Link>
