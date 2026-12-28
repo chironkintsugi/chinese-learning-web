@@ -49,6 +49,8 @@ npm run test:e2e   # browser tests, needs Google Chrome
 npm run test:api   # server tests, need the test database from db:setup
 ```
 
+GitHub Actions runs `npm run check` on every push to `main` and on every pull request (`.github/workflows/check.yml`). The other two run only on your computer.
+
 ## Documentation
 
 - [Architecture](docs/architecture.md)
