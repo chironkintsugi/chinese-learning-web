@@ -309,7 +309,7 @@ export default function Landing() {
           <Title icon={<Layers size={14} />} tag="Có gì trong app" title="Đủ để bắt đầu từ hôm nay" />
           <dl className="land-numbers">
             <div><dd>{LESSONS.length}</dd><dt>Bài nghe luyện được</dt></div>
-            <div><dd>{WORD_COUNT}</dd><dt>Từ vựng HSK 1–2</dt></div>
+            <div><dd>{WORD_COUNT.toLocaleString(locale)}</dd><dt>Từ vựng HSK 1–9</dt></div>
             <div><dd>{SCENARIOS.length}</dd><dt>Tình huống hội thoại</dt></div>
             <div><dd>{GAMES.length}</dd><dt>Trò chơi ôn từ</dt></div>
           </dl>

@@ -1,15 +1,19 @@
-import { ArrowRight, BookOpen, Circle, MessageSquarePlus, MessagesSquare, Rocket, UserRound } from 'lucide-react'
+import { ArrowRight, BookOpen, Circle, Rocket, UserRound } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { UPDATES } from '../data'
-import { CATEGORIES, NEW_LESSONS } from '../lessons'
+import { CATEGORIES } from '../lessons'
 import { hskLabel, SCENARIOS } from '../scenarios'
 import { progressOf } from '../srs'
 import { useStore } from '../store'
+import { TRANSCRIPTS } from '../transcripts'
 import { LEVELS } from '../vocab'
 import Carousel from './Carousel'
 import Cover from './Cover'
 import LessonCard from './LessonCard'
 import Updates from './Updates'
+
+/** Only lessons that can be practiced, the easiest first. The rest stands in the library. */
+const READY = CATEGORIES.flatMap((c) => c.lessons).filter((l) => l.id in TRANSCRIPTS).sort((a, b) => a.hsk - b.hsk)
 
 export default function HomeLibrary() {
   const { cards, talks } = useStore()
@@ -63,22 +67,13 @@ export default function HomeLibrary() {
       </div>
 
       <section className="block">
-        <div className="head"><h2>Bài học mới</h2></div>
-        <Carousel label="Bài học mới" perView={5}>
-          {NEW_LESSONS.map((l) => <LessonCard key={l.id} lesson={l} compact />)}
-        </Carousel>
+        <div className="head">
+          <h2>Bài nghe và nói theo</h2>
+          <span className="count">{READY.length}</span>
+          <Link to="/dictation">Xem thêm <ArrowRight size={14} /></Link>
+        </div>
+        <div className="lessons">{READY.slice(0, 10).map((l) => <LessonCard key={l.id} lesson={l} />)}</div>
       </section>
-
-      {CATEGORIES.map((c) => (
-        <section className="block" key={c.slug}>
-          <div className="head">
-            <h2>{c.title}{c.hanzi && <> - <span lang="zh-CN">{c.hanzi}</span></>}</h2>
-            <span className="count">{c.lessons.length}</span>
-            <Link to={`/topics/${c.slug}`} aria-label={`Xem thêm ${c.title}`}>Xem thêm</Link>
-          </div>
-          <div className="lessons">{c.lessons.slice(0, 5).map((l) => <LessonCard key={l.id} lesson={l} />)}</div>
-        </section>
-      ))}
 
       <section className="block">
         <div className="head">
@@ -91,8 +86,6 @@ export default function HomeLibrary() {
       </section>
 
       <footer className="footer">
-        <Link to="/community"><MessagesSquare size={16} /> Tham gia cộng đồng</Link>
-        <Link to="/feedback"><MessageSquarePlus size={16} /> Chia sẻ và góp ý</Link>
         <p>Made with ❤️</p>
         <small>{new Date().getFullYear()} © Copyright. All rights reserved</small>
       </footer>

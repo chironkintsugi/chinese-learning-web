@@ -84,11 +84,13 @@ test('Vietnamese without accents finds words', async ({ page }) => {
 
 test('premium demo says no money is taken and can be turned off', async ({ page }) => {
   await page.goto('/premium')
+  await expect(page.locator('.offer')).toContainText('Giá mẫu')
   await page.getByRole('button', { name: '1 Năm' }).click()
-  await page.getByRole('button', { name: 'Đăng Ký Ngay' }).click()
+  await page.getByRole('button', { name: 'Dùng thử miễn phí' }).click()
   await expect(page.getByRole('dialog')).toContainText('không thu tiền')
   await page.getByRole('button', { name: 'Kích hoạt thử' }).click()
   await expect(page.locator('.user-text')).toContainText('Premium')
+  await expect(page.locator('.sidebar .premium')).toHaveText('Premium đang bật')
   const days = ((await stored(page)).premiumUntil - Date.now()) / 864e5
   expect(days).toBeGreaterThan(363)
   expect(days).toBeLessThan(367)
@@ -98,10 +100,31 @@ test('premium demo says no money is taken and can be turned off', async ({ page 
   expect((await stored(page)).premiumUntil).toBe(0)
 })
 
+test('lessons that cannot be practiced yet show only on request', async ({ page }) => {
+  const sentences = [{ hanzi: '你好！', pinyin: ['nǐ', 'hǎo'], vi: '', start: 1, end: 3 }]
+  const lesson = { id: 'yt-dQw4w9WgXcQ', hsk: 5, minutes: 1, title: 'Bài của tôi', youtubeId: 'dQw4w9WgXcQ', hanzi: '', emoji: '🎬', hue: 210, sentences }
+  await seed(page, { favorites: ['shopping-3'], videos: [{ id: 'dQw4w9WgXcQ', title: 'Bài của tôi', lesson }] })
+  await page.goto('/dictation')
+  await expect(page.locator('.lesson').first()).toContainText('Bài của tôi')
+  await expect(page.locator('.lesson.locked')).toHaveCount(1) // the favorite
+  await page.getByRole('switch', { name: 'Hiện bài sắp có' }).click()
+  await expect(page).toHaveURL(/soon=1/)
+  await expect.poll(() => page.locator('.lesson.locked').count()).toBeGreaterThan(40)
+  await page.goto('/topics/family')
+  await expect(page.locator('.lesson')).toHaveCount(1)
+  await page.getByRole('switch', { name: 'Hiện bài sắp có' }).click()
+  await expect(page.locator('.lesson')).toHaveCount(5)
+  await page.locator('.lesson a').nth(1).click()
+  await expect(page.locator('.notice')).toContainText('sắp có')
+  await page.locator('.lesson a').first().click()
+  await expect(page).toHaveURL('/dictation/family-1')
+})
+
 test('leaderboard and stats use real practice time', async ({ page }) => {
   await seed(page, { checkins: [day()], minutes: { [day()]: { dictation: 150 } } })
   await page.goto('/leaderboard')
   await expect(page.locator('.podium .place-2')).toHaveClass(/is-me/)
+  await expect(page.locator('.ranks')).toContainText('dữ liệu mẫu')
   await page.getByRole('button', { name: 'Điểm' }).click()
   await expect(page.locator('.is-me')).toContainText('310 XP') // 150 min * 2 + 10 for the check-in
   await page.goto('/stats')

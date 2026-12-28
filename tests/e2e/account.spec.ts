@@ -48,9 +48,9 @@ test('language and theme switch with real mouse movement', async ({ page }) => {
   }
   await pick('Ngôn ngữ', 'CN Tiếng Trung')
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
-  await expect(page.locator('h1')).toContainText('欢迎回来')
+  await expect(page.locator('h1')).toContainText('欢迎，')
   await page.reload()
-  await expect(page.locator('h1')).toContainText('欢迎回来')
+  await expect(page.locator('h1')).toContainText('欢迎，')
   await pick('语言', 'VN 越南语')
   await expect(page.locator('h1')).toContainText('Chào mừng')
   await pick('Giao diện', 'Sáng')
@@ -225,7 +225,7 @@ test('profile: a name from before profiles were in the account is shown, and mov
 test('profile: the name from Google is shown until another one is saved', async ({ page, api }) => {
   api.profile = { first: 'An', last: 'Nguyễn', avatar: '', saved: false }
   await page.goto('/')
-  await expect(page.locator('h1')).toContainText('Chào mừng trở lại, An Nguyễn!')
+  await expect(page.locator('h1')).toContainText('Chào mừng, An Nguyễn!')
 })
 
 test('profile: change the password', async ({ page, api }) => {

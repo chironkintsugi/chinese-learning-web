@@ -11,12 +11,12 @@ export default function LessonCard({ lesson, compact, mode }: Props) {
   const store = useStore()
   const saved = store.favorites.includes(lesson.id)
   const total = TRANSCRIPTS[lesson.id]?.length ?? 0
-  const locked = mode && !total
+  const locked = mode && !total // without a mode the card still leads to the page of the lesson
   const passed = (m: Mode) => Object.values(store[m][lesson.id] ?? {}).filter(isPassed).length
   const started = (['dictation', 'shadowing'] as const).filter((m) => (!mode || m === mode) && store[m][lesson.id])
 
   const status =
-    locked ? 'Sắp có'
+    !total ? 'Sắp có'
     : started.length ? started.map((m) => `${m === 'dictation' ? 'Dictation' : 'Shadowing'} ${passed(m)}/${total}`).join(' · ')
     : mode ? `${total} câu · Chưa bắt đầu`
     : 'Chưa bắt đầu'

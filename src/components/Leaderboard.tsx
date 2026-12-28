@@ -41,11 +41,12 @@ export default function Leaderboard() {
           <li key={l.name}>
             <span className="medal" role="img" aria-label={`Hạng ${i + 1}`}>{MEDALS[i]}</span>
             {l.me ? <MyAvatar /> : <Avatar name={l.name} color={l.color} premium={l.premium} />}
-            <span className="who"><span translate="no">{l.name}</span><small><Flame size={9} /> {l.streak}d</small></span>
+            <span className="who"><span translate="no">{l.name}</span><small><Flame size={9} /> {`${l.streak} ngày`}</small></span>
             <span className="score">{formatScore(metric, l.value)}</span>
           </li>
         ))}
       </ol>
+      <p className="credit">Những người khác là dữ liệu mẫu.</p>
     </section>
   )
 }

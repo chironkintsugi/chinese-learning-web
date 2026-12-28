@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { BookOpen, CircleHelp, Clock, GraduationCap, Info, Trophy } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import FeedbackLink from '../components/FeedbackLink'
 import Modal from '../components/Modal'
 import { isDue, isMastered, MASTERED_DAYS, progressOf } from '../srs'
 import { useStore } from '../store'
@@ -21,7 +20,6 @@ export default function Vocabulary() {
           <p>Chinh phục từ vựng với phương pháp lặp lại ngắt quãng</p>
         </div>
         <div className="row hero-actions">
-          <FeedbackLink />
           <button className="btn outline" onClick={() => setGuide(true)}><CircleHelp size={16} /> Hướng dẫn: Hệ thống lặp lại ngắt quãng</button>
         </div>
       </header>

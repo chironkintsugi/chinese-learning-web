@@ -4,6 +4,7 @@ import Carousel from '../components/Carousel'
 import Cover from '../components/Cover'
 import Later, { LessonsLater } from '../components/Later'
 import LessonCard from '../components/LessonCard'
+import Toggle from '../components/Toggle'
 import { CATEGORIES, NEW_LESSONS } from '../lessons'
 import { practiceStats, useStore, type Mode } from '../store'
 import { TRANSCRIPTS } from '../transcripts'
@@ -22,27 +23,33 @@ export default function PracticeLibrary({ mode }: { mode: Mode }) {
   const slug = params.get('topic')
   const level = Number(params.get('hsk')) || null
   const topics = params.get('view') === 'topics'
+  const soon = params.has('soon')
   const stats = practiceStats(store[mode])
 
-  const go = (next: { slug?: string | null; level?: number | null; topics?: boolean }) => {
+  const go = (next: { slug?: string | null; level?: number | null; topics?: boolean; soon?: boolean }) => {
     const p = new URLSearchParams()
     const s = next.slug === undefined ? slug : next.slug
     const l = next.level === undefined ? level : next.level
     if (s) p.set('topic', s)
     if (l) p.set('hsk', String(l))
     if (next.topics) p.set('view', 'topics')
+    if (next.soon ?? soon) p.set('soon', '1')
     setParams(p)
     window.scrollTo(0, 0)
   }
 
-  // Lessons that already have a transcript come first
+  // Lessons that already have a transcript come first. The others show only on request, or when the learner waits for them
   const ready = (id: string) => Number(id in TRANSCRIPTS)
-  const sections = CATEGORIES.filter((c) => !slug || c.slug === slug)
+  const categories = CATEGORIES.map((c) => ({ ...c, lessons: c.lessons.filter((l) => soon || ready(l.id) || store.favorites.includes(l.id)) }))
+  const sections = categories.filter((c) => !slug || c.slug === slug)
     .map((c) => ({
       ...c,
       lessons: c.lessons.filter((l) => !level || l.hsk === level).sort((a, b) => ready(b.id) - ready(a.id)),
     }))
     .filter((c) => c.lessons.length)
+  // Few lessons are ready so far, so one list serves better than a heading for each
+  const together = sections.flatMap((c) => c.lessons).sort((a, b) => ready(b.id) - ready(a.id) || a.hsk - b.hsk)
+  const own = slug || topics ? [] : store.videos.flatMap((v) => (v.lesson && (!level || v.lesson.hsk === level) ? v.lesson : []))
 
   return (
     <div className="wide">
@@ -64,7 +71,7 @@ export default function PracticeLibrary({ mode }: { mode: Mode }) {
         </header>
         <div className="pills" role="group" aria-label="Lọc theo chủ đề">
           <button aria-pressed={!slug} onClick={() => go({ slug: null })}>Tất cả</button>
-          {CATEGORIES.map((c) => (
+          {categories.map((c) => (
             <button key={c.slug} aria-pressed={slug === c.slug} onClick={() => go({ slug: c.slug })}>
               {c.title}{c.hanzi && <> - <span lang="zh-CN">{c.hanzi}</span></>} <small>({c.lessons.length})</small>
             </button>
@@ -90,7 +97,20 @@ export default function PracticeLibrary({ mode }: { mode: Mode }) {
           </div>
         ) : (
           <Later instead={<section className="block"><LessonsLater /></section>}>
-            {!slug && !level && (
+            <div className="row end lib-soon"><Toggle label="Hiện bài sắp có" checked={soon} onChange={(v) => go({ soon: v })} /></div>
+            {own.length > 0 && (
+              <section className="block">
+                <div className="head"><h2>Video của bạn</h2><span className="count">{own.length}</span></div>
+                <div className="lessons">{own.map((l) => <LessonCard key={l.id} lesson={l} mode={mode} />)}</div>
+              </section>
+            )}
+            {!soon && !slug && together.length > 0 && (
+              <section className="block">
+                <div className="head"><h2>Bài học</h2><span className="count">{together.length}</span></div>
+                <div className="lessons">{together.map((l) => <LessonCard key={l.id} lesson={l} mode={mode} />)}</div>
+              </section>
+            )}
+            {soon && !slug && !level && (
               <section className="block">
                 <div className="head"><h2>Bài học mới</h2></div>
                 <Carousel label="Bài học mới" perView={5}>
@@ -98,7 +118,7 @@ export default function PracticeLibrary({ mode }: { mode: Mode }) {
                 </Carousel>
               </section>
             )}
-            {sections.map((c) => (
+            {(soon || slug) && sections.map((c) => (
               <section className="block" key={c.slug}>
                 <div className="head">
                   <h2>{c.title}{c.hanzi && <> - <span lang="zh-CN">{c.hanzi}</span></>}</h2>
@@ -110,10 +130,10 @@ export default function PracticeLibrary({ mode }: { mode: Mode }) {
             ))}
           </Later>
         )}
-        {!sections.length && (
+        {!sections.length && !own.length && (
           <div className="empty">
             <SearchX size={28} />
-            <p>Chưa có bài HSK {level} trong chủ đề này.</p>
+            <p>{slug ? `Chưa có bài HSK ${level} trong chủ đề này.` : `Chưa có bài HSK ${level}.`}</p>
             <button className="btn outline" onClick={() => go({ slug: null, level: null })}>Xóa bộ lọc</button>
           </div>
         )}

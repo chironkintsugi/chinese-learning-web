@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { CircleHelp, Info, Play, Sparkles, Trophy } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
-import FeedbackLink from '../components/FeedbackLink'
 import Modal from '../components/Modal'
 import { GAMES, type Game } from '../games'
 import Art from '../games/Art'
@@ -19,9 +18,8 @@ export default function Games() {
     <div className="wide games">
       <header className="hero">
         <div><h1>Trò chơi</h1><p>{set ? `Chọn một trò chơi để ôn ${set.name}` : 'Chọn một trò chơi, rồi chọn bộ từ để chơi'}</p></div>
-        <FeedbackLink />
       </header>
-      <p className="notice"><Info size={14} /> Các trò chơi này đang trong giai đoạn thử nghiệm (beta). Nếu bạn gặp lỗi hoặc có góp ý, hãy cho mình biết nhé! Cảm ơn bạn rất nhiều!</p>
+      <p className="notice"><Info size={14} /> Các trò chơi này đang trong giai đoạn thử nghiệm (beta) nên có thể còn lỗi.</p>
       <div className="game-list">
         {GAMES.map((g) => (
           <article key={g.id}>

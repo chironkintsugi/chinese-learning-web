@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Check, Flame } from 'lucide-react'
+import { locale } from '../i18n'
 import { addDays, dayKey, useStore } from '../store'
 
-const LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 const NAMES = ['Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy', 'Chủ nhật']
 
 export default function WeekCheckin() {
@@ -18,14 +18,15 @@ export default function WeekCheckin() {
       <div className="week-days">
         <h2>Tuần này</h2>
         <ol>
-          {LETTERS.map((letter, i) => {
-            const key = dayKey(addDays(monday, i))
+          {NAMES.map((name, i) => {
+            const date = addDays(monday, i)
+            const key = dayKey(date)
             const done = active.has(key)
             return (
-              <li key={i} aria-label={`${NAMES[i]}: ${done ? 'đã học' : 'chưa học'}`}
+              <li key={i} aria-label={`${name}: ${done ? 'đã học' : 'chưa học'}`}
                 aria-current={key === todayKey ? 'date' : undefined}>
-                <span className={`day ${done ? 'done' : ''} ${just && key === todayKey ? 'just' : ''}`}>{done ? <Check size={16} /> : letter}</span>
-                <small>{letter}</small>
+                <span className={`day ${done ? 'done' : ''} ${just && key === todayKey ? 'just' : ''}`}>{done ? <Check size={16} /> : date.getDate()}</span>
+                <small>{date.toLocaleDateString(locale, { weekday: 'narrow' })}</small>
               </li>
             )
           })}

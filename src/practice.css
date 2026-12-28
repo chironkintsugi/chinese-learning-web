@@ -21,6 +21,8 @@
 .pills small { margin-left: 3px; color: inherit; }
 .lib-body { padding: 8px 24px 48px; }
 .lib-body > .lessons, .lib-body > .empty { margin-top: 24px; }
+.lib-soon { margin-top: 8px; }
+.lib-soon + .block { margin-top: 0; }
 .more-btn { margin-left: auto; padding: 4px 12px; }
 .more-btn:hover { text-decoration: underline; }
 .locked .cover, .locked h3 { opacity: .45; }

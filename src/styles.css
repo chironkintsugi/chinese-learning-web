@@ -146,7 +146,7 @@ progress::-moz-progress-bar { background: var(--green-ink); }
 .week [aria-current] small { color: var(--text); font-weight: 700; }
 .claim { width: 96px; margin-top: 5px; display: grid; justify-items: center; align-content: start; gap: 8px; text-align: center; }
 .claim small { font-size: 10px; white-space: nowrap; }
-.claim button { display: grid; place-items: center; align-content: center; gap: 2px; width: 56px; height: 56px; border-radius: 50%; background: var(--orange); color: #fff; box-shadow: 0 4px 16px #f9731659; font-size: 9px; line-height: 12px; font-weight: 700; }
+.claim button { display: grid; place-items: center; align-content: center; gap: 2px; width: 64px; height: 64px; border-radius: 50%; background: var(--orange); color: #1c0a00; box-shadow: 0 4px 16px #f9731659; font-size: 11px; line-height: 14px; font-weight: 700; }
 .claim button:not(:disabled):hover { filter: brightness(1.1); }
 .claim button:disabled { background: var(--surface); box-shadow: none; color: var(--muted); cursor: default; }
 

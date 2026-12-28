@@ -8,6 +8,7 @@ test('a newcomer gets a first step and a guide instead of zeros', async ({ page 
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Bắt đầu từ đâu?' })).toBeVisible()
   await expect(page.locator('.stats')).toHaveCount(0)
+  await expect(page.locator('h1')).toHaveText(/^Chào mừng,/)
   await expect(next(page)).toContainText('HSK1 · Phần 1')
   await next(page).getByRole('link', { name: 'Học từ mới' }).click()
   await expect(page).toHaveURL('/vocabulary/hsk-1-1/practice')
@@ -30,6 +31,15 @@ test('practicing counts for the streak without checking in', async ({ page }) =>
   await expect(page.locator('.stats')).toContainText('2 ngày')
   await expect(page.locator('[aria-current="date"] .day')).toHaveClass(/done/)
   await expect(page.getByRole('button', { name: 'NHẬN', exact: true })).toBeEnabled()
+})
+
+test('every lesson on the page can be practiced, and other learners are called samples', async ({ page }) => {
+  await page.goto('/')
+  const links = page.locator('.lesson > a')
+  await expect(links).toHaveCount(10)
+  for (const to of await links.evaluateAll((all) => all.map((a) => a.getAttribute('href')))) expect(to).toMatch(/^\/dictation\//)
+  await expect(page.locator('a[href="/feedback"], a[href="/community"]')).toHaveCount(0)
+  await expect(page.locator('.board')).toContainText('dữ liệu mẫu')
 })
 
 test('a begun lesson goes on where it stopped', async ({ page }) => {

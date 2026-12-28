@@ -48,13 +48,13 @@ export default function Billing() {
       </section>
 
       <section className="offer">
-        <span className="deal">Siêu hời</span>
+        <span className="deal">Bản dùng thử</span>
         <div className="offer-price">
           <h2>Premium</h2>
           <div className="terms" role="group" aria-label="Thời hạn">{PLANS.map((p) => <button key={p.months} aria-pressed={p.months === months} onClick={() => setMonths(p.months)}>{p.label}</button>)}</div>
           <p className="price">{plan.price.toLocaleString(locale)}<small>₫</small></p>
-          <p className="muted">Trả một lần, không tự động gia hạn.</p>
-          <button className="btn white start" onClick={() => setPaying(true)}>{isPremium ? 'Gia hạn' : 'Đăng Ký Ngay'}</button>
+          <p className="muted">Giá mẫu. App chưa thu tiền: bạn bật thử miễn phí trên máy này.</p>
+          <button className="btn white start" onClick={() => setPaying(true)}>{isPremium ? 'Gia hạn' : 'Dùng thử miễn phí'}</button>
         </div>
         <div className="offer-list">
           <ul>{FEATURES.map((f) => <li key={f}><Check size={16} className="good" /> <span>{f}</span></li>)}</ul>

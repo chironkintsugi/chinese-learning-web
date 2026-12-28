@@ -11,7 +11,7 @@ import WeekCheckin from '../components/WeekCheckin'
 import { formatMinutes, useStore, XP_PER_LEVEL } from '../store'
 
 export default function Home() {
-  const { name, streak, totalMinutes, savedIds, xp, unknown, cards, dictation, shadowing, talks } = useStore()
+  const { name, checkins, streak, totalMinutes, savedIds, xp, unknown, cards, dictation, shadowing, talks } = useStore()
   const [adding, setAdding] = useState(false)
   const level = Math.floor(xp / XP_PER_LEVEL) + 1
 
@@ -25,7 +25,7 @@ export default function Home() {
     <>
       <header className="hero">
         <div>
-          <h1>Chào mừng trở lại, <span translate="no">{name}</span>! <span aria-hidden="true">👋</span></h1>
+          <h1>{empty && !checkins.length ? 'Chào mừng,' : 'Chào mừng trở lại,'} <span translate="no">{name}</span>! <span aria-hidden="true">👋</span></h1>
           <p>Cố gắng lên nhé bạn ơi — mình tin bạn sẽ ngày càng tiến bộ!</p>
         </div>
         <div className="row hero-actions">
@@ -56,7 +56,7 @@ export default function Home() {
           <span className="tile gray"><Target size={20} /></span>
           <div className="grow">
             <p><b>{number(xp)}</b> XP</p>
-            <small>Lv.{level}{level === 1 && ' · Newcomer'}</small>
+            <small>{`Cấp ${level}`}</small>
             <progress max={XP_PER_LEVEL} value={xp % XP_PER_LEVEL} aria-label="Tiến độ lên cấp" />
           </div>
         </div>

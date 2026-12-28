@@ -3,7 +3,6 @@ import { History, Mic, Plus, SearchX, Sparkles, Speech, Trash2 } from 'lucide-re
 import { Link, useSearchParams } from 'react-router-dom'
 import ConfirmDialog from '../components/ConfirmDialog'
 import Cover from '../components/Cover'
-import FeedbackLink from '../components/FeedbackLink'
 import ScenarioDialog from '../components/ScenarioDialog'
 import { hskLabel, SCENARIOS, type Scenario } from '../scenarios'
 import { locale } from '../i18n'
@@ -72,7 +71,6 @@ export default function Speaking() {
           <p>Luyện nói tiếng Trung trong các tình huống thực tế</p>
         </div>
         <div className="row hero-actions">
-          <FeedbackLink />
           <div className="seg" role="group" aria-label="Chế độ xem">
             <button aria-pressed={!past} onClick={() => setParams({})}><Mic size={14} /> Kịch bản</button>
             <button aria-pressed={past} onClick={() => setParams({ view: 'history' })}><History size={14} /> Lịch sử</button>

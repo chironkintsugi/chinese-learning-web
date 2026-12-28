@@ -18,7 +18,8 @@ export function Logo() {
 }
 
 export default function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
-  const { savedIds } = useStore()
+  const { savedIds, isPremium } = useStore()
+  const plan = isPremium ? 'Premium đang bật' : 'Nâng cấp Premium'
   return (
     <aside className="sidebar">
       <div className="brand">
@@ -53,10 +54,10 @@ export default function Sidebar({ collapsed, onToggle }: { collapsed: boolean; o
         ))}
       </nav>
 
-      <Link to="/premium" className="premium" title="Nâng cấp Premium">
+      <Link to="/premium" className="premium" title={plan}>
         <Crown size={14} />
-        <span className="label">Nâng cấp Premium</span>
-        <ArrowRight size={14} className="label" />
+        <span className="label">{plan}</span>
+        {!isPremium && <ArrowRight size={14} className="label" />}
       </Link>
 
       <UserMenu />

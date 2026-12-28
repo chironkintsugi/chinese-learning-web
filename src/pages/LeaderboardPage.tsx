@@ -19,12 +19,12 @@ export default function LeaderboardPage() {
   const [metric, setMetric] = useState<Metric>('time')
   const { list, me } = useRanking(period, metric)
   const face = (l: Ranked, size: number) => (l.me ? <MyAvatar size={size} /> : <Avatar name={l.name} color={l.color} premium={l.premium} size={size} />)
-  const streak = (l: Ranked) => l.streak > 0 && <small><Flame size={12} /> {l.streak}d</small>
+  const streak = (l: Ranked) => l.streak > 0 && <small><Flame size={12} /> {`${l.streak} ngày`}</small>
 
   return (
     <div className="ranks">
       <h1><span aria-hidden="true">🏆</span> Bảng xếp hạng</h1>
-      <p className="muted">Xem thứ hạng của bạn so với người học khác</p>
+      <p className="muted">Chỉ dòng của bạn là thật. Những người khác là dữ liệu mẫu, để bạn xem thử bảng xếp hạng.</p>
       <p className="quote">{QUOTES[new Date().getDate() % QUOTES.length]}</p>
       <Segmented label="Khoảng thời gian" value={period} onChange={setPeriod} options={[{ value: 'week', label: 'Tuần' }, { value: 'month', label: 'Tháng' }]} />
       <div className="row chips" role="group" aria-label="Xếp hạng theo">
@@ -51,7 +51,7 @@ export default function LeaderboardPage() {
           </li>
         ))}
       </ol>
-      <p className="credit">Bạn đang ở hạng {me.rank}. Những người khác là dữ liệu mẫu; xếp hạng với người thật cần có máy chủ.</p>
+      <p className="credit">{`Bạn đang ở hạng ${me.rank}`}</p>
     </div>
   )
 }

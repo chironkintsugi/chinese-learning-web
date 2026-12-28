@@ -25,7 +25,7 @@ export const NAV: { title: string; items: NavItem[] }[] = [
     items: [
       { to: '/video', label: 'Video của tôi', icon: Star },
       { to: '/word-lists', label: 'Danh sách từ', icon: ListChecks, badge: 'words' },
-      { to: '/dictionary', label: 'Từ điển AI', icon: BookA },
+      { to: '/dictionary', label: 'Từ điển', icon: BookA },
     ],
   },
   {
@@ -82,6 +82,7 @@ export const UPDATES: Update[] = [
     changes: [
       { kind: 'improved', text: 'Ngày nào có luyện tập đều được tính vào chuỗi' },
       { kind: 'improved', text: 'Tra từ điển bằng tiếng Việt, có dấu hay không' },
+      { kind: 'improved', text: 'Trang chủ và thư viện chỉ hiện bài luyện được' },
     ],
   },
   {
