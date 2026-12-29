@@ -34,4 +34,4 @@ Menu entry "Luyện viết" in the group "Luyện tập"; the word list of a set
 
 ## Open questions
 
-Whether 280px is large enough for a finger has to be tried on a real phone.
+280px is large enough for a finger: the owner tried it on a real phone in December 2026.
