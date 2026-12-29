@@ -5,6 +5,7 @@ import HanziPad from '../components/HanziPad'
 import Nothing from '../components/Nothing'
 import PageHeader from '../components/PageHeader'
 import SetPicker from '../components/SetPicker'
+import StrokeCredit from '../components/StrokeCredit'
 import Toggle from '../components/Toggle'
 import WithWords from '../components/WithWords'
 import { useTokens } from '../pinyin'
@@ -105,7 +106,7 @@ export default function Writing() {
           <WithWords words={set.words}>{() => <Practice key={set.key} words={wordsOf(set.words)} />}</WithWords>
         </>
       )}
-      <p className="credit">Dữ liệu nét chữ: <a href="https://github.com/skishore/makemeahanzi" target="_blank" rel="noreferrer">Make Me a Hanzi</a> và <a href="https://github.com/chanind/hanzi-writer" target="_blank" rel="noreferrer">Hanzi Writer</a>, <a href="/licenses/arphic-public-license.txt" target="_blank" rel="noreferrer">giấy phép Arphic</a>.</p>
+      <StrokeCredit />
     </div>
   )
 }

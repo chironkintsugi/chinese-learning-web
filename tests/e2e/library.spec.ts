@@ -86,9 +86,57 @@ test('a video that cannot be played is read out instead', async ({ page }) => {
 })
 
 test('Vietnamese without accents finds words', async ({ page }) => {
-  await page.goto('/dictionary')
+  await page.goto('/dictionary?from=vi')
   await page.getByLabel('Tìm trong từ điển').fill('bac si')
   await expect(page.locator('.entry').first()).toContainText('医生')
+})
+
+test('dictionary: the direction is chosen, kept in the address and suggested when it is the wrong one', async ({ page }) => {
+  const input = page.getByLabel('Tìm trong từ điển')
+  const direction = (name: string) => page.getByRole('group', { name: 'Chiều tra' }).getByRole('button', { name })
+  const first = page.locator('.entry b').first()
+  await page.goto('/dictionary')
+  await expect(direction('Trung → Việt')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.dict-intro li').first()).toHaveText('Tra bằng chữ Hán')
+  await expect(page.locator('.dict-intro button')).toHaveCount(0) // notes, not filters
+
+  // Switching right after typing loses nothing
+  await input.fill('ban')
+  await direction('Việt → Trung').click()
+  await expect(page).toHaveURL('/dictionary?q=ban&from=vi')
+  await expect(input).toHaveValue('ban')
+  await input.fill('quả táo')
+  await expect(first).toHaveText('苹果')
+  await expect(page).toHaveURL(/from=vi/)
+  await page.reload()
+  await expect(direction('Việt → Trung')).toHaveAttribute('aria-pressed', 'true')
+  await expect(first).toHaveText('苹果')
+
+  await direction('Trung → Việt').click()
+  await expect(page.getByText('Không tìm thấy từ nào.')).toBeVisible()
+  await page.getByRole('button', { name: 'Tìm theo chiều Việt → Trung' }).click()
+  await expect(first).toHaveText('苹果')
+
+  // Words in an entry are Chinese
+  await page.locator('.entry-body').getByRole('button', { name: '颗', exact: true }).click()
+  await expect(direction('Trung → Việt')).toHaveAttribute('aria-pressed', 'true')
+  await expect(first).toHaveText('颗')
+  await expect(page).not.toHaveURL(/from=/)
+})
+
+test('dictionary: how the characters of a word are written', async ({ page }) => {
+  await page.goto('/dictionary?q=学习')
+  const entry = page.locator('.entry-body')
+  await expect(entry.getByText('Nét 0/8')).toBeVisible({ timeout: 15_000 }) // the dictionary and the strokes load first
+  await entry.getByRole('button', { name: 'Xem thứ tự nét' }).click()
+  await entry.getByRole('group', { name: 'Chọn chữ để viết' }).getByRole('button', { name: '习' }).click()
+  await expect(entry.getByText('Nét 0/3')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Make Me a Hanzi' })).toBeVisible() // the license requires this credit
+  await page.getByLabel('Tìm trong từ điển').fill('3C')
+  await expect(page.locator('.entry b').first()).toHaveText('3C')
+  await expect(entry).toBeVisible()
+  await expect(page.locator('.pad')).toHaveCount(0)
+  expect((await stored(page)).minutes ?? {}).toEqual({}) // looking something up is not practice
 })
 
 test('premium demo says no money is taken and can be turned off', async ({ page }) => {

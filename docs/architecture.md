@@ -87,7 +87,7 @@ A video with subtitles becomes a lesson. `registerLesson()` adds it to the share
 
 ## Dictionary
 
-`public/cvdict.txt` is about 10 MB, fetched on first use, not bundled. A search reads all of it once, so the page waits for a pause in typing. Each entry has its meanings a second time without accents (`vi`), so that "bac si" finds 医生; words of the HSK levels come first. Its CC BY-SA 4.0 license requires the credit shown on the dictionary page.
+`public/cvdict.txt` is about 10 MB, fetched on first use, not bundled. A search reads all of it once, so the page waits for a pause in typing. The columns are simplified, traditional, pinyin, meanings, measure words. `search()` reads what was typed in one language, chosen on the page: Chinese as characters or pinyin (`zh`, the default) or Vietnamese (`vi`, `?from=vi`); a page without results offers the other one if that finds something. Each entry has its meanings a second time without accents (`vi`), so that "bac si" finds 医生; words spelled exactly as typed come before those with other accents ("cha" before "chà"), and words of the HSK levels before the others. The meanings of the HSK sets are searched too and shown first (`meaningsOf()`), because CVDICT lacks some everyday ones, such as "bố" for 爸爸. An open entry shows `HanziPad`, which counts neither as practice nor for the review schedule. Its CC BY-SA 4.0 license requires the credit shown on the dictionary page.
 
 ## Writing
 

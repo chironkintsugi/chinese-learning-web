@@ -19,7 +19,7 @@ A Chinese learning app for Vietnamese speakers. Interface in Vietnamese or Chine
 | Games (`?set=hsk-1-2` picks a set) | `/games`, `/games/:game` | `src/pages/Games.tsx`, `src/pages/GamePage.tsx` |
 | My videos | `/video` | `src/pages/Videos.tsx` |
 | Word lists | `/word-lists`, `/word-lists/:id` | `src/pages/WordLists.tsx` |
-| Dictionary (`?q=`) | `/dictionary` | `src/pages/Dictionary.tsx` |
+| Dictionary, from Chinese (characters or pinyin) or from Vietnamese, with the strokes of each character (`?q=`, `?from=vi`) | `/dictionary` | `src/pages/Dictionary.tsx` |
 | Leaderboard | `/leaderboard` | `src/pages/LeaderboardPage.tsx` |
 | Statistics | `/stats` | `src/pages/Stats.tsx` |
 | Plans | `/premium` | `src/pages/Billing.tsx` |

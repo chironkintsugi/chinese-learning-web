@@ -12,7 +12,7 @@ export function loadDictionary(): Promise<Entry[]> {
   loading ??= fetch('/cvdict.txt').then(async (r) => {
     if (!r.ok) throw new Error(String(r.status))
     const text = await r.text()
-    const folded = fold(text).split('\n')
+    const folded = fold(split(text.replace(READING, ' '))).split('\n')
     return text.split('\n').map((line, i) => {
       const [simp, trad, pinyin, senses, cl] = line.split('\t')
       return { simp, trad, pinyin, senses: senses.split(' / '), measures: cl ? cl.split(' ') : [], key: letters(pinyin), vi: `/ ${folded[i].split('\t')[3]} /` }
@@ -55,37 +55,92 @@ function simplifier(change: (c: string) => string) {
     return new TextDecoder('utf-16le').decode(out.subarray(0, n)).trimEnd()
   }
 }
+/** Pinyin within a meaning, as in 吃[chī]. */
+const READING = /\[[^\]\n]*\]/g
+/** Meanings joined by ";" are as good as separate ones. */
+const split = (s: string) => s.replaceAll('; ', ' / ')
 const spaced = simplifier((c) => c)
 /** The same without Vietnamese accents. */
 const fold = simplifier((c) => (c === 'đ' ? 'd' : c.normalize('NFD')[0]))
 const letters = (s: string) => plain(s).replace(/[^a-z]/g, '')
 const segmenter = 'Segmenter' in Intl ? new Intl.Segmenter('zh', { granularity: 'word' }) : null
 
+type Lesson = { vi: string; folded: string }
+/** Found once for every entry, because each search asks for all of them. */
+const lessons = new Map<Entry, Lesson | null>()
+/** Two readings of one character differ in the tone; in longer words the tones are only written differently. */
+const soundOf = (word: string, pinyin: string) => ([...word].length === 1 ? pinyin.toLowerCase() : letters(pinyin))
+/** The word of the HSK sets with its own meaning; null: they have this word with another sound; undefined: not there or not loaded. */
+function lesson(e: Entry) {
+  const word = WORDS.get(e.simp)
+  if (!word) return undefined
+  let known = lessons.get(e)
+  if (known === undefined) {
+    const vi = word.vi.replaceAll(', ', ' / ')
+    known = soundOf(word.id, word.pinyin) === soundOf(e.simp, e.pinyin) ? { vi, folded: `/ ${fold(split(vi))} /` } : null
+    lessons.set(e, known)
+  }
+  return known
+}
+/** What an entry means, beginning with the meaning that the HSK sets teach. */
+export function meaningsOf(e: Entry) {
+  const taught = lesson(e) && WORDS.get(e.simp)!.vi
+  return taught ? [taught, ...e.senses.filter((s) => s !== taught)] : e.senses
+}
+
 /** Common words (in the HSK sets) first, then shorter ones and those of lower levels; proper names and character variants last. */
 const rank = (e: Entry) =>
-  (LEVEL_OF.has(e.simp) || WORDS.has(e.simp) ? (LEVEL_OF.get(e.simp) ?? 0) / 10 : 10) + e.simp.length + (/^[A-ZĀÁǍÀĒÉĚÈ]/.test(e.pinyin) ? 20 : 0) + (/^(biến thể|họ |dạng cũ)/i.test(e.senses[0]) ? 20 : 0)
+  (LEVEL_OF.has(e.simp) && lesson(e) !== null ? LEVEL_OF.get(e.simp)! / 4 : 10) + e.simp.length + (/^[A-ZĀÁǍÀĒÉĚÈ]/.test(e.pinyin) ? 20 : 0) + (/^(biến thể|họ |dạng cũ|dùng trong )/i.test(e.senses[0]) ? 20 : 0)
 const sorted = (list: Entry[]) => list.sort((a, b) => rank(a) - rank(b))
 
-/** Words that mean q, best first. Accents count only if they were typed. */
+/** How well meanings fit what was typed; 0 is best. main: without notes such as "(thông tục)", which are not the meaning itself. */
+function fit(all: string, main: string, typed: string) {
+  // What a word means first counts more than its rarer meanings
+  const later = main.startsWith(`/ ${typed} `) ? 0 : 2.5
+  // A whole sense, the beginning of one, a word inside, the beginning of a word (still typing)
+  if (main.includes(`/ ${typed} /`)) return later
+  if (main.includes(`/ ${typed} `)) return later + 3
+  return all.includes(` ${typed} `) ? later + 6 : all.includes(` ${typed}`) ? later + 40 : Infinity
+}
+
+/** Words that mean q, best first. Without accents "cha" finds "chà" too, but after "cha"; accents that were typed must be right. */
 function byMeaning(found: Entry[], q: string) {
   const typed = spaced(q)
-  const accents = fold(q) !== typed
+  const plainQ = fold(q)
+  const accents = plainQ !== typed
+  const score = (raw: string, folded: string) => {
+    // Most words only begin like this; reading them closely would take a second for short words
+    if (!accents && !folded.includes(` ${typed} `)) return fit(folded, folded, typed) + 3
+    if (!folded.includes(` ${plainQ}`)) return Infinity
+    const noted = raw.includes('(')
+    const read = (clean: (s: string) => string, text: string) => `/ ${clean(split(text.replace(READING, ' ')))} /`
+    const main = noted ? raw.replace(/\([^()]*\)/g, ' ') : raw
+    const exact = typed.includes(' ') || raw.toLowerCase().includes(typed) ? fit(read(spaced, raw), read(spaced, main), typed) : Infinity
+    return accents ? exact : Math.min(exact, fit(folded, noted ? read(fold, main) : folded, typed) + 3)
+  }
   const scored = found.flatMap((e) => {
-    const text = accents ? `/ ${spaced(e.senses.join(' / '))} /` : e.vi
-    // A whole sense, the beginning of one, a word inside, the beginning of a word (still typing)
-    const how = [`/ ${typed} /`, `/ ${typed} `, ` ${typed} `, ` ${typed}`].findIndex((x) => text.includes(x))
-    return how < 0 ? [] : [{ e, score: rank(e) + (how === 3 ? 40 : how * 3) }]
+    const taught = lesson(e)
+    const best = Math.min(score(e.senses.join(' / '), e.vi), taught ? score(taught.vi, taught.folded) : Infinity)
+    return best === Infinity ? [] : [{ e, score: rank(e) + best }]
   })
   return scored.sort((a, b) => a.score - b.score).map((x) => x.e)
 }
 
-export function search(all: Entry[], query: string, limit = 40): Entry[] {
+/** The language that is typed: Chinese as characters or pinyin, or Vietnamese. */
+export type From = 'zh' | 'vi'
+
+export function search(all: Entry[], query: string, from: From, limit = 40): Entry[] {
   const q = query.trim().normalize('NFC')
   if (!q) return []
+  const chinese = [...q].some(isHanzi)
+  if (from === 'vi') {
+    const inside = ` ${fold(q)}`
+    return chinese || inside.length < 2 ? [] : byMeaning(all.filter((e) => e.vi.includes(inside) || (LEVEL_OF.has(e.simp) && lesson(e)?.folded.includes(inside))), q).slice(0, limit)
+  }
   const exact: Entry[] = []
   const starts: Entry[] = []
   const others: Entry[] = []
-  if ([...q].some(isHanzi)) {
+  if (chinese) {
     for (const e of all) {
       const at = [e.simp.indexOf(q), e.trad.indexOf(q)]
       if (e.simp === q || e.trad === q) exact.push(e)
@@ -101,24 +156,17 @@ export function search(all: Entry[], query: string, limit = 40): Entry[] {
     return [...words.values()].flatMap((list) => sorted(list).slice(0, 1)).slice(0, limit)
   }
   const key = letters(q)
-  const inside = ` ${fold(q)}`
-  const byVi = inside.length > 1
+  const written = q.toLowerCase() // some words have no characters, such as 3C
   for (const e of all) {
-    if (key && e.key === key) exact.push(e)
+    if ((key && e.key === key) || e.simp.toLowerCase() === written) exact.push(e)
     else if (key.length > 1 && e.key.startsWith(key)) starts.push(e)
-    if (byVi && e.vi.includes(inside)) others.push(e)
   }
   // If the pinyin was typed with tone marks, prefer the exact tones
   const tone = q.toLowerCase().replace(/\s/g, '')
-  const wrongTone = (e: Entry) => Number(e.pinyin.toLowerCase().replace(/\s/g, '') !== tone)
-  const heard = sorted(exact).sort((a, b) => wrongTone(a) - wrongTone(b))
-  const meaning = byMeaning(others, q)
-  // Has diacritics unique to Vietnamese: search by meaning first
-  const vietnamese = /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹãĩõũý]/i.test(q)
-  // Otherwise "tao" may be either, so the best of both come first
-  return [...new Set(vietnamese ? [...meaning, ...heard] : [...heard.slice(0, HALF), ...meaning.slice(0, HALF), ...heard, ...sorted(starts), ...meaning])].slice(0, limit)
+  const marked = /[\u0300-\u036f]/.test(tone.normalize('NFD'))
+  const wrongTone = (e: Entry) => Number(marked && e.pinyin.toLowerCase().replace(/\s/g, '') !== tone)
+  return [...sorted(exact).sort((x, y) => wrongTone(x) - wrongTone(y)), ...sorted(starts)].slice(0, limit)
 }
-const HALF = 12
 
 export type Example = { zh: string; vi: string }
 let corpus: Example[] | null = null

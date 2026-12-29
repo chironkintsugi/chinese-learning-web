@@ -2,7 +2,7 @@ import { CODE, enterCode, expect, expectNoOverflow, seed, test } from './fixture
 
 /** Every route of the app. Add new pages here: they get checked at phone width and in Chinese for free. */
 const PAGES = [
-  '/', '/video', '/word-lists', '/dictionary', '/dictionary?q=学习', '/leaderboard', '/stats', '/profile', '/premium',
+  '/', '/video', '/word-lists', '/dictionary', '/dictionary?q=学习', '/dictionary?q=quả táo&from=vi', '/leaderboard', '/stats', '/profile', '/premium',
   '/dictation', '/dictation/animation-1', '/shadowing', '/shadowing/animation-1', '/speaking', '/speaking/greetings',
   '/vocabulary', '/vocabulary/hsk-1', '/vocabulary/hsk-7', '/vocabulary/hsk-1-1/practice', '/vocabulary/hsk-4-1/practice', '/vocabulary/learned', '/vocabulary/review/practice',
   '/vocabulary/hsk-1-1/words', '/vocabulary/hsk-7/words', '/vocabulary/hsk-1-1/practice?mode=write', '/writing', '/writing?q=爱',

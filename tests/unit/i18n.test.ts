@@ -12,8 +12,8 @@ const SAME = new Set([
   'Thu Hà', 'Nam Trần', 'Khánh Vy', 'Đức Long', 'Hải Yến', 'Quốc Bảo', 'Tuấn Kiệt', 'Ngọc Diệp',
   // Fragments of longer strings that PATTERNS translates as a whole
   'chưa học', ', hết mạng', 'Bắn trúng 7 thiên thạch7',
-  // Learning content and a search example
-  'Được rồi, hôm nay nói chuyện đến đây thôi, tạm biệt!', 'quả táo',
+  // Learning content
+  'Được rồi, hôm nay nói chuyện đến đây thôi, tạm biệt!',
 ])
 
 // Topics stand in vocab-data.ts, which the search for strings leaves out
