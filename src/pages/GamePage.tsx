@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react'
-import { ArrowLeft, Play, RotateCcw, Trophy } from 'lucide-react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { CloudAlert, Play, RotateCcw, Trophy } from 'lucide-react'
+import { useParams, useSearchParams } from 'react-router-dom'
+import Nothing from '../components/Nothing'
+import PageHeader from '../components/PageHeader'
 import SaveWord from '../components/SaveWord'
 import SetPicker from '../components/SetPicker'
 import { GAMES, type Result } from '../games'
@@ -35,18 +37,20 @@ export default function GamePage() {
 
   return (
     <div className="arena">
-      <Link className="back" to={`/games?set=${set.key}`}><ArrowLeft size={14} /> Tất cả trò chơi</Link>
-      <header className="arena-head"><h1>{game.title}</h1><p>{run ? set.name : game.text}{run > 0 && set.topic && <> · <span>{set.topic}</span></>}</p></header>
+      <PageHeader
+        back={{ to: `/games?set=${set.key}`, label: 'Tất cả trò chơi' }} title={game.title}
+        sub={<>{run ? set.name : game.text}{run > 0 && set.topic && <> · <span>{set.topic}</span></>}</>}
+      />
 
       {!run ? (
         <>
-          <h2 className="section-title">Chọn bộ từ</h2>
+          <div className="head"><h2>Chọn bộ từ</h2></div>
           <SetPicker set={set} whole onPick={pick} />
           <ol className="steps card-box column">{game.how.map((h) => <li key={h}>{h}</li>)}</ol>
           {best[game.id] > 0 && <p className="muted center"><Trophy size={14} /> Kỷ lục của bạn: {best[game.id]} điểm</p>}
           {failed
-            ? <div className="empty" role="alert"><p>Không tải được từ của cấp này. Hãy kiểm tra mạng rồi thử lại.</p><button className="btn outline" onClick={retry}>Thử lại</button></div>
-            : <button className="btn white start" disabled={!ready} aria-busy={!ready} onClick={start}><Play size={16} /> Bắt đầu</button>}
+            ? <Nothing icon={CloudAlert} alert text="Không tải được từ của cấp này. Hãy kiểm tra mạng rồi thử lại."><button className="btn outline tall" onClick={retry}>Thử lại</button></Nothing>
+            : <button className="btn white big start" disabled={!ready} aria-busy={!ready} onClick={start}><Play size={16} /> Bắt đầu</button>}
         </>
       ) : result ? (
         <div className="game-result">

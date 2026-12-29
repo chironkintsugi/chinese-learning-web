@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { BookOpen, Clock, Flame, Target } from 'lucide-react'
+import { BookOpen, ChartNoAxesColumn, Clock, Flame, Target } from 'lucide-react'
 import DayChart from '../components/DayChart'
+import PageHeader from '../components/PageHeader'
 import { SKILLS } from '../components/PracticeChart'
 import Segmented from '../components/Segmented'
 import { locale, tr } from '../i18n'
@@ -30,7 +31,7 @@ function Heatmap() {
 
   return (
     <section>
-      <h2>Tổng quan hoạt động (6 tháng gần đây)</h2>
+      <div className="head"><h2>Tổng quan hoạt động (6 tháng gần đây)</h2></div>
       <div className="heat-scroll" ref={scroller}>
         <div className="heat" style={{ gridTemplateColumns: `32px repeat(${weeks}, 13px)` }} onPointerLeave={() => setPicked(null)}>
           {Array.from({ length: weeks }, (_, w) => {
@@ -57,8 +58,8 @@ export default function Stats() {
   const [skill, setSkill] = useState<Skill>('dictation')
   const valueOf = (day: string) => minutes[day]?.[skill] ?? 0
   return (
-    <div className="wide stats-page">
-      <header><h1>Tiến trình học tập</h1><p className="muted">Theo dõi hoạt động hàng ngày, chuỗi ngày học và thói quen luyện tập.</p></header>
+    <div className="stats-page">
+      <PageHeader icon={ChartNoAxesColumn} title="Tiến trình học tập" sub="Theo dõi hoạt động hàng ngày, chuỗi ngày học và thói quen luyện tập." />
       <section className="stats" aria-label="Tổng quan của bạn">
         <div className="stat"><span className="tile orange"><Flame size={20} /></span><div><p><b>{longest}</b> ngày</p><small>Chuỗi dài nhất</small></div></div>
         <div className="stat"><span className="tile green"><BookOpen size={20} /></span><div><p><b>{savedIds.size}</b></p><small>Từ đã lưu</small></div></div>
@@ -67,7 +68,7 @@ export default function Stats() {
       </section>
       <Heatmap />
       <section>
-        <div className="row between wrap daily-head">
+        <div className="head">
           <h2>Luyện tập hàng ngày (30 ngày gần đây)</h2>
           <Segmented label="Loại luyện tập" value={skill} onChange={setSkill} options={SKILLS} />
         </div>

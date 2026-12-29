@@ -28,6 +28,26 @@ test('sidebar closes to icons and opens from the logo', async ({ page }) => {
   await expect(icon).toHaveCSS('opacity', '1')
 })
 
+test('the whole menu shows without scrolling, down to a height of 600px', async ({ page }) => {
+  await page.goto('/')
+  const look = () => page.evaluate(() => {
+    const nav = document.querySelector('.nav')!
+    const box = (s: string) => document.querySelector(s)!.getBoundingClientRect()
+    return {
+      hidden: Math.max(0, nav.scrollHeight - nav.clientHeight),
+      items: [...new Set([...nav.querySelectorAll('.nav-item')].map((e) => e.getBoundingClientRect().height))],
+      inside: box('.premium').height >= 30 && box('.user').bottom <= innerHeight,
+    }
+  })
+  for (const state of ['open', 'closed']) {
+    if (state === 'closed') await page.getByRole('button', { name: 'Đóng thanh bên' }).click()
+    for (const height of [600, 640, 679, 680, 730, 900]) {
+      await page.setViewportSize({ width: 1366, height })
+      await expect.poll(look, `${state} at ${height}`).toEqual({ hidden: 0, items: [36], inside: true })
+    }
+  }
+})
+
 test('the page has the same margins with the sidebar open and closed', async ({ page }) => {
   await page.goto('/')
   const margins = () => page.evaluate(() => {
@@ -49,8 +69,8 @@ test('every page starts and ends at the same distance from the sides', async ({ 
   test.slow() // opens many pages
   await page.setViewportSize({ width: 1536, height: 800 })
   for (const [path, part] of [
-    ['/', '.hero'], ['/speaking', '.hero'], ['/dictation', '.lib-title'], ['/dictation', '.lib-body .lessons'], ['/shadowing', '.lib-title'],
-    ['/video', '.promo'], ['/word-lists', '.lists-bar'], ['/games', '.game-list'], ['/stats', '.stats-page > section'],
+    ['/', '.hero'], ['/speaking', '.hero'], ['/dictation', '.hero'], ['/dictation', '.lib-body .lessons'], ['/shadowing', '.hero'],
+    ['/video', '.promo'], ['/word-lists', '.hero'], ['/games', '.game-list'], ['/stats', '.stats-page > section'], ['/premium', '.bill-box'],
   ]) {
     await page.goto(path)
     // Again until it holds: the lessons take the place of their placeholders

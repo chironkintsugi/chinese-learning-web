@@ -1,8 +1,10 @@
 import { useState } from 'react'
-import { ArrowLeft, Book, BookA, GraduationCap, Pencil, Play, Plus, Repeat, Trash2 } from 'lucide-react'
+import { Book, BookA, GraduationCap, ListChecks, Pencil, Play, Plus, Repeat, Trash2 } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import ConfirmDialog from '../components/ConfirmDialog'
 import Modal from '../components/Modal'
+import Nothing from '../components/Nothing'
+import PageHeader from '../components/PageHeader'
 import WordRow from '../components/WordRow'
 import { useSpeaker } from '../speech'
 import { isMastered, progressOf } from '../srs'
@@ -38,15 +40,12 @@ export default function WordLists() {
     navigate(`/word-lists/${id}`)
   }
   return (
-    <div className="wide lists">
-      <h1 className="sr-only">Danh sách từ</h1>
-      <div className="row between lists-bar">
-        <button className="btn white tall" onClick={() => setCreating(true)}><Plus size={16} /> Tạo danh sách từ</button>
-        <div className="row end">
-          <Link className="btn outline tall" to="/vocabulary/review/practice"><Repeat size={16} /> Ôn tập</Link>
-          <Link className="btn outline tall" to="/vocabulary/learned"><GraduationCap size={16} /> Đã học</Link>
-        </div>
-      </div>
+    <div className="lists">
+      <PageHeader icon={ListChecks} title="Danh sách từ">
+        <Link className="btn outline tall" to="/vocabulary/review/practice"><Repeat size={16} /> Ôn tập</Link>
+        <Link className="btn outline tall" to="/vocabulary/learned"><GraduationCap size={16} /> Đã học</Link>
+        {lists.length > 0 && <button className="btn white tall" onClick={() => setCreating(true)}><Plus size={16} /> Tạo danh sách từ</button>}
+      </PageHeader>
       {lists.length ? (
         <ul className="list-grid">
           {lists.map((l) => {
@@ -64,12 +63,9 @@ export default function WordLists() {
           })}
         </ul>
       ) : (
-        <div className="nothing">
-          <span className="nothing-icon"><Book size={30} /></span>
-          <h2>Chưa có danh sách từ nào</h2>
-          <p>Tạo danh sách từ đầu tiên để bắt đầu lưu và học từ vựng mới.</p>
-          <button className="btn outline tall" onClick={() => setCreating(true)}><Plus size={16} /> Tạo danh sách từ</button>
-        </div>
+        <Nothing icon={Book} title="Chưa có danh sách từ nào" text="Tạo danh sách từ đầu tiên để bắt đầu lưu và học từ vựng mới.">
+          <button className="btn white tall" onClick={() => setCreating(true)}><Plus size={16} /> Tạo danh sách từ</button>
+        </Nothing>
       )}
       {creating && <NameDialog title="Tạo danh sách từ" onSave={create} onClose={() => setCreating(false)} />}
     </div>
@@ -105,16 +101,11 @@ export function WordListPage() {
   }
   return (
     <div className="mid">
-      <Link className="back" to="/word-lists"><ArrowLeft size={14} /> Quay lại danh sách</Link>
-      <header className="level-head">
-        <span className="tile gray big"><Book size={26} /></span>
-        <div className="grow"><h1 translate="no">{list.name}</h1><p>{list.words.length} từ</p></div>
-        <div className="row end wrap">
-          <button className="btn outline tall" onClick={() => setRenaming(true)}><Pencil size={14} /> Đổi tên</button>
-          <button className="btn outline tall" onClick={() => setRemoving(true)}><Trash2 size={14} /> Xóa</button>
-          {list.words.length > 0 && <Link className="btn white tall" to={`/vocabulary/list-${list.id}/practice`}><Play size={14} /> Luyện tập</Link>}
-        </div>
-      </header>
+      <PageHeader back={{ to: '/word-lists', label: 'Quay lại danh sách' }} title={<span translate="no">{list.name}</span>} sub={<>{list.words.length} từ</>}>
+        <button className="btn outline tall" onClick={() => setRenaming(true)}><Pencil size={14} /> Đổi tên</button>
+        <button className="btn outline tall" onClick={() => setRemoving(true)}><Trash2 size={14} /> Xóa</button>
+        {list.words.length > 0 && <Link className="btn white tall" to={`/vocabulary/list-${list.id}/practice`}><Play size={14} /> Luyện tập</Link>}
+      </PageHeader>
       {list.words.length ? (
         <>
           <ul className="word-list">
@@ -128,12 +119,9 @@ export function WordListPage() {
           <Link className="btn dashed add-more" to="/dictionary"><Plus size={14} /> Thêm từ bằng từ điển</Link>
         </>
       ) : (
-        <div className="nothing">
-          <span className="nothing-icon"><BookA size={30} /></span>
-          <h2>Danh sách này chưa có từ</h2>
-          <p>Tra một từ trong từ điển rồi nhấn Lưu từ.</p>
+        <Nothing icon={BookA} title="Danh sách này chưa có từ" text="Tra một từ trong từ điển rồi nhấn Lưu từ.">
           <Link className="btn outline tall" to="/dictionary">Mở từ điển</Link>
-        </div>
+        </Nothing>
       )}
       {removing && (
         <ConfirmDialog title="Xóa danh sách này?" item={list.name} action="Xóa danh sách" danger run={remove} onClose={() => setRemoving(false)}>

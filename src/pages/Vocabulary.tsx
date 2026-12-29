@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { BookOpen, CircleHelp, Clock, GraduationCap, Info, Trophy } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import Modal from '../components/Modal'
+import PageHeader from '../components/PageHeader'
 import { isDue, isMastered, MASTERED_DAYS, progressOf } from '../srs'
 import { useStore } from '../store'
 import { learnedIds, LEVELS } from '../vocab'
@@ -14,15 +15,9 @@ export default function Vocabulary() {
 
   return (
     <>
-      <header className="hero vocab-hero">
-        <div>
-          <h1>Luyện từ vựng <span className="beta">Beta</span></h1>
-          <p>Chinh phục từ vựng với phương pháp lặp lại ngắt quãng</p>
-        </div>
-        <div className="row hero-actions">
-          <button className="btn outline" onClick={() => setGuide(true)}><CircleHelp size={16} /> Hướng dẫn: Hệ thống lặp lại ngắt quãng</button>
-        </div>
-      </header>
+      <PageHeader icon={BookOpen} title={<>Luyện từ vựng <span className="beta">Beta</span></>} sub="Chinh phục từ vựng với phương pháp lặp lại ngắt quãng">
+        <button className="btn outline tall" onClick={() => setGuide(true)}><CircleHelp size={16} /> Cách ôn tập</button>
+      </PageHeader>
 
       <section className={`due-banner ${due ? 'has-due' : ''}`}>
         <Clock size={24} />
@@ -37,11 +32,7 @@ export default function Vocabulary() {
         <div className="card-box">
           <span className="tile gray"><GraduationCap size={20} /></span>
           <div className="grow"><b>{mine.length}</b><small>Từ đã học</small></div>
-          <Link className="btn white" to="/vocabulary/learned">Xem tất cả</Link>
-        </div>
-        <div className="card-box">
-          <span className="tile orange"><Clock size={20} /></span>
-          <div><b>{due}</b><small>Cần ôn hôm nay</small></div>
+          <Link className="btn outline" to="/vocabulary/learned">Xem tất cả</Link>
         </div>
         <div className="card-box">
           <span className="tile green"><Trophy size={20} /></span>
@@ -85,7 +76,7 @@ export default function Vocabulary() {
             <li><b className="r-easy">Dễ</b> Nhớ ngay. Lần đầu gặp lại sau 4 ngày.</li>
           </ul>
           <p className="muted">Khi khoảng cách ôn đạt {MASTERED_DAYS} ngày, từ được tính là <b className="good">đã thuộc</b>.</p>
-          <div className="row end"><button className="btn white" onClick={() => setGuide(false)}>Đã hiểu</button></div>
+          <div className="row end"><button className="btn white tall" onClick={() => setGuide(false)}>Đã hiểu</button></div>
         </Modal>
       )}
     </>

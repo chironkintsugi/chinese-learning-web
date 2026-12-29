@@ -23,7 +23,7 @@ export default function HomeLibrary() {
         <section>
           <div className="head">
             <h2>Luyện từ vựng</h2>
-            <Link to="/vocabulary">Xem thêm <ArrowRight size={14} /></Link>
+            <Link className="more" to="/vocabulary">Xem thêm <ArrowRight size={14} /></Link>
           </div>
           <Carousel label="Bộ từ vựng" perView={3}>
             {LEVELS.map((l) => {
@@ -48,7 +48,7 @@ export default function HomeLibrary() {
         <section>
           <div className="head">
             <h2>Luyện nói ✨</h2>
-            <Link to="/speaking">Xem thêm <ArrowRight size={14} /></Link>
+            <Link className="more" to="/speaking">Xem thêm <ArrowRight size={14} /></Link>
           </div>
           <Carousel label="Chủ đề luyện nói" perView={3}>
             {SCENARIOS.slice(0, 9).map((t) => (
@@ -70,7 +70,7 @@ export default function HomeLibrary() {
         <div className="head">
           <h2>Bài nghe và nói theo</h2>
           <span className="count">{READY.length}</span>
-          <Link to="/dictation">Xem thêm <ArrowRight size={14} /></Link>
+          <Link className="more" to="/dictation">Xem thêm <ArrowRight size={14} /></Link>
         </div>
         <div className="lessons">{READY.slice(0, 10).map((l) => <LessonCard key={l.id} lesson={l} />)}</div>
       </section>
@@ -80,7 +80,7 @@ export default function HomeLibrary() {
           <Rocket size={18} />
           <h2>Cập nhật mới nhất</h2>
           <span className="count">Có gì mới</span>
-          <Link to="/changelog" className="quiet">Xem toàn bộ nhật ký <ArrowRight size={14} /></Link>
+          <Link to="/changelog" className="more">Xem toàn bộ nhật ký <ArrowRight size={14} /></Link>
         </div>
         <Updates items={UPDATES.slice(0, 3)} />
       </section>

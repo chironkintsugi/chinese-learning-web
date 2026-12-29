@@ -1,5 +1,6 @@
 import { useParams, useSearchParams } from 'react-router-dom'
 import LessonCard from '../components/LessonCard'
+import PageHeader from '../components/PageHeader'
 import Toggle from '../components/Toggle'
 import { CATEGORIES } from '../lessons'
 import { useStore } from '../store'
@@ -16,13 +17,9 @@ export default function CategoryPage() {
   const lessons = c.lessons.filter((l) => soon || l.id in TRANSCRIPTS || favorites.includes(l.id))
   return (
     <>
-      <header className="hero">
-        <div>
-          <h1>{c.title}{c.hanzi && <> - <span lang="zh-CN">{c.hanzi}</span></>}</h1>
-          <p>{lessons.length} bài học</p>
-        </div>
+      <PageHeader title={<>{c.title}{c.hanzi && <> - <span lang="zh-CN">{c.hanzi}</span></>}</>} sub={<>{lessons.length} bài học</>}>
         <Toggle label="Hiện bài sắp có" checked={soon} onChange={(v) => setParams(v ? { soon: '1' } : {}, { replace: true })} />
-      </header>
+      </PageHeader>
       <div className="lessons">{lessons.map((l) => <LessonCard key={l.id} lesson={l} />)}</div>
     </>
   )

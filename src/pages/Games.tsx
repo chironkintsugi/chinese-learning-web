@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { CircleHelp, Info, Play, Sparkles, Trophy } from 'lucide-react'
+import { CircleHelp, Gamepad2, Info, Play, Sparkles, Trophy } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import Modal from '../components/Modal'
+import PageHeader from '../components/PageHeader'
 import { GAMES, type Game } from '../games'
 import Art from '../games/Art'
 import { useStore } from '../store'
@@ -15,10 +16,8 @@ export default function Games() {
   const link = (g: Game) => `/games/${g.id}${set ? `?set=${set.key}` : ''}`
 
   return (
-    <div className="wide games">
-      <header className="hero">
-        <div><h1>Trò chơi</h1><p>{set ? `Chọn một trò chơi để ôn ${set.name}` : 'Chọn một trò chơi, rồi chọn bộ từ để chơi'}</p></div>
-      </header>
+    <div className="games">
+      <PageHeader icon={Gamepad2} title="Trò chơi" sub={set ? `Chọn một trò chơi để ôn ${set.name}` : 'Chọn một trò chơi, rồi chọn bộ từ để chơi'} />
       <p className="notice"><Info size={14} /> Các trò chơi này đang trong giai đoạn thử nghiệm (beta) nên có thể còn lỗi.</p>
       <div className="game-list">
         {GAMES.map((g) => (

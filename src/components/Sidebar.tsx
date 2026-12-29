@@ -41,8 +41,8 @@ export default function Sidebar({ collapsed, onToggle }: { collapsed: boolean; o
 
       <nav className="nav" aria-label="Điều hướng chính">
         {NAV.map((group) => (
-          <div key={group.title}>
-            <div className="nav-title"><span className="label">{group.title}</span></div>
+          <div key={group.items[0].to}>
+            {group.title && <div className="nav-title"><span className="label">{group.title}</span></div>}
             {group.items.map(({ to, label, icon: Icon, badge }) => (
               <NavLink key={to} to={to} end={to === '/'} className="nav-item" title={collapsed ? label : undefined}>
                 <Icon size={16} />
@@ -54,13 +54,14 @@ export default function Sidebar({ collapsed, onToggle }: { collapsed: boolean; o
         ))}
       </nav>
 
-      <Link to="/premium" className="premium" title={plan}>
-        <Crown size={14} />
-        <span className="label">{plan}</span>
-        {!isPremium && <ArrowRight size={14} className="label" />}
-      </Link>
-
-      <UserMenu />
+      <div className="side-foot">
+        <Link to="/premium" className="btn outline premium" title={plan}>
+          <Crown size={14} />
+          <span className="label">{plan}</span>
+          {!isPremium && <ArrowRight size={14} className="label" />}
+        </Link>
+        <UserMenu />
+      </div>
     </aside>
   )
 }

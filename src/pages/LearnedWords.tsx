@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { ArrowLeft } from 'lucide-react'
+import { GraduationCap } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import Nothing from '../components/Nothing'
+import PageHeader from '../components/PageHeader'
 import WithWords from '../components/WithWords'
 import WordRow from '../components/WordRow'
 import { useSpeaker } from '../speech'
@@ -24,8 +26,7 @@ export default function LearnedWords() {
 
   return (
     <div className="mid">
-      <Link className="back" to="/vocabulary"><ArrowLeft size={14} /> Quay lại danh sách</Link>
-      <header className="hero"><div><h1>Từ đã học</h1><p>{words.length} từ, xếp theo lịch ôn gần nhất</p></div></header>
+      <PageHeader back={{ to: '/vocabulary', label: 'Quay lại danh sách' }} title="Từ đã học" sub={<>{words.length} từ, xếp theo lịch ôn gần nhất</>} />
       {words.length ? (
         <WithWords words={words}>{() => <><ul className="word-list">
           {visible().map((w) => (
@@ -36,7 +37,7 @@ export default function LearnedWords() {
         </ul>
         {words.length > shown && <div className="row center-row"><button className="btn outline tall" onClick={() => setShown(shown + STEP)}>Xem thêm từ</button></div>}</>}</WithWords>
       ) : (
-        <div className="empty"><p>Bạn chưa học từ nào.</p><Link className="btn outline" to="/vocabulary/hsk-1">Học HSK1</Link></div>
+        <Nothing icon={GraduationCap} text="Bạn chưa học từ nào."><Link className="btn outline tall" to="/vocabulary/hsk-1">Học HSK1</Link></Nothing>
       )}
     </div>
   )

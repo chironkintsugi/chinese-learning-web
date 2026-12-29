@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { BookOpen, ChevronDown, Search, SearchX, Volume2, X } from 'lucide-react'
+import { BookOpen, ChevronDown, CloudAlert, Search, SearchX, Volume2, X } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
+import Nothing from '../components/Nothing'
 import SaveWord from '../components/SaveWord'
 import { antonymsOf, examplesOf, loadDictionary, search, synonymsOf, type Entry } from '../dictionary'
 import { hskLabel } from '../scenarios'
@@ -27,13 +28,13 @@ function Detail({ e, go, say }: { e: Entry; go: (q: string) => void; say: (t: st
       </div>
       <h3>Nghĩa</h3>
       <ol className="senses" translate="no">{e.senses.map((s, i) => <li key={i} translate="no">{s}</li>)}</ol>
-      {e.measures.length > 0 && <><h3>Lượng từ</h3><p className="tags" lang="zh-CN">{e.measures.map((m) => <button key={m} onClick={() => go(m)}>{m}</button>)}</p></>}
+      {e.measures.length > 0 && <><h3>Lượng từ</h3><p className="pills" lang="zh-CN">{e.measures.map((m) => <button key={m} onClick={() => go(m)}>{m}</button>)}</p></>}
       {examples.length > 0 && (
         <><h3>Ví dụ</h3><ul className="examples">{examples.map((x) => (
           <li key={x.zh}><button className="icon-btn" aria-label="Nghe câu ví dụ" onClick={() => say(x.zh)}><Volume2 size={14} /></button><div><p lang="zh-CN">{x.zh}</p><small translate="no">{x.vi}</small></div></li>
         ))}</ul></>
       )}
-      {related.map(([title, words]) => words.length > 0 && <div key={title}><h3>{title}</h3><p className="tags" lang="zh-CN">{words.map((w) => <button key={w} onClick={() => go(w)}>{w}</button>)}</p></div>)}
+      {related.map(([title, words]) => words.length > 0 && <div key={title}><h3>{title}</h3><p className="pills" lang="zh-CN">{words.map((w) => <button key={w} onClick={() => go(w)}>{w}</button>)}</p></div>)}
     </div>
   )
 }
@@ -98,10 +99,10 @@ export default function Dictionary() {
           <span className="round-icon white"><BookOpen size={22} /></span>
           <h2>Từ điển Trung – Việt</h2>
           <p>Tra cứu bằng chữ Hán, pinyin hoặc nghĩa tiếng Việt. Xem nghĩa, lượng từ, ví dụ cùng từ gần nghĩa và trái nghĩa.</p>
-          <div>{TRIES.map(([label, q]) => <button key={label} onClick={() => go(q)}>{label}</button>)}</div>
+          <div className="pills">{TRIES.map(([label, q]) => <button key={label} onClick={() => go(q)}>{label}</button>)}</div>
         </section>
       ) : failed ? (
-        <div className="empty"><p>Không tải được từ điển.</p><button className="btn outline" onClick={() => setAttempt(attempt + 1)}>Thử lại</button></div>
+        <Nothing icon={CloudAlert} alert text="Không tải được từ điển."><button className="btn outline tall" onClick={() => setAttempt(attempt + 1)}>Thử lại</button></Nothing>
       ) : !data || (query !== asked && !results.length) ? (
         <div className="entries" role="status">
           {!data && <span className="sr-only">Đang tải từ điển…</span>}
@@ -126,7 +127,7 @@ export default function Dictionary() {
             )
           })}
         </ul>
-      ) : <div className="empty"><SearchX size={28} /><p>Không tìm thấy từ nào.</p></div>}
+      ) : <Nothing icon={SearchX} text="Không tìm thấy từ nào." />}
       <p className="credit">Dữ liệu: <a href="https://github.com/ph0ngp/CVDICT" target="_blank" rel="noreferrer">CVDICT</a> của Phong Phan, dựa trên CC-CEDICT, giấy phép <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>. Nghĩa được dịch phần lớn bằng máy nên có thể có chỗ chưa chuẩn.</p>
     </div>
   )

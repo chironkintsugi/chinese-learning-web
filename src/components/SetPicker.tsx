@@ -12,7 +12,7 @@ type Props = {
 export default function SetPicker({ set, whole, onPick }: Props) {
   return (
     <>
-      <div className="pills solid" role="group" aria-label="Cấp độ">
+      <div className="pills" role="group" aria-label="Cấp độ">
         {LEVELS.filter((l) => l.words.length).map((l) => <button key={l.slug} aria-pressed={set.level === l} onClick={() => onPick(whole ? l.slug : `${l.slug}-1`)}>{l.name}</button>)}
       </div>
       <PickMenu className="set-picker" label="Phần" value={set.key} onChange={onPick} options={[

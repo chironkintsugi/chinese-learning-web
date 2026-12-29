@@ -3,6 +3,10 @@
 :root {
   color-scheme: dark;
   --sidebar: 240px;
+  --side-pad: 12px;
+  --radius-s: 6px;
+  --radius: 8px;
+  --radius-l: 12px;
   --fast: 120ms;
   --normal: 200ms;
   --slow: 300ms;
@@ -16,6 +20,7 @@
   --s: 0%;
   --primary: #fff;
   --on-primary: #171717;
+  --line-hover: var(--g-777);
 }
 :root[data-theme$='light'] { color-scheme: light; --primary: #171717; --on-primary: #fff; }
 :root[data-theme^='purple'] { --h: 262; --s: 22%; --primary: #a78bfa; }

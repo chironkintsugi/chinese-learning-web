@@ -20,15 +20,15 @@ export default function Leaderboard() {
         <span className="tile yellow"><Trophy size={16} /></span>
         <h2>Bảng xếp hạng</h2>
         <Segmented
-          label="Khoảng thời gian" variant="dark" value={period} onChange={setPeriod}
+          label="Khoảng thời gian" small value={period} onChange={setPeriod}
           options={[{ value: 'week', label: 'Tuần' }, { value: 'month', label: 'Tháng' }]}
         />
         <Link to="/leaderboard" className="more">Xem tất cả <ChevronRight size={12} /></Link>
       </div>
-      <div className="row chips" role="group" aria-label="Xếp hạng theo">
-        <button aria-pressed={metric === 'time'} onClick={() => setMetric('time')}><Timer size={12} /> Thời gian luyện</button>
-        <button aria-pressed={metric === 'points'} onClick={() => setMetric('points')}><Trophy size={12} /> Điểm</button>
-      </div>
+      <Segmented
+        label="Xếp hạng theo" small value={metric} onChange={setMetric}
+        options={[{ value: 'time', label: <><Timer size={12} /> Thời gian luyện</> }, { value: 'points', label: <><Trophy size={12} /> Điểm</> }]}
+      />
 
       <div className="me">
         <b>#{me.rank}</b>

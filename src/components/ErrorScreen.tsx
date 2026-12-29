@@ -10,8 +10,8 @@ export default class ErrorScreen extends Component<{ children: ReactNode }, { fa
     if (!this.state.failed) return this.props.children
     return (
       <main className="mid crash">
-        <div className="empty" role="alert">
-          <TriangleAlert size={28} />
+        <div className="nothing" role="alert">
+          <span className="nothing-icon"><TriangleAlert size={28} /></span>
           <h1>Có lỗi xảy ra</h1>
           <p>Trang này không hiển thị được. Dữ liệu học của bạn vẫn còn nguyên trên máy. Hãy tải lại, hoặc về trang chủ nếu lỗi lặp lại.</p>
           <div className="row wrap center-row">

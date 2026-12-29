@@ -51,6 +51,31 @@ const check = (path: string) =>
 
 PAGES.forEach(check)
 
+/** Pages under the shared header; the dictionary hides its heading, practice and games have their own screens */
+const PLAIN = ['/', '/video', '/word-lists', '/leaderboard', '/stats', '/profile', '/premium', '/dictation', '/shadowing', '/speaking', '/vocabulary',
+  '/vocabulary/hsk-1', '/vocabulary/hsk-1-1/words', '/vocabulary/learned', '/writing', '/games', '/topics/shopping', '/changelog']
+
+for (const path of PLAIN) {
+  test(`${path} has the usual sizes of headings and buttons`, async ({ page }) => {
+    await page.goto(path)
+    await expect(page.locator('main h1')).toHaveCSS('font-size', '24px')
+    const odd = await page.locator('main').evaluate((main) => {
+      const box = (e: Element) => e.getBoundingClientRect()
+      const name = (e: Element) => `"${e.textContent!.trim()}" ${box(e).height}px`
+      const buttons = [...main.querySelectorAll('.btn')].filter((e) => box(e).height)
+      const controls = [...main.querySelectorAll('.btn, .toggle, .pills button')].filter((e) => box(e).height)
+      return [
+        ...buttons.filter((e) => ![32, 36, 40].includes(box(e).height)).map(name),
+        // Neighbors in one row are equally high
+        ...controls.flatMap((a) => controls
+          .filter((b) => box(b).left >= box(a).right && box(b).left - box(a).right <= 24 && Math.abs(box(a).top - box(b).top) < 20 && box(a).height !== box(b).height)
+          .map((b) => `${name(a)} beside ${name(b)}`)),
+      ]
+    })
+    expect(odd).toEqual([])
+  })
+}
+
 for (const [name, heading] of [['修改密码', '修改密码'], ['删除账号', '删除账号']]) {
   test(`the dialog "${name}" fits a phone and is fully translated`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 740 })

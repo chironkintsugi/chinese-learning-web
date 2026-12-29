@@ -5,6 +5,7 @@ import { explainFailure } from '../api'
 import { downloadBackup } from '../backup'
 import ConfirmDialog from '../components/ConfirmDialog'
 import MyAvatar from '../components/MyAvatar'
+import PageHeader from '../components/PageHeader'
 import SignInMethods from '../components/SignInMethods'
 import SyncStatus from '../components/SyncStatus'
 import { useStore } from '../store'
@@ -74,8 +75,8 @@ export default function ProfilePage() {
   const backupFirst = <button type="button" className="btn outline" onClick={downloadBackup}><Download size={14} /> Tải bản sao lưu</button>
 
   return (
-    <div className="wide profile-page">
-      <h1 className="sr-only">Hồ sơ</h1>
+    <div className="profile-page">
+      <PageHeader icon={UserRound} title="Hồ sơ" />
       <section className="row avatar-row">
         <MyAvatar size={96} />
         <div>

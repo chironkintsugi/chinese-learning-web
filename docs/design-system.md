@@ -35,17 +35,35 @@ Chinese uses 975 Maru SC, whose round ends match Quicksand, in 400 and 700. It a
 | Element | Size |
 |---|---|
 | `h1` | 24/32, one per page (`.sr-only` if the design shows none) |
-| `h2` | 14/20; 18 in dialogs |
+| `h2` | 18 for a section and in dialogs; 16/24 inside a panel; 14/20 elsewhere |
 | `small` | 12/16, muted |
-| Panel radius / button radius / pill | 12px / 8px / 99px |
+| Radius | `--radius-l` 12px panels and cards, `--radius` 8px buttons and fields, `--radius-s` 6px small parts; 99px only filters (`.pills`) and chips |
 | Gaps | 4, 8, 12, 16, 20, 24px |
+
+Controls. Whatever stands in one row has one height; `tests/e2e/pages.spec.ts` checks it.
+
+| Control | Size | Where |
+|---|---|---|
+| `.btn` | 32px, text 13px | in cards, rows and toolbars |
+| `.btn.tall` | 36px, text 14px | page header, dialogs, empty states |
+| `.btn.big` | 40px, text 14px | the one main action of a screen, sign-in forms, beside a field |
+| `.pills`, `.toggle` | 32px | filters, on/off |
+| `Segmented` | 36px; `small` 28px | switching a view; small inside panels and the player |
+| `.icon-btn` | 32px | |
+| Field | 40px; main search 44px | |
+
+- At most one `.white` button per area; the others are `.outline`: a clear border without a fill, so that it looks as high as a white one beside it.
+- `.start` makes a button as wide as its row and changes nothing else.
+- Borders on hover use `--line-hover`.
+- Buttons with a job of their own keep their shape: recording, playing, check-in, grading, games, the start page.
 
 ## Layout
 
 - `.content`: 1360px at most, 1524px while the sidebar is collapsed, so that the margins stay the same; padding 39/24/48px. This is what a page gets by default.
 - `.mid` as the root element of a page: a 864px reading column.
-- `.wide` as the root element: full width with no padding; the page adds its own, 24px at the sides (16px on a phone) like the others. Lines under a header are as wide as the content.
+- `.wide` as the root element: full width with no padding, only for the practice and talk screens.
 - Sidebar: 240px, a drawer below 900px. Collapsed it is 76px with icons only; the logo becomes the open button on hover.
+- The menu shows all items without scrolling in windows from 600px high, open and collapsed; items stay 36px. Below 680px the group titles become lines, and Premium shares a row with the account. `tests/e2e/sidebar.spec.ts` fails when a new item no longer fits.
 - `src/phone.css` holds what only phones and touch screens need and is loaded last. Below 900px `src/components/BottomNav.tsx` shows the main places; it hides on practice, talk and game screens and while typing.
 - Touch targets are at least 44px on touch screens. A control that stays smaller belongs in the list in `phone.css` that enlarges only the area it reacts to; `tests/e2e/phone.spec.ts` names what is missing.
 
@@ -55,11 +73,13 @@ Breakpoints: 1180 (two columns become one), 900 (drawer), 700 (compact), 560 (ph
 
 | Need | Use |
 |---|---|
+| Top of a page: way back, icon, title, one sentence, actions | `src/components/PageHeader.tsx` |
+| Empty state or a failed load: icon, title, one sentence, one action | `src/components/Nothing.tsx` |
 | Dialog | `src/components/Modal.tsx` with a `<form>` inside; on phones it slides up from the bottom, with the buttons of `.row.end` below each other |
 | Asking before something happens | `src/components/ConfirmDialog.tsx`; signing out: `src/components/SignOutDialog.tsx` |
 | Saying that something is done, with undo if it can be taken back | `useToast()` from `src/toast.tsx` |
 | Link that leaves through the server, such as to Google | `src/components/AwayLink.tsx` |
-| Choice between 2–4 options | `src/components/Segmented.tsx`; filters use `.pills` |
+| Choice between 2–4 options | `src/components/Segmented.tsx` (`small` inside a panel); filters use `.pills` |
 | Choice from a longer list, such as topics | `src/components/PickMenu.tsx`, not a bare `<select>`, whose list ignores the theme |
 | On/off | `src/components/Toggle.tsx` |
 | Lesson tile, cover | `src/components/LessonCard.tsx`, `src/components/Cover.tsx` |
@@ -75,7 +95,7 @@ Breakpoints: 1180 (two columns become one), 900 (drawer), 700 (compact), 560 (ph
 | The learner's picture | `src/components/MyAvatar.tsx` |
 | Not found, not built yet | `src/pages/ComingSoon.tsx` (`missing` for not found) |
 
-Classes: `.btn` with one look (`.white` main action, `.outline` secondary, `.green` check, `.red` delete, `.gray`, `.dashed` add) and one size (none 32px, `.tall` 36px, `.big` 40px, `.pill`); `.icon-btn`; `.tile`; `.tag-hsk`; `.chip`; `.notice`; `.nothing` (empty state: icon, title, one sentence, one action); `.hero` (title, subtitle, actions); `.level-head` (detail page header); `.back`; `.row .between .end .grow .wrap .clip`; `.muted`; `.error`.
+Classes: `.btn` with one look (`.white` main action, `.outline` secondary, `.green` check, `.red` delete, `.gray`, `.dashed` add) and one size (none, `.tall`, `.big`); `.icon-btn`; `.tile`; `.tag-hsk`; `.chip`; `.notice`; `.head` (section title with something at its right); `.more` ("see all" link); `.row .between .end .grow .wrap .clip`; `.muted`; `.error`.
 
 Icons come from `lucide-react`: 14px in small buttons, 16px in normal ones, 20px in tiles.
 

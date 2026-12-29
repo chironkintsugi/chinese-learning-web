@@ -78,7 +78,7 @@ test('a dialog rests on the bottom edge and messages leave its buttons free', as
 
 test('a long dialog scrolls within the screen', async ({ page }) => {
   await page.goto('/speaking')
-  await page.getByRole('button', { name: 'Tạo mới' }).tap()
+  await page.getByRole('button', { name: 'Tạo kịch bản tùy chỉnh đầu tiên' }).tap()
   const dialog = page.getByRole('dialog')
   for (let i = 0; i < 3; i++) await dialog.getByRole('button', { name: 'Thêm lượt' }).tap()
   await expect.poll(async () => (await box(dialog)).y).toBeGreaterThanOrEqual(40)

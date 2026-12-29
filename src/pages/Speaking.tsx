@@ -3,7 +3,10 @@ import { Check, History, Mic, Plus, SearchX, Sparkles, Speech, Trash2 } from 'lu
 import { Link, useSearchParams } from 'react-router-dom'
 import ConfirmDialog from '../components/ConfirmDialog'
 import Cover from '../components/Cover'
+import Nothing from '../components/Nothing'
+import PageHeader from '../components/PageHeader'
 import ScenarioDialog from '../components/ScenarioDialog'
+import Segmented from '../components/Segmented'
 import { hskLabel, SCENARIOS, type Scenario } from '../scenarios'
 import { locale } from '../i18n'
 import { useStore } from '../store'
@@ -27,7 +30,7 @@ function ScenarioCard({ s, onRemove }: { s: Scenario; onRemove?: () => void }) {
 
 function TalkHistory() {
   const { talks } = useStore()
-  if (!talks.length) return <div className="empty"><History size={28} /><p>Chưa có buổi luyện nói nào. Chọn một kịch bản để bắt đầu.</p></div>
+  if (!talks.length) return <Nothing icon={History} text="Chưa có buổi luyện nói nào. Chọn một kịch bản để bắt đầu." />
   return (
     <ul className="talks">
       {talks.map((t) => (
@@ -65,25 +68,18 @@ export default function Speaking() {
 
   return (
     <>
-      <header className="hero speaking-hero">
-        <span className="tile gray big"><Speech size={24} /></span>
-        <div className="grow">
-          <h1>Luyện nói</h1>
-          <p>Luyện nói tiếng Trung trong các tình huống thực tế</p>
-        </div>
-        <div className="row hero-actions">
-          <div className="seg" role="group" aria-label="Chế độ xem">
-            <button aria-pressed={!past} onClick={() => setParams({})}><Mic size={14} /> Kịch bản</button>
-            <button aria-pressed={past} onClick={() => setParams({ view: 'history' })}><History size={14} /> Lịch sử</button>
-          </div>
-        </div>
-      </header>
+      <PageHeader icon={Speech} title="Luyện nói" sub="Luyện nói tiếng Trung trong các tình huống thực tế">
+        <Segmented
+          label="Chế độ xem" value={past ? 'history' : 'scripts'} onChange={(v) => setParams(v === 'history' ? { view: v } : {})}
+          options={[{ value: 'scripts', label: <><Mic size={14} /> Kịch bản</> }, { value: 'history', label: <><History size={14} /> Lịch sử</> }]}
+        />
+      </PageHeader>
 
       {past ? <TalkHistory /> : (
         <>
-          <div className="row between title-row">
-            <h2><Sparkles size={16} /> Kịch bản của tôi</h2>
-            <button className="btn dashed" onClick={() => setCreating(true)}><Plus size={14} /> Tạo mới</button>
+          <div className="head">
+            <h2>Kịch bản của tôi</h2>
+            {scenarios.length > 0 && <button className="btn dashed" onClick={() => setCreating(true)}><Plus size={14} /> Tạo mới</button>}
           </div>
           {scenarios.length ? (
             <div className="scenarios">{scenarios.map((s) => <ScenarioCard key={s.id} s={s} onRemove={() => setRemoving(s)} />)}</div>
@@ -95,14 +91,14 @@ export default function Speaking() {
             </button>
           )}
 
-          <div className="title-row"><h2>Tất cả kịch bản</h2></div>
-          <div className="pills solid" role="group" aria-label="Lọc theo cấp độ">
+          <div className="head"><h2>Tất cả kịch bản</h2></div>
+          <div className="pills" role="group" aria-label="Lọc theo cấp độ">
             <button aria-pressed={!level} onClick={() => setParams({})}>Tất cả</button>
             {LEVELS.map((l) => <button key={l} aria-pressed={level === l} onClick={() => setParams({ hsk: String(l) })}>{l === 7 ? 'HSK 7-9' : `HSK ${l}`}</button>)}
           </div>
           {list.length
             ? <div className="scenarios">{list.map((s) => <ScenarioCard key={s.id} s={s} />)}</div>
-            : <div className="empty"><SearchX size={28} /><p>Chưa có kịch bản ở cấp này.</p></div>}
+            : <Nothing icon={SearchX} text="Chưa có kịch bản ở cấp này." />}
         </>
       )}
       {creating && <ScenarioDialog onClose={() => setCreating(false)} />}

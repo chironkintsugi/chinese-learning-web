@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowLeftRight, Circle, CircleCheck, CreditCard, Keyboard, Maximize2, PartyPopper, PenLine, Shuffle, Sparkles, TextCursorInput, Volume2, type LucideIcon } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import Modal from '../components/Modal'
+import Nothing from '../components/Nothing'
 import WithWords from '../components/WithWords'
 import WordCard, { type CardMode } from '../components/WordCard'
 import { prepareVoice, useMandarinVoice } from '../speech'
@@ -115,7 +116,7 @@ function Session({ words, back }: { words: Word[]; back: string }) {
             </label>
           ))}
         </div>
-        <button className="btn white start" onClick={begin}>Bắt đầu luyện tập</button>
+        <button className="btn white big start" onClick={begin}>Bắt đầu luyện tập</button>
         {intro}
       </div>
     )
@@ -184,7 +185,7 @@ export default function VocabPractice() {
   }
   if (key === 'review') {
     if (due.length) return <WithWords className="choose" words={due}>{() => <Session words={fromAll(due)} back="/vocabulary" />}</WithWords>
-    return <div className="empty"><CircleCheck size={28} /><p>Không có từ nào cần ôn hôm nay.</p><Link className="btn outline" to="/vocabulary">Về Luyện từ vựng</Link></div>
+    return <Nothing icon={CircleCheck} text="Không có từ nào cần ôn hôm nay."><Link className="btn outline tall" to="/vocabulary">Về Luyện từ vựng</Link></Nothing>
   }
   const list = key?.startsWith('list-') ? lists.find((l) => `list-${l.id}` === key) : undefined
   if (list?.words.length) return <WithWords className="choose" words={list.words}>{() => <Session key={key} words={fromAll(list.words)} back={`/word-lists/${list.id}`} />}</WithWords>

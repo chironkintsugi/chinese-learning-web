@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Flame, Timer, Trophy } from 'lucide-react'
 import Avatar from '../components/Avatar'
 import MyAvatar from '../components/MyAvatar'
+import PageHeader from '../components/PageHeader'
 import Segmented from '../components/Segmented'
 import type { Metric, Period } from '../data'
 import { formatScore, useRanking, type Ranked } from '../ranking'
@@ -22,14 +23,15 @@ export default function LeaderboardPage() {
   const streak = (l: Ranked) => l.streak > 0 && <small><Flame size={12} /> {`${l.streak} ngày`}</small>
 
   return (
-    <div className="ranks">
-      <h1><span aria-hidden="true">🏆</span> Bảng xếp hạng</h1>
-      <p className="muted">Chỉ dòng của bạn là thật. Những người khác là dữ liệu mẫu, để bạn xem thử bảng xếp hạng.</p>
+    <div className="mid ranks">
+      <PageHeader icon={Trophy} title="Bảng xếp hạng" sub="Chỉ dòng của bạn là thật. Những người khác là dữ liệu mẫu, để bạn xem thử bảng xếp hạng." />
       <p className="quote">{QUOTES[new Date().getDate() % QUOTES.length]}</p>
-      <Segmented label="Khoảng thời gian" value={period} onChange={setPeriod} options={[{ value: 'week', label: 'Tuần' }, { value: 'month', label: 'Tháng' }]} />
-      <div className="row chips" role="group" aria-label="Xếp hạng theo">
-        <button aria-pressed={metric === 'time'} onClick={() => setMetric('time')}><Timer size={14} /> Thời gian luyện tập</button>
-        <button aria-pressed={metric === 'points'} onClick={() => setMetric('points')}><Trophy size={14} /> Điểm</button>
+      <div className="row between wrap ranks-bar">
+        <Segmented label="Khoảng thời gian" value={period} onChange={setPeriod} options={[{ value: 'week', label: 'Tuần' }, { value: 'month', label: 'Tháng' }]} />
+        <Segmented
+          label="Xếp hạng theo" value={metric} onChange={setMetric}
+          options={[{ value: 'time', label: <><Timer size={14} /> Thời gian luyện tập</> }, { value: 'points', label: <><Trophy size={14} /> Điểm</> }]}
+        />
       </div>
 
       <ol className="podium">

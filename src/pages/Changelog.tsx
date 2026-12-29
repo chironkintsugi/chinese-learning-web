@@ -1,9 +1,10 @@
+import PageHeader from '../components/PageHeader'
 import Updates from '../components/Updates'
 
 export default function Changelog() {
   return (
     <>
-      <header className="hero"><h1>Nhật ký cập nhật</h1></header>
+      <PageHeader title="Nhật ký cập nhật" />
       <Updates />
     </>
   )

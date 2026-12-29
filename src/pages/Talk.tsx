@@ -3,6 +3,7 @@ import { ArrowLeft, BookOpen, Check, Keyboard, Languages, Lightbulb, LogOut, Map
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import Cover from '../components/Cover'
 import Modal from '../components/Modal'
+import Segmented from '../components/Segmented'
 import SaveWord from '../components/SaveWord'
 import { useTokens } from '../pinyin'
 import { hskLabel, SCENARIOS, type Hint, type Scenario } from '../scenarios'
@@ -214,7 +215,7 @@ function Conversation({ scenario: s }: { scenario: Scenario }) {
             {typing ? (
               <form className="talk-type" onSubmit={(e) => { e.preventDefault(); if (!waiting) answer(text) }}>
                 <input autoFocus lang="zh-CN" value={text} onChange={(e) => setText(e.target.value)} aria-label="Câu trả lời" placeholder="Gõ câu trả lời bằng chữ Hán…" />
-                <button className="btn white tall" disabled={waiting || !text.trim()} aria-label="Gửi"><SendHorizontal size={16} /></button>
+                <button className="btn white big" disabled={waiting || !text.trim()} aria-label="Gửi"><SendHorizontal size={16} /></button>
               </form>
             ) : (
               <div className="talk-mic">
@@ -244,12 +245,12 @@ function Conversation({ scenario: s }: { scenario: Scenario }) {
           </div>
           <div className="scene-options">
             {hasMale && <><h3>Giọng</h3>
-            <div className="picks" role="group" aria-label="Giọng">{VOICES.map((v) => <button key={v.id} aria-pressed={gender === v.id} onClick={() => { setGender(v.id); speaker.speak('你好', rate, v.id) }}><small>CN</small> {v.name} <small>{v.text}</small></button>)}</div></>}
+            <Segmented label="Giọng" value={gender} onChange={(g) => { setGender(g); speaker.speak('你好', rate, g) }} options={VOICES.map((v) => ({ value: v.id, label: <><small>CN</small> {v.name} <small>{v.text}</small></> }))} /></>}
             <h3>Tốc độ</h3>
-            <div className="picks even" role="group" aria-label="Tốc độ">{SPEEDS.map((x) => <button key={x.rate} aria-pressed={rate === x.rate} onClick={() => setRate(x.rate)}>{x.label}</button>)}</div>
+            <Segmented label="Tốc độ" value={`${rate}`} onChange={(r) => setRate(Number(r))} options={SPEEDS.map((x) => ({ value: `${x.rate}`, label: x.label }))} />
           </div>
           <div className="scene-foot">
-            <button className="btn pill white" autoFocus onClick={begin}><Rocket size={16} /> Đã hiểu, bắt đầu nào!</button>
+            <button className="btn white big" autoFocus onClick={begin}><Rocket size={16} /> Đã hiểu, bắt đầu nào!</button>
             {canRecognize && <small>Khi bạn nói, trình duyệt có thể gửi giọng nói tới dịch vụ nhận diện của hãng (Chrome dùng Google).</small>}
           </div>
         </Modal>

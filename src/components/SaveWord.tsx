@@ -46,7 +46,7 @@ export default function SaveWord({ word, label }: { word: SavedWord; label?: boo
           {allowed ? (
             <form className="inline-form" onSubmit={create}>
               <input value={name} onChange={(e) => setName(e.target.value)} aria-label="Tên danh sách mới" placeholder="Tên danh sách mới" maxLength={60} />
-              <button className="btn white tall" disabled={!name.trim()}><Plus size={14} /> Tạo và lưu</button>
+              <button className="btn white big" disabled={!name.trim()}><Plus size={14} /> Tạo và lưu</button>
             </form>
           ) : <p className="error">Gói miễn phí lưu được {FREE_WORDS} từ. <Link className="link" to="/premium">Nâng cấp Premium</Link></p>}
         </Modal>

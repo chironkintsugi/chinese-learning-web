@@ -38,7 +38,7 @@ export default function PracticeChart() {
   return (
     <section className="panel chart-panel">
       <div className="row between">
-        <Segmented label="Loại luyện tập" value={skill} options={SKILLS} onChange={setChosen} />
+        <Segmented small label="Loại luyện tập" value={skill} options={SKILLS} onChange={setChosen} />
         <div className="menu-wrap" ref={menu}>
           <button className="icon-btn" aria-label="Chọn khoảng thời gian" aria-expanded={open} onClick={() => setOpen(!open)}>
             <Settings2 size={16} />

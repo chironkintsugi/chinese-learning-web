@@ -25,8 +25,8 @@ export default function LessonPage() {
       )}
       <h1>{l.title}</h1>
       <p>HSK {l.hsk} · {l.minutes} phút{!l.youtubeId && ' · Bài mẫu, chưa có video'}</p>
-      {ready && <Link to={`/dictation/${l.id}`} className="btn pill white"><Headphones size={16} /> Luyện Dictation</Link>}{' '}
-      {ready && <Link to={`/shadowing/${l.id}`} className="btn pill green"><Mic size={16} /> Luyện Shadowing</Link>}
+      {ready && <Link to={`/dictation/${l.id}`} className="btn white tall"><Headphones size={16} /> Luyện Dictation</Link>}{' '}
+      {ready && <Link to={`/shadowing/${l.id}`} className="btn outline tall"><Mic size={16} /> Luyện Shadowing</Link>}
       {!ready && (
         <section className="block">
           <p className="notice"><Info size={16} /> <span>Bài này sắp có: chưa có lời thoại nên chưa luyện được.</span></p>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { ArrowLeft, PenLine, Play } from 'lucide-react'
+import { PenLine, Play } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
+import PageHeader from '../components/PageHeader'
 import SaveWord from '../components/SaveWord'
 import WithWords from '../components/WithWords'
 import WordRow from '../components/WordRow'
@@ -24,14 +25,12 @@ export default function SetWords() {
   const status = (id: string) => (isMastered(cards[id]) ? <i className="c-done">Đã thuộc</i> : cards[id] ? <i className="c-learning">Đang học</i> : <i>Chưa học</i>)
   return (
     <div className="mid">
-      <Link className="back" to={`/vocabulary/${set.level.slug}`}><ArrowLeft size={14} /> {set.level.name}</Link>
-      <header className="level-head">
-        <div className="grow">
-          <h1>{set.topic || set.name}</h1>
-          <p>{set.topic && <><span>{set.name}</span> <i>•</i> </>}{`${set.words.length} từ`}</p>
-        </div>
+      <PageHeader
+        back={{ to: `/vocabulary/${set.level.slug}`, label: set.level.name }}
+        title={set.topic || set.name} sub={<>{set.topic && <><span>{set.name}</span> <i>•</i> </>}{`${set.words.length} từ`}</>}
+      >
         <Link className="btn white tall" to={`/vocabulary/${set.key}/practice`}><Play size={14} /> Luyện tập</Link>
-      </header>
+      </PageHeader>
       <WithWords words={set.words}>{() => (
         <>
           <ul className="word-list">

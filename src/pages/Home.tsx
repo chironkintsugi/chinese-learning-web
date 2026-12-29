@@ -6,6 +6,7 @@ import HomeLibrary from '../components/HomeLibrary'
 import Later, { LessonsLater } from '../components/Later'
 import Leaderboard from '../components/Leaderboard'
 import NextStep from '../components/NextStep'
+import PageHeader from '../components/PageHeader'
 import PracticeChart from '../components/PracticeChart'
 import WeekCheckin from '../components/WeekCheckin'
 import { formatMinutes, useStore, XP_PER_LEVEL } from '../store'
@@ -23,15 +24,12 @@ export default function Home() {
 
   return (
     <>
-      <header className="hero">
-        <div>
-          <h1>{empty && !checkins.length ? 'Chào mừng,' : 'Chào mừng trở lại,'} <span translate="no">{name}</span>! <span aria-hidden="true">👋</span></h1>
-          <p>Cố gắng lên nhé bạn ơi — mình tin bạn sẽ ngày càng tiến bộ!</p>
-        </div>
-        <div className="row hero-actions">
-          <button className="btn pill outline" onClick={() => setAdding(true)}><Video size={16} /> Thêm Video</button>
-        </div>
-      </header>
+      <PageHeader
+        title={<>{empty && !checkins.length ? 'Chào mừng,' : 'Chào mừng trở lại,'} <span translate="no">{name}</span>! <span aria-hidden="true">👋</span></>}
+        sub="Cố gắng lên nhé bạn ơi — mình tin bạn sẽ ngày càng tiến bộ!"
+      >
+        <button className="btn outline tall" onClick={() => setAdding(true)}><Video size={16} /> Thêm Video</button>
+      </PageHeader>
 
       {empty && unknown === 'failed' && <p className="notice" role="status"><CloudAlert size={14} /> <span>Chưa tải được tiến độ từ tài khoản. App sẽ tự thử lại; bạn cứ học tiếp.</span></p>}
       <div className="columns">

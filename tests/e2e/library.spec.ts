@@ -139,7 +139,7 @@ test('the lessons are filtered by topic and level, and the filter stays in reach
   await expect(menu).toHaveCount(0)
   await expect(topic).toBeFocused()
   await topic.click()
-  await page.locator('.lib-title h1').click() // anywhere else closes it
+  await page.locator('.hero h1').click() // anywhere else closes it
   await expect(menu).toHaveCount(0)
   await topic.click()
   await menu.getByRole('button', { name: /^Giao tiếp đời sống/ }).click()
@@ -164,7 +164,7 @@ test('the lessons are filtered by topic and level, and the filter stays in reach
   await page.mouse.wheel(0, 400)
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(200)
   await expect(topic).toBeInViewport({ ratio: 1 })
-  await expect(page.locator('.lib-title')).not.toBeInViewport()
+  await expect(page.locator('.hero')).not.toBeInViewport()
   // At most 65px of the screen
   expect((await page.locator('.lib-filters').boundingBox())!.height).toBeLessThanOrEqual(65)
 })

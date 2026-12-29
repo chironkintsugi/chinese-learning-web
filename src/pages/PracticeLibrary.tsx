@@ -4,6 +4,8 @@ import Carousel from '../components/Carousel'
 import Cover from '../components/Cover'
 import Later, { LessonsLater } from '../components/Later'
 import LessonCard from '../components/LessonCard'
+import Nothing from '../components/Nothing'
+import PageHeader from '../components/PageHeader'
 import PickMenu from '../components/PickMenu'
 import Toggle from '../components/Toggle'
 import { CATEGORIES, NEW_LESSONS } from '../lessons'
@@ -19,7 +21,7 @@ const TEXT = {
 
 export default function PracticeLibrary({ mode }: { mode: Mode }) {
   const store = useStore()
-  const { icon: Icon, title, sub } = TEXT[mode]
+  const { icon, title, sub } = TEXT[mode]
   const [params, setParams] = useSearchParams()
   const slug = params.get('topic')
   const level = Number(params.get('hsk')) || null
@@ -54,27 +56,20 @@ export default function PracticeLibrary({ mode }: { mode: Mode }) {
   const own = slug || topics ? [] : store.videos.flatMap((v) => (v.lesson && (!level || v.lesson.hsk === level) ? v.lesson : []))
 
   return (
-    <div className="wide">
-      <div className="lib-head">
-        <header className="lib-title">
-          <span className="lib-icon"><Icon size={16} /></span>
-          <div>
-            <h1>{title}</h1>
-            <p>{sub}</p>
-          </div>
-          <ul className="lib-stats">
-            <li><BookOpen size={14} /> <b>{stats.active}</b> đang học</li>
-            <li><CircleCheck size={14} className="ok" /> <b>{stats.completed}</b> đã hoàn thành</li>
-            <li><TrendingUp size={14} /> <b>{stats.average}%</b> trung bình</li>
-          </ul>
-          <button className="btn outline" aria-pressed={topics} onClick={() => go({ slug: null, topics: !topics })}>
-            {topics ? <List size={14} /> : <LayoutGrid size={14} />} {topics ? 'Xem bài học' : 'Xem chủ đề'}
-          </button>
-        </header>
-      </div>
+    <>
+      <PageHeader icon={icon} title={title} sub={sub}>
+        <ul className="lib-stats">
+          <li><BookOpen size={14} /> <b>{stats.active}</b> đang học</li>
+          <li><CircleCheck size={14} className="ok" /> <b>{stats.completed}</b> đã hoàn thành</li>
+          <li><TrendingUp size={14} /> <b>{stats.average}%</b> trung bình</li>
+        </ul>
+        <button className="btn outline tall" aria-pressed={topics} onClick={() => go({ slug: null, topics: !topics })}>
+          {topics ? <List size={14} /> : <LayoutGrid size={14} />} {topics ? 'Xem bài học' : 'Xem chủ đề'}
+        </button>
+      </PageHeader>
       <div className="lib-filters">
-        <div className="pills solid small" role="group" aria-label="Lọc theo cấp độ">
-          <button aria-pressed={!level} onClick={() => go({ level: null })}>Tất cả cấp độ</button>
+        <div className="pills" role="group" aria-label="Lọc theo cấp độ">
+          <button aria-pressed={!level} onClick={() => go({ level: null })}>Tất cả</button>
           {LEVELS.map((l) => (
             <button key={l} aria-pressed={level === l} onClick={() => go({ level: l })}>HSK {l}</button>
           ))}
@@ -121,7 +116,7 @@ export default function PracticeLibrary({ mode }: { mode: Mode }) {
                 <div className="head">
                   <h2>{c.title}{c.hanzi && <> - <span lang="zh-CN">{c.hanzi}</span></>}</h2>
                   <span className="count">{c.lessons.length}</span>
-                  {!slug && <button className="more-btn" aria-label={`Xem thêm ${c.title}`} onClick={() => go({ slug: c.slug })}>Xem thêm</button>}
+                  {!slug && <button className="more" aria-label={`Xem thêm ${c.title}`} onClick={() => go({ slug: c.slug })}>Xem thêm</button>}
                 </div>
                 <div className="lessons">{c.lessons.map((l) => <LessonCard key={l.id} lesson={l} mode={mode} />)}</div>
               </section>
@@ -129,13 +124,11 @@ export default function PracticeLibrary({ mode }: { mode: Mode }) {
           </Later>
         )}
         {!sections.length && !own.length && (
-          <div className="empty">
-            <SearchX size={28} />
-            <p>{!level ? 'Chủ đề này chưa có bài nào.' : slug ? `Chưa có bài HSK ${level} trong chủ đề này.` : `Chưa có bài HSK ${level}.`}</p>
-            <button className="btn outline" onClick={() => go({ slug: null, level: null })}>Xóa bộ lọc</button>
-          </div>
+          <Nothing icon={SearchX} text={!level ? 'Chủ đề này chưa có bài nào.' : slug ? `Chưa có bài HSK ${level} trong chủ đề này.` : `Chưa có bài HSK ${level}.`}>
+            <button className="btn outline tall" onClick={() => go({ slug: null, level: null })}>Xóa bộ lọc</button>
+          </Nothing>
         )}
       </div>
-    </div>
+    </>
   )
 }

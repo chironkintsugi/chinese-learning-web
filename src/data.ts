@@ -8,8 +8,8 @@ export const BRAND = 'SCHINESE'
 
 export type NavItem = { to: string; label: string; icon: LucideIcon; badge?: 'words' }
 
-export const NAV: { title: string; items: NavItem[] }[] = [
-  { title: 'Tổng quan', items: [{ to: '/', label: 'Trang chủ', icon: House }] },
+export const NAV: { title?: string; items: NavItem[] }[] = [
+  { items: [{ to: '/', label: 'Trang chủ', icon: House }] },
   {
     title: 'Luyện tập',
     items: [

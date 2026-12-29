@@ -1,14 +1,17 @@
+import type { ReactNode } from 'react'
+
 type Props<T extends string> = {
   label: string
   value: T
-  options: { value: T; label: string }[]
+  options: { value: T; label: ReactNode }[]
   onChange: (v: T) => void
-  variant?: 'light' | 'dark'
+  /** For panels and players. */
+  small?: boolean
 }
 
-export default function Segmented<T extends string>({ label, value, options, onChange, variant = 'light' }: Props<T>) {
+export default function Segmented<T extends string>({ label, value, options, onChange, small }: Props<T>) {
   return (
-    <div className={`segmented ${variant}`} role="group" aria-label={label}>
+    <div className={`segmented ${small ? 'small' : ''}`} role="group" aria-label={label}>
       {options.map((o) => (
         <button key={o.value} aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
           {o.label}

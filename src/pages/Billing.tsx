@@ -1,7 +1,9 @@
 import { useState } from 'react'
-import { Check, ChevronDown, Info, Sparkles } from 'lucide-react'
+import { Check, ChevronDown, Crown, Info, Sparkles } from 'lucide-react'
 import ConfirmDialog from '../components/ConfirmDialog'
 import Modal from '../components/Modal'
+import PageHeader from '../components/PageHeader'
+import Segmented from '../components/Segmented'
 import { PLANS } from '../data'
 import { locale } from '../i18n'
 import { FREE_VIDEOS, FREE_WORDS, useStore } from '../store'
@@ -37,9 +39,9 @@ export default function Billing() {
   )
 
   return (
-    <div className="wide billing">
+    <>
+      <PageHeader icon={Crown} title="Chi tiết đăng ký" />
       <section className="bill-box">
-        <h1>Chi tiết đăng ký</h1>
         <div className="bill-row"><span>Gói hiện tại</span><span className="tag-hsk">{isPremium ? 'Premium' : 'Miễn phí'}</span></div>
         <div className="bill-row"><span>Trạng thái đăng ký</span><span className="tag-hsk hollow">{isPremium ? `Hết hạn ${new Date(premiumUntil).toLocaleDateString(locale)}` : 'Chưa đăng ký'}</span></div>
         {usage('Từ đã lưu', savedIds.size, FREE_WORDS)}
@@ -51,10 +53,10 @@ export default function Billing() {
         <span className="deal">Bản dùng thử</span>
         <div className="offer-price">
           <h2>Premium</h2>
-          <div className="terms" role="group" aria-label="Thời hạn">{PLANS.map((p) => <button key={p.months} aria-pressed={p.months === months} onClick={() => setMonths(p.months)}>{p.label}</button>)}</div>
+          <Segmented label="Thời hạn" value={`${months}`} onChange={(m) => setMonths(Number(m))} options={PLANS.map((p) => ({ value: `${p.months}`, label: p.label }))} />
           <p className="price">{plan.price.toLocaleString(locale)}<small>₫</small></p>
           <p className="muted">Giá mẫu. App chưa thu tiền: bạn bật thử miễn phí trên máy này.</p>
-          <button className="btn white start" onClick={() => setPaying(true)}>{isPremium ? 'Gia hạn' : 'Dùng thử miễn phí'}</button>
+          <button className="btn white big start" onClick={() => setPaying(true)}>{isPremium ? 'Gia hạn' : 'Dùng thử miễn phí'}</button>
         </div>
         <div className="offer-list">
           <ul>{FEATURES.map((f) => <li key={f}><Check size={16} className="good" /> <span>{f}</span></li>)}</ul>
@@ -79,6 +81,6 @@ export default function Billing() {
           <div className="row end"><button className="btn outline tall" onClick={() => setPaying(false)}>Huỷ</button><button className="btn white tall" onClick={activate}>Kích hoạt thử</button></div>
         </Modal>
       )}
-    </div>
+    </>
   )
 }

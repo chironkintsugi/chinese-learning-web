@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, BookOpen, ChevronDown, Gamepad2, List, Play } from 'lucide-react'
+import { ChevronDown, Gamepad2, List, Play, SearchX } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
+import Nothing from '../components/Nothing'
+import PageHeader from '../components/PageHeader'
 import { progressOf } from '../srs'
 import { useStore } from '../store'
 import { LEVELS, loadLevels } from '../vocab'
@@ -43,27 +45,22 @@ export default function VocabLevel() {
 
   return (
     <div className="mid">
-      <Link className="back" to="/vocabulary"><ArrowLeft size={14} /> Quay lại danh sách</Link>
-      <header className="level-head">
-        <span className="tile gray big"><BookOpen size={26} /></span>
-        <div className="grow">
-          <h1>{level.name} <span className="tag-hsk">HSK 3.0</span></h1>
-          <p>Từ vựng {level.name} kèm nghĩa tiếng Việt</p>
-          <p className="small">{level.parts.length} bộ từ <i>•</i> {level.words.length} từ</p>
-        </div>
-        <div className="row end wrap">
-          <Link className="btn outline tall" to={`/vocabulary/${level.slug}/words`}><List size={16} /> Xem tất cả từ</Link>
-          <Link className="btn outline tall" to={`/games?set=${level.slug}`}><Gamepad2 size={16} /> Trò chơi</Link>
-        </div>
-      </header>
+      <PageHeader
+        back={{ to: '/vocabulary', label: 'Quay lại danh sách' }}
+        title={<>{level.name} <span className="tag-hsk">HSK 3.0</span></>}
+        sub={<><span>Từ vựng {level.name} kèm nghĩa tiếng Việt</span> <i>•</i> {level.parts.length} bộ từ <i>•</i> {level.words.length} từ</>}
+      >
+        <Link className="btn outline tall" to={`/vocabulary/${level.slug}/words`}><List size={16} /> Xem tất cả từ</Link>
+        <Link className="btn outline tall" to={`/games?set=${level.slug}`}><Gamepad2 size={16} /> Trò chơi</Link>
+      </PageHeader>
 
       <div className="card-box column">
         <div className="level-progress"><span>{all.percent}% đã thuộc</span><span><i className="c-done">{all.mastered} đã thuộc</i> <i className="c-learning">{all.learned} đã học</i></span></div>
         <progress max={level.words.length} value={all.mastered} aria-label="Tiến độ cả cấp" />
       </div>
 
-      <h2 className="section-title">Bộ từ vựng</h2>
-      <div className="pills solid small" role="group" aria-label="Lọc bộ từ">
+      <div className="head"><h2>Bộ từ vựng</h2></div>
+      <div className="pills" role="group" aria-label="Lọc bộ từ">
         {FILTERS.map((f) => <button key={f.key} aria-pressed={filter === f.key} onClick={() => setFilter(f.key)}>{f.label}</button>)}
       </div>
 
@@ -90,7 +87,7 @@ export default function VocabLevel() {
             </ul>
           )}
         </section>
-      )) : <div className="empty"><p>Chưa có bộ từ nào ở nhóm này.</p></div>}
+      )) : <Nothing icon={SearchX} text="Chưa có bộ từ nào ở nhóm này." />}
     </div>
   )
 }
