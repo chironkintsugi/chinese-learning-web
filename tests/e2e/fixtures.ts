@@ -260,6 +260,9 @@ async function prepare(page: Page, { recognition, voices, visitor, failures }: O
   }, LEARNER)
   // Tests never depend on YouTube being reachable
   await page.route(/youtube(-nocookie)?\.com|ytimg\.com/, (r) => r.fulfill({ status: 200, body: '' }))
+  // The font for Chinese comes in pieces, whenever a character needs one. Read from the disk, they also arrive while a test
+  // is offline; the app does without them, but Chrome would report each in the console
+  await page.route(/\/cn-fontsource-975-maru-sc-(regular|bold)\/\w+\.woff2/, (r) => r.fulfill({ path: `node_modules${new URL(r.request().url()).pathname.split('node_modules')[1]}` }))
   return problems
 }
 
