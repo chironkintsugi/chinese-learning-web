@@ -436,6 +436,16 @@ test('review page lists only due words', async ({ page }) => {
   await expect(page.locator('.word-list li')).toHaveCount(2)
 })
 
+test('pressing Enter twice creates one word list', async ({ page }) => {
+  await page.goto('/word-lists')
+  await page.getByRole('button', { name: 'Tạo danh sách từ' }).click()
+  await page.getByRole('textbox', { name: 'Tên danh sách' }).fill('Du lịch')
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { name: 'Du lịch' })).toBeVisible()
+  expect((await stored(page)).lists).toHaveLength(1)
+})
+
 test('word lists: create, rename, practice saved words, delete', async ({ page }) => {
   await page.goto('/word-lists')
   await page.getByRole('button', { name: 'Tạo danh sách từ' }).first().click()

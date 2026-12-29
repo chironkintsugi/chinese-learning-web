@@ -36,6 +36,8 @@ export default function WordLists() {
   const create = (name: string) => {
     const id = `${Date.now()}`
     addList(id, name)
+    // The next page comes a moment later; until then a second Enter would create another list
+    setCreating(false)
     toast({ text: 'Đã tạo danh sách', item: name })
     navigate(`/word-lists/${id}`)
   }
