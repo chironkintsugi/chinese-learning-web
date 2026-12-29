@@ -199,24 +199,36 @@ export function useRecorder(onTake: (t: Take) => void) {
     let recognitionEnded = Promise.resolve()
 
     if (recognize && RecognitionClass) {
-      const r = new RecognitionClass()
-      recognition = r
-      r.lang = 'zh-CN'
-      r.continuous = true
-      r.interimResults = true
       text = ''
-      r.onresult = (e) => (text = Array.from(e.results, (x) => x[0].transcript).join(''))
-      r.onerror = (e) => {
-        if (e.error !== 'no-speech' && e.error !== 'aborted') text = text || null
-      }
-      recognitionEnded = new Promise((resolve) => (r.onend = () => resolve()))
-      try {
-        r.start()
-      } catch {
-        recognition = null
-        text = null
-        recognitionEnded = Promise.resolve()
-      }
+      recognitionEnded = new Promise((resolve) => {
+        const listen = () => {
+          const r = (recognition = new RecognitionClass())
+          const before = text ?? ''
+          const since = performance.now()
+          let again = true
+          r.lang = 'zh-CN'
+          r.continuous = true
+          r.interimResults = true
+          r.onresult = (e) => (text = before + Array.from(e.results, (x) => x[0].transcript).join(''))
+          r.onerror = (e) => {
+            if (e.error !== 'no-speech') again = false
+            if (e.error !== 'no-speech' && e.error !== 'aborted') text = text || null
+          }
+          r.onend = () => {
+            // Browsers stop listening when they hear nothing for a while (Chrome: 8 s). One that stops at once would do so forever
+            if (again && recorder.state === 'recording' && performance.now() - since > 1000) listen()
+            else resolve()
+          }
+          try {
+            r.start()
+          } catch {
+            recognition = null
+            text = text || null
+            resolve()
+          }
+        }
+        listen()
+      })
     }
 
     const startedAt = performance.now()

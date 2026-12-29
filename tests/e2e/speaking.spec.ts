@@ -1,5 +1,5 @@
 import { SCENARIOS } from '../../src/scenarios'
-import { agree, expect, hear, seed, spoken, stored, test } from './fixtures'
+import { agree, expect, hear, pause, seed, spoken, stored, test } from './fixtures'
 
 const scene = SCENARIOS[0]
 
@@ -21,6 +21,19 @@ test('a whole conversation by voice is saved to history', async ({ page }) => {
   const { talks } = await stored(page)
   expect(talks).toHaveLength(1)
   expect(talks[0].lines).toHaveLength(scene.turns.length * 2 + 1)
+})
+
+test('thinking for a while before the answer does not lose it', async ({ page }) => {
+  await page.clock.install()
+  await page.goto(`/speaking/${scene.id}`)
+  await page.getByRole('button', { name: 'Đã hiểu, bắt đầu nào!' }).click()
+  const mic = page.locator('.talk-mic button')
+  await mic.click()
+  await expect(mic).toHaveClass(/\bon\b/)
+  await pause(page, '')
+  await hear(page, scene.turns[0].sample)
+  await mic.click()
+  await expect(page.locator('.msg.mine')).toContainText(scene.turns[0].sample)
 })
 
 test('leaving in the middle keeps what was said, once', async ({ page }) => {

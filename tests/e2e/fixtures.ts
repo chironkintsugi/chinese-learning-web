@@ -14,6 +14,8 @@ declare global {
   interface Window {
     /** What the fake recognizer returns: '' = silence, 'ERR' = service error. */
     __heard: string
+    /** Ends the recognition with this result, as browsers do by themselves after a pause; missing while nothing listens. */
+    __endListening?: (heard: string) => void
     /** Every text sent to speech synthesis. */
     __spoken: { text: string; voice?: string; pitch?: number }[]
   }
@@ -40,15 +42,15 @@ function mockSpeech({ recognition: supported, voices: names }: { recognition: bo
     onresult?: (e: unknown) => void
     onerror?: (e: unknown) => void
     onend?: () => void
-    start() {}
-    stop() {
-      setTimeout(() => {
-        if (window.__heard === 'ERR') this.onerror?.({ error: 'network' })
-        else if (window.__heard) this.onresult?.({ results: [[{ transcript: window.__heard }]] })
-        this.onend?.()
-      }, 50)
+    start() { window.__endListening = (heard) => this.end(heard) }
+    stop() { setTimeout(() => window.__endListening?.(window.__heard), 50) }
+    abort() { if (window.__endListening) this.end('', 'aborted') }
+    end(heard: string, error = heard === 'ERR' ? 'network' : heard ? '' : 'no-speech') {
+      window.__endListening = undefined
+      if (error) this.onerror?.({ error })
+      else this.onresult?.({ results: [[{ transcript: heard }]] })
+      this.onend?.()
     }
-    abort() { this.onend?.() }
   }
   for (const name of ['SpeechRecognition', 'webkitSpeechRecognition']) Object.defineProperty(window, name, { value: supported ? Recognition : undefined })
 }
@@ -280,6 +282,12 @@ export async function seed(page: Page, state: object, other: { theme?: string; l
 export const stored = (page: Page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? '{}'), KEY)
 export const spoken = (page: Page) => page.evaluate(() => window.__spoken.map((x) => x.text))
 export const hear = (page: Page, text: string) => page.evaluate((t) => { window.__heard = t }, text)
+export const listening = (page: Page) => page.evaluate(() => !!window.__endListening)
+/** Lets the browser stop listening by itself, some seconds after the last word. Needs page.clock.install(). */
+export async function pause(page: Page, heard: string) {
+  await page.clock.runFor(5000)
+  await page.evaluate((t) => window.__endListening!(t), heard)
+}
 
 /** Presses the main button of the open confirmation. */
 export const agree = (page: Page, action: string) => page.getByRole('dialog').getByRole('button', { name: action, exact: true }).click()

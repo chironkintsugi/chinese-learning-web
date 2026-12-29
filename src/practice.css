@@ -137,7 +137,7 @@ button.word-box:hover:not(:disabled) { border-color: var(--line-hover); }
 .record-panel b { display: block; font-size: 17px; font-weight: 600; line-height: 26px; }
 .mic { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--g-404040); }
 .record-panel.on { border-color: #dc2626; }
-.on .mic { background: #dc2626; animation: pulse 1.4s infinite; }
+.on .mic { background: #dc2626; color: #fff; animation: pulse 1.4s infinite; }
 @keyframes pulse { from { box-shadow: 0 0 0 0 #dc262699; } to { box-shadow: 0 0 0 14px #dc262600; } }
 .shadow-result { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-height: 32px; margin: 14px 0 10px; color: var(--g-c4c4c4); }
 .shadow-result strong { font-size: 24px; line-height: 32px; }

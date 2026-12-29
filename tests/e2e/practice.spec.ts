@@ -1,4 +1,4 @@
-import { expect, hear, seed, spoken, stored, test } from './fixtures'
+import { expect, hear, listening, pause, seed, spoken, stored, test } from './fixtures'
 
 const LESSON = 'animation-1'
 
@@ -63,6 +63,41 @@ test('shadowing: silence and service errors', async ({ page }) => {
   await take('ERR')
   await page.getByRole('button', { name: 'Tôi nói tốt rồi' }).click()
   expect((await stored(page)).shadowing[LESSON][0]).toBeNull() // null = self-assessed
+})
+
+test('shadowing: what is said after a pause counts too', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('/shadowing/daily-life-5') // 你明天有时间吗？
+  const record = page.locator('.record-panel')
+  await record.click()
+  await expect(record).toHaveClass(/\bon\b/)
+  await pause(page, '你明天')
+  await pause(page, '有')
+  await hear(page, '时间吗')
+  await record.click()
+  await expect(page.locator('.shadow-result')).toContainText('100%')
+})
+
+test('shadowing: listening does not go on after a service error or on another page', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('/shadowing')
+  await page.locator('a[href="/shadowing/daily-life-5"]').first().click()
+  const record = page.locator('.record-panel')
+  await record.click()
+  await expect(record).toHaveClass(/\bon\b/)
+  await pause(page, 'ERR')
+  expect(await listening(page)).toBe(false)
+  await record.click()
+  await expect(page.getByRole('button', { name: 'Tôi nói tốt rồi' })).toBeVisible()
+
+  await record.click()
+  await expect(record).toHaveClass(/\bon\b/)
+  await pause(page, '你明天')
+  expect(await listening(page)).toBe(true)
+  await page.clock.runFor(5000) // long enough for another start
+  await page.goBack()
+  await expect(record).toHaveCount(0)
+  await expect.poll(() => listening(page)).toBe(false)
 })
 
 test('lesson list: filter, favorite, switch mode', async ({ page }) => {
