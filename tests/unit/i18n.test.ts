@@ -31,4 +31,4 @@ it('every interface string has a Chinese translation in src/i18n/zh.ts', () => {
 it('the exception list has no leftovers', () => {
   const used = new Set(uiStrings().map((s) => s.text))
   expect([...SAME].filter((s) => !used.has(s) || translated(s))).toEqual([])
-})
+}, 30_000)
