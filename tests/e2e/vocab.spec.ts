@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
 import { LEVELS, WORDS, wordsOf } from '../../src/vocab'
-import { agree, day, expect, expectNoOverflow, seed, spoken, stored, test } from './fixtures'
+import { agree, expect, expectNoOverflow, seed, spoken, stored, test } from './fixtures'
 
 const set = wordsOf(LEVELS[0].parts[0].words)
 
@@ -362,34 +362,37 @@ test('writing a known word: from memory, and looking at it counts', async ({ pag
   await expect(page.locator('.suggested')).toContainText('Lại')
 })
 
-test('the writing page: a set, own characters, order of the strokes, no change to the schedule', async ({ page }) => {
-  await page.goto('/')
-  await page.locator('.sidebar').getByRole('link', { name: 'Luyện viết' }).click()
-  await expect(page.locator('.write-word')).toContainText(set[0].vi)
-  await page.getByRole('button', { name: /^Phần/ }).click()
-  await page.getByRole('group', { name: 'Phần' }).getByRole('button', { name: /^2\. / }).click()
-  await expect(page).toHaveURL('/writing?set=hsk-1-2')
-  await expect(page.locator('.write-word b')).toHaveText(LEVELS[0].parts[1].words[0].id)
+test('writing from the word list: the whole set, or one word without leaving the page', async ({ page }) => {
+  await page.goto('/vocabulary/hsk-1-1/words')
+  await page.getByRole('button', { name: `Luyện viết ${set[0].id}`, exact: true }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText(set[0].pinyin)
+  await expect(dialog).toContainText(set[0].vi)
+  await expect(dialog.getByRole('link', { name: 'Make Me a Hanzi' })).toBeVisible() // the license requires this credit
+  await expect(dialog.getByText(/^Nét 0\/\d+$/)).toBeVisible()
+  await draw(page, [...set[0].id][0])
+  await expect(dialog.getByText('Viết đúng rồi!')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(page).toHaveURL('/vocabulary/hsk-1-1/words')
+  expect((await stored(page)).cards ?? {}).toEqual({}) // trying a word leaves the schedule alone
 
-  await page.getByLabel('Chữ muốn viết').fill('学习 abc')
-  await page.getByRole('button', { name: 'Viết', exact: true }).click()
-  await expect(page.locator('.write-word b')).toHaveText('学习')
-  await expect(page.locator('.write-word')).toContainText('xuéxí')
-  await expect(page.getByText('Nét 0/8')).toBeVisible()
-  await page.getByRole('button', { name: 'Xem thứ tự nét' }).click()
-  await page.getByRole('button', { name: 'Viết lại' }).click()
-  await draw(page, '学')
-  await expect(page.getByText('Viết đúng rồi!')).toBeVisible()
-  await page.getByRole('button', { name: 'Chữ tiếp theo' }).click()
-  await expect(page.getByText('Nét 0/3')).toBeVisible()
-  await expect(page.locator('.write-word .now')).toHaveText('习')
-  const saved = await stored(page)
-  expect(saved.cards).toEqual({})
-  expect(saved.minutes[day()].vocab).toBeGreaterThan(0)
+  await page.getByRole('link', { name: 'Luyện viết', exact: true }).click()
+  await expect(page).toHaveURL('/vocabulary/hsk-1-1/practice?mode=write')
+  await page.getByRole('button', { name: 'Bắt đầu luyện tập' }).click()
+  await expect(page.locator('.drill-tabs [aria-pressed="true"]')).toHaveText('Viết chữ')
+  await expect(page.getByRole('link', { name: 'Make Me a Hanzi' })).toBeVisible()
+})
 
-  await page.getByLabel('Chữ muốn viết').fill('abc')
-  await page.keyboard.press('Enter')
-  await expect(page.getByText('Hãy nhập chữ Hán')).toBeVisible()
+test('links to the former writing page lead to where writing is now', async ({ page }) => {
+  await page.goto('/writing?q=学习')
+  await expect(page).toHaveURL('/dictionary?q=学习')
+  await expect(page.locator('.entry-body').getByText('Nét 0/8')).toBeVisible({ timeout: 15_000 }) // the dictionary and the strokes load first
+  await page.goto('/writing?set=hsk-1-2')
+  await expect(page).toHaveURL('/vocabulary/hsk-1-2/practice?mode=write')
+  await expect(page.getByRole('radio', { name: /^Viết chữ/ })).toBeChecked()
+  await page.goto('/writing')
+  await expect(page).toHaveURL('/vocabulary')
 })
 
 test.describe('when strokes are missing', () => {

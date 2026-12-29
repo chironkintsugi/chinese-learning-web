@@ -90,7 +90,7 @@ Breakpoints: 1180 (two columns become one), 900 (drawer), 700 (compact), 560 (ph
 | Save a word | `src/components/SaveWord.tsx` |
 | Row of a word with sound, pinyin and meaning, inside `.word-list` | `src/components/WordRow.tsx` |
 | Choosing a vocabulary set, built on `PickMenu` | `src/components/SetPicker.tsx` |
-| Writing one character with checked strokes; a whole word | `src/components/HanziPad.tsx`; `src/components/WriteWord.tsx` |
+| Writing one character with checked strokes; trying the characters of a word; a whole word with a suggested rating | `src/components/HanziPad.tsx`; `src/components/WritePad.tsx`; `src/components/WriteWord.tsx` |
 | Practice speed | `src/components/SpeedPicker.tsx` |
 | The learner's picture | `src/components/MyAvatar.tsx` |
 | Not found, not built yet | `src/pages/ComingSoon.tsx` (`missing` for not found) |

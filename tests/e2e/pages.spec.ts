@@ -5,7 +5,7 @@ const PAGES = [
   '/', '/video', '/word-lists', '/dictionary', '/dictionary?q=学习', '/dictionary?q=quả táo&from=vi', '/leaderboard', '/stats', '/profile', '/premium',
   '/dictation', '/dictation/animation-1', '/shadowing', '/shadowing/animation-1', '/speaking', '/speaking/greetings',
   '/vocabulary', '/vocabulary/hsk-1', '/vocabulary/hsk-7', '/vocabulary/hsk-1-1/practice', '/vocabulary/hsk-4-1/practice', '/vocabulary/learned', '/vocabulary/review/practice',
-  '/vocabulary/hsk-1-1/words', '/vocabulary/hsk-7/words', '/vocabulary/hsk-1-1/practice?mode=write', '/writing', '/writing?q=爱',
+  '/vocabulary/hsk-1-1/words', '/vocabulary/hsk-7/words', '/vocabulary/hsk-1-1/practice?mode=write', '/writing',
   '/games', '/games/word-shooter', '/games/quiz', '/games/quiz?set=hsk-7', '/games/matching', '/games/drag-and-drop',
   '/topics/shopping', '/lessons/journey-to-the-west-3', '/changelog', '/community', '/feedback', '/reset-password', '/does-not-exist',
 ]
@@ -37,7 +37,6 @@ const check = (path: string) =>
     await page.goto(path)
     await expect(page.locator('main')).not.toBeEmpty()
     if (path.startsWith('/dictionary?q=')) await expect(page.locator('.entry-body')).toBeVisible()
-    if (path.startsWith('/writing')) await expect(page.locator('.pad-sheet svg')).toBeVisible()
     await expectNoOverflow(page)
     const left = await page.evaluate((re) => {
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
@@ -53,7 +52,7 @@ PAGES.forEach(check)
 
 /** Pages under the shared header; the dictionary hides its heading, practice and games have their own screens */
 const PLAIN = ['/', '/video', '/word-lists', '/leaderboard', '/stats', '/profile', '/premium', '/dictation', '/shadowing', '/speaking', '/vocabulary',
-  '/vocabulary/hsk-1', '/vocabulary/hsk-1-1/words', '/vocabulary/learned', '/writing', '/games', '/topics/shopping', '/changelog']
+  '/vocabulary/hsk-1', '/vocabulary/hsk-1-1/words', '/vocabulary/learned', '/games', '/topics/shopping', '/changelog']
 
 for (const path of PLAIN) {
   test(`${path} has the usual sizes of headings and buttons`, async ({ page }) => {

@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { BookOpen, ChevronDown, CloudAlert, Search, SearchX, Volume2, X } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
-import HanziPad from '../components/HanziPad'
 import Nothing from '../components/Nothing'
 import SaveWord from '../components/SaveWord'
 import Segmented from '../components/Segmented'
 import StrokeCredit from '../components/StrokeCredit'
+import WritePad from '../components/WritePad'
 import { antonymsOf, examplesOf, loadDictionary, meaningsOf, search, synonymsOf, type Entry, type From } from '../dictionary'
 import { hskLabel } from '../scenarios'
 import { useMaleVoice, useSpeaker, type Gender } from '../speech'
@@ -18,28 +18,6 @@ const DIRECTIONS: { value: From; label: string }[] = [{ value: 'zh', label: 'Tru
 const NOTES: Record<From, string[]> = {
   zh: ['Tra bằng chữ Hán', 'Tra bằng pinyin', 'Nghĩa & ví dụ', 'Cách viết'],
   vi: ['Tra bằng tiếng Việt', 'Không cần gõ dấu', 'Nghĩa & ví dụ', 'Cách viết'],
-}
-
-/** Order of the strokes and a sheet to try them. */
-function HowToWrite({ word }: { word: string }) {
-  const chars = [...new Set(hanziOf(word))]
-  const [char, setChar] = useState(chars[0])
-  const [done, setDone] = useState(false)
-  if (!char) return null
-  const pick = (c: string) => {
-    setDone(false)
-    setChar(c)
-  }
-  return (
-    <>
-      <h3>Cách viết</h3>
-      <div className="entry-write">
-        {chars.length > 1 && <div className="pills" role="group" aria-label="Chọn chữ để viết">{chars.map((c) => <button key={c} lang="zh-CN" aria-pressed={c === char} onClick={() => pick(c)}>{c}</button>)}</div>}
-        <HanziPad key={char} char={char} outline onDone={() => setDone(true)} />
-        <p className="good" role="status">{done && 'Viết đúng rồi!'}</p>
-      </div>
-    </>
-  )
 }
 
 function Detail({ e, go, say }: { e: Entry; go: (q: string) => void; say: (t: string, g?: Gender) => void }) {
@@ -64,7 +42,7 @@ function Detail({ e, go, say }: { e: Entry; go: (q: string) => void; say: (t: st
           <li key={x.zh}><button className="icon-btn" aria-label="Nghe câu ví dụ" onClick={() => say(x.zh)}><Volume2 size={14} /></button><div><p lang="zh-CN">{x.zh}</p><small translate="no">{x.vi}</small></div></li>
         ))}</ul></>
       )}
-      <HowToWrite word={e.simp} />
+      {hanziOf(e.simp).length > 0 && <><h3>Cách viết</h3><WritePad word={e.simp} /></>}
       {related.map(([title, words]) => words.length > 0 && <div key={title}><h3>{title}</h3><p className="pills" lang="zh-CN">{words.map((w) => <button key={w} onClick={() => go(w)}>{w}</button>)}</p></div>)}
     </div>
   )

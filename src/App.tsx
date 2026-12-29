@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Menu } from 'lucide-react'
-import { Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, useNavigationType, useSearchParams } from 'react-router-dom'
 import BottomNav from './components/BottomNav'
 import Sidebar from './components/Sidebar'
 import Home from './pages/Home'
@@ -20,7 +20,6 @@ import Talk from './pages/Talk'
 import Games from './pages/Games'
 import GamePage from './pages/GamePage'
 import SetWords from './pages/SetWords'
-import Writing from './pages/Writing'
 import WordLists, { WordListPage } from './pages/WordLists'
 import Dictionary from './pages/Dictionary'
 import LeaderboardPage from './pages/LeaderboardPage'
@@ -36,6 +35,15 @@ import { useStore } from './store'
 import { lang, tr } from './i18n'
 import { appear } from './motion'
 import { BRAND } from './data'
+import { findSet } from './vocab'
+
+/** Writing once had a page of its own; old links lead to where it is now. */
+function OldWriting() {
+  const [params] = useSearchParams()
+  const q = params.get('q')
+  const set = findSet(params.get('set'))
+  return <Navigate replace to={q ? `/dictionary?q=${encodeURIComponent(q)}` : set ? `/vocabulary/${set.key}/practice?mode=write` : '/vocabulary'} />
+}
 
 // Created once, so that opening the sidebar does not render the whole page again
 const PAGES = (
@@ -59,7 +67,7 @@ const PAGES = (
     <Route path="/vocabulary/:slug" element={<VocabLevel />} />
     <Route path="/vocabulary/:key/practice" element={<VocabPractice />} />
     <Route path="/vocabulary/:key/words" element={<SetWords />} />
-    <Route path="/writing" element={<Writing />} />
+    <Route path="/writing" element={<OldWriting />} />
     <Route path="/games" element={<Games />} />
     <Route path="/games/:game" element={<GamePage />} />
     <Route path="/topics/:slug" element={<CategoryPage />} />

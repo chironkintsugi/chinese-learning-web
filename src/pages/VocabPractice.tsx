@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowLeftRight, Circle, CircleCheck, CreditCard, Keyboard, M
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import Modal from '../components/Modal'
 import Nothing from '../components/Nothing'
+import StrokeCredit from '../components/StrokeCredit'
 import WithWords from '../components/WithWords'
 import WordCard, { type CardMode } from '../components/WordCard'
 import { prepareVoice, useMandarinVoice } from '../speech'
@@ -168,6 +169,7 @@ function Session({ words, back }: { words: Word[]; back: string }) {
       <progress max={queue.length} value={at} aria-label="Tiến độ buổi luyện" />
       {hasVoice === false && <p className="error">Máy chưa có giọng đọc tiếng Trung nên không phát được âm thanh. Hãy dùng Edge hoặc cài giọng tiếng Trung cho Windows.</p>}
       <WordCard key={`${at}-${cardMode}`} word={word} mode={cardMode} card={cards[word.id]} onRate={rate} />
+      {cardMode === 'write' && <StrokeCredit />}
       {intro}
     </div>
   )

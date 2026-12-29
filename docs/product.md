@@ -15,7 +15,6 @@ A Chinese learning app for Vietnamese speakers. Interface in Vietnamese or Chine
 | Practice a set (`hsk-1-3`, `review` = due today, `list-<list id>`); `?mode=write` picks a mode | `/vocabulary/:key/practice` | `src/pages/VocabPractice.tsx` |
 | Words of a set (`hsk-1-3`) or a whole level (`hsk-1`), with how well each is known | `/vocabulary/:key/words` | `src/pages/SetWords.tsx` |
 | Learned words | `/vocabulary/learned` | `src/pages/LearnedWords.tsx` |
-| Writing characters stroke by stroke (`?set=hsk-1-2` or any text with `?q=`) | `/writing` | `src/pages/Writing.tsx` |
 | Games (`?set=hsk-1-2` picks a set) | `/games`, `/games/:game` | `src/pages/Games.tsx`, `src/pages/GamePage.tsx` |
 | My videos | `/video` | `src/pages/Videos.tsx` |
 | Word lists | `/word-lists`, `/word-lists/:id` | `src/pages/WordLists.tsx` |
@@ -37,7 +36,7 @@ Paths are Vietnamese without accents, in kebab-case.
 - A sentence passes at 60 or above.
 - A word counts as mastered when its review interval reaches 21 days.
 - A word practiced before its day keeps its schedule; only "Lại" (forgotten) resets it.
-- Writing a word in vocabulary practice suggests a rating from the mistakes; the learner decides. The page `/writing` counts as practice time but leaves the review schedule alone. "Hỗn hợp" leaves writing out, because it takes much longer than the other modes.
+- Writing a word in vocabulary practice suggests a rating from the mistakes; the learner decides. The sheet that the pencil in the list of words opens, and the one in the dictionary, count neither as practice time nor for the review schedule. Writing has no page of its own: links to the former `/writing` lead to the dictionary (`?q=`), to writing that set (`?set=`) or to the vocabulary. "Hỗn hợp" leaves writing out, because it takes much longer than the other modes.
 - A conversation left in the middle is saved to the history once the learner has answered.
 - Adding a video again keeps its subtitles unless new ones are given.
 - Free plan: 50 saved words, 3 videos. Premium removes both limits.

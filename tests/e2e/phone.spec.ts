@@ -87,7 +87,7 @@ test('a long dialog scrolls within the screen', async ({ page }) => {
   await expectNoOverflow(page)
 })
 
-for (const path of ['/', '/dictation', '/dictation/animation-1', '/shadowing/animation-1', '/speaking', '/speaking/greetings', '/vocabulary/hsk-1', '/vocabulary/hsk-1-1/words', '/writing', '/games', '/games/quiz', '/dictionary', '/stats', '/profile', '/premium']) {
+for (const path of ['/', '/dictation', '/dictation/animation-1', '/shadowing/animation-1', '/speaking', '/speaking/greetings', '/vocabulary/hsk-1', '/vocabulary/hsk-1-1/words', '/games', '/games/quiz', '/dictionary', '/stats', '/profile', '/premium']) {
   test(`${path}: everything can be hit with a finger`, async ({ page }) => {
     await seed(page, {})
     await page.goto(path)

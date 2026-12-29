@@ -45,7 +45,7 @@ export default function GamePage() {
       {!run ? (
         <>
           <div className="head"><h2>Chọn bộ từ</h2></div>
-          <SetPicker set={set} whole onPick={pick} />
+          <SetPicker set={set} onPick={pick} />
           <ol className="steps card-box column">{game.how.map((h) => <li key={h}>{h}</li>)}</ol>
           {best[game.id] > 0 && <p className="muted center"><Trophy size={14} /> Kỷ lục của bạn: {best[game.id]} điểm</p>}
           {failed

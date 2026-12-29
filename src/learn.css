@@ -180,21 +180,12 @@ a.level-card:hover { border-color: var(--line-hover); }
 .write-slots { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .write-slots li { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--g-404040); border-radius: var(--radius); font-size: 20px; }
 .write-slots [aria-current] { border: 2px solid var(--primary); }
-.write-set { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 16px 0 24px; }
-.write-set .pills { flex-basis: 100%; }
-.write-set .set-picker { flex: 1 1 130px; min-width: 0; margin: 0; }
 .write-front { gap: 10px; }
 .write-front .ask { font-size: 20px; line-height: 28px; }
 .write-front .row { gap: 16px; }
 .write-front .pinyin { margin: 0; }
-.write-area { display: grid; grid-template: auto 1fr / 320px minmax(0, 1fr); gap: 20px 32px; margin-top: 24px; }
-.write-pad { grid-row: 1 / 3; display: grid; align-content: start; justify-items: center; gap: 12px; }
-.write-pad [role='status'] { min-height: 20px; }
-.write-word { grid-area: 1 / 2; }
-.write-word .card-word { align-items: center; }
-.write-word .now { color: var(--ink-60a5fa); }
-.write-area .pills { grid-area: 2 / 2; align-content: start; }
-.write-area .pills button { font-size: 16px; }
+.write-dialog .card-word { align-items: center; }
+.write-dialog .credit { margin-top: 0; }
 
 /* Speaking: list */
 :is(.scenarios, .create-box) + .head { margin-top: 36px; }
@@ -387,9 +378,6 @@ a.level-card:hover { border-color: var(--line-hover); }
 @media (max-width: 900px) {
   .talk { height: calc(100dvh - 52px); }
   .drill { margin-top: 0; }
-  .write-area { grid-template: none / minmax(0, 1fr); gap: 16px; }
-  .write-area > *, .write-area .pills { grid-area: auto; }
-  .write-word { order: -1; }
 }
 @media (max-width: 700px) {
   /* All choices and the button on one screen */

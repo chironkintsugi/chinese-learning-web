@@ -212,7 +212,7 @@ button.word-box:hover:not(:disabled) { border-color: var(--line-hover); }
   .lib-stats li { gap: 4px; padding: 0 7px; }
   .pills { flex-wrap: nowrap; overflow-x: auto; margin-right: -16px; padding-right: 16px; scrollbar-width: none; }
   /* Words, not filters: all of them show */
-  .write-area .pills, .dictionary .pills { flex-wrap: wrap; margin-right: 0; padding-right: 0; }
+  .write-dialog .pills, .dictionary .pills { flex-wrap: wrap; margin-right: 0; padding-right: 0; }
   .pp-head h1 { flex: 1 1 40%; }
   .screen, .side .screen { height: auto; }
   .screen .cover, .yt { width: 100vw; height: auto; }
