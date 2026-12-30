@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import type { AddMember, Article, ArticleFilter, ArticlePage, ChangeMember, ChangeTopic, ChangeWords, Classifier, Confirm, LogPage, Member, OrderTopics, SaveArticle, Team, TopicChanges, TopicSlug } from '@schinese/shared'
+import type { AddMember, Article, ArticleFilter, ArticlePage, ChangeMember, ChangeTopic, ChangeWords, Classifier, Confirm, LessonFilter, LessonList, LogPage, Member, OrderTopics, SaveArticle, SaveLesson, StaffLesson, Team, TopicChanges, TopicSlug } from '@schinese/shared'
 import { useAccount } from '../account'
 import { ApiFailure, call } from '../api'
 
@@ -19,6 +19,12 @@ export const getArticles = (show: ArticleFilter, cursor?: string) => call<Articl
 export const getArticle = (id: string) => call<Article>('GET', `/admin/articles/${id}`)
 export const putArticle = (id: string, body: SaveArticle) => call<Article>('PUT', `/admin/articles/${id}`, body)
 export const deleteArticle = (id: string) => call<void>('DELETE', `/admin/articles/${id}`)
+export const getLessons = (show: LessonFilter, cursor?: string) => call<LessonList>('GET', `/admin/lessons?show=${show}${cursor ? `&cursor=${cursor}` : ''}`)
+/** The lessons that use this video. */
+export const getLessonsWith = (video: string) => call<LessonList>('GET', `/admin/lessons?video=${video}`)
+export const getLesson = (id: string) => call<StaffLesson>('GET', `/admin/lessons/${id}`)
+export const putLesson = (id: string, body: SaveLesson) => call<StaffLesson>('PUT', `/admin/lessons/${id}`, body)
+export const deleteLesson = (id: string) => call<void>('DELETE', `/admin/lessons/${id}`)
 
 export const hasCode = (e: unknown, ...codes: string[]) => e instanceof ApiFailure && codes.includes(e.code)
 

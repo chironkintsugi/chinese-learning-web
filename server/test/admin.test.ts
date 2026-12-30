@@ -29,6 +29,10 @@ const ROUTES: Record<string, Role> = {
   'GET /admin/articles/:id': 'editor',
   'PUT /admin/articles/:id': 'editor',
   'DELETE /admin/articles/:id': 'admin',
+  'GET /admin/lessons': 'editor',
+  'GET /admin/lessons/:id': 'editor',
+  'PUT /admin/lessons/:id': 'editor',
+  'DELETE /admin/lessons/:id': 'admin',
 }
 
 let server: TestApp

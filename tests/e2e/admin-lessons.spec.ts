@@ -1,0 +1,289 @@
+import type { Page } from '@playwright/test'
+import { agree, expect, expectNoOverflow, hear, LEARNER, seed, stored, test } from './fixtures'
+
+const ME = LEARNER!
+const ID = '00000000-0000-4000-8000-0000000000b1'
+const OTHER = '00000000-0000-4000-8000-0000000000b2'
+const VIDEO = 'dQw4w9WgXcQ'
+const ZH = '1\n00:00:01,000 --> 00:00:03,000\n你好！\n\n2\n00:00:03,500 --> 00:00:06,000\n10:30我们出发。\n\n3\n00:00:06,000 --> 00:00:08,250\n他们长大了。\n'
+/** The second and third are cut differently, and the last one belongs to no sentence. */
+const VI = '1\n00:00:01,100 --> 00:00:02,900\nXin chào!\n\n2\n00:00:03,400 --> 00:00:05,900\n10 giờ 30 chúng ta đi.\n\n3\n00:00:06,100 --> 00:00:07,000\nHọ đã\n\n4\n00:00:07,000 --> 00:00:08,000\nlớn rồi.\n\n5\n00:00:20,000 --> 00:00:22,000\nCảm ơn đã xem\n'
+const HELLO = { hanzi: '你好！', pinyin: ['nǐ', 'hǎo'], vi: 'Xin chào!' }
+const BYE = { hanzi: '再见。', pinyin: ['zài', 'jiàn'], vi: 'Tạm biệt.' }
+
+const heading = (page: Page, name: string) => page.locator('main').getByRole('heading', { level: 1, name, exact: true })
+const text = (page: Page) => page.getByLabel('Phụ đề', { exact: true })
+const title = (page: Page) => page.getByLabel('Tiêu đề', { exact: true })
+const link = (page: Page) => page.getByLabel('Link YouTube')
+const save = (page: Page) => page.getByRole('button', { name: 'Lưu', exact: true })
+const view = (page: Page, name: 'Văn bản' | 'Từng câu') => page.getByRole('group', { name: 'Cách xem bài' }).getByRole('button', { name })
+const missing = (page: Page) => page.locator('.staff-needed li').filter({ hasText: 'còn thiếu' })
+const file = (name: string, content: string | Buffer) => ({ name, mimeType: 'text/plain', buffer: Buffer.from(content as string) })
+const pick = async (page: Page, menu: string, option: string | RegExp) => {
+  await page.getByRole('button', { name: new RegExp(`^${menu}`) }).click()
+  await page.getByRole('group', { name: menu }).getByRole('button', { name: option }).click()
+}
+const write = async (page: Page) => {
+  await page.goto('/admin/lessons')
+  await page.getByRole('button', { name: 'Thêm bài nghe' }).click()
+  await expect(heading(page, 'Bài nghe mới')).toBeVisible()
+}
+/** A player that reports this error, or plays when there is none. */
+const player = (page: Page, error?: number) => page.route('https://www.youtube.com/iframe_api', (r) => r.fulfill({
+  contentType: 'text/javascript',
+  body: `window.YT = { Player: function (el, o) { setTimeout(() => ${error ? `o.events.onError({ data: ${error} })` : 'o.events.onReady?.()'}, 50); Object.assign(this, { destroy() {}, getCurrentTime: () => 0, getDuration: () => 9, seekTo() {}, playVideo() {}, pauseVideo() {}, setPlaybackRate() {} }) } }; window.onYouTubeIframeAPIReady()`,
+}))
+
+test('subtitles and a translation from a second file end up in the right places', async ({ page, api }) => {
+  api.admin.join(ME, 'editor')
+  await write(page)
+  await expect(save(page)).toBeDisabled()
+  await title(page).fill('出发')
+  await link(page).fill(`https://youtu.be/${VIDEO}?t=3`)
+  await page.getByLabel('Mở phụ đề .srt, .vtt').setInputFiles(file('a.srt', ZH))
+  await expect(page.getByText('/ 10.000 chữ Hán, 3 câu')).toBeVisible()
+  await page.getByLabel('Thêm file bản dịch').setInputFiles(file('b.srt', VI))
+  await expect(page.locator('.toast').filter({ hasText: 'Đã ghép bản dịch cho 3 câu' })).toBeVisible()
+  await expect(page.getByRole('alert')).toHaveText('Có 1 dòng dịch không trùng thời gian với câu nào: Cảm ơn đã xem')
+  await expect(page.getByLabel('Bản dịch câu 1')).toHaveValue('Xin chào!')
+  await expect(page.getByLabel('Bản dịch câu 2')).toHaveValue('10 giờ 30 chúng ta đi.')
+  await expect(page.getByLabel('Bản dịch câu 3')).toHaveValue('Họ đã lớn rồi.')
+  await expect(page.getByLabel('Bắt đầu câu 2')).toHaveValue('0:03.5')
+  await expect(page.getByLabel('Phiên âm câu 3')).toHaveValue('tā men zhǎng dà le')
+  await expect(missing(page)).toHaveText([/Danh mục/, /Nguồn/, /Quyền sử dụng/])
+
+  // Wrong corrections are not sent
+  await page.getByLabel('Kết thúc câu 2').fill('0:02')
+  await expect(page.getByText('Ghi cả hai thời gian')).toBeVisible()
+  await save(page).click()
+  await expect(page.getByRole('alert').last()).toHaveText('Thời gian câu 2 chưa đúng.')
+  await page.getByLabel('Kết thúc câu 2').fill('0:05.75')
+  await page.getByLabel('Phiên âm câu 1').fill('nǐ')
+  await save(page).click()
+  await expect(page.getByRole('alert').last()).toHaveText('Phiên âm câu 1 chưa khớp với chữ Hán.')
+  await page.getByLabel('Phiên âm câu 1').fill('ní hǎo')
+  await link(page).fill('https://example.com/video')
+  await save(page).click()
+  await expect(page.getByRole('alert').last()).toContainText('Link YouTube chưa đúng.')
+  expect(api.admin.lessons).toEqual([])
+
+  await link(page).fill(`https://www.youtube.com/watch?v=${VIDEO}`)
+  await pick(page, 'Danh mục', 'Hoạt hình')
+  await pick(page, 'Quyền sử dụng', 'Bài tự viết')
+  await page.getByLabel('Nguồn', { exact: true }).fill('SCHINESE')
+  await expect(missing(page)).toHaveCount(0)
+  await save(page).click()
+  await expect(save(page)).toBeDisabled()
+  expect(api.admin.lessons).toMatchObject([{
+    version: 1, title: '出发', category: 'animation', youtubeId: VIDEO, levelBy: 'rules', rights: 'own',
+    sentences: [
+      { hanzi: '你好！', pinyin: ['ní', 'hǎo'], vi: 'Xin chào!', start: 1, end: 3 },
+      { hanzi: '10:30我们出发。', vi: '10 giờ 30 chúng ta đi.', start: 3.5, end: 5.75 },
+      { hanzi: '他们长大了。', vi: 'Họ đã lớn rồi.', start: 6, end: 8.25 },
+    ],
+  }])
+  await page.reload()
+  await view(page, 'Văn bản').click()
+  await expect(text(page)).toHaveValue(/0:03\.5 --> 0:05\.75\n10:30我们出发。\n10 giờ 30 chúng ta đi\./)
+  await expect(save(page)).toBeDisabled()
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('clw:lesson:')))).toEqual([])
+})
+
+test('files that do not fit change nothing, and a translation can be taken back', async ({ page, api }) => {
+  api.admin.join(ME, 'editor')
+  await write(page)
+  await text(page).fill('你好！\n再见。')
+  const translation = page.getByLabel('Thêm file bản dịch')
+  await translation.setInputFiles(file('b.txt', 'Một\nHai\nBa'))
+  await expect(page.getByRole('alert')).toContainText('Bản dịch không khớp: file có 3 dòng tiếng Việt, bài có 2 câu.')
+  await page.getByLabel('Mở phụ đề .srt, .vtt').setInputFiles(file('c.srt', 'Xin chào'))
+  await expect(page.getByRole('alert')).toHaveText('File này không có chữ Hán nào.')
+  await page.getByLabel('Mở phụ đề .srt, .vtt').setInputFiles(file('c.srt', Buffer.from([0x50, 0x4b, 3, 4, 0, 0])))
+  await expect(page.getByRole('alert')).toHaveText('Không đọc được file này. Hãy chọn file .srt, .vtt hoặc .txt.')
+  await expect(text(page)).toHaveValue('你好！\n再见。')
+  await translation.setInputFiles(file('b.txt', 'Xin chào!\nTạm biệt.'))
+  await expect(page.getByLabel('Bản dịch câu 2')).toHaveValue('Tạm biệt.')
+  await page.locator('.toast').filter({ hasText: 'Đã ghép' }).getByRole('button', { name: 'Hoàn tác' }).click()
+  await expect(page.getByLabel('Bản dịch câu 2')).toHaveValue('')
+})
+
+test('a video that others may not show is named, and can be left out', async ({ page, api }) => {
+  const me = api.admin.join(ME, 'editor')
+  api.admin.writeLesson(me, OTHER, { title: '旧的', youtubeId: VIDEO })
+  api.admin.writeLesson(me, ID, { title: '新的', youtubeId: VIDEO, sentences: [{ ...HELLO, start: 1, end: 2 }] })
+  await player(page, 150)
+  await page.goto(`/admin/lessons/${ID}`)
+  await expect(page.getByRole('alert')).toContainText('Chủ video không cho phát video này ở trang khác.')
+  await expect(page.getByText('Video này đã có trong bài:')).toBeVisible()
+  await expect(page.locator('main').getByRole('link', { name: '旧的' })).toHaveAttribute('href', `/admin/lessons/${OTHER}`)
+  await expect(page.getByLabel('Biểu tượng')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Bỏ video' }).click()
+  await expect(link(page)).toHaveValue('')
+  await expect(page.getByText('Video này đã có trong bài:')).toHaveCount(0)
+  await page.getByLabel('Biểu tượng').fill('🎬')
+  await page.getByLabel('Chữ Hán trên bìa').fill('你好')
+  await save(page).click()
+  await expect(save(page)).toBeDisabled()
+  expect(api.admin.lessons[0]).toMatchObject({ id: ID, youtubeId: '', emoji: '🎬', cover: '你好', sentences: [{ start: 1, end: 2 }] })
+})
+
+test.describe('trying', () => {
+  const STATE = { dictation: { 'daily-life-5': { 0: 90 } }, favorites: ['daily-life-5'] }
+
+  test('a draft that was never saved is practiced in both ways, and nothing of it counts', async ({ page, api }) => {
+    api.admin.join(ME, 'editor')
+    await seed(page, STATE)
+    await write(page)
+    await expect(page.getByRole('link', { name: 'Luyện thử' })).toHaveCount(0)
+    await title(page).fill('你好')
+    await text(page).fill('你好！\nXin chào!\n再见。\nTạm biệt.')
+    const before = await stored(page)
+    await page.getByRole('link', { name: 'Luyện thử' }).click()
+    await expect(heading(page, '你好')).toBeVisible()
+    await expect(page.locator('.pp-head .chip')).toHaveText('Luyện thử, không tính điểm')
+    await expect(page.getByRole('button', { name: 'Lưu bài học' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Gợi ý bài học' })).toHaveCount(0)
+    const input = page.locator('.dictation-input')
+    await input.fill('ni hao')
+    await expect(page.locator('.answer')).toContainText('100%')
+    await page.keyboard.press('Enter')
+    await expect(page.locator('.nth')).toHaveText('#2')
+
+    await page.getByRole('link', { name: 'Shadowing' }).click()
+    await expect(page).toHaveURL(/\/try\?mode=shadowing$/)
+    await hear(page, '你好')
+    const record = page.locator('.record-panel')
+    await record.click()
+    await expect(record).toHaveClass(/\bon\b/)
+    await record.click()
+    await expect(page.locator('.shadow-result')).toContainText('100%')
+
+    await page.getByRole('link', { name: 'Dictation' }).click()
+    await expect(page.locator('.nth')).toHaveText('#2') // the score of the first one is still there
+    await input.fill('zai jian')
+    await page.keyboard.press('Enter')
+    await expect(page.locator('.finish')).toContainText('2/2')
+    await expect(page.getByText('Bài tiếp theo')).toHaveCount(0)
+    const after = await stored(page)
+    expect(after).toEqual(before)
+    expect(after).toMatchObject(STATE)
+    await page.getByRole('link', { name: 'Về trang soạn bài' }).click()
+    await expect(text(page)).toHaveValue('你好！\nXin chào!\n再见。\nTạm biệt.')
+    expect(api.admin.lessons).toEqual([])
+  })
+
+  test('plays the video of a lesson, also of somebody else, and says when there is nothing to try', async ({ page, api }) => {
+    api.admin.join(ME, 'editor')
+    const lan = api.admin.join('lan@example.com', 'editor', 'Lan')
+    api.admin.writeLesson(lan, ID, { title: '视频', youtubeId: VIDEO, sentences: [{ ...HELLO, start: 1, end: 2 }] })
+    api.admin.writeLesson(lan, OTHER, { title: '空的' })
+    await player(page)
+    await page.goto(`/admin/lessons/${ID}/try`)
+    await expect(page.locator('.yt')).toBeVisible()
+    await expect(page.locator('.deck-time')).toHaveText('00:00 / 00:09')
+    await page.goto(`/admin/lessons/${OTHER}/try`)
+    await expect(page.getByText('Chưa luyện thử được')).toBeVisible()
+    await page.getByRole('link', { name: 'Về trang soạn bài' }).click()
+    await expect(heading(page, '空的')).toBeVisible()
+  })
+})
+
+test.describe('without a connection', () => {
+  test.use({ failures: [500] })
+
+  test('nothing that was typed is lost', async ({ page, api }) => {
+    api.admin.join(ME, 'editor')
+    await write(page)
+    await text(page).fill('0:01 --> 0:03\n你好！\nXin chào!')
+    await link(page).fill('youtu.be/half')
+    api.down = true
+    await save(page).click()
+    await expect(page.getByRole('alert')).toContainText('Link YouTube chưa đúng.')
+    await link(page).fill(`youtu.be/${VIDEO}`)
+    await save(page).click()
+    await expect(page.getByRole('alert')).toHaveText('Không kết nối được máy chủ. Hãy thử lại sau.')
+    await view(page, 'Từng câu').click()
+    await page.getByLabel('Bắt đầu câu 1').fill('0:01.')
+    api.down = false
+    await page.reload()
+    await view(page, 'Từng câu').click()
+    await expect(page.getByLabel('Bắt đầu câu 1')).toHaveValue('0:01.')
+    await page.getByRole('link', { name: 'Quay lại danh sách bài nghe' }).click()
+    await page.locator('.staff-unsent').getByRole('link', { name: 'Viết tiếp' }).click()
+    await expect(link(page)).toHaveValue(`youtu.be/${VIDEO}`)
+    await view(page, 'Từng câu').click()
+    await page.getByLabel('Bắt đầu câu 1').fill('0:01.2')
+    await save(page).click()
+    await expect(save(page)).toBeDisabled()
+    expect(api.admin.lessons).toMatchObject([{ youtubeId: VIDEO, sentences: [{ hanzi: '你好！', start: 1.2, end: 3 }] }])
+  })
+})
+
+test.describe('two people', () => {
+  test.use({ failures: [409] })
+
+  test('the second one is told and chooses', async ({ page, api }) => {
+    const me = api.admin.join(ME, 'editor')
+    const lan = api.admin.join('lan@example.com', 'admin', 'Lan', 'Trần')
+    api.admin.writeLesson(me, ID, { title: '一', sentences: [HELLO] })
+    await page.goto(`/admin/lessons/${ID}`)
+    await title(page).fill('我的')
+    api.admin.writeLesson(lan, ID, { title: '兰的', sentences: [HELLO, BYE] })
+    await save(page).click()
+    const dialog = page.getByRole('dialog', { name: 'Bài đã có bản mới hơn' })
+    await dialog.getByText('Xem bản mới hơn').click()
+    await expect(dialog).toContainText('再见。')
+    expect(api.admin.lessons[0]).toMatchObject({ title: '兰的', version: 2 })
+    await dialog.getByRole('button', { name: 'Dùng bản mới hơn' }).click()
+    await expect(title(page)).toHaveValue('兰的')
+    await page.locator('.toast').getByRole('button', { name: 'Hoàn tác' }).click()
+    await save(page).click()
+    await dialog.getByRole('button', { name: 'Giữ bản của tôi' }).click()
+    await expect(save(page)).toBeDisabled()
+    expect(api.admin.lessons).toMatchObject([{ title: '我的', version: 3 }])
+  })
+})
+
+test('editors read the lessons of others, admins change and delete them', async ({ page, api }) => {
+  const me = api.admin.join(ME, 'editor')
+  const lan = api.admin.join('lan@example.com', 'editor', 'Lan')
+  api.admin.writeLesson(lan, ID, { title: '早安', sentences: [{ ...HELLO, start: 1, end: 2 }] })
+  api.admin.writeLesson(me, OTHER, {})
+  await page.goto('/admin/lessons')
+  const rows = page.locator('.staff-articles li')
+  await expect(rows).toHaveCount(2)
+  await expect(rows.first()).toContainText('Chưa có danh mục')
+  await page.getByRole('button', { name: 'Của tôi' }).click()
+  await expect(rows).toHaveCount(1)
+  await expect(rows).toContainText('Bài chưa có tiêu đề')
+  await page.getByRole('button', { name: 'Tất cả' }).click()
+  await page.getByRole('link', { name: /早安/ }).click()
+  await expect(page.getByText('Bạn chỉ xem được bài này.')).toBeVisible()
+  await expect(title(page)).toBeDisabled()
+  await expect(link(page)).toBeDisabled()
+  await expect(page.getByLabel('Bắt đầu câu 1')).toHaveAttribute('readonly')
+  await expect(page.getByLabel('Thêm file bản dịch')).toHaveCount(0)
+  await expect(save(page)).toHaveCount(0)
+
+  me.role = 'admin'
+  await page.reload()
+  await page.getByRole('button', { name: 'Xóa bài' }).click()
+  await page.getByRole('dialog').getByLabel('Gõ XÓA để xác nhận').fill('XÓA')
+  await agree(page, 'Xóa bài')
+  await expect(page).toHaveURL('/admin/lessons')
+  await expect(rows).toHaveCount(1)
+  expect(api.admin.lessons.map((l) => l.id)).toEqual([OTHER])
+})
+
+test('fits on a phone, and the fields have Chinese names in the Chinese interface', async ({ page, api }) => {
+  const me = api.admin.join(ME, 'editor')
+  api.admin.writeLesson(me, ID, { title: '标题'.repeat(60), youtubeId: VIDEO, sentences: [{ ...HELLO, start: 1, end: 2 }] })
+  await seed(page, {}, { lang: 'zh' })
+  await page.setViewportSize({ width: 375, height: 740 })
+  await page.goto(`/admin/lessons/${ID}`)
+  await expect(page.getByLabel('字幕', { exact: true })).toBeVisible()
+  await expectNoOverflow(page)
+  await page.getByRole('button', { name: '逐句' }).click()
+  for (const name of ['第 1 句开始时间', '第 1 句结束时间', '第 1 句拼音', '第 1 句译文']) await expect(page.getByLabel(name)).toBeVisible()
+  await expectNoOverflow(page)
+})

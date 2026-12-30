@@ -7,6 +7,9 @@ import { useStore } from '../store'
 import ArticlePage from './ArticlePage'
 import Articles from './Articles'
 import ClassifierPage from './ClassifierPage'
+import LessonEditor from './LessonEditor'
+import Lessons from './Lessons'
+import LessonTrial from './LessonTrial'
 import LoadFailed from './LoadFailed'
 import Log from './Log'
 import Overview from './Overview'
@@ -31,6 +34,9 @@ export default function AdminPages() {
   return (
     <Routes>
       <Route path="/admin" element={<Overview />} />
+      <Route path="/admin/lessons" element={<Lessons />} />
+      <Route path="/admin/lessons/:id" element={<LessonEditor />} />
+      <Route path="/admin/lessons/:id/try" element={<LessonTrial />} />
       <Route path="/admin/articles" element={<Articles />} />
       <Route path="/admin/articles/:id" element={<ArticlePage />} />
       <Route path="/admin/topics" element={<Topics />} />

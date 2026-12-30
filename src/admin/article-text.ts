@@ -8,15 +8,15 @@ import { toWords } from '../words'
 /** A sentence while it is edited. pinyin is what stands in the field, with spaces; null: not made yet. */
 export type Line = { hanzi: string; pinyin: string | null; vi: string; para?: true }
 
-const hasHanzi = (s: string) => [...s].some(isHanzi)
+export const hasHanzi = (s: string) => [...s].some(isHanzi)
 /** A line of pinyin: Vietnamese has neither ā nor ǎ. */
-const isPinyin = (line: string) => !hasHanzi(line) && /\u0304|\u030c/.test(line.normalize('NFD'))
+export const isPinyin = (line: string) => !hasHanzi(line) && /\u0304|\u030c/.test(line.normalize('NFD'))
 
 /** Without control characters and halves of characters, which the server refuses. */
 export const clean = (s: string) => s.replace(/[\p{Cc}\p{Cs}\uFEFF]+/gu, ' ').trim()
 
 /** A line without Chinese characters, or a Vietnamese one that quotes some, such as "Chữ 好 nghĩa là tốt". */
-function isTranslation(line: string) {
+export function isTranslation(line: string) {
   if (!hasHanzi(line)) return true
   const latin = line.match(/[\p{Script=Latin}\p{M}]+/gu) ?? []
   return /^\P{L}*\p{Script=Latin}/u.test(line) && /đ|\p{M}/iu.test(line.normalize('NFD')) && latin.length > countHanzi(line)

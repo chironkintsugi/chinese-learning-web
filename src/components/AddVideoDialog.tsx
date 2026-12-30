@@ -1,25 +1,11 @@
 import { useState } from 'react'
 import { Crown, FileUp, Info } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
-import { toSentences } from '../custom'
+import { toSentences, youtubeId } from '../custom'
 import { FREE_VIDEOS, useStore } from '../store'
 import { useToast } from '../toast'
 import Modal from './Modal'
 import PickMenu from './PickMenu'
-
-function youtubeId(input: string) {
-  try {
-    const url = new URL(/^https?:\/\//i.test(input) ? input : `https://${input}`)
-    const host = url.hostname.replace(/^(www|m)\./, '')
-    const id =
-      host === 'youtu.be' ? url.pathname.slice(1)
-      : host === 'youtube.com' ? url.searchParams.get('v') ?? url.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)?.[1]
-      : null
-    return id && /^[\w-]{11}$/.test(id) ? id : null
-  } catch {
-    return null
-  }
-}
 
 export default function AddVideoDialog({ onClose }: { onClose: () => void }) {
   const [url, setUrl] = useState('')

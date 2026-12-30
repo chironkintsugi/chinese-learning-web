@@ -1,9 +1,11 @@
-import type { Article, ArticleTopics, Rights } from '@schinese/shared'
-import { clean, toLine, toSentence, type Line } from './article-text'
+import type { Article, ArticleTopics, Rights, SaveArticle } from '@schinese/shared'
+import { getArticle, putArticle } from './api'
+import { clean, parseArticle, toLine, toSentence, type Line } from './article-text'
+import { draftStore } from './drafts'
+import type { Kind } from './use-writing'
 
 /** An article while somebody works on it. */
 export type Draft = {
-  /** The version it started from; 0: the server has never seen it. */
   version: number
   title: string
   lines: Line[]
@@ -24,48 +26,10 @@ export const draftOf = (a: Article): Draft => ({
 })
 const essence = ({ title, lines, topics, level, source, sourceUrl, rights }: Draft) =>
   JSON.stringify([clean(title), lines.map((l) => Object.values(toSentence(l))), topics && [topics.main, topics.more], level, clean(source), clean(sourceUrl), rights])
-/** Whether the server would keep the same. */
-export const sameDraft = (a: Draft, b: Draft) => essence(a) === essence(b)
 
-/**
- * What was typed and not yet saved stays in the browser, so that a lost connection, a closed tab or an ended session
- * costs nothing. By account, because several people may use one browser.
- */
-const prefix = (userId: string) => `clw:article:${userId}:`
-
-/** false: the browser did not keep it. */
-export function keepDraft(userId: string, id: string, draft: Draft, at = Date.now()) {
-  try {
-    localStorage.setItem(prefix(userId) + id, JSON.stringify({ ...draft, at }))
-    return true
-  } catch {
-    return false
-  }
-}
-export function dropDraft(userId: string, id: string) {
-  try { localStorage.removeItem(prefix(userId) + id) } catch {}
-}
-
-const isLine = (l: Partial<Line> | null) => typeof l?.hanzi === 'string' && typeof l.vi === 'string' && (l.pinyin === null || typeof l.pinyin === 'string')
-/** A later version of the app may know more fields, so those that are missing are filled in. */
-export function readDraft(userId: string, id: string): (Draft & { at: number }) | null {
-  try {
-    const saved = JSON.parse(localStorage.getItem(prefix(userId) + id) ?? 'null')
-    if (typeof saved?.version !== 'number' || !Array.isArray(saved.lines) || !saved.lines.every(isLine)) return null
-    return { ...NEW, at: 0, ...saved }
-  } catch {
-    return null
-  }
-}
-/** The one typed last comes first. */
-export function listDrafts(userId: string): (Draft & { at: number; id: string })[] {
-  try {
-    return Object.keys(localStorage).filter((k) => k.startsWith(prefix(userId))).flatMap((k) => {
-      const id = k.slice(prefix(userId).length)
-      const draft = readDraft(userId, id)
-      return draft ? [{ ...draft, id }] : []
-    }).sort((a, b) => b.at - a.at)
-  } catch {
-    return []
-  }
+export const ARTICLES: Kind<Article, Draft, SaveArticle> = {
+  path: '/admin/articles', missing: 'no_article', changed: 'article_changed', get: getArticle, put: putArticle, draftOf,
+  drafts: draftStore('article', NEW),
+  same: (a, b) => essence(a) === essence(b),
+  loses: ({ text }) => !!text && parseArticle(text).lost.length > 0,
 }

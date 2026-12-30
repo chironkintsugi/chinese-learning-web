@@ -14,7 +14,7 @@ import { usePasswordAgain } from './password-again'
 
 const ROLES: { value: Role; label: string }[] = [{ value: 'editor', label: 'Biên tập viên' }, { value: 'admin', label: 'Quản trị viên' }]
 const RIGHTS: Record<Role, string> = {
-  editor: 'Soạn và sửa bài đọc của mình; xem bài của người khác, chủ đề và bộ phân loại. Tải lên nhiều bài và gửi duyệt đang được xây dựng.',
+  editor: 'Soạn và sửa bài nghe, bài đọc của mình; xem bài của người khác, chủ đề và bộ phân loại. Gửi duyệt đang được xây dựng.',
   admin: 'Làm được mọi việc trong khu quản trị, kể cả thêm và gỡ người khác.',
 }
 const nameOf = (m: Member) => `${m.first} ${m.last}`.trim()

@@ -37,6 +37,8 @@ model User {
   affected       AuditEntry[]    @relation("subject")
   written        Article[]       @relation("author")
   edited         Article[]       @relation("editor")
+  lessonsWritten Lesson[]        @relation("lessonAuthor")
+  lessonsEdited  Lesson[]        @relation("lessonEditor")
 
   checkIns        CheckIn[]
   practiceMinutes PracticeMinutes[]
@@ -213,6 +215,48 @@ model Article {
   @@index([updatedAt, id])
   @@index([authorId])
   @@map("articles")
+}
+
+/// The working copy of a lesson for dictation and shadowing. Written only by LessonsService. The lessons that ship
+/// with the app stand in src/lessons.ts
+model Lesson {
+  /// Made in the browser. Text, because the lessons in the code have ids such as "animation-2"
+  id        String   @id
+  /// Raised by every change, so that two people do not overwrite each other
+  version   Int      @default(1)
+  title     String
+  /// Characters and emoji on the cover, shown when there is no video
+  cover     String
+  emoji     String
+  /// See LessonCategory in shared/src/lessons.ts
+  category  String?
+  /// Empty: the voice of the device reads the sentences
+  youtubeId String   @map("youtube_id")
+  /// LessonSentence[]
+  sentences Json
+  /// Number of sentences
+  length    Int
+  /// 1 to 6, and 7 for HSK 7 to 9
+  level     Int?     @db.SmallInt
+  levelBy   String   @map("level_by")
+  source    String
+  sourceUrl String   @map("source_url")
+  /// See Rights in shared/src/articles.ts
+  rights    String?
+  /// Null when that account is gone, as in articles
+  authorId  String?  @map("author_id") @db.Uuid
+  /// Who saved it last
+  editorId  String?  @map("editor_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
+
+  author User? @relation("lessonAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  editor User? @relation("lessonEditor", fields: [editorId], references: [id], onDelete: SetNull)
+
+  @@index([updatedAt, id])
+  @@index([authorId])
+  @@index([youtubeId])
+  @@map("lessons")
 }
 
 // Synced data. Rows are written only by SyncService, see docs/specs/accounts-and-sync.md

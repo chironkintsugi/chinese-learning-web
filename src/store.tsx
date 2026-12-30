@@ -465,6 +465,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   return <Ctx.Provider value={useStoreValue()}>{children}</Ctx.Provider>
 }
 
+/**
+ * For trying a lesson that is not published: the pages below it work as usual, but nothing gets into the learner's
+ * data. Scores last as long as the page.
+ */
+export function TrialStore({ children }: { children: ReactNode }) {
+  const store = useStore()
+  const [scores, setScores] = useState<Record<Mode, Progress>>({ dictation: {}, shadowing: {} })
+  const saveScore = (mode: Mode, id: string, sentence: number, score: number | null) =>
+    setScores((all) => ({ ...all, [mode]: { ...all[mode], [id]: { ...all[mode][id], [sentence]: better(all[mode][id]?.[sentence], score) } } }))
+  return <Ctx.Provider value={{ ...store, ...scores, saveScore, addPractice: () => {} }}>{children}</Ctx.Provider>
+}
+
 export function useStore() {
   const v = useContext(Ctx)
   if (!v) throw new Error('useStore must be used inside StoreProvider')

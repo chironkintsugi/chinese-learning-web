@@ -1,6 +1,6 @@
 import {
-  AddMember, ChangeMember, ChangeTopic, ChangeWords, Classifier, CLASSIFIER, Confirm, countHanzi, OrderTopics, SaveArticle, shippedWords, sortArticle, TOPICS, topicsByRules,
-  type Action, type Article, type ArticlePage, type LogDetail, type LogEntry, type LogPage, type Member, type Role, type Team, type TopicChange, type TopicChanges, type TopicSlug,
+  AddMember, ChangeMember, ChangeTopic, ChangeWords, Classifier, CLASSIFIER, Confirm, countHanzi, OrderTopics, SaveArticle, SaveLesson, shippedWords, sortArticle, TOPICS, topicsByRules,
+  type Action, type Article, type ArticlePage, type LessonList, type LogDetail, type LogEntry, type LogPage, type Member, type Role, type StaffLesson, type Team, type TopicChange, type TopicChanges, type TopicSlug,
 } from '@schinese/shared'
 
 /** The admin area in memory, for tests of the web app. The real rules are tested in server/test/. */
@@ -11,6 +11,7 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
   const topics: TopicChanges = { topics: [], words: [], classifier: {} }
   /** The one saved last comes first. */
   const articles: Article[] = []
+  const lessons: StaffLesson[] = []
   const topic = (slug: TopicSlug) => {
     const found = topics.topics.find((t) => t.slug === slug)
     if (found) return found
@@ -20,7 +21,7 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
   }
   const roleOf = (email: string | null) => team.find((m) => m.email === email)?.role ?? null
   const admin = {
-    team, log, topics, topic, roleOf, articles,
+    team, log, topics, topic, roleOf, articles, lessons,
     /** Whether the password was typed again a moment ago. */
     confirmed: false,
     join(email: string, role: Role, first = '', last = '') {
@@ -49,6 +50,19 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
       articles.unshift(article)
       return article
     },
+    /** The same for a lesson. */
+    writeLesson(member: Member, id: string, body: Partial<SaveLesson>): StaffLesson {
+      const { version: _, ...content } = SaveLesson.parse({
+        version: 0, title: '', cover: '', emoji: '', category: null, youtubeId: '', sentences: [], level: null, levelBy: 'rules', source: '', sourceUrl: '', rights: null, ...body,
+      })
+      const at = lessons.findIndex((l) => l.id === id)
+      const [before] = at < 0 ? [] : lessons.splice(at, 1)
+      const now = new Date().toISOString()
+      const editor = { id: member.id, first: member.first, last: member.last }
+      const lesson: StaffLesson = { ...content, id, version: (before?.version ?? 0) + 1, author: before ? before.author : editor, editor, createdAt: before?.createdAt ?? now, updatedAt: now }
+      lessons.unshift(lesson)
+      return lesson
+    },
     /** Status with a body, or with the code of an error. */
     answer(method: string, path: string, query: URLSearchParams, body: unknown, email: string | null): [number, (object | string)?] {
       if (!email) return [401, 'unauthorized']
@@ -72,7 +86,30 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
         if (article ? article.version !== next.version : next.version) return article ? [409, 'article_changed'] : [404, 'no_article']
         return [200, admin.write(me, id, next)]
       }
+      if (method === 'GET' && path === '/lessons') {
+        const video = query.get('video')
+        const found = lessons.filter((l) => (query.get('show') !== 'mine' || l.author?.id === me.id) && (!video || l.youtubeId === video))
+        const from = Number(query.get('cursor') ?? 0)
+        const items = found.slice(from, from + 50).map(({ id, title, cover, emoji, category, youtubeId, level, author, updatedAt, sentences }) =>
+          ({ id, title, cover, emoji, category, youtubeId, level, author, updatedAt, length: sentences.length }))
+        return [200, { items, nextCursor: found.length > from + 50 ? String(from + 50) : null } satisfies LessonList]
+      }
+      if (path.startsWith('/lessons/') && method !== 'DELETE') {
+        const id = path.split('/')[2]
+        const lesson = lessons.find((l) => l.id === id)
+        if (method === 'GET') return lesson ? [200, lesson] : [404, 'no_lesson']
+        const next = SaveLesson.parse(body)
+        if (lesson && me.role !== 'admin' && lesson.author?.id !== me.id) return [403, 'not_author']
+        if (lesson ? lesson.version !== next.version : next.version) return lesson ? [409, 'lesson_changed'] : [404, 'no_lesson']
+        return [200, admin.writeLesson(me, id, next)]
+      }
       if (me.role !== 'admin') return [404, 'not_found']
+      if (path.startsWith('/lessons/')) {
+        const at = lessons.findIndex((l) => path === `/lessons/${l.id}`)
+        if (at < 0) return [404, 'no_lesson']
+        lessons.splice(at, 1)
+        return [204]
+      }
       if (path.startsWith('/articles/')) {
         const at = articles.findIndex((a) => path === `/articles/${a.id}`)
         if (at < 0) return [404, 'no_article']

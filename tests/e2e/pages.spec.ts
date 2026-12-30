@@ -11,7 +11,7 @@ const PAGES = [
 ]
 const ARTICLE = '00000000-0000-4000-8000-0000000000a1'
 /** Only for somebody with a role; checked in the same way. */
-const ADMIN = ['/admin', '/admin/team', '/admin/log', '/admin/topics', '/admin/topics/health', '/admin/classifier', '/admin/articles', `/admin/articles/${ARTICLE}`, '/admin/topics/does-not-exist', '/admin/articles/does-not-exist', '/admin/does-not-exist']
+const ADMIN = ['/admin', '/admin/team', '/admin/log', '/admin/topics', '/admin/topics/health', '/admin/classifier', '/admin/articles', `/admin/articles/${ARTICLE}`, '/admin/lessons', `/admin/lessons/${ARTICLE}`, `/admin/lessons/${ARTICLE}/try`, '/admin/lessons/does-not-exist', '/admin/topics/does-not-exist', '/admin/articles/does-not-exist', '/admin/does-not-exist']
 /** Interface text left in Vietnamese; study content marked translate="no" is meant to stay. */
 const VIETNAMESE = /[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i
 
@@ -95,15 +95,24 @@ test.describe('admin area', () => {
       api.admin.note(action, me, null, { article: ARTICLE })
       api.admin.note(action, me, other, { article: ARTICLE })
     }
+    for (const action of ['lesson.added', 'lesson.changed', 'lesson.deleted'] as const) {
+      api.admin.note(action, me, null, { lesson: ARTICLE })
+      api.admin.note(action, me, other, { lesson: ARTICLE })
+    }
     const sentence = { hanzi: '足球比赛开始了。', pinyin: 'zú qiú bǐ sài kāi shǐ le'.split(' '), vi: '' }
     api.admin.write(other, ARTICLE.replace('a1', 'a2'), {})
     api.admin.write(me, ARTICLE, {
       title: '一个非常非常长的标题'.repeat(8), sentences: [{ ...sentence, vi: 'Trận bóng đá bắt đầu rồi.' }, { ...sentence, para: true }], topics: { main: 'food', more: ['sports'] }, rights: 'license', source: 'x'.repeat(300),
     })
+    api.admin.writeLesson(other, ARTICLE.replace('a1', 'a2'), { emoji: '🎧' })
+    api.admin.writeLesson(me, ARTICLE, {
+      title: '一个非常非常长的标题'.repeat(8), category: 'journey-to-the-west', youtubeId: 'dQw4w9WgXcQ', level: 7, rights: 'license', source: 'x'.repeat(300),
+      sentences: [{ ...sentence, vi: 'Trận bóng đá bắt đầu rồi.', start: 1, end: 3 }, { ...sentence, start: 3, end: 5.5 }],
+    })
     api.admin.topics.words.push({ slug: 'health', word: '测试词', weight: 2 })
   })
   ADMIN.forEach(check)
-  ADMIN.slice(0, 8).forEach(checkSizes)
+  ADMIN.slice(0, 10).forEach(checkSizes) // up to trying a lesson, which has the screens for practice
 })
 
 for (const [name, heading] of [['修改密码', '修改密码'], ['删除账号', '删除账号']]) {

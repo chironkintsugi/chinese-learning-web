@@ -24,6 +24,7 @@ export type ChangeMember = z.infer<typeof ChangeMember>
 export type Action = 'admin.made' | 'member.added' | 'member.changed' | 'member.removed'
   | 'topic.changed' | 'topic.hidden' | 'topic.shown' | 'topic.merged' | 'topic.split' | 'topic.words' | 'topic.restored' | 'topics.ordered' | 'classifier.changed'
   | 'article.added' | 'article.changed' | 'article.deleted'
+  | 'lesson.added' | 'lesson.changed' | 'lesson.deleted'
 /** Small facts only: never content, names or secrets, which would outlive a deleted account. */
 export const LogDetail = z.object({
   role: Role.optional(),
@@ -35,6 +36,8 @@ export const LogDetail = z.object({
   words: z.number().int().optional(),
   /** Id of an article; subject is its author when that is somebody else. */
   article: z.uuid().optional(),
+  /** Id of a lesson, in the same way. */
+  lesson: z.string().optional(),
 })
 export type LogDetail = z.infer<typeof LogDetail>
 export const LogEntry = z.object({

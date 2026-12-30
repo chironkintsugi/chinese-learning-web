@@ -4,7 +4,7 @@ import { useMandarinVoice, useSpeaker } from './speech'
 import type { Sentence } from './transcripts'
 
 let api: Promise<any> | null = null
-function loadYouTube() {
+export function loadYouTube() {
   api ??= new Promise((resolve, reject) => {
     const w = window as any
     w.onYouTubeIframeAPIReady = () => resolve(w.YT)

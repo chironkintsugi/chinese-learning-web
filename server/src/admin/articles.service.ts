@@ -8,12 +8,8 @@ import type { Prisma } from '../generated/prisma/client.js'
 import { PrismaService } from '../prisma/prisma.service.js'
 import { AuditService } from './audit.service.js'
 import { TopicsService } from './topics.service.js'
+import { COLLEAGUE, cursorOf, goesOn, olderThan, otherThan, PEOPLE } from './writing.js'
 
-/** Somebody who goes on writing within this time gets one line in the log, not one for each time they save. */
-const SITTING = 60 * 60 * 1000
-
-const COLLEAGUE = { select: { id: true, first: true, last: true } }
-const PEOPLE = { author: COLLEAGUE, editor: COLLEAGUE } satisfies Prisma.ArticleInclude
 type Row = Prisma.ArticleGetPayload<{ include: typeof PEOPLE }>
 type Topics = Pick<Row, 'topic' | 'moreTopics'>
 
@@ -26,21 +22,17 @@ export class ArticlesService {
   constructor(private readonly prisma: PrismaService, private readonly audit: AuditService, private readonly topics: TopicsService) {}
 
   async list(userId: string, { show, cursor, limit }: ArticleQuery): Promise<ArticlePage> {
-    const [time, id] = cursor?.split('_') ?? []
-    const at = new Date(Number(time))
     const rows = await this.prisma.article.findMany({
       where: {
-        ...(show === 'mine' && { authorId: userId }), ...(show === 'topic' && { topic: null }),
-        ...(cursor && { OR: [{ updatedAt: { lt: at } }, { updatedAt: at, id: { lt: id } }] }),
+        ...(show === 'mine' && { authorId: userId }), ...(show === 'topic' && { topic: null }), ...olderThan(cursor),
       },
       orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }], take: limit + 1,
       select: { id: true, state: true, title: true, topic: true, moreTopics: true, level: true, author: COLLEAGUE, updatedAt: true, hanzi: true },
     })
     const items = rows.slice(0, limit)
-    const last = items.at(-1)
     return {
       items: items.map((r) => ArticleItem.parse({ ...r, topics: topicsOf(r), updatedAt: r.updatedAt.toISOString() })),
-      nextCursor: rows.length > limit && last ? `${last.updatedAt.getTime()}_${last.id}` : null,
+      nextCursor: cursorOf(rows, limit),
     }
   }
 
@@ -80,8 +72,7 @@ export class ArticlesService {
         await this.audit.write(tx, actorId, 'article.added', null, { article: id })
       } else {
         await tx.article.update({ where: { id }, data: { ...data, version: { increment: 1 } } })
-        const goesOn = before.editor?.id === actorId && updatedAt.getTime() - Date.parse(before.updatedAt) < SITTING
-        if (!goesOn) await this.audit.write(tx, actorId, 'article.changed', this.other(actorId, before.author?.id), { article: id })
+        if (!goesOn(before, actorId, updatedAt)) await this.audit.write(tx, actorId, 'article.changed', otherThan(actorId, before.author?.id), { article: id })
       }
       return toArticle(await tx.article.findUniqueOrThrow({ where: { id }, include: PEOPLE }))
     })
@@ -92,7 +83,7 @@ export class ArticlesService {
       const gone = await tx.article.findUnique({ where: { id }, select: { authorId: true } })
       // Of two who delete at once, one finds nothing left
       if (!gone || !(await tx.article.deleteMany({ where: { id } })).count) throw this.unknown()
-      await this.audit.write(tx, actorId, 'article.deleted', this.other(actorId, gone.authorId), { article: id })
+      await this.audit.write(tx, actorId, 'article.deleted', otherThan(actorId, gone.authorId), { article: id })
     })
   }
 
@@ -101,8 +92,6 @@ export class ArticlesService {
     return { title, sentences, level, levelBy, source, sourceUrl, rights, topics: topicsBy === 'person' ? topics : null }
   }
 
-  /** Whom the log names: nobody, if people work on their own article. */
-  private other = (actorId: string, authorId: string | null = null) => (authorId === actorId ? null : authorId)
   private unknown = () => new AppError(404, 'no_article', 'This article does not exist')
   private outdated = () => new AppError(409, 'article_changed', 'Somebody else has saved this article meanwhile')
 }

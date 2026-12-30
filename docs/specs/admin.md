@@ -103,7 +103,7 @@ It comes from the file or is typed. "Dịch nháp" asks Haiku for a draft of the
 
 ## Out of scope
 
-Statistics about all learners, announcements and the changelog, editing the existing lesson library, payments, articles only for Premium, uploading pictures (an article has an emoji and a color), questions about a text, reading text from scanned pages.
+Statistics about all learners, announcements and the changelog, payments, articles only for Premium, lessons for dictation and shadowing (they have [a plan of their own](lessons.md)), uploading pictures (an article has an emoji and a color), questions about a text, reading text from scanned pages.
 
 ## Data
 

@@ -1,4 +1,4 @@
-import { FilePen, Hammer, LayoutDashboard, type LucideIcon, ScrollText, SlidersHorizontal, Tags, UsersRound } from 'lucide-react'
+import { FilePen, Hammer, Headphones, LayoutDashboard, type LucideIcon, ScrollText, SlidersHorizontal, Tags, UsersRound } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAccount } from '../account'
 import PageHeader from '../components/PageHeader'
@@ -17,8 +17,9 @@ export default function Overview() {
   return (
     <>
       <PageHeader icon={LayoutDashboard} title="Tổng quan" sub={admin ? 'Bạn là quản trị viên.' : 'Bạn là biên tập viên.'} />
-      <p className="notice"><Hammer size={16} /> <span>{admin ? 'Bài đọc soạn và lưu nháp được rồi. Tải lên nhiều bài, duyệt, đăng bài và phần người học đang được xây dựng.' : 'Bài đọc soạn và lưu nháp được rồi. Tải lên nhiều bài và gửi duyệt đang được xây dựng.'}</span></p>
+      <p className="notice"><Hammer size={16} /> <span>{admin ? 'Bài nghe và bài đọc soạn và lưu nháp được rồi. Duyệt, đăng bài và phần quản lý người học đang được xây dựng.' : 'Bài nghe và bài đọc soạn và lưu nháp được rồi. Gửi duyệt đang được xây dựng.'}</span></p>
       <ul className="list-grid">
+        <Card to="/admin/lessons" icon={Headphones} title="Danh sách bài nghe" text="Dán link YouTube và phụ đề để làm bài dictation và shadowing, rồi luyện thử." />
         <Card to="/admin/articles" icon={FilePen} title="Danh sách bài" text="Dán hoặc mở một bài tiếng Trung; máy tách câu, thêm phiên âm, gợi ý chủ đề và cấp độ." />
         <Card to="/admin/topics" icon={Tags} title="Chủ đề" text={admin ? 'Đổi tên, thứ tự, từ nhận biết; ẩn hoặc gộp chủ đề.' : 'Xem các chủ đề của bài đọc và từ nhận biết.'} />
         <Card to="/admin/classifier" icon={SlidersHorizontal} title="Bộ phân loại" text="Dán một bài để xem máy gợi ý chủ đề nào và vì sao." />

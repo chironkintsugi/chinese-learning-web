@@ -103,7 +103,9 @@ What it does is described in [specs/admin.md](specs/admin.md). Under `/admin` th
 - Topics and the classifier are one pure function, `classify()` in `shared/src/classify.ts`, with its words in `shared/src/topic-words.ts` and its numbers in `shared/src/topics.ts`. The server sends only what admins changed; `useTopics()` in `src/admin/use-topics.ts` puts both together. The words are large, so only pages of the admin area may import them.
 - `usePasswordAgain()` gives a `ConfirmDialog` the field for the password, which appears only if the server asks for it.
 - Writing an article: `src/admin/article-text.ts` turns the typed text into sentences with pinyin and translation and back, reads files and suggests the level; the topic comes from `sortArticle()` in `shared/src/articles.ts`, which the server uses too. Neither knows React.
-- `src/admin/article-drafts.ts` keeps what was typed and not yet saved in `clw:article:<user id>:<article id>`. It is removed when the server has the same, and otherwise shows in the list of articles.
+- Writing a lesson for dictation and shadowing: `src/admin/lesson-text.ts` reads subtitles with their times and puts a translation from a second file to the right sentences.
+- What the editors of articles and lessons share: `src/admin/use-writing.ts` (draft, saving, two people at once), `src/admin/Writing.tsx` (its parts on the screen) and `src/admin/drafts.ts`, which keeps what was typed and not yet saved in `clw:article:<user id>:<id>` and `clw:lesson:<user id>:<id>`. It is removed when the server has the same, and otherwise shows in the list.
+- Trying a lesson: `/admin/lessons/:id/try` shows the practice screens inside `TrialStore` (`src/store.tsx`), where scores last as long as the page and minutes are not counted.
 - Apart from these drafts, what these pages show about others is neither saved in the browser nor part of `useStore()`.
 
 ## Interface language

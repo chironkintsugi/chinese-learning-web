@@ -38,8 +38,10 @@ export function explain(code: string, fields: string[] = []) {
     case 'already_member': return 'Người này đã có trong đội ngũ.'
     case 'no_member': return 'Người này không còn trong đội ngũ.'
     case 'last_admin': return 'Đội ngũ cần ít nhất một quản trị viên.'
+    case 'no_lesson':
     case 'no_article': return 'Bài này vừa bị xóa. Hãy tải lại trang để giữ phần bạn viết thành bài mới.'
     case 'not_author': return 'Chỉ người viết và quản trị viên sửa được bài này.'
+    case 'lesson_changed':
     case 'article_changed': return 'Bài vừa được lưu ở nơi khác. Hãy bấm Lưu lần nữa để chọn bản cần giữ.'
     case 'topic_merged': return 'Chủ đề được chọn vừa được gộp vào chủ đề khác. Hãy tải lại trang rồi chọn lại.'
     case 'topic_has_merged': return 'Có chủ đề khác đang gộp vào chủ đề này. Hãy tải lại trang và tách chúng ra trước.'

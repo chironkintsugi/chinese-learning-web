@@ -11,7 +11,7 @@ import ShadowingWork from '../components/ShadowingWork'
 import SpeedPicker from '../components/SpeedPicker'
 import SubtitlePanel from '../components/SubtitlePanel'
 import { useDeviceSettings } from '../device-settings'
-import { LESSONS } from '../lessons'
+import { LESSONS, type Lesson as LessonData } from '../lessons'
 import { usePlayer } from '../player'
 import { isPassed, useStore, type Mode } from '../store'
 import { TRANSCRIPTS, type Sentence } from '../transcripts'
@@ -30,11 +30,14 @@ const SHORTCUTS: Record<Mode, [string, string][]> = {
 
 const clockText = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
-type Props = { mode: Mode; id: string; sentences: Sentence[] }
+/** Trying a lesson in the admin area: where its pages are. */
+export type Trial = { back: string; address: (mode: Mode) => string }
+type Props = { mode: Mode; lesson: LessonData; sentences: Sentence[]; trial?: Trial }
 
 /** `only`: the sentences to go through; without it, the whole lesson. */
-function Practice({ mode, id, sentences, only, onFinish }: Props & { only?: number[]; onFinish: () => void }) {
-  const lesson = LESSONS.find((l) => l.id === id)!
+function Practice({ mode, lesson, sentences, trial, only, onFinish }: Props & { only?: number[]; onFinish: () => void }) {
+  const { id } = lesson
+  const address = trial?.address ?? ((m: Mode) => `/${m}/${id}`)
   const store = useStore()
   const scores = store[mode][id] ?? {}
   const saved = store.favorites.includes(id)
@@ -74,15 +77,17 @@ function Practice({ mode, id, sentences, only, onFinish }: Props & { only?: numb
   return (
     <div className={`wide pp ${layout} ${audioOnly ? 'audio-only' : ''}`} ref={shell}>
       <header className="pp-head">
-        <Link to={`/${mode}`} className="icon-btn" aria-label="Về danh sách bài"><ArrowLeft size={18} /></Link>
+        <Link to={trial?.back ?? `/${mode}`} className="icon-btn" aria-label={trial ? 'Về trang soạn bài' : 'Về danh sách bài'}><ArrowLeft size={18} /></Link>
         <span className="pp-hsk">HSK{lesson.hsk}</span>
         <h1 title={lesson.title}>{lesson.title}</h1>
-        <button className={`icon-btn ${saved ? 'saved' : ''}`} aria-pressed={saved} aria-label="Lưu bài học" onClick={() => store.toggleFavorite(id)}>
-          <Star size={17} fill={saved ? 'currentColor' : 'none'} />
-        </button>
+        {trial ? <span className="chip">Luyện thử, không tính điểm</span> : (
+          <button className={`icon-btn ${saved ? 'saved' : ''}`} aria-pressed={saved} aria-label="Lưu bài học" onClick={() => store.toggleFavorite(id)}>
+            <Star size={17} fill={saved ? 'currentColor' : 'none'} />
+          </button>
+        )}
         <nav className="seg" aria-label="Chế độ luyện">
-          <Link to={`/shadowing/${id}`} aria-current={mode === 'shadowing' ? 'page' : undefined}><Mic size={15} /> Shadowing</Link>
-          <Link to={`/dictation/${id}`} aria-current={mode === 'dictation' ? 'page' : undefined}><Headphones size={15} /> Dictation</Link>
+          <Link to={address('shadowing')} aria-current={mode === 'shadowing' ? 'page' : undefined}><Mic size={15} /> Shadowing</Link>
+          <Link to={address('dictation')} aria-current={mode === 'dictation' ? 'page' : undefined}><Headphones size={15} /> Dictation</Link>
         </nav>
         <span className="grow" />
         <div className="seg layouts" role="group" aria-label="Bố cục">
@@ -147,13 +152,14 @@ function Practice({ mode, id, sentences, only, onFinish }: Props & { only?: numb
             isLast={isLast} span={span} onSpan={(n) => { player.stop(); setSpan(n) }} onMove={select} onNext={next} />
         )}
 
-        <SubtitlePanel lesson={lesson} mode={mode} sentences={sentences} scores={scores} index={index} onSelect={select} onReplay={listen} />
+        <SubtitlePanel alone={!!trial} lesson={lesson} mode={mode} sentences={sentences} scores={scores} index={index} onSelect={select} onReplay={listen} />
       </div>
     </div>
   )
 }
 
-function Lesson({ mode, id, sentences }: Props) {
+/** Goes through a lesson and shows at the end how it went. */
+export function PracticeLesson(props: Props) {
   const [finished, setFinished] = useState(false)
   const [only, setOnly] = useState<number[]>()
   const again = (rest?: number[]) => {
@@ -165,13 +171,14 @@ function Lesson({ mode, id, sentences }: Props) {
     setFinished(true)
     window.scrollTo(0, 0)
   }
-  if (finished) return <LessonFinish lesson={LESSONS.find((l) => l.id === id)!} mode={mode} onAgain={again} />
-  return <Practice mode={mode} id={id} sentences={sentences} only={only} onFinish={finish} />
+  if (finished) return <LessonFinish {...props} onAgain={again} />
+  return <Practice {...props} only={only} onFinish={finish} />
 }
 
 export default function PracticePage({ mode }: { mode: Mode }) {
   const { id = '' } = useParams()
   const sentences = Object.hasOwn(TRANSCRIPTS, id) ? TRANSCRIPTS[id] : undefined
-  if (!sentences) return <ComingSoon title="Bài này chưa có lời thoại" />
-  return <Lesson key={`${mode}/${id}`} mode={mode} id={id} sentences={sentences} />
+  const lesson = LESSONS.find((l) => l.id === id)
+  if (!sentences || !lesson) return <ComingSoon title="Bài này chưa có lời thoại" />
+  return <PracticeLesson key={`${mode}/${id}`} mode={mode} lesson={lesson} sentences={sentences} />
 }

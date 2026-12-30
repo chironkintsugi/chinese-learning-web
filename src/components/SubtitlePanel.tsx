@@ -13,13 +13,15 @@ import Toggle from './Toggle'
 type Props = {
   lesson: Lesson; mode: Mode; sentences: Sentence[]; scores: LessonScores; index: number
   onSelect: (i: number) => void; onReplay: () => void
+  /** Without suggesting other lessons. */
+  alone?: boolean
 }
 
 function Boxes({ text }: { text: string }) {
   return <>{[...text].map((c, i) => (isHanzi(c) ? <i key={i} className="box" /> : <span key={i}>{c}</span>))}</>
 }
 
-export default function SubtitlePanel({ lesson, mode, sentences, scores, index, onSelect, onReplay }: Props) {
+export default function SubtitlePanel({ lesson, mode, sentences, scores, index, onSelect, onReplay, alone }: Props) {
   const [tab, setTab] = useState<'subs' | 'more'>('subs')
   const [{ subtitles: show }, change] = useDeviceSettings()
   const panel = useRef<HTMLDivElement>(null)
@@ -42,7 +44,7 @@ export default function SubtitlePanel({ lesson, mode, sentences, scores, index, 
       <div className="subs-top">
         <div className="tabs" role="group" aria-label="Nội dung bên cạnh">
           <button aria-pressed={tab === 'subs'} onClick={() => setTab('subs')}><Captions size={16} /> Phụ đề</button>
-          <button aria-pressed={tab === 'more'} onClick={() => setTab('more')}><Sparkles size={16} /> Gợi ý bài học</button>
+          {!alone && <button aria-pressed={tab === 'more'} onClick={() => setTab('more')}><Sparkles size={16} /> Gợi ý bài học</button>}
         </div>
         {tab === 'subs' && (
           <>

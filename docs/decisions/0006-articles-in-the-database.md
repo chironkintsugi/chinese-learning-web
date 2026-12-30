@@ -1,6 +1,6 @@
 # 0006: Articles in the database, sorted by rules first
 
-**Status:** accepted
+**Status:** accepted; lessons written by staff followed in [0007](0007-lessons-in-the-database.md)
 
 ## Decision
 

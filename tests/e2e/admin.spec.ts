@@ -4,7 +4,7 @@ import { agree, expect, expectNoOverflow, LEARNER, PASSWORD, test } from './fixt
 
 const ME = LEARNER!
 const LAN = 'lan@example.com'
-const EDITOR_MENU = ['Tổng quan', 'Danh sách bài', 'Chủ đề', 'Bộ phân loại']
+const EDITOR_MENU = ['Tổng quan', 'Danh sách bài nghe', 'Danh sách bài', 'Chủ đề', 'Bộ phân loại']
 
 /** The different requests to the admin area; React sends some twice in development. */
 const asked = (api: { calls: string[] }) => [...new Set(api.calls.filter((c) => c.includes(' /admin')))]

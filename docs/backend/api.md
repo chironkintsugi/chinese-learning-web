@@ -51,6 +51,10 @@ Conventions and the planned endpoints. The exact shapes live in `shared/`.
 | admin 3 | `GET /api/admin/articles/:id` | editor | the whole article; `404 no_article` |
 | admin 3 | `PUT /api/admin/articles/:id` | editor | add or change: the whole content with the `version` it started from, 0 for a new one, whose id the browser makes; `topics: null` leaves them to the rules. Answers the article; sending the same again changes nothing. `403 not_author` when an editor changes the article of somebody else, `409 article_changed` when the version is outdated, `404 no_article` when it was deleted |
 | admin 3 | `DELETE /api/admin/articles/:id` | admin | `204`; `404 no_article` |
+| lessons 1 | `GET /api/admin/lessons` | editor | lessons without their sentences, the one saved last first; `?show=all` or `mine`, `?video=` for those with this YouTube id, `?limit=&cursor=` |
+| lessons 1 | `GET /api/admin/lessons/:id` | editor | the whole lesson; `404 no_lesson` |
+| lessons 1 | `PUT /api/admin/lessons/:id` | editor | add or change, by the rules of articles; `403 not_author`, `409 lesson_changed`, `404 no_lesson` |
+| lessons 1 | `DELETE /api/admin/lessons/:id` | admin | `204`; `404 no_lesson` |
 
 The web app changes the profile through sync, so it also works offline; `PATCH /api/me` remains for old tabs and writes the same fields.
 

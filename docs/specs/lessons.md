@@ -1,0 +1,152 @@
+# Lessons for dictation and shadowing in the admin area
+
+**Status:** approved by the owner on 2026-12-30, milestone 1 is built. It comes before milestone 4 and the following ones of [admin.md](admin.md).
+
+## Problem and goal
+
+The lessons for dictation and shadowing are part of the source code: `src/lessons.ts` lists 65 in 13 categories, `src/transcripts.ts` has the sentences of 14. The other 51 say "Sắp có", and no lesson has a real video yet: the voice of the device reads the sentences. Adding or correcting one means changing code and releasing the app.
+
+With this feature an editor pastes a YouTube link and subtitles, corrects sentences, pinyin, translation and times, and tries the lesson. An admin publishes it, and learners find it in the libraries for dictation and shadowing without a release.
+
+## Behavior
+
+### The way of a lesson
+
+1. **New lesson:** paste a YouTube link, or go on without one; the voice of the device then reads the sentences, as today.
+2. **Sentences:** paste the subtitles or open a `.srt`, `.vtt` or `.txt` file. The app reads the times, splits into sentences and adds pinyin.
+3. **Translation:** a Vietnamese line below the Chinese one, or a second file with Vietnamese subtitles, whose lines go to the sentences with the most time in common. Lines that fit nowhere are named, not dropped in silence.
+4. **Correct:** characters, pinyin, translation, start and end of each sentence.
+5. **About the lesson:** title, short Chinese words for the cover, emoji, category, HSK level (suggested as for articles), source and the right to use it. The length comes from the last sentence.
+6. **Try it:** dictation and shadowing open with the draft, exactly as learners would see it. Nothing of it counts as practice.
+7. **Submit and publish.**
+
+The app cannot fetch subtitles from YouTube by itself: YouTube hands them out only to the owner of a video. The page says so and explains where to copy a transcript.
+
+| State | Meaning |
+|---|---|
+| Nháp | being written |
+| Chờ duyệt | submitted; the editor can take it back |
+| Đã xuất bản | visible to learners. Changes stay invisible until an admin publishes them too |
+| Đã ẩn | no longer visible; everything is kept |
+
+Editors write and submit their own lessons and read all of them. Admins change, publish and hide all, and delete those that were never published. An admin always publishes the version they have read: if it has changed meanwhile, the page says so.
+
+**A lesson can be submitted when** it has a title, a category, a level, sentences with matching pinyin, a source and the right to use it, and, with a video, a start and an end for every sentence in ascending order. A missing translation is pointed out but does not stop it.
+
+### After publishing, sentences keep their places
+
+Scores are saved by the position of a sentence. If one were added or removed, the scores of all learners would move to the wrong sentences. So after the first publication, text, pinyin, translation and times can still be corrected, but sentences can no longer be added, removed, joined, split or reordered. The server refuses it too. Whoever needs that makes a copy as a new lesson and hides the old one.
+
+### Times
+
+Subtitles of YouTube often cut a sentence in two or are a little late. For each sentence the page offers: play it, "start here" and "end here" at the place where the video stands, 0.1 seconds earlier or later, join with the next one, split at the cursor. All of it works by keyboard. Overlapping times are marked.
+
+### For learners
+
+- Published lessons stand among the built-in ones in `/dictation`, `/shadowing`, `/topics/:slug`, on the home page and in the suggestions for the next step. "Bài học mới" shows the newest first.
+- Favorites, scores, practice time, XP and streak work as for the other lessons. Lesson ids are already plain text in sync, so the protocol stays as it is.
+- A hidden lesson disappears from the lists. Its scores are kept and count again when it comes back.
+- The page of the lesson names its source.
+
+### Built-in lessons
+
+They stay in the code and are the start of the library, also on the start page for visitors. From milestone 4 on, they stand in the list of the admin area too. Whoever changes one creates a row with the same id, which replaces the built-in one. So the 51 lessons that say "Sắp có" can be filled in, and a mistake can be corrected without a release. For the 14 that have sentences, the rule about their places counts from the start, and "Khôi phục" returns to what the app ships.
+
+### Cases
+
+| Case | What happens |
+|---|---|
+| The video does not exist, is private, or may not be shown on other sites | the page says so when the link is pasted and offers to go on without a video; after publishing, the voice of the device takes over, as today |
+| The same video is already in another lesson | pointed out, with a link; still allowed |
+| Subtitles without times | the video cannot be used by sentence until each has its times; the page says so |
+| No Chinese in the file, or an unknown encoding | the same messages as for articles |
+| No connection while writing | what was typed stays in the browser, as for articles |
+| Two people change the same lesson | the second one is told and chooses, as for articles |
+| Learner without a connection | built-in lessons work; of the others those opened before on this device, the rest say that they need a connection |
+| A tab from before the update | does not know the new lessons and leaves out their scores in its counts; nothing is lost |
+| Unknown or hidden id in the address | "Không tìm thấy bài học" |
+| Free plan | no limit; the limit of 3 videos is only for own ones |
+| Phone | list and corrections work; setting times is meant for a computer but stays possible |
+
+## Rights
+
+A YouTube video may be shown in YouTube's own player if its owner allows that. Its subtitles and their translation are somebody's text, though, and a link is not a permission. Each lesson therefore needs a source and one of the three rights that articles have: own text, permission, open license. The rule in `.claude/rules/content.md` not to copy subtitles stays; it gets the exception of a text for which such a right is noted.
+
+## Out of scope
+
+- Uploading audio or video files. The server accepts only JSON up to 1 MB and keeps no files.
+- Fetching or recognizing subtitles automatically, translating with AI.
+- New categories, or renaming those in the code.
+- Setting a time for publishing, returning a lesson with a note, going back to an earlier version. Milestone 5 of [admin.md](admin.md) plans them for articles and can add them here.
+- Changing videos that learners added themselves; nobody else sees them.
+
+## Data
+
+One new table, nothing that exists changes. Learners' data keeps its shape.
+
+| Column of `lessons` | Holds |
+|---|---|
+| `id` text | random for a new lesson; for a changed built-in one its id, such as `animation-2` |
+| `version` | goes up with each change; who sends an older one is refused |
+| `title`, `cover`, `emoji`, `category`, `level`, `level_by`, `youtube_id`, `sentences` jsonb with times, `length`, `source`, `source_url`, `rights` | the working copy, in columns as for `articles` |
+| `submitted_version` (milestone 2) | null, or the version that waits for an admin |
+| `published` jsonb, `published_version`, `published_at` (milestone 2) | what learners see |
+| `hidden` (milestone 2) | taken away from learners |
+| `author_id`, `editor_id`, `created_at`, `updated_at` | as for `articles` |
+
+The state follows from these columns and is not saved a second time. Actions go into `audit_log`, without titles.
+
+| Endpoint | For | Purpose |
+|---|---|---|
+| `GET /api/lessons` | signed in | published lessons without sentences: title, cover, category, level, minutes, number of sentences, version |
+| `GET /api/lessons/:id?v=` | signed in | the sentences. An address with a version never changes its answer, so the browser may keep it |
+| `/api/admin/lessons`, `/api/admin/lessons/:id` | staff | list, read, save, delete, as for articles |
+| `POST /api/admin/lessons/:id/submit`, `…/publish`, `…/hide` | staff | submitting for editors, the rest for admins; each names the version it means |
+
+Learners never receive a draft, a name of staff or a lesson that waits. A test checks this.
+
+**In the web app** `LESSONS` and `TRANSCRIPTS` are complete today when a page is drawn, and many places ask `id in TRANSCRIPTS`. With lessons from the server, the list and the number of sentences are known first and the sentences are fetched when a lesson is opened, the way `useWords()` does it for vocabulary. The list is kept in `clw:lessons`, so that it shows without a connection. Sentences are not saved in `localStorage`, whose room the progress needs. This concerns `LessonCard`, `LessonFinish`, `SubtitlePanel`, `HomeLibrary`, `PracticeLibrary`, `CategoryPage`, `LessonPage`, `PracticePage`, `Videos`, `src/next-step.ts`, `src/custom.ts` and `practiceStats()` in `src/store.tsx`. The examples in the dictionary stay with the built-in lessons.
+
+## Interface
+
+| Screen | Route | Milestone |
+|---|---|---|
+| Lessons: all, mine, waiting; what is not saved yet | `/admin/lessons` | 1 |
+| Writing: video and sentences at the left; category, level, source and what is missing at the right | `/admin/lessons/:id` | 1, 3 |
+| Trying a draft | `/admin/lessons/:id/try` | 1 |
+
+A new group "Bài nghe" in the menu of the admin area, above "Bài đọc".
+
+Reused: `parseCues()` and `pinyinOf()` in `src/custom.ts`, `usePlayer()` in `src/player.ts`, the practice screens, and from the articles the list, the field for each sentence, drafts in the browser, the dialog for two versions, the level suggestion, the list of what is missing, and the log. What both need moves to shared files instead of being copied.
+
+## Milestones
+
+Each fits one chat and leaves the app working. Start with: "Implement milestone N of docs/specs/lessons.md".
+
+| # | Milestone | Status |
+|---|---|---|
+| 1 | Writing and trying | done |
+| 2 | Publishing, and the lessons for learners | |
+| 3 | Times, joining and splitting | |
+| 4 | Built-in lessons | |
+
+1. **Writing and trying.** Table, endpoints for staff, list, editor with link, subtitles, translation from a second file, trial. **Done when:** a real `.srt` with a second one in Vietnamese ends up in the right places; two people do not overwrite each other; nothing typed is lost without a connection; trying a draft changes no score, minute or streak.
+2. **Publishing, and the lessons for learners.** **Done when:** a published lesson appears in both libraries without a release; learners never receive a draft; the server refuses to change the number of sentences after publishing; scores of a new lesson show on a second device; the app still starts and practices built-in lessons when the server cannot be reached; old saves and backups still load.
+3. **Times, joining and splitting.** **Done when:** a transcript copied from YouTube, with a start only to the second and sentences cut in two, can be turned into a clean lesson by keyboard alone; every change can be undone.
+4. **Built-in lessons.** **Done when:** one of the 51 can be filled in under its old id; one of the 14 can be corrected and restored; favorites and scores of both stay where they were.
+
+After milestone 2 the feature can be used for real, with subtitles whose times are good. Milestone 3 is for those whose times are not.
+
+Decision record: [0007](../decisions/0007-lessons-in-the-database.md).
+
+For milestone 2: a lesson can have level 7 (HSK 7 to 9), but the filter in `PracticeLibrary` ends at 6, the practice screens would write "HSK7", and there is no color for it.
+
+## Risks
+
+- Whether a real video plays to the right moment can only be tried with real videos; the tests use a replaced player. The owner tries it after milestones 1 and 3.
+- Milestone 2 touches the screens that everybody uses. That is why it comes alone, with the whole browser suite before it is merged.
+- A video can disappear from YouTube at any time. The lesson then goes on with the voice of the device.
+
+## Decided
+
+By the owner, 2026-12-30, with the approval of the plan: every lesson needs one of the three rights (own text, permission, open license); no own sound files; the 13 categories are enough to start with.

@@ -12,6 +12,9 @@ describe('parseCues', () => {
   it('reads a YouTube transcript', () => {
     expect(parseCues('0:03\n你好\n0:05 今天天气很好')).toEqual([{ start: 3, lines: ['你好'] }, { start: 5, lines: ['今天天气很好'] }])
   })
+  it('leaves a time that is part of what is said', () => {
+    expect(parseCues('0:01 --> 0:03\n10:30 我们出发\n\n0:05 再见')).toEqual([{ start: 1, end: 3, lines: ['10:30 我们出发'] }, { start: 5, lines: ['再见'] }])
+  })
   it('reads plain lines', () => expect(parseCues('你好\nXin chào\n再见')).toEqual([{ lines: ['你好', 'Xin chào'] }, { lines: ['再见'] }]))
 })
 

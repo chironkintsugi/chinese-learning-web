@@ -24,7 +24,22 @@ export function nearestLessons(lesson: Lesson) {
   return LESSONS.filter((l) => l.id !== lesson.id && l.id in TRANSCRIPTS).sort((a, b) => distance(a) - distance(b))
 }
 
-type Cue = { start?: number; end?: number; lines: string[] }
+/** The id of a video in any of the usual links to YouTube; null when it is none. */
+export function youtubeId(input: string) {
+  try {
+    const url = new URL(/^https?:\/\//i.test(input) ? input : `https://${input}`)
+    const host = url.hostname.replace(/^(www|m)\./, '')
+    const id =
+      host === 'youtu.be' ? url.pathname.slice(1)
+      : host === 'youtube.com' ? url.searchParams.get('v') ?? url.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)?.[1]
+      : null
+    return id && /^[\w-]{11}$/.test(id) ? id : null
+  } catch {
+    return null
+  }
+}
+
+export type Cue = { start?: number; end?: number; lines: string[] }
 const TIME = String.raw`(?:(\d+):)?(\d{1,2}):(\d{2})(?:[.,](\d{1,3}))?`
 const seconds = (m: RegExpMatchArray, i: number) => +(m[i] ?? 0) * 3600 + +m[i + 1] * 60 + +m[i + 2] + +`0.${m[i + 3] ?? 0}`
 
@@ -36,7 +51,7 @@ export function parseCues(text: string): Cue[] {
   let timed = false
   let open = false // the current cue still accepts more lines
   for (const raw of text.replace(/^\uFEFF/, '').split(/\r?\n/)) {
-    const line = raw.replace(/<[^>]+>/g, '').trim()
+    const line = raw.replace(/<[^<>]+>/g, '').trim()
     if (!line) {
       if (cues.at(-1)?.end !== undefined) open = false
       continue
@@ -47,7 +62,8 @@ export function parseCues(text: string): Cue[] {
       timed = open = true
       continue
     }
-    const s = line.match(stamp)
+    // Inside a cue with an end, "10:30 我们出发" is what is said, not another cue
+    const s = open && cues.at(-1)?.end !== undefined ? null : line.match(stamp)
     if (s) {
       cues.push({ start: seconds(s, 1), lines: s[5] ? [s[5]] : [] })
       timed = open = true

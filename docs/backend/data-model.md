@@ -26,6 +26,7 @@ The PostgreSQL tables. `server/prisma/schema.prisma` is the source of truth.
 | `topic_terms` | `topic`, `word` | `weight`; 0 is a word taken away from the topic | |
 | `settings` | `key` | `value` jsonb; under `classifier` the numbers that differ from the usual ones | |
 | `articles` | `id` uuid from the browser | `state`, `version`, `title`, `sentences` jsonb, `hanzi` their number of characters, `topic`, `more_topics`, `topics_by`, `evidence` jsonb, `level`, `level_by`, `source`, `source_url`, `rights`, `author_id`, `editor_id` who saved it last, `created_at`, `updated_at` | |
+| `lessons` | `id` text from the browser | `version`, `title`, `cover`, `emoji`, `category`, `youtube_id`, `sentences` jsonb, `length` their number, `level`, `level_by`, `source`, `source_url`, `rights`, `author_id`, `editor_id`, `created_at`, `updated_at`; lessons for dictation and shadowing written by staff, all of them drafts so far | |
 | `check_ins` | `user_id, day` | `rev` | `checkins` |
 | `practice_minutes` | `user_id, device_id, day, skill` | `minutes` double, `rev` | `minutes` |
 | `sentence_scores` | `user_id, mode, lesson_id, sentence` | `score` smallint, null = self-assessed; `rev` | `dictation`, `shadowing` |
@@ -47,6 +48,7 @@ The PostgreSQL tables. `server/prisma/schema.prisma` is the source of truth.
 - `identities` holds the outside ways to sign in: `provider` is `google`, `subject` its permanent id for the person. Another provider is a new value, not a new column. Provider tokens are not stored, because nothing needs them after signing in.
 - `role` is text that Zod checks when it is read, so that a new role needs no migration; unknown text gives no rights.
 - `topics`, `topic_terms` and `settings` hold only what admins changed. The rest ships in `shared/src/topics.ts` and `shared/src/topic-words.ts`, so deleting a row restores it, and rows that a version of the app does not know are left out when reading.
+- `lessons` works like `articles`, without topics. `id` is text, because a changed built-in lesson will keep its id; `sentences` may hold `start` and `end` in seconds.
 - `articles.version` goes up with each change; who sends an older one is refused. `evidence` is what `classify()` said when title or characters last changed, so that words changed by admins later do not move an article.
 - `audit_log` holds small facts only, never content, names or secrets, because it outlives the accounts it is about. Entries older than a year are not shown any more and are deleted when the next one is written.
 - `lesson`, `lines` and `data` are `jsonb` because they are always read and written whole. Their shape is checked with Zod.

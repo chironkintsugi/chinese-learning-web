@@ -1,10 +1,11 @@
-import { FilePen, LayoutDashboard, ScrollText, SlidersHorizontal, Tags, UsersRound } from 'lucide-react'
+import { FilePen, Headphones, LayoutDashboard, ScrollText, SlidersHorizontal, Tags, UsersRound } from 'lucide-react'
 import type { Role } from '@schinese/shared'
 import type { NAV } from '../data'
 
 /** Menu of the admin area: only what this role can open. */
 export const adminNav = (role: Role): typeof NAV => [
   { items: [{ to: '/admin', label: 'Tổng quan', icon: LayoutDashboard }] },
+  { title: 'Bài nghe', items: [{ to: '/admin/lessons', label: 'Danh sách bài nghe', icon: Headphones }] },
   {
     title: 'Bài đọc',
     items: [

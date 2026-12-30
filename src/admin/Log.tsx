@@ -25,6 +25,7 @@ function TopicName({ slug = '' }: { slug?: string }) {
 
 /** The log holds no titles, which would outlive a deleted article. */
 const ArticleLink = ({ entry }: { entry: LogEntry }) => <Link className="link" to={`/admin/articles/${entry.detail.article}`}>Xem bài</Link>
+const LessonLink = ({ entry }: { entry: LogEntry }) => <Link className="link" to={`/admin/lessons/${entry.detail.lesson}`}>Xem bài</Link>
 
 const SENTENCES: Record<Action, (e: LogEntry) => ReactNode> = {
   'admin.made': (e) => <><Who person={e.subject} /> <span>trở thành quản trị viên bằng lệnh trên máy chủ</span></>,
@@ -43,6 +44,9 @@ const SENTENCES: Record<Action, (e: LogEntry) => ReactNode> = {
   'article.added': (e) => <><Who person={e.actor} /> <span>đã thêm một bài đọc</span> <ArticleLink entry={e} /></>,
   'article.changed': (e) => <><Who person={e.actor} /> <span>{e.subject ? 'đã sửa bài đọc của' : 'đã sửa một bài đọc'}</span> {e.subject && <Who person={e.subject} />} <ArticleLink entry={e} /></>,
   'article.deleted': (e) => <><Who person={e.actor} /> <span>{e.subject ? 'đã xóa bài đọc của' : 'đã xóa một bài đọc'}</span> {e.subject && <Who person={e.subject} />}</>,
+  'lesson.added': (e) => <><Who person={e.actor} /> <span>đã thêm một bài nghe</span> <LessonLink entry={e} /></>,
+  'lesson.changed': (e) => <><Who person={e.actor} /> <span>{e.subject ? 'đã sửa bài nghe của' : 'đã sửa một bài nghe'}</span> {e.subject && <Who person={e.subject} />} <LessonLink entry={e} /></>,
+  'lesson.deleted': (e) => <><Who person={e.actor} /> <span>{e.subject ? 'đã xóa bài nghe của' : 'đã xóa một bài nghe'}</span> {e.subject && <Who person={e.subject} />}</>,
 }
 /** An update of the server may bring actions that this tab does not know yet. */
 const sentence = (e: LogEntry) => SENTENCES[e.action as Action]?.(e) ?? <><Who person={e.actor} /> <span translate="no">{e.action}</span></>
