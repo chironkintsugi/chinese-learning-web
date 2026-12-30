@@ -82,7 +82,7 @@ function pendingRows({ state, sync }: Local) {
 }
 
 /** crypto.randomUUID() is missing on pages without https, such as a phone opening the development server. */
-function newDeviceId() {
+export function newId() {
   const b = crypto.getRandomValues(new Uint8Array(16))
   b[6] = (b[6] & 15) | 64
   b[8] = (b[8] & 63) | 128
@@ -96,7 +96,7 @@ export function startSync(state: State, userId: string | null = null): Sync {
     // Favorites are saved newest first; small numbers keep that order
     [...index(kind, state).keys()].forEach((key, i, all) => { pending[`${kind}\t${key}`] = kind === 'favorites' ? all.length - i : 0 })
   }
-  return { userId, deviceId: newDeviceId(), since: 0, own: Object.fromEntries([...index('minutes', state)].map(([key, r]) => [key, r.minutes])), pending }
+  return { userId, deviceId: newId(), since: 0, own: Object.fromEntries([...index('minutes', state)].map(([key, r]) => [key, r.minutes])), pending }
 }
 
 /**
@@ -113,7 +113,7 @@ export function startOver({ state, sync }: Local, content: State, epoch?: number
  * that is still saved, as a new device that gets everything again. The old deviceId would report too few minutes.
  */
 export function fallBack({ userId, epoch, replacedAt }: Sync): Sync {
-  return { userId, deviceId: newDeviceId(), epoch, since: 0, own: {}, pending: {}, replacedAt }
+  return { userId, deviceId: newId(), epoch, since: 0, own: {}, pending: {}, replacedAt }
 }
 
 /** Pause in ms after so many failures in a row. Partly random, so that not everybody returns at once after an outage. */

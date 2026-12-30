@@ -1,4 +1,4 @@
-import { Hammer, LayoutDashboard, type LucideIcon, ScrollText, SlidersHorizontal, Tags, UsersRound } from 'lucide-react'
+import { FilePen, Hammer, LayoutDashboard, type LucideIcon, ScrollText, SlidersHorizontal, Tags, UsersRound } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAccount } from '../account'
 import PageHeader from '../components/PageHeader'
@@ -17,8 +17,9 @@ export default function Overview() {
   return (
     <>
       <PageHeader icon={LayoutDashboard} title="Tổng quan" sub={admin ? 'Bạn là quản trị viên.' : 'Bạn là biên tập viên.'} />
-      <p className="notice"><Hammer size={16} /> <span>{admin ? 'Phần bài đọc, tải lên và người học đang được xây dựng.' : 'Phần soạn, tải lên và gửi duyệt bài đọc đang được xây dựng.'}</span></p>
+      <p className="notice"><Hammer size={16} /> <span>{admin ? 'Bài đọc soạn và lưu nháp được rồi. Tải lên nhiều bài, duyệt, đăng bài và phần người học đang được xây dựng.' : 'Bài đọc soạn và lưu nháp được rồi. Tải lên nhiều bài và gửi duyệt đang được xây dựng.'}</span></p>
       <ul className="list-grid">
+        <Card to="/admin/articles" icon={FilePen} title="Danh sách bài" text="Dán hoặc mở một bài tiếng Trung; máy tách câu, thêm phiên âm, gợi ý chủ đề và cấp độ." />
         <Card to="/admin/topics" icon={Tags} title="Chủ đề" text={admin ? 'Đổi tên, thứ tự, từ nhận biết; ẩn hoặc gộp chủ đề.' : 'Xem các chủ đề của bài đọc và từ nhận biết.'} />
         <Card to="/admin/classifier" icon={SlidersHorizontal} title="Bộ phân loại" text="Dán một bài để xem máy gợi ý chủ đề nào và vì sao." />
         {admin && <Card to="/admin/team" icon={UsersRound} title="Đội ngũ" text="Thêm biên tập viên, đổi hoặc gỡ vai trò." />}

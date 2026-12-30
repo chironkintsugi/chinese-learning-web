@@ -7,7 +7,7 @@ import { uiStrings } from './ui-strings'
 const SAME = new Set([
   // Keys, brands, units and Chinese text
   'Enter', 'Ctrl', 'Space', 'Alt+R', '-A', '+A', 'HSK', 'HSK 3.0', 'XP', 'v', 'CN', 'Beta', 'CVDICT', 'Make Me a Hanzi', 'Hanzi Writer', 'Google', 'CC BY-SA 4.0', 'VS', '小明', '字',
-  'https://www.youtube.com/watch?v=…',
+  'https://www.youtube.com/watch?v=…', 'https://',
   // Sample learners in the leaderboard
   'Thu Hà', 'Nam Trần', 'Khánh Vy', 'Đức Long', 'Hải Yến', 'Quốc Bảo', 'Tuấn Kiệt', 'Ngọc Diệp',
   // Fragments of longer strings that PATTERNS translates as a whole

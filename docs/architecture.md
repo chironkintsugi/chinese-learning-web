@@ -102,7 +102,9 @@ What it does is described in [specs/admin.md](specs/admin.md). Under `/admin` th
 - Requests stand in `src/admin/api.ts` and go through `useAsk()`. When the server answers `not_found`, the role may be gone; the app then asks who is signed in, and the area closes.
 - Topics and the classifier are one pure function, `classify()` in `shared/src/classify.ts`, with its words in `shared/src/topic-words.ts` and its numbers in `shared/src/topics.ts`. The server sends only what admins changed; `useTopics()` in `src/admin/use-topics.ts` puts both together. The words are large, so only pages of the admin area may import them.
 - `usePasswordAgain()` gives a `ConfirmDialog` the field for the password, which appears only if the server asks for it.
-- What these pages show about others is neither saved in the browser nor part of `useStore()`.
+- Writing an article: `src/admin/article-text.ts` turns the typed text into sentences with pinyin and translation and back, reads files and suggests the level; the topic comes from `sortArticle()` in `shared/src/articles.ts`, which the server uses too. Neither knows React.
+- `src/admin/article-drafts.ts` keeps what was typed and not yet saved in `clw:article:<user id>:<article id>`. It is removed when the server has the same, and otherwise shows in the list of articles.
+- Apart from these drafts, what these pages show about others is neither saved in the browser nor part of `useStore()`.
 
 ## Interface language
 

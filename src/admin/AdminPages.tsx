@@ -4,6 +4,8 @@ import { useAccount } from '../account'
 import { showTitle } from '../page-title'
 import ComingSoon from '../pages/ComingSoon'
 import { useStore } from '../store'
+import ArticlePage from './ArticlePage'
+import Articles from './Articles'
 import ClassifierPage from './ClassifierPage'
 import LoadFailed from './LoadFailed'
 import Log from './Log'
@@ -29,6 +31,8 @@ export default function AdminPages() {
   return (
     <Routes>
       <Route path="/admin" element={<Overview />} />
+      <Route path="/admin/articles" element={<Articles />} />
+      <Route path="/admin/articles/:id" element={<ArticlePage />} />
       <Route path="/admin/topics" element={<Topics />} />
       <Route path="/admin/topics/:slug" element={<TopicPage />} />
       <Route path="/admin/classifier" element={<ClassifierPage />} />

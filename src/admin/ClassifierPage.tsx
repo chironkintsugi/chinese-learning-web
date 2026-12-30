@@ -1,6 +1,6 @@
 import { useDeferredValue, useMemo, useState } from 'react'
-import { CircleCheck, CircleHelp, Hammer, SlidersHorizontal } from 'lucide-react'
-import { classify, Classifier, CLASSIFIER, topicWords, type Topic, type TopicChanges } from '@schinese/shared'
+import { CircleCheck, CircleHelp, SlidersHorizontal } from 'lucide-react'
+import { classify, Classifier, CLASSIFIER, countHanzi, LONGEST_ARTICLE, topicWords, type Topic, type TopicChanges } from '@schinese/shared'
 import { useAccount } from '../account'
 import { explainFailure } from '../api'
 import PageHeader from '../components/PageHeader'
@@ -11,8 +11,6 @@ import LoadFailed from './LoadFailed'
 import TopicTile from './TopicTile'
 import { nameOf, useTopics } from './use-topics'
 
-/** Chinese characters of an article, see docs/specs/admin.md. */
-const LONGEST = 10_000
 /** Of each topic so many words are named. */
 const WORDS = 12
 
@@ -47,8 +45,8 @@ function TryBox({ changes, topics, numbers }: { changes: TopicChanges; topics: T
   const [text, setText] = useState('')
   const input = useDeferredValue(useMemo(() => ({ title, text }), [title, text]))
   const words = useMemo(() => topicWords(changes), [changes])
-  const length = (input.text.match(/\p{Script=Han}/gu) ?? []).length
-  const result = useMemo(() => (length > LONGEST ? null : classify(input, words, numbers)), [input, length, words, numbers])
+  const length = countHanzi(input.text)
+  const result = useMemo(() => (length > LONGEST_ARTICLE ? null : classify(input, words, numbers)), [input, length, words, numbers])
   const [first, second] = result?.suggestions ?? []
   return (
     <section className="staff-try">
@@ -57,7 +55,7 @@ function TryBox({ changes, topics, numbers }: { changes: TopicChanges; topics: T
       <label className="staff-field">Tiêu đề (không bắt buộc)<input lang="zh-CN" maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
       <label className="staff-field">Bài tiếng Trung<textarea lang="zh-CN" rows={7} value={text} onChange={(e) => setText(e.target.value)} /></label>
       <div role="status" className="staff-verdict">
-        {!result ? <p className="error">{`Bài có ${show(length)} chữ Hán, tối đa ${show(LONGEST)}.`}</p>
+        {!result ? <p className="error">{`Bài có ${show(length)} chữ Hán, tối đa ${show(LONGEST_ARTICLE)}.`}</p>
           : !input.title.trim() && !input.text.trim() ? <p className="muted">Dán một bài vào để xem kết quả.</p>
           : !first ? <p><CircleHelp size={16} /> <span>Không có từ nào quen thuộc nên không gợi ý được chủ đề.</span></p>
           : result.certain ? <p><CircleCheck size={16} className="staff-certain" /> <span><b>Chắc chắn:</b> <b translate="no">{nameOf(topics.find((t) => t.slug === first.slug)!)}</b></span></p>
@@ -131,7 +129,6 @@ export default function ClassifierPage() {
       <PageHeader icon={SlidersHorizontal} title="Bộ phân loại" sub="Đếm từ trong bài để gợi ý chủ đề." />
       {!changes ? (failure !== null ? <LoadFailed failure={failure} again={load} /> : <i className="skeleton tall" />) : (
         <>
-          <p className="notice"><Hammer size={16} /> <span>Phần bài đọc đang được xây dựng, nên hiện mới thử được ở đây.</span></p>
           <TryBox changes={changes} topics={topics} numbers={numbers} />
           <form className="staff-numbers" onSubmit={submit} noValidate>
             {GROUPS.map((g) => (

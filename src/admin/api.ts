@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import type { AddMember, ChangeMember, ChangeTopic, ChangeWords, Classifier, Confirm, LogPage, Member, OrderTopics, Team, TopicChanges, TopicSlug } from '@schinese/shared'
+import type { AddMember, Article, ArticleFilter, ArticlePage, ChangeMember, ChangeTopic, ChangeWords, Classifier, Confirm, LogPage, Member, OrderTopics, SaveArticle, Team, TopicChanges, TopicSlug } from '@schinese/shared'
 import { useAccount } from '../account'
 import { ApiFailure, call } from '../api'
 
@@ -15,6 +15,10 @@ export const deleteTopicChanges = (slug: TopicSlug) => call<TopicChanges>('DELET
 export const putOrder = (body: OrderTopics) => call<TopicChanges>('PUT', '/admin/topics/order', body)
 export const putWords = (slug: TopicSlug, body: ChangeWords) => call<TopicChanges>('PUT', `/admin/topics/${slug}/words`, body)
 export const putClassifier = (body: Classifier) => call<TopicChanges>('PUT', '/admin/classifier', body)
+export const getArticles = (show: ArticleFilter, cursor?: string) => call<ArticlePage>('GET', `/admin/articles?show=${show}${cursor ? `&cursor=${cursor}` : ''}`)
+export const getArticle = (id: string) => call<Article>('GET', `/admin/articles/${id}`)
+export const putArticle = (id: string, body: SaveArticle) => call<Article>('PUT', `/admin/articles/${id}`, body)
+export const deleteArticle = (id: string) => call<void>('DELETE', `/admin/articles/${id}`)
 
 export const hasCode = (e: unknown, ...codes: string[]) => e instanceof ApiFailure && codes.includes(e.code)
 

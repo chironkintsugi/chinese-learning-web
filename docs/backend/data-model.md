@@ -7,7 +7,7 @@ The PostgreSQL tables. `server/prisma/schema.prisma` is the source of truth.
 - Tables and columns in `snake_case`, mapped to camelCase in Prisma. Times are `timestamptz` in UTC.
 - **Compare times in Prisma with a `Date`, never in SQL with `now()`.** Prisma writes and reads times as if the time zone of the database were UTC. Where it is another one, as on a computer in Vietnam, what is stored is shifted by its offset, which only shows in raw SQL. If raw SQL has to write a time, use `now() AT TIME ZONE 'UTC'`, as `server/scripts/make-admin.mjs` does.
 - **A practice day is a `date` sent by the client**: the learner's local day. Never derive it from a server time. Sync ignores days more than one day ahead; refusing the request would block a device with a wrong clock for ever.
-- Everything belonging to a user has `user_id` with `ON DELETE CASCADE`. What staff leave behind does not belong to them: it points to them with `actor_id`, `subject_id` or `author_id` and `ON DELETE SET NULL`.
+- Everything belonging to a user has `user_id` with `ON DELETE CASCADE`. What staff leave behind does not belong to them: it points to them with `actor_id`, `subject_id`, `author_id` or `editor_id` and `ON DELETE SET NULL`.
 - Synced tables have `rev bigint` (see the sync protocol) and an index on `(user_id, rev)`.
 - Tables whose rows can be edited or deleted also have `updated_at` (client time of the change) and `deleted_at`. A deleted row keeps no content.
 - Ids created by the client (lists, talks, scenarios) are only unique per user, so the key is `(user_id, id)`.
@@ -25,6 +25,7 @@ The PostgreSQL tables. `server/prisma/schema.prisma` is the source of truth.
 | `topics` | `slug` | `name_vi`, `name_zh`, `emoji`, `color`, `position`, `merged_into`, each null when it is as the app ships it; `hidden` | |
 | `topic_terms` | `topic`, `word` | `weight`; 0 is a word taken away from the topic | |
 | `settings` | `key` | `value` jsonb; under `classifier` the numbers that differ from the usual ones | |
+| `articles` | `id` uuid from the browser | `state`, `version`, `title`, `sentences` jsonb, `hanzi` their number of characters, `topic`, `more_topics`, `topics_by`, `evidence` jsonb, `level`, `level_by`, `source`, `source_url`, `rights`, `author_id`, `editor_id` who saved it last, `created_at`, `updated_at` | |
 | `check_ins` | `user_id, day` | `rev` | `checkins` |
 | `practice_minutes` | `user_id, device_id, day, skill` | `minutes` double, `rev` | `minutes` |
 | `sentence_scores` | `user_id, mode, lesson_id, sentence` | `score` smallint, null = self-assessed; `rev` | `dictation`, `shadowing` |
@@ -46,6 +47,7 @@ The PostgreSQL tables. `server/prisma/schema.prisma` is the source of truth.
 - `identities` holds the outside ways to sign in: `provider` is `google`, `subject` its permanent id for the person. Another provider is a new value, not a new column. Provider tokens are not stored, because nothing needs them after signing in.
 - `role` is text that Zod checks when it is read, so that a new role needs no migration; unknown text gives no rights.
 - `topics`, `topic_terms` and `settings` hold only what admins changed. The rest ships in `shared/src/topics.ts` and `shared/src/topic-words.ts`, so deleting a row restores it, and rows that a version of the app does not know are left out when reading.
+- `articles.version` goes up with each change; who sends an older one is refused. `evidence` is what `classify()` said when title or characters last changed, so that words changed by admins later do not move an article.
 - `audit_log` holds small facts only, never content, names or secrets, because it outlives the accounts it is about. Entries older than a year are not shown any more and are deleted when the next one is written.
 - `lesson`, `lines` and `data` are `jsonb` because they are always read and written whole. Their shape is checked with Zod.
 - Lessons, vocabulary and transcripts are **not** in the database. They ship with the web app, and `lesson_id`, `word` and `game` are plain text without foreign keys. That is why those ids must never change.

@@ -47,6 +47,10 @@ Conventions and the planned endpoints. The exact shapes live in `shared/`.
 | admin 2 | `PUT /api/admin/topics/:slug/words` | admin | `words`, up to 500 with `word` and `weight` from 0 (taken away) to 5, or null for the usual one |
 | admin 2 | `DELETE /api/admin/topics/:slug` | admin | back to how the app ships it, except for its place |
 | admin 2 | `PUT /api/admin/classifier` | admin | all numbers of `classify()` |
+| admin 3 | `GET /api/admin/articles` | editor | articles without their text, the one saved last first; `?show=all`, `mine` or `topic` (needs a topic), `?limit=&cursor=` |
+| admin 3 | `GET /api/admin/articles/:id` | editor | the whole article; `404 no_article` |
+| admin 3 | `PUT /api/admin/articles/:id` | editor | add or change: the whole content with the `version` it started from, 0 for a new one, whose id the browser makes; `topics: null` leaves them to the rules. Answers the article; sending the same again changes nothing. `403 not_author` when an editor changes the article of somebody else, `409 article_changed` when the version is outdated, `404 no_article` when it was deleted |
+| admin 3 | `DELETE /api/admin/articles/:id` | admin | `204`; `404 no_article` |
 
 The web app changes the profile through sync, so it also works offline; `PATCH /api/me` remains for old tabs and writes the same fields.
 

@@ -63,19 +63,24 @@ export function parseCues(text: string): Cue[] {
   return cues
 }
 
+/** One syllable for each Chinese character. The library is loaded only when needed. */
+export async function pinyinOf(text: string): Promise<string[]> {
+  const { pinyin } = await import('pinyin-pro')
+  return pinyin([...text].filter(isHanzi).join(''), { type: 'array' })
+}
+
 /** Turns subtitles into practice sentences and adds pinyin. Drops cues without Chinese characters. */
 export async function toSentences(text: string): Promise<Sentence[]> {
-  const { pinyin } = await import('pinyin-pro')
   const cues = parseCues(text)
-  return cues.flatMap((c, i) => {
+  const sentences = await Promise.all(cues.map(async (c, i) => {
     const zh = c.lines.filter((l) => [...l].some(isHanzi)).join('')
-    const han = [...zh].filter(isHanzi).join('')
-    if (!han) return []
+    if (!zh) return []
     const start = c.start
     const end = start === undefined ? undefined : c.end ?? cues[i + 1]?.start ?? start + 5
     return [{
-      hanzi: zh, pinyin: pinyin(han, { type: 'array' }), vi: c.lines.filter((l) => ![...l].some(isHanzi)).join(' '),
+      hanzi: zh, pinyin: await pinyinOf(zh), vi: c.lines.filter((l) => ![...l].some(isHanzi)).join(' '),
       ...(start !== undefined && { start, end: Math.max(end!, start + 0.5) }),
     }]
-  })
+  }))
+  return sentences.flat()
 }

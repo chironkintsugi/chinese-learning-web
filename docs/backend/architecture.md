@@ -1,6 +1,6 @@
 # Backend architecture
 
-Built so far: the skeleton, accounts with email and password or Google, their profile, sync, and the admin area with roles, team, log, topics and classifier; [roadmap.md](roadmap.md) shows the rest. Decision record: [../decisions/0003-backend-stack.md](../decisions/0003-backend-stack.md). Behavior: [../specs/accounts-and-sync.md](../specs/accounts-and-sync.md). Order of work: [roadmap.md](roadmap.md).
+Built so far: the skeleton, accounts with email and password or Google, their profile, sync, and the admin area with roles, team, log, topics, classifier and the writing of articles; [roadmap.md](roadmap.md) shows the rest. Decision record: [../decisions/0003-backend-stack.md](../decisions/0003-backend-stack.md). Behavior: [../specs/accounts-and-sync.md](../specs/accounts-and-sync.md). Order of work: [roadmap.md](roadmap.md).
 
 ## Layout
 
@@ -18,7 +18,7 @@ server/
     auth/               accounts, sessions and Google; SessionGuard and CurrentUser for every signed-in route
     users/              /api/me: profile, password, sign out everywhere, erase, delete
     sync/               POST /api/sync; tables.ts maps the rows of the protocol to the tables
-    admin/              /api/admin: who may do what (staff.guard.ts), team, log, topics and classifier
+    admin/              /api/admin: who may do what (staff.guard.ts), team, log, topics, classifier, articles
     health/             one folder per feature
   test/                 tests against a real PostgreSQL
   scripts/setup-db.mjs  creates the databases and server/.env

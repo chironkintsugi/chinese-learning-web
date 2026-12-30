@@ -23,6 +23,7 @@ export type ChangeMember = z.infer<typeof ChangeMember>
 /** Everything that gets into the log. admin.made is the command make-admin on the server, so it has no actor. */
 export type Action = 'admin.made' | 'member.added' | 'member.changed' | 'member.removed'
   | 'topic.changed' | 'topic.hidden' | 'topic.shown' | 'topic.merged' | 'topic.split' | 'topic.words' | 'topic.restored' | 'topics.ordered' | 'classifier.changed'
+  | 'article.added' | 'article.changed' | 'article.deleted'
 /** Small facts only: never content, names or secrets, which would outlive a deleted account. */
 export const LogDetail = z.object({
   role: Role.optional(),
@@ -32,6 +33,8 @@ export const LogDetail = z.object({
   into: z.string().optional(),
   /** How many words of the topic were changed. */
   words: z.number().int().optional(),
+  /** Id of an article; subject is its author when that is somebody else. */
+  article: z.uuid().optional(),
 })
 export type LogDetail = z.infer<typeof LogDetail>
 export const LogEntry = z.object({

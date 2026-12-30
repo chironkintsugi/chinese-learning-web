@@ -25,6 +25,10 @@ const ROUTES: Record<string, Role> = {
   'PUT /admin/topics/:slug/words': 'admin',
   'DELETE /admin/topics/:slug': 'admin',
   'PUT /admin/classifier': 'admin',
+  'GET /admin/articles': 'editor',
+  'GET /admin/articles/:id': 'editor',
+  'PUT /admin/articles/:id': 'editor',
+  'DELETE /admin/articles/:id': 'admin',
 }
 
 let server: TestApp
@@ -83,10 +87,12 @@ describe('who gets in', () => {
       const [method, path] = route.split(' ')
       for (const [who, b] of Object.entries(people)) {
         const answer = result(await b.send(method, path.replace(':id', people.admin.id).replace(':slug', 'food')))
-        const [status] = answer
         if (who === 'visitor') expect(answer, `${route} as ${who}`).toEqual([401, 'unauthorized'])
-        else if (who === 'admin' || who === needed) expect([401, 404], `${route} as ${who}`).not.toContain(status)
-        else expect(answer, `${route} as ${who}`).toEqual([404, 'not_found'])
+        else if (who === 'admin' || who === needed) {
+          // An unknown article has a code of its own
+          expect(answer, `${route} as ${who}`).not.toEqual([404, 'not_found'])
+          expect(answer, `${route} as ${who}`).not.toEqual([401, 'unauthorized'])
+        } else expect(answer, `${route} as ${who}`).toEqual([404, 'not_found'])
       }
     }
     // Asking changed nothing

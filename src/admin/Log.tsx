@@ -1,5 +1,6 @@
 import { Fragment, useCallback, useEffect, useState, type ReactNode } from 'react'
 import { ScrollText } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { TOPICS, type Action, type LogEntry, type Person } from '@schinese/shared'
 import { explainFailure } from '../api'
 import Nothing from '../components/Nothing'
@@ -22,6 +23,9 @@ function TopicName({ slug = '' }: { slug?: string }) {
   return <b translate="no">{topic ? nameOf(topic) : slug}</b>
 }
 
+/** The log holds no titles, which would outlive a deleted article. */
+const ArticleLink = ({ entry }: { entry: LogEntry }) => <Link className="link" to={`/admin/articles/${entry.detail.article}`}>Xem bài</Link>
+
 const SENTENCES: Record<Action, (e: LogEntry) => ReactNode> = {
   'admin.made': (e) => <><Who person={e.subject} /> <span>trở thành quản trị viên bằng lệnh trên máy chủ</span></>,
   'member.added': (e) => <><Who person={e.actor} /> <span>đã thêm</span> <Who person={e.subject} /> <span>{e.detail.role === 'admin' ? 'làm quản trị viên' : 'làm biên tập viên'}</span></>,
@@ -36,6 +40,9 @@ const SENTENCES: Record<Action, (e: LogEntry) => ReactNode> = {
   'topic.restored': (e) => <><Who person={e.actor} /> <span>đã khôi phục chủ đề</span> <TopicName slug={e.detail.topic} /></>,
   'topics.ordered': (e) => <><Who person={e.actor} /> <span>đã đổi thứ tự chủ đề</span></>,
   'classifier.changed': (e) => <><Who person={e.actor} /> <span>đã đổi các con số của bộ phân loại</span></>,
+  'article.added': (e) => <><Who person={e.actor} /> <span>đã thêm một bài đọc</span> <ArticleLink entry={e} /></>,
+  'article.changed': (e) => <><Who person={e.actor} /> <span>{e.subject ? 'đã sửa bài đọc của' : 'đã sửa một bài đọc'}</span> {e.subject && <Who person={e.subject} />} <ArticleLink entry={e} /></>,
+  'article.deleted': (e) => <><Who person={e.actor} /> <span>{e.subject ? 'đã xóa bài đọc của' : 'đã xóa một bài đọc'}</span> {e.subject && <Who person={e.subject} />}</>,
 }
 /** An update of the server may bring actions that this tab does not know yet. */
 const sentence = (e: LogEntry) => SENTENCES[e.action as Action]?.(e) ?? <><Who person={e.actor} /> <span translate="no">{e.action}</span></>

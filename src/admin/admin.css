@@ -67,12 +67,64 @@ div.staff-field { display: grid; justify-items: start; gap: 6px; font-size: 13px
 .staff-numbers input[aria-invalid='true'] { border-color: var(--ink-f87171); }
 .staff-numbers li .error { flex-basis: 100%; }
 
+/* Articles */
+.staff-unsent { margin-bottom: 28px; }
+.staff-unsent .staff-list { margin-top: 12px; }
+.staff-articles a { flex-wrap: wrap; }
+.staff-articles .staff-name { flex-basis: 220px; }
+.staff-marks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+.staff-write { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; gap: 28px; }
+.staff-write fieldset { display: contents; }
+.staff-main { display: grid; gap: 16px; }
+.staff-main .notice { margin: 0; }
+.staff-main .staff-bar { gap: 12px; }
+.staff-write aside { display: grid; gap: 24px; }
+.staff-write aside section { display: grid; gap: 8px; min-width: 0; }
+.staff-write .staff-field { display: grid; gap: 6px; font-size: 13px; }
+.staff-write :is(input:not([type='file']), textarea) { width: 100%; min-width: 0; border: 1px solid var(--g-404040); border-radius: var(--radius); background: var(--bg); color: var(--text); font: inherit; }
+.staff-write :is(input, textarea):focus-visible { border-color: var(--line-hover); }
+.staff-write [aria-invalid='true'] { border-color: var(--ink-f87171); }
+.staff-write input { height: 40px; padding: 0 12px; }
+.staff-write .staff-main > fieldset input { font-size: 16px; }
+.staff-write textarea { display: block; padding: 10px 12px; line-height: 20px; resize: vertical; }
+.staff-write textarea.staff-text { min-height: max(320px, 100dvh - 420px); font-size: 16px; line-height: 28px; }
+
+.staff-sentences { display: grid; }
+.staff-sentences li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 6px 12px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+.staff-sentences li > :not(.staff-place) { grid-column: 2; }
+.staff-sentences .is-para { margin-top: 24px; }
+.staff-sentences [lang] { font-size: 18px; line-height: 28px; overflow-wrap: anywhere; }
+.staff-sentences .staff-place { padding-top: 4px; }
+.staff-sentences textarea { field-sizing: content; }
+
+.staff-suggest { display: grid; gap: 8px; }
+.staff-suggest li { display: grid; justify-items: start; gap: 4px; min-width: 0; }
+.staff-suggest small { overflow-wrap: anywhere; }
+.staff-suggest [aria-pressed='true'] { background: var(--surface); }
+.staff-needed { display: grid; gap: 6px; }
+.staff-needed li, .staff-write aside p:has(> svg) { display: flex; align-items: center; gap: 8px; }
+
+/* Always in reach, however long the text is */
+.staff-save { position: sticky; bottom: 0; z-index: 4; display: flex; align-items: center; gap: 12px; margin-top: 24px; padding: 12px 0; border-top: 1px solid var(--border); background: var(--bg); }
+
+.staff-conflict { display: grid; gap: 12px; }
+.staff-conflict summary { cursor: pointer; font-weight: 600; }
+.staff-other { max-height: 240px; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media (max-width: 1180px) {
+  .staff-write { grid-template-columns: minmax(0, 1fr); }
+}
+
 @media (pointer: coarse) {
-  .staff-numbers input, .staff-try input { height: 44px; font-size: 16px; }
+  .staff-numbers input, .staff-try input, .staff-write input { height: 44px; font-size: 16px; }
+  .staff-write textarea { font-size: 16px; }
   .staff-chips { gap: 16px 8px; }
 }
 @media (max-width: 560px) {
   .staff-topics .staff-name { flex-basis: 0; }
+  .staff-articles .staff-name { flex-basis: calc(100% - 60px); }
+  .staff-marks { flex: 1; }
   .staff-topics a { padding: 10px 12px; }
   .staff-list li { padding: 12px; }
   /* The name has a row of its own, role and buttons share the next one */

@@ -1,6 +1,6 @@
 import {
-  AddMember, ChangeMember, ChangeTopic, ChangeWords, Classifier, CLASSIFIER, Confirm, OrderTopics, shippedWords, TOPICS,
-  type Action, type LogDetail, type LogEntry, type LogPage, type Member, type Role, type Team, type TopicChange, type TopicChanges, type TopicSlug,
+  AddMember, ChangeMember, ChangeTopic, ChangeWords, Classifier, CLASSIFIER, Confirm, countHanzi, OrderTopics, SaveArticle, shippedWords, sortArticle, TOPICS, topicsByRules,
+  type Action, type Article, type ArticlePage, type LogDetail, type LogEntry, type LogPage, type Member, type Role, type Team, type TopicChange, type TopicChanges, type TopicSlug,
 } from '@schinese/shared'
 
 /** The admin area in memory, for tests of the web app. The real rules are tested in server/test/. */
@@ -9,6 +9,8 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
   /** Newest first. */
   const log: LogEntry[] = []
   const topics: TopicChanges = { topics: [], words: [], classifier: {} }
+  /** The one saved last comes first. */
+  const articles: Article[] = []
   const topic = (slug: TopicSlug) => {
     const found = topics.topics.find((t) => t.slug === slug)
     if (found) return found
@@ -18,7 +20,7 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
   }
   const roleOf = (email: string | null) => team.find((m) => m.email === email)?.role ?? null
   const admin = {
-    team, log, topics, topic, roleOf,
+    team, log, topics, topic, roleOf, articles,
     /** Whether the password was typed again a moment ago. */
     confirmed: false,
     join(email: string, role: Role, first = '', last = '') {
@@ -30,13 +32,53 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
     note: (action: Action | 'something.new', actor: Member | null, subject: Member | null, detail: LogDetail = {}, at = new Date()) => {
       log.unshift({ id: log.length + 1, at: at.toISOString(), action, actor, subject, detail })
     },
+    /** Saves an article as this person, who needs no role for it. */
+    write(member: Member, id: string, body: Partial<SaveArticle>): Article {
+      const { version: _, topics: chosen, ...content } = SaveArticle.parse({
+        version: 0, title: '', sentences: [], topics: null, level: null, levelBy: 'rules', source: '', sourceUrl: '', rights: null, ...body,
+      })
+      const at = articles.findIndex((a) => a.id === id)
+      const [before] = at < 0 ? [] : articles.splice(at, 1)
+      const now = new Date().toISOString()
+      const evidence = sortArticle(content, topics)
+      const editor = { id: member.id, first: member.first, last: member.last }
+      const article: Article = {
+        ...content, id, version: (before?.version ?? 0) + 1, state: 'draft', evidence, topics: chosen ?? topicsByRules(evidence), topicsBy: chosen ? 'person' : 'rules',
+        author: before ? before.author : editor, editor, createdAt: before?.createdAt ?? now, updatedAt: now,
+      }
+      articles.unshift(article)
+      return article
+    },
     /** Status with a body, or with the code of an error. */
     answer(method: string, path: string, query: URLSearchParams, body: unknown, email: string | null): [number, (object | string)?] {
       if (!email) return [401, 'unauthorized']
       if (!roleOf(email)) return [404, 'not_found']
       if (method === 'GET' && path === '/topics') return [200, topics]
-      if (roleOf(email) !== 'admin') return [404, 'not_found']
       const me = { ...team.find((m) => m.email === email)! }
+      if (method === 'GET' && path === '/articles') {
+        const show = query.get('show')
+        const found = articles.filter((a) => (show === 'mine' ? a.author?.id === me.id : show !== 'topic' || !a.topics))
+        const from = Number(query.get('cursor') ?? 0)
+        const items = found.slice(from, from + 50).map(({ id, state, title, topics, level, author, updatedAt, sentences }) =>
+          ({ id, state, title, topics, level, author, updatedAt, hanzi: sentences.reduce((n, s) => n + countHanzi(s.hanzi), 0) }))
+        return [200, { items, nextCursor: found.length > from + 50 ? String(from + 50) : null } satisfies ArticlePage]
+      }
+      if (path.startsWith('/articles/') && method !== 'DELETE') {
+        const id = path.split('/')[2]
+        const article = articles.find((a) => a.id === id)
+        if (method === 'GET') return article ? [200, article] : [404, 'no_article']
+        const next = SaveArticle.parse(body)
+        if (article && me.role !== 'admin' && article.author?.id !== me.id) return [403, 'not_author']
+        if (article ? article.version !== next.version : next.version) return article ? [409, 'article_changed'] : [404, 'no_article']
+        return [200, admin.write(me, id, next)]
+      }
+      if (me.role !== 'admin') return [404, 'not_found']
+      if (path.startsWith('/articles/')) {
+        const at = articles.findIndex((a) => path === `/articles/${a.id}`)
+        if (at < 0) return [404, 'no_article']
+        articles.splice(at, 1)
+        return [204]
+      }
       if (method === 'POST' && path === '/confirm') {
         const right = password(email)
         if (!right) return [403, 'password_missing']

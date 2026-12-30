@@ -24,6 +24,8 @@ export function explain(code: string, fields: string[] = []) {
       if (fields.includes('emoji')) return 'Hãy nhập đúng một biểu tượng cảm xúc.'
       if (fields.includes('nameVi') || fields.includes('nameZh')) return 'Tên chủ đề cần từ 1 đến 40 ký tự.'
       if (fields.includes('words')) return 'Mỗi từ chỉ gồm chữ Hán, chữ Latinh hoặc chữ số, dài tối đa 10 ký tự; mỗi lần thêm tối đa 500 từ.'
+      if (fields.includes('sourceUrl')) return 'Link của nguồn cần bắt đầu bằng http:// hoặc https://.'
+      if (fields.some((f) => f.startsWith('sentences'))) return 'Bài có quá nhiều câu, hoặc có câu hay bản dịch quá dài. Hãy tách nhỏ hơn.'
       if (fields.includes('first') || fields.includes('last')) return 'Tên và họ chỉ được dài tối đa 40 ký tự.'
       return fields.includes('email') ? 'Email chưa đúng. Hãy kiểm tra lại.' : 'Mật khẩu cần từ 10 đến 200 ký tự.'
     case 'other_account':
@@ -36,6 +38,9 @@ export function explain(code: string, fields: string[] = []) {
     case 'already_member': return 'Người này đã có trong đội ngũ.'
     case 'no_member': return 'Người này không còn trong đội ngũ.'
     case 'last_admin': return 'Đội ngũ cần ít nhất một quản trị viên.'
+    case 'no_article': return 'Bài này vừa bị xóa. Hãy tải lại trang để giữ phần bạn viết thành bài mới.'
+    case 'not_author': return 'Chỉ người viết và quản trị viên sửa được bài này.'
+    case 'article_changed': return 'Bài vừa được lưu ở nơi khác. Hãy bấm Lưu lần nữa để chọn bản cần giữ.'
     case 'topic_merged': return 'Chủ đề được chọn vừa được gộp vào chủ đề khác. Hãy tải lại trang rồi chọn lại.'
     case 'topic_has_merged': return 'Có chủ đề khác đang gộp vào chủ đề này. Hãy tải lại trang và tách chúng ra trước.'
     case 'last_sign_in_method': return 'Đây là cách đăng nhập duy nhất của bạn nên chưa thể hủy liên kết.'

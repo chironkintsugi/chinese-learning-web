@@ -35,6 +35,8 @@ model User {
   passwordResets PasswordReset[]
   acted          AuditEntry[]    @relation("actor")
   affected       AuditEntry[]    @relation("subject")
+  written        Article[]       @relation("author")
+  edited         Article[]       @relation("editor")
 
   checkIns        CheckIn[]
   practiceMinutes PracticeMinutes[]
@@ -169,6 +171,48 @@ model Setting {
   value Json
 
   @@map("settings")
+}
+
+/// The working copy of a reading passage. Written only by ArticlesService.
+model Article {
+  /// Made in the browser and never used again
+  id         String   @id @db.Uuid
+  /// See ArticleState in shared/src/articles.ts
+  state      String   @default("draft")
+  /// Raised by every change, so that two people do not overwrite each other
+  version    Int      @default(1)
+  title      String
+  /// ArticleSentence[]
+  sentences  Json
+  /// Chinese characters in sentences
+  hanzi      Int
+  /// Slug of the main topic; null while the rules are not certain and nobody has chosen
+  topic      String?
+  moreTopics String[] @map("more_topics")
+  /// "rules" or "person"
+  topicsBy   String   @map("topics_by")
+  /// TopicSuggestions: what the rules said about this text, and because of which words
+  evidence   Json
+  /// 1 to 6, and 7 for HSK 7 to 9
+  level      Int?     @db.SmallInt
+  levelBy    String   @map("level_by")
+  source     String
+  sourceUrl  String   @map("source_url")
+  /// See Rights in shared/src/articles.ts
+  rights     String?
+  /// Null when that account is gone. Not user_id: the article does not belong to that person and stays
+  authorId   String?  @map("author_id") @db.Uuid
+  /// Who saved it last
+  editorId   String?  @map("editor_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
+
+  author User? @relation("author", fields: [authorId], references: [id], onDelete: SetNull)
+  editor User? @relation("editor", fields: [editorId], references: [id], onDelete: SetNull)
+
+  @@index([updatedAt, id])
+  @@index([authorId])
+  @@map("articles")
 }
 
 // Synced data. Rows are written only by SyncService, see docs/specs/accounts-and-sync.md

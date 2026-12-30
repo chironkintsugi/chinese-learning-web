@@ -1,6 +1,6 @@
 # Admin area and reading passages
 
-**Status:** approved by the owner on 2026-12-30. Milestones 1 and 2 are done; the table under [Milestones](#milestones) shows the rest.
+**Status:** approved by the owner on 2026-12-30. Milestones 1 to 3 are done; the table under [Milestones](#milestones) shows the rest.
 
 ## Problem and goal
 
@@ -26,6 +26,9 @@ An article comes in by pasting, from a file or from a link. The app splits it in
 - **Changing a published article:** learners go on reading the approved version until the new one is approved. Approved versions are kept and can be brought back.
 - **An article can be submitted when** it has a title, a topic, a source and the right to use it (own text, permission, open license), and no draft translation that nobody has looked at.
 - Two people changing the same article at once do not overwrite each other: the second one is told and chooses.
+- **Text with translations.** A Vietnamese line below a Chinese one is its translation, and an empty line begins a paragraph. If both lines have the same number of sentences, they are paired one by one; otherwise the Chinese line stays whole, and the page says so. Lines with nothing but pinyin are ignored. Vietnamese lines that belong to no Chinese one are named, not dropped in silence.
+- **Pinyin** is written by the app and can be corrected for each sentence. A correction stays as long as the Chinese sentence does.
+- Colleagues see each other's names, never the email address.
 
 ### Roles
 
@@ -43,7 +46,7 @@ Somebody without a role is a learner. For them the admin area does not exist: th
 - Further people are added by the email of an existing account.
 - The last admin can neither be removed nor become an editor. Deleting their own account stays possible, as for everybody; `make-admin` then makes the next one.
 - **Changing roles, blocking and Premium ask for the password again.** The session remembers it for 10 minutes. An account that only uses Google has to set a password first.
-- What people do here is written to a log, in the same transaction as the change. It holds who, what, about whom and small facts such as the new role, never content or secrets. Entries older than 12 months are deleted.
+- What people do here is written to a log, in the same transaction as the change. Saving the same article again within an hour is one entry. It holds who, what, about whom and small facts such as the new role, never content or secrets. Entries older than 12 months are deleted.
 
 ### Sorting into topics
 
@@ -114,7 +117,7 @@ Only additions; nothing that exists changes. Each milestone brings its own table
 | `topics` | 2 | slug, names in Vietnamese and Chinese, emoji, color, position, hidden, merged into; milestone 8 adds a hint for the AI |
 | `topic_terms` | 2 | words added, removed or weighted by admins |
 | `settings` | 2 | numbers of the classifier; later the AI budget |
-| `articles` | 3 | the working copy: title, sentences as `jsonb`, topics with their origin and evidence, level, source and rights, state, version |
+| `articles` | 3 | the working copy: title, sentences as `jsonb`, topics with their origin and evidence, level, source and rights, state (only `draft` before milestone 5), version, who wrote it and who saved it last |
 | `imports` | 4 | which upload an article came with |
 | `article_versions` | 5 | approved versions, never changed |
 | `article_reads` | 6 | what a learner has read; synced |
@@ -123,8 +126,8 @@ Only additions; nothing that exists changes. Each milestone brings its own table
 | `admin_prefs` | 10 | tiles and their order, per person |
 | `users.blocked_at`, `users.blocked_reason` | 11 | |
 
-- Rows that staff leave behind point to them with `author_id`, `actor_id` or `subject_id` and `ON DELETE SET NULL`. A column called `user_id` means "belongs to this person" and is deleted with the account, which `server/test/me.test.ts` checks for every table.
-- Sentences have the shape of `Sentence` in `src/transcripts.ts`, so the existing word splitting and pinyin work.
+- Rows that staff leave behind point to them with `author_id`, `editor_id`, `actor_id` or `subject_id` and `ON DELETE SET NULL`. A column called `user_id` means "belongs to this person" and is deleted with the account, which `server/test/me.test.ts` checks for every table.
+- Sentences have the shape of `Sentence` in `src/transcripts.ts`, so the existing word splitting and pinyin work, plus an optional `para` where a new paragraph begins.
 - **Sync, milestone 6.** A new kind `reads`, merged by the newest time, and a new kind of practice, `reading`, in `minutes`. A tab that is open during the update does not know them. Since milestone 1 it leaves out what it does not know instead of failing, but it has then seen the revision. The new version therefore asks once more from `since: 0` when it meets a device that synced with an older one.
 - **Taking Premium away sets `premium_until` to now, not to null.** `receive()` in `src/sync.ts` keeps the old date when the server answers null, because that also means "there never was any".
 
@@ -161,7 +164,7 @@ Each fits one chat and leaves the app working. Start with: "Implement milestone 
 |---|---|---|
 | 1 | Roles, frame, team, log | done |
 | 2 | Topics and rules | done |
-| 3 | Writing | |
+| 3 | Writing | done |
 | 4 | Uploading many | |
 | 5 | Approving, publishing, reading | |
 | 6 | Reading progress | |
@@ -173,7 +176,7 @@ Each fits one chat and leaves the app working. Start with: "Implement milestone 
 
 1. **Roles, frame, team, log.** **Done when:** a test goes through every admin route as visitor, learner, editor and admin; a learner who opens `/admin` sees that the page does not exist, and no admin route is asked; taking a role away counts at once; two admins who remove each other at the same moment do not both succeed.
 2. **Topics and rules.** One pure function in `shared/` for browser and server; a file with the words, written by `npm test -- -u` like `src/vocab-data-index.ts`; the two pages, with a box to try a text. **Done when:** on at least 60 passages that were not used for tuning, "certain" is right in 9 of 10, and the right topic is among the first three in 9 of 10. If not, make the limits stricter and report the real numbers; do not make the passages easier. **Measured:** see [How well the rules sort](#how-well-the-rules-sort).
-3. **Writing**, with pasting, `.txt` and `.md`. Reuses `toSentences()` in `src/custom.ts`, `toWords()` in `src/words.ts` and `LEVEL_OF` in `src/vocab.ts`. **Done when:** a text with translations between the lines ends up in the right places; two people do not overwrite each other; nothing typed is lost without a connection.
+3. **Writing**, with pasting, `.txt` and `.md`. Reuses `pinyinOf()` in `src/custom.ts`, `toWords()` in `src/words.ts` and `LEVEL_OF` in `src/vocab.ts`. **Done when:** a text with translations between the lines ends up in the right places; two people do not overwrite each other; nothing typed is lost without a connection.
 4. **Uploading many**: Word, CSV, several files. **Done when:** a CSV with 200 articles goes through; a broken row does not stop the others; duplicates are pointed out; an upload can be undone.
 5. **Approving, publishing, reading.** Versions, times, the pages for learners, the menu entry. **Done when:** learners never receive a draft, a note or the name of an author; an article with a time appears by itself; the menu still needs no scrolling at 600px (`tests/e2e/sidebar.spec.ts`).
 6. **Reading progress.** **Done when:** what was read on one device shows on another; old saves and backups still load; a tab opened before the update goes on syncing, and after a reload nothing is missing.
