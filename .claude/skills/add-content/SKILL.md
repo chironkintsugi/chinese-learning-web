@@ -30,6 +30,8 @@ Append `[hsk, minutes, characters, emoji, title, youtubeId?]` to the end of a ca
 
 Key = lesson id, rows `[characters, pinyin with one space between syllables, meaning, start?, end?]`. For a lesson with a `youtubeId`, every sentence needs start and end in seconds, or the app reads it out instead of playing the video. Never invent times; ask the user for the subtitles. Do not reorder sentences of an existing transcript.
 
+After changing lessons or transcripts, `npm test -- -u` writes `shared/src/built-in-lessons.ts`, from which the server knows them.
+
 ## Scenario: `src/scenarios.ts`
 
 Four turns as in the existing ones. The partner's lines must make sense whatever the learner answers. Each turn has a meaning, hints and a `sample` answer that uses the hints. `title`, `context` and `role` are interface text and need Chinese.

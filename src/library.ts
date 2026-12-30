@@ -4,7 +4,7 @@ import { useAccount } from './account'
 import { ApiFailure, getLibrary, getSentences } from './api'
 import { registerPublished } from './custom'
 import type { Lesson } from './lessons'
-import type { Sentence } from './transcripts'
+import { TRANSCRIPTS, type Sentence } from './transcripts'
 
 /**
  * Lessons that staff have published. They stand among those of the app in LESSONS and CATEGORIES; components that read
@@ -84,7 +84,7 @@ const opened = new Map<string, Sentence[]>()
 const key = ({ id, version }: Lesson) => `${id} ${version}`
 export const openedSentences = (lesson: Lesson) => opened.get(key(lesson))
 
-/** Answers null when the lesson is no longer there. */
+/** Answers null when the lesson is no longer there. Without a connection, a changed lesson of the app is the one that ships: its sentences have the same places. */
 export async function fetchSentences(lesson: Lesson): Promise<Sentence[] | null> {
   try {
     const { version, sentences } = await getSentences(lesson.id, lesson.version!)
@@ -92,7 +92,10 @@ export async function fetchSentences(lesson: Lesson): Promise<Sentence[] | null>
     if (version !== lesson.version) void refreshLibrary()
     return sentences
   } catch (e) {
-    if (!(e instanceof ApiFailure && e.code === 'no_lesson')) throw e
+    if (!(e instanceof ApiFailure && e.code === 'no_lesson')) {
+      if (Object.hasOwn(TRANSCRIPTS, lesson.id)) return TRANSCRIPTS[lesson.id]
+      throw e
+    }
     await refreshLibrary()
     return null
   }

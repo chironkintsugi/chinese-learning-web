@@ -24,6 +24,8 @@ export function Standing({ lesson }: { lesson: LessonStanding }) {
 
 type Props = {
   lesson: StaffLesson | null
+  /** The app has a lesson with this id: with sentences, or as "Sắp có". */
+  shipped: 'ready' | 'soon' | null
   /** Something here is not saved yet, or is missing. */
   dirty: boolean
   whole: boolean
@@ -31,7 +33,7 @@ type Props = {
   onSaved: (lesson: StaffLesson) => void
 }
 /** The way to learners: editors submit, admins publish and hide. */
-export default function PublishPart({ lesson, dirty, whole, mine, onSaved }: Props) {
+export default function PublishPart({ lesson, shipped, dirty, whole, mine, onSaved }: Props) {
   const admin = useAccount().role === 'admin'
   const ask = useAsk()
   const toast = useToast()
@@ -71,8 +73,8 @@ export default function PublishPart({ lesson, dirty, whole, mine, onSaved }: Pro
       <p className="muted small-text" role="status">
         {waiting ? <><Clock size={14} /> <span>{admin ? 'Bài đang chờ bạn duyệt.' : 'Bài đang chờ quản trị viên duyệt.'}</span></>
           : state === 'published' ? <><CircleCheck size={14} className="staff-certain" /> <span>{ahead ? 'Người học đang thấy bản trước. Các thay đổi sau đó chưa xuất bản.' : 'Người học đang thấy bản này.'}</span></>
-          : state === 'hidden' ? <><EyeOff size={14} /> <span>Bài đang ẩn với người học. Điểm của họ vẫn được giữ.</span></>
-          : <span>Người học chưa thấy bài này.</span>}
+          : state === 'hidden' ? <><EyeOff size={14} /> <span>{shipped ? 'Người học lại thấy "Sắp có". Điểm của họ vẫn được giữ.' : 'Bài đang ẩn với người học. Điểm của họ vẫn được giữ.'}</span></>
+          : <span>{shipped === 'ready' ? 'Người học đang thấy bản có sẵn trong app.' : shipped ? 'Người học đang thấy "Sắp có".' : 'Người học chưa thấy bài này.'}</span>}
       </p>
       {lesson?.publishedAt && <p className="muted small-text"><span>Xuất bản lần đầu:</span> <When at={lesson.publishedAt} />{state === 'published' && <> · <Link className="link" to={`/lessons/${lesson.id}`}>Xem như người học</Link></>}</p>}
       {(admin || (mine && !waiting)) && news && !ready && <p className="muted small-text"><Info size={14} /> <span>{!whole ? 'Hãy bổ sung các mục còn thiếu ở trên.' : 'Hãy lưu bài trước.'}</span></p>}
@@ -80,7 +82,8 @@ export default function PublishPart({ lesson, dirty, whole, mine, onSaved }: Pro
         {admin && news && <button type="button" className="btn white tall" disabled={!ready || busy} aria-busy={busy} onClick={() => (state === 'draft' ? setAsking(true) : run(publish, 'Đã xuất bản bài'))}><Send size={14} /> Xuất bản</button>}
         {!admin && mine && news && !waiting && <button type="button" className="btn white tall" disabled={!ready || busy} aria-busy={busy} onClick={() => run((l) => postSubmit(l.id, { version: l.version }), 'Đã gửi duyệt')}><Send size={14} /> Gửi duyệt</button>}
         {(mine || admin) && waiting && <button type="button" className="btn outline tall" disabled={busy} onClick={() => run((l) => deleteSubmission(l.id), mine ? 'Đã rút lại bài' : 'Đã trả lại bài')}>{mine ? 'Rút lại để sửa' : 'Trả lại người viết'}</button>}
-        {admin && state === 'published' && <button type="button" className="btn outline tall" disabled={busy} onClick={() => run((l) => postHide(l.id, { hidden: true }), 'Đã ẩn bài')}><EyeOff size={14} /> Ẩn bài</button>}
+        {/* Those with sentences are restored instead: learners always have what the app ships */}
+        {admin && state === 'published' && shipped !== 'ready' && <button type="button" className="btn outline tall" disabled={busy} onClick={() => run((l) => postHide(l.id, { hidden: true }), 'Đã ẩn bài')}><EyeOff size={14} /> Ẩn bài</button>}
         {admin && state === 'hidden' && <button type="button" className="btn outline tall" disabled={busy} onClick={() => run((l) => postHide(l.id, { hidden: false }), 'Đã hiện lại bài')}><Eye size={14} /> Hiện lại</button>}
       </div>
       {problem && <p className="error" role="alert">{problem}</p>}

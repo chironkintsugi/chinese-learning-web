@@ -136,13 +136,13 @@ export function NeededPart<K extends string>({ names, missing, untranslated, chi
 }
 
 /** Says what the person cannot do, or that the page shows what was not saved. */
-export function Notices({ readOnly, waiting, onDrop }: { readOnly: boolean; waiting?: boolean; onDrop: (() => void) | null }) {
+export function Notices({ readOnly, waiting, onDrop, shipped }: { readOnly: boolean; waiting?: boolean; onDrop: (() => void) | null; /** Nothing was saved yet; the app has this one. */ shipped?: boolean }) {
   return (
     <>
       {readOnly && <p className="notice"><Lock size={16} /> <span>{waiting ? 'Bài đang chờ duyệt nên không sửa được. Muốn sửa, hãy rút bài lại ở phần Xuất bản.' : 'Bạn chỉ xem được bài này. Người viết và quản trị viên mới sửa được.'}</span></p>}
       {onDrop && (
         <div className="notice"><Info size={16} /> <span className="grow">Đang hiện phần bạn đã sửa nhưng chưa lưu lần trước.</span>
-          <button className="btn outline" onClick={onDrop}>Dùng bản đã lưu</button>
+          <button className="btn outline" onClick={onDrop}>{shipped ? 'Dùng bản có sẵn' : 'Dùng bản đã lưu'}</button>
         </div>
       )}
     </>

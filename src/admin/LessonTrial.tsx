@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { CirclePlay } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { minutesOf, StaffLesson } from '@schinese/shared'
+import { LessonId, minutesOf } from '@schinese/shared'
 import Nothing from '../components/Nothing'
 import { youtubeId } from '../custom'
 import { CATEGORIES, type Lesson } from '../lessons'
@@ -9,7 +9,7 @@ import ComingSoon from '../pages/ComingSoon'
 import { PracticeLesson } from '../pages/PracticePage'
 import { TrialStore, type Mode } from '../store'
 import { addPinyin, clean, pinyinFits, suggestLevel } from './article-text'
-import { draftOfLesson, LESSON_WRITING, NEW_LESSON, type LessonDraft } from './lesson-drafts'
+import { draftOfLesson, LESSON_WRITING, NEW_LESSON, shippedDraft, type LessonDraft } from './lesson-drafts'
 import { timesFit, toLessonSentence, type LessonLine } from './lesson-text'
 import LoadFailed from './LoadFailed'
 import { useLoaded } from './use-writing'
@@ -50,9 +50,9 @@ function Trial({ id, draft }: { id: string; draft: LessonDraft }) {
 /** The lesson as learners would practice it, with what is not saved yet. Nothing of it counts. */
 export default function LessonTrial() {
   const { id = '' } = useParams()
-  const valid = StaffLesson.shape.id.safeParse(id).success
+  const valid = LessonId.safeParse(id).success
   const { now, failure, load } = useLoaded(LESSON_WRITING, id, valid)
-  const draft = useMemo(() => now && (now.draft ?? (now.saved && now.saved !== 'missing' ? draftOfLesson(now.saved) : NEW_LESSON)), [now])
+  const draft = useMemo(() => now && (now.draft ?? (now.saved && now.saved !== 'missing' ? draftOfLesson(now.saved) : shippedDraft(id) ?? NEW_LESSON)), [now, id])
   if (!valid || (now?.saved === 'missing' && !now.draft)) return <ComingSoon title="Không tìm thấy bài nghe" missing />
   if (!draft) return failure !== null ? <LoadFailed failure={failure} again={load} /> : <i className="skeleton tall" />
   return <Trial id={id} draft={draft} />

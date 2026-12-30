@@ -1,6 +1,6 @@
 # Lessons for dictation and shadowing in the admin area
 
-**Status:** approved by the owner on 2026-12-30, milestones 1 to 3 are built. It comes before milestone 4 and the following ones of [admin.md](admin.md).
+**Status:** approved by the owner on 2026-12-30, all four milestones are built. It comes before milestone 4 and the following ones of [admin.md](admin.md).
 
 ## Problem and goal
 
@@ -60,7 +60,12 @@ The tools stand beside the video, stay in sight while the sentences scroll, and 
 
 ### Built-in lessons
 
-They stay in the code and are the start of the library, also on the start page for visitors. From milestone 4 on, they stand in the list of the admin area too. Whoever changes one creates a row with the same id, which replaces the built-in one. So the 51 lessons that say "Sắp có" can be filled in, and a mistake can be corrected without a release. For the 14 that have sentences, the rule about their places counts from the start, and "Khôi phục" returns to what the app ships.
+They stay in the code and are the start of the library, also on the start page for visitors. They stand in the list of the admin area too, under "Có sẵn", which says how many are still "Sắp có". Whoever changes one creates a row with the same id, which replaces the built-in one. So the 51 lessons that say "Sắp có" can be filled in, and a mistake can be corrected without a release. For the 14 that have sentences, the rule about their places counts from the start, and "Khôi phục" returns to what the app ships.
+
+- **Who:** an editor may start with any that nobody has changed yet and is then its author; restoring is for admins.
+- **Restoring** deletes what staff wrote, after a question. It is possible for the 14 at any time, because their sentences have the same places, and for the others until they are published. After that they can be hidden, and learners see "Sắp có" again.
+- **The 14 cannot be hidden**, only restored: visitors and learners without a connection have them anyway.
+- **"Bài học mới"** shows one that was filled in, but not one that was only corrected.
 
 ### Cases
 
@@ -72,7 +77,7 @@ They stay in the code and are the start of the library, also on the start page f
 | No Chinese in the file, or an unknown encoding | the same messages as for articles |
 | No connection while writing | what was typed stays in the browser, as for articles |
 | Two people change the same lesson | the second one is told and chooses, as for articles |
-| Learner without a connection | built-in lessons work; of the others those opened before on this device, the rest say that they need a connection |
+| Learner without a connection | built-in lessons work, a corrected one that was not opened before as the app ships it; of the others those opened before on this device, the rest say that they need a connection |
 | A tab from before the update | does not know the new lessons and leaves out their scores in its counts; nothing is lost |
 | Unknown or hidden id in the address | "Không tìm thấy bài học" |
 | Free plan | no limit; the limit of 3 videos is only for own ones |
@@ -97,7 +102,7 @@ One new table, nothing that exists changes. Learners' data keeps its shape.
 | Column of `lessons` | Holds |
 |---|---|
 | `id` text | random for a new lesson; for a changed built-in one its id, such as `animation-2` |
-| `version` | goes up with each change; who sends an older one is refused |
+| `version` | goes up with each change; who sends an older one is refused. A changed built-in lesson starts with a number made from the time, because browsers keep sentences by version and it may be restored and changed again |
 | `title`, `cover`, `emoji`, `category`, `level`, `level_by`, `youtube_id`, `sentences` jsonb with times, `length`, `source`, `source_url`, `rights` | the working copy, in columns as for `articles` |
 | `submitted_version` | null, or the version that waits for an admin |
 | `published` jsonb, `published_sentences` jsonb, `published_version`, `published_at` | what learners see: about the lesson, its sentences, which version that is, and when it was published first |
@@ -110,7 +115,7 @@ The state follows from these columns and is not saved a second time. Actions go 
 |---|---|---|
 | `GET /api/lessons` | signed in | published lessons without sentences: title, cover, category, level, minutes, number of sentences, version |
 | `GET /api/lessons/:id?v=` | signed in | the sentences. An address with a version never changes its answer, so the browser may keep it |
-| `/api/admin/lessons`, `/api/admin/lessons/:id` | staff | list, read, save, delete, as for articles |
+| `/api/admin/lessons`, `/api/admin/lessons/:id` | staff | list, read, save, delete, as for articles; deleting a changed built-in lesson restores it |
 | `POST /api/admin/lessons/:id/submit`, `…/publish`, `…/hide` | staff | submitting for editors (`DELETE` takes it back), the rest for admins. Submitting and publishing name the version that was read; hiding concerns the lesson as a whole and does not |
 
 Learners never receive a draft, a name of staff or a lesson that waits. A test checks this.
@@ -121,7 +126,7 @@ Learners never receive a draft, a name of staff or a lesson that waits. A test c
 
 | Screen | Route | Milestone |
 |---|---|---|
-| Lessons: all, mine, waiting; what is not saved yet | `/admin/lessons` | 1 |
+| Lessons: all, mine, waiting, built-in; what is not saved yet | `/admin/lessons` | 1, 4 |
 | Writing: video and sentences at the left; category, level, source and what is missing at the right | `/admin/lessons/:id` | 1, 3 |
 | Trying a draft | `/admin/lessons/:id/try` | 1 |
 
@@ -138,7 +143,7 @@ Each fits one chat and leaves the app working. Start with: "Implement milestone 
 | 1 | Writing and trying | done |
 | 2 | Publishing, and the lessons for learners | done |
 | 3 | Times, joining and splitting | done |
-| 4 | Built-in lessons | |
+| 4 | Built-in lessons | done |
 
 1. **Writing and trying.** Table, endpoints for staff, list, editor with link, subtitles, translation from a second file, trial. **Done when:** a real `.srt` with a second one in Vietnamese ends up in the right places; two people do not overwrite each other; nothing typed is lost without a connection; trying a draft changes no score, minute or streak.
 2. **Publishing, and the lessons for learners.** **Done when:** a published lesson appears in both libraries without a release; learners never receive a draft; the server refuses to change the number of sentences after publishing; scores of a new lesson show on a second device; the app still starts and practices built-in lessons when the server cannot be reached; old saves and backups still load.

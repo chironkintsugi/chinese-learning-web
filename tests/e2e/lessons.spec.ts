@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import { BUILT_IN_LESSONS } from '@schinese/shared'
 import { expect, expectNoOverflow, hear, LEARNER, seed, stored, test } from './fixtures'
 
 // Lessons that staff have published, as learners meet them.
@@ -81,6 +82,60 @@ test.describe('a lesson that is taken away', () => {
     await expect(page.locator('.lib-stats')).toContainText('1 đã hoàn thành')
     await page.goto('/video')
     await expect(card(page).first()).toBeVisible()
+  })
+})
+
+test('a lesson that said "Sắp có" is filled in: the saved star stays, and it counts', async ({ page, api }) => {
+  await seed(page, { favorites: ['shopping-2'] })
+  await page.goto('/lessons/shopping-2')
+  await expect(page.getByText('Bài này sắp có')).toBeVisible()
+  publish(api, 'shopping-2')
+  await page.goto('/topics/shopping')
+  await expect(page.locator('main .lesson').nth(1)).toContainText(LESSON.title)
+  await expect(card(page).getByRole('button', { name: /^(Bỏ lưu|Lưu)/ })).toHaveAttribute('aria-pressed', 'true')
+  await page.goto('/dictation/shopping-2')
+  await input(page).fill('ni hao')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.nth')).toHaveText('#2')
+  expect(await stored(page)).toMatchObject({ dictation: { 'shopping-2': { 0: 100 } }, favorites: ['shopping-2'] })
+  await page.goto('/lessons/shopping-2')
+  await expect(page.locator('main')).toContainText('Nguồn: Lan Trần')
+})
+
+test.describe('a corrected lesson of the app', () => {
+  test.use({ failures: [500] })
+  const ORIGINAL = '森林里有一只小狮子，他很喜欢唱歌。'
+
+  test('replaces it with all scores, works without a connection, and gives way when it is restored', async ({ page, api }) => {
+    const sentences = BUILT_IN_LESSONS['animation-1'].map(() => LESSON.sentences[0])
+    publish(api, 'animation-1', { category: 'animation', sentences })
+    const scores = { dictation: { 'animation-1': { 0: 90, 1: 100 } }, favorites: ['animation-1'] }
+    await seed(page, scores)
+    await page.goto('/topics/animation')
+    await expect(card(page)).toHaveCount(1)
+    await expect(page.locator('main .lesson').first()).toContainText(LESSON.title)
+    await expect(card(page)).toContainText('Dictation 2/6')
+    await expect(page.locator('main')).not.toContainText('小狮子学唱歌')
+    await page.goto('/dictation/animation-1')
+    await expect(page.locator('.subs')).toContainText('你好！')
+
+    // Not opened before on this device, and no connection
+    publish(api, 'animation-1', { category: 'animation', sentences, title: '早安' })
+    await page.goto('/topics/animation')
+    await expect(card(page, '早安')).toBeVisible()
+    api.down = true
+    await page.goto('/dictation/animation-1')
+    await expect(page.locator('.nth')).toHaveText('#3')
+    await expect(page.locator('.subs')).not.toContainText('你好！')
+
+    api.down = false
+    api.admin.lessons.length = 0
+    await page.goto('/topics/animation')
+    await expect(page.locator('main .lesson').first()).toContainText('小狮子学唱歌')
+    await expect(page.locator('main .lesson').first()).toContainText('Dictation 2/6')
+    await page.goto('/shadowing/animation-1')
+    await expect(page.locator('main')).toContainText(ORIGINAL)
+    expect(await stored(page)).toMatchObject(scores)
   })
 })
 

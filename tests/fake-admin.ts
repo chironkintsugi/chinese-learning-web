@@ -1,5 +1,5 @@
 import {
-  AddMember, ChangeMember, ChangeTopic, ChangeWords, Classifier, CLASSIFIER, Confirm, countHanzi, HideLesson, keepsPlaces, LessonCard, LessonVersion, minutesOf, missingInLesson, OrderTopics, SaveArticle, SaveLesson, shippedWords, sortArticle, TOPICS, topicsByRules,
+  AddMember, BUILT_IN_LESSONS, canRestore, ChangeMember, ChangeTopic, ChangeWords, Classifier, CLASSIFIER, Confirm, countHanzi, HideLesson, keepsPlaces, LessonCard, LessonVersion, minutesOf, missingInLesson, OrderTopics, SaveArticle, SaveLesson, shippedWords, sortArticle, TOPICS, topicsByRules,
   type Action, type Article, type ArticlePage, type LessonList, type LessonSentences, type Library, type LogDetail, type LogEntry, type LogPage, type Member, type Role, type StaffLesson, type Team, type TopicChange, type TopicChanges, type TopicSlug,
 } from '@schinese/shared'
 
@@ -110,7 +110,7 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
       }
       if (method === 'GET' && path === '/lessons') {
         const video = query.get('video')
-        const found = lessons.filter((l) => (query.get('show') !== 'mine' || l.author?.id === me.id) && (query.get('show') !== 'waiting' || l.submittedVersion !== null) && (!video || l.youtubeId === video))
+        const found = lessons.filter((l) => (query.get('show') !== 'mine' || l.author?.id === me.id) && (query.get('show') !== 'waiting' || l.submittedVersion !== null) && (query.get('show') !== 'built-in' || l.id in BUILT_IN_LESSONS) && (!video || l.youtubeId === video))
         const from = Number(query.get('cursor') ?? 0)
         const items = found.slice(from, from + 50).map(({ id, title, cover, emoji, category, youtubeId, level, author, updatedAt, version, submittedVersion, publishedVersion, hidden, sentences }) =>
           ({ id, title, cover, emoji, category, youtubeId, level, author, updatedAt, version, submittedVersion, publishedVersion, hidden, length: sentences.length }))
@@ -136,19 +136,20 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
       if (path.startsWith('/lessons/') && method !== 'DELETE') {
         const id = path.split('/')[2]
         const lesson = lessons.find((l) => l.id === id)
-        if (method === 'GET') return lesson ? [200, lesson] : [404, 'no_lesson']
+        if (method === 'GET') return lesson ? [200, lesson] : id in BUILT_IN_LESSONS ? [204] : [404, 'no_lesson']
         const next = SaveLesson.parse(body)
         if (lesson && me.role !== 'admin' && lesson.author?.id !== me.id) return [403, 'not_author']
         if (lesson ? lesson.version !== next.version : next.version) return lesson ? [409, 'lesson_changed'] : [404, 'no_lesson']
         if (lesson?.submittedVersion && me.role !== 'admin') return [409, 'lesson_waiting']
-        if (lesson?.publishedHanzi && !keepsPlaces(lesson.publishedHanzi, next.sentences.map((s) => s.hanzi))) return [409, 'sentences_fixed']
+        const known = lesson?.publishedHanzi ?? BUILT_IN_LESSONS[id]
+        if (known?.length && !keepsPlaces(known, next.sentences.map((s) => s.hanzi))) return [409, 'sentences_fixed']
         return [200, admin.writeLesson(me, id, next)]
       }
       if (me.role !== 'admin') return [404, 'not_found']
       if (path.startsWith('/lessons/')) {
         const at = lessons.findIndex((l) => path === `/lessons/${l.id}`)
         if (at < 0) return [404, 'no_lesson']
-        if (lessons[at].publishedVersion) return [409, 'lesson_published']
+        if (!canRestore(lessons[at], BUILT_IN_LESSONS[lessons[at].id] ?? [])) return [409, 'lesson_published']
         lessons.splice(at, 1)
         return [204]
       }

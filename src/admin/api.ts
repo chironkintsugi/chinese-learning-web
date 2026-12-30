@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import type { AddMember, Article, ArticleFilter, ArticlePage, ChangeMember, ChangeTopic, ChangeWords, Classifier, Confirm, HideLesson, LessonFilter, LessonList, LessonVersion, LogPage, Member, OrderTopics, SaveArticle, SaveLesson, StaffLesson, Team, TopicChanges, TopicSlug } from '@schinese/shared'
+import type { AddMember, Article, ArticleFilter, ArticlePage, ChangeMember, ChangeTopic, ChangeWords, Classifier, Confirm, HideLesson, LessonFilter, LessonItem, LessonList, LessonVersion, LogPage, Member, OrderTopics, SaveArticle, SaveLesson, StaffLesson, Team, TopicChanges, TopicSlug } from '@schinese/shared'
 import { useAccount } from '../account'
 import { ApiFailure, call } from '../api'
 
@@ -20,9 +20,20 @@ export const getArticle = (id: string) => call<Article>('GET', `/admin/articles/
 export const putArticle = (id: string, body: SaveArticle) => call<Article>('PUT', `/admin/articles/${id}`, body)
 export const deleteArticle = (id: string) => call<void>('DELETE', `/admin/articles/${id}`)
 export const getLessons = (show: LessonFilter, cursor?: string) => call<LessonList>('GET', `/admin/lessons?show=${show}${cursor ? `&cursor=${cursor}` : ''}`)
+/** Those that ship with the app and were changed by staff. */
+export async function getChangedLessons() {
+  const items: LessonItem[] = []
+  for (let cursor: string | null = ''; cursor !== null;) {
+    const page: LessonList = await call('GET', `/admin/lessons?show=built-in&limit=100${cursor && `&cursor=${cursor}`}`)
+    items.push(...page.items)
+    cursor = page.nextCursor
+  }
+  return items
+}
 /** The lessons that use this video. */
 export const getLessonsWith = (video: string) => call<LessonList>('GET', `/admin/lessons?video=${video}`)
-export const getLesson = (id: string) => call<StaffLesson>('GET', `/admin/lessons/${id}`)
+/** undefined: it ships with the app, and nobody has changed it. */
+export const getLesson = (id: string) => call<StaffLesson | undefined>('GET', `/admin/lessons/${id}`)
 export const putLesson = (id: string, body: SaveLesson) => call<StaffLesson>('PUT', `/admin/lessons/${id}`, body)
 export const deleteLesson = (id: string) => call<void>('DELETE', `/admin/lessons/${id}`)
 export const postSubmit = (id: string, body: LessonVersion) => call<StaffLesson>('POST', `/admin/lessons/${id}/submit`, body)

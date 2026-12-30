@@ -19,10 +19,13 @@ export type Kind<S extends Saved, D extends AnyDraft, B> = {
   /** Codes of the server: it is deleted, or somebody else was faster. */
   missing: string
   changed: string
-  get: (id: string) => Promise<S>
+  /** undefined: nobody has changed what the app ships. */
+  get: (id: string) => Promise<S | undefined>
   put: (id: string, body: B) => Promise<S>
   drafts: DraftStore<D>
   draftOf: (saved: S) => D
+  /** What the app ships under this id, always the same object; null when nothing. */
+  shipped?: (id: string) => D | null
   /** Whether the server would keep the same. */
   same: (a: D, b: D) => boolean
   /** Whether something that was typed would be gone after saving. */
@@ -33,7 +36,7 @@ export type Kind<S extends Saved, D extends AnyDraft, B> = {
 
 type Loaded<S, D> = { id: string; saved: S | null | 'missing'; draft: D | null }
 
-/** Brings what the server has and what this browser kept. saved null: a new one that the server does not know yet. */
+/** Brings what the server has and what this browser kept. saved null: a new one, or one of the app, that the server does not know yet. */
 export function useLoaded<S extends Saved, D extends AnyDraft, B>(kind: Kind<S, D, B>, id: string, valid: boolean) {
   const userId = useAccount().user!.id
   const location = useLocation()
@@ -46,13 +49,18 @@ export function useLoaded<S extends Saved, D extends AnyDraft, B>(kind: Kind<S, 
   const load = useCallback(async () => {
     if (!valid) return
     const draft = kind.drafts.read(userId, id)
-    if (draft ? !draft.version : fresh.current) return setLoaded({ id, saved: null, draft })
+    const shipped = !!kind.shipped?.(id)
+    // Somebody else may have changed what the app ships, but nobody knows a new one
+    if (!shipped && (draft ? !draft.version : fresh.current)) return setLoaded({ id, saved: null, draft })
     try {
       const saved = await ask(kind.get(id))
-      setLoaded({ id, saved, draft: kind.drafts.read(userId, id) })
+      const draft = kind.drafts.read(userId, id)
+      // Restored meanwhile, so what is written here starts from the beginning again
+      setLoaded({ id, saved: saved ?? null, draft: draft && !saved ? { ...draft, version: 0 } : draft })
       setFailure(null)
     } catch (e) {
       if (hasCode(e, kind.missing)) setLoaded({ id, saved: 'missing', draft })
+      else if (shipped && draft && !draft.version && hasCode(e, 'unreachable')) setLoaded({ id, saved: null, draft })
       else setFailure(e)
     }
   }, [ask, id, userId, valid, kind])
@@ -85,10 +93,11 @@ export function useWriting<S extends Saved, D extends AnyDraft, B>(kind: Kind<S,
     setDraft((d) => ({ ...d, ...some }))
     setProblem('')
   }, [])
-  const before = useMemo(() => (saved ? draftOf(saved) : drafts.blank), [saved, draftOf, drafts])
+  const shipped = kind.shipped?.(id) ?? null
+  const before = useMemo(() => (saved ? draftOf(saved) : shipped ?? drafts.blank), [saved, draftOf, shipped, drafts])
   const dirty = useMemo(() => !kind.same(draft, before) || kind.loses(draft), [kind, draft, before])
   /** The draft that this browser held when the page was opened. */
-  const [restored, setRestored] = useState(!!first && dirty)
+  const [restored, setRestored] = useState((!!first || !!shipped) && dirty)
 
   useEffect(() => {
     if (readOnly) return
@@ -135,7 +144,9 @@ export function useWriting<S extends Saved, D extends AnyDraft, B>(kind: Kind<S,
     } catch (e) {
       if (!hasCode(e, kind.changed)) return setProblem(explainFailure(e))
       try {
-        setConflict(await ask(kind.get(id)))
+        const theirs = await ask(kind.get(id))
+        if (theirs) setConflict(theirs)
+        else setProblem(explainFailure(e))
       } catch (e) {
         setProblem(explainFailure(e))
       }
@@ -145,10 +156,10 @@ export function useWriting<S extends Saved, D extends AnyDraft, B>(kind: Kind<S,
   }
 
   /** Gives up what is written here for what the server has; can be undone, also after leaving the page. */
-  const giveUp = (now: S) => {
+  const giveUp = (now: S | null) => {
     const mine = draft
     setSaved(now)
-    setDraft(draftOf(now))
+    setDraft(now ? draftOf(now) : shipped ?? drafts.blank)
     setRestored(false)
     setProblem('')
     toast({ text: 'Đã bỏ phần chưa lưu', undo: () => { drafts.keep(userId, id, mine); setDraft(mine) } })
@@ -161,10 +172,10 @@ export function useWriting<S extends Saved, D extends AnyDraft, B>(kind: Kind<S,
   }
 
   /** After deleting it on the server. */
-  const leave = () => {
+  const leave = (text = 'Đã xóa bài') => {
     drafts.drop(userId, id)
     navigate(kind.path)
-    toast({ text: 'Đã xóa bài' })
+    toast({ text })
   }
 
   return {

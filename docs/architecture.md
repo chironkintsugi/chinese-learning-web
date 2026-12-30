@@ -79,10 +79,10 @@ A video with subtitles becomes a lesson. `registerLesson()` adds it to the share
 
 ## Published lessons
 
-`src/library.ts` asks for `GET /api/lessons` while somebody is signed in, and `registerPublished()` puts the lessons into the shared `LESSONS` and `CATEGORIES`, behind the built-in ones. The last list is kept in `clw:lessons` and used when the app starts, so that the lessons are there without a connection.
+`src/library.ts` asks for `GET /api/lessons` while somebody is signed in, and `registerPublished()` puts the lessons into the shared `LESSONS` and `CATEGORIES`, behind the built-in ones. One with a built-in id takes the place of that lesson, until it is hidden or restored; `SHIPPED` keeps what the app ships. The last list is kept in `clw:lessons` and used when the app starts, so that the lessons are there without a connection.
 
 - A component that reads `LESSONS` or `CATEGORIES` calls `useLibrary()`, or it is not drawn again when the list changes.
-- Their sentences are not in `TRANSCRIPTS`. Ask `lengthOf(id)` how many a lesson has, 0 meaning that it cannot be practiced yet; `PracticePage` fetches them with `fetchSentences()`. The address contains the version, and the browser keeps the answer, so lessons that were opened before work offline.
+- Their sentences are not in `TRANSCRIPTS`. Ask `lengthOf(id)` how many a lesson has, 0 meaning that it cannot be practiced yet; `PracticePage` fetches them with `fetchSentences()`. The address contains the version, and the browser keeps the answer, so lessons that were opened before work offline. A changed built-in lesson that was not opened before falls back to the sentences that ship with the app: they have the same places.
 - Scores of a lesson that is not in the list are kept but not counted.
 
 ## Playback

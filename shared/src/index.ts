@@ -3,6 +3,7 @@
 export * from './admin.ts'
 export * from './articles.ts'
 export * from './auth.ts'
+export * from './built-in-lessons.ts'
 export * from './classify.ts'
 export * from './error.ts'
 export * from './health.ts'

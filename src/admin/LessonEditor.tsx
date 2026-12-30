@@ -1,7 +1,7 @@
 import { useCallback, useDeferredValue, useMemo, useState } from 'react'
-import { CircleHelp, CirclePlay, Copy, FileUp, Info, Keyboard, Languages, Trash2, TriangleAlert } from 'lucide-react'
+import { CircleHelp, CirclePlay, Copy, FileUp, Info, Keyboard, Languages, RotateCcw, Trash2, TriangleAlert } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { countHanzi, keepsPlaces, LONGEST_ARTICLE, missingInLesson, SaveLesson, StaffLesson, stateOf, type LessonCategory, type LessonNeeds } from '@schinese/shared'
+import { canRestore, countHanzi, keepsPlaces, LessonId, LONGEST_ARTICLE, missingInLesson, SaveLesson, stateOf, type LessonCategory, type LessonNeeds, type StaffLesson } from '@schinese/shared'
 import { useAccount } from '../account'
 import { ApiFailure } from '../api'
 import ConfirmDialog from '../components/ConfirmDialog'
@@ -11,6 +11,7 @@ import Segmented from '../components/Segmented'
 import { youtubeId } from '../custom'
 import { locale } from '../i18n'
 import { CATEGORIES } from '../lessons'
+import { refreshLibrary } from '../library'
 import ComingSoon from '../pages/ComingSoon'
 import { newId } from '../sync'
 import { useToast } from '../toast'
@@ -19,7 +20,7 @@ import { addPinyin, clean, pinyinFits, suggestLevel } from './article-text'
 import { ColleagueName } from './Colleague'
 import { clash, withHanzi } from './cutting'
 import CutTools from './CutTools'
-import { draftOfLesson, LESSON_WRITING, NEW_LESSON, type LessonDraft } from './lesson-drafts'
+import { draftOfLesson, LESSON_WRITING, NEW_LESSON, shippedDraft, type LessonDraft } from './lesson-drafts'
 import { addTranslation, parseLesson, timesFit, toLessonSentence, writeLesson, type LessonLine } from './lesson-text'
 import LoadFailed from './LoadFailed'
 import PublishPart, { STATES } from './PublishPart'
@@ -117,8 +118,11 @@ function Editor({ id, start, lesson }: { id: string; start: LessonDraft; lesson:
   const level = useMemo(() => suggestLevel(said.split('\n').map((hanzi) => ({ hanzi }))), [said])
   const videoId = youtubeId(video.trim()) ?? ''
   const preview = usePreview(lines)
+  const shipped = shippedDraft(id)
+  const shippedHanzi = useMemo(() => shipped?.lines.map((l) => l.hanzi) ?? [], [shipped])
   /** Learners have scores for these sentences, so none may be added, removed or moved any more. */
-  const fixed = saved?.publishedHanzi ?? null
+  const fixed = saved?.publishedHanzi ?? (shippedHanzi.length ? shippedHanzi : null)
+  const deletable = role === 'admin' && !!saved && canRestore(saved, shippedHanzi)
   const cut = useCutting({
     lines, text, preview, fixed: !!fixed, active: !readOnly && view === 'sentences', shown, onShow: (i) => setShown(i + PART),
     apply: useCallback((next) => {
@@ -197,18 +201,19 @@ function Editor({ id, start, lesson }: { id: string; start: LessonDraft; lesson:
 
   const remove = async () => {
     await ask(deleteLesson(id))
-    leave()
+    if (shipped) void refreshLibrary()
+    leave(shipped ? 'Đã khôi phục bài có sẵn' : undefined)
   }
 
   return (
     <>
       <PageHeader back={{ to: LESSON_WRITING.path, label: 'Quay lại danh sách bài nghe' }} title={name ? <span translate="no">{name}</span> : saved ? 'Bài chưa có tiêu đề' : 'Bài nghe mới'}
-        sub={saved ? <><span>Người viết:</span> <ColleagueName who={saved.author} /><i>·</i><span>{STATES[stateOf(saved)]}</span></> : 'Bản nháp'}>
+        sub={saved ? <><span>Người viết:</span> <ColleagueName who={saved.author} /><i>·</i><span>{STATES[stateOf(saved)]}</span></> : shipped ? 'Bài có sẵn trong app, chưa ai sửa' : 'Bản nháp'}>
         {lines.length > 0 && <Link className="btn outline tall" to={`${LESSON_WRITING.path}/${id}/try`}><CirclePlay size={14} /> Luyện thử</Link>}
-        {saved && saved.publishedVersion !== null && <button className="btn outline tall" onClick={copy}><Copy size={14} /> Tạo bản sao</button>}
-        {saved && saved.publishedVersion === null && role === 'admin' && <button className="btn outline tall danger" onClick={() => setDeleting(true)}><Trash2 size={14} /> Xóa bài</button>}
+        {fixed && <button className="btn outline tall" onClick={copy}><Copy size={14} /> Tạo bản sao</button>}
+        {deletable && <button className="btn outline tall danger" onClick={() => setDeleting(true)}>{shipped ? <><RotateCcw size={14} /> Khôi phục</> : <><Trash2 size={14} /> Xóa bài</>}</button>}
       </PageHeader>
-      <Notices readOnly={readOnly} waiting={waiting} onDrop={restored && saved ? () => { cut.forget(); giveUp(saved) } : null} />
+      <Notices readOnly={readOnly} waiting={waiting} shipped={!saved} onDrop={restored ? () => { cut.forget(); giveUp(saved) } : null} />
       <div className="staff-write">
         <div className="staff-main" onKeyDown={cut.onKeyDown}>
           <fieldset disabled={readOnly}>
@@ -275,7 +280,7 @@ function Editor({ id, start, lesson }: { id: string; start: LessonDraft; lesson:
             <SourcePart source={draft.source} sourceUrl={draft.sourceUrl} rights={draft.rights} change={change} />
           </fieldset>
           <NeededPart names={NEEDED} missing={missing} untranslated={lines.filter((l) => !l.vi.trim()).length} />
-          <PublishPart lesson={saved} dirty={writing.dirty} whole={!missing.length} mine={!saved || saved.author?.id === user!.id} onSaved={setSaved} />
+          <PublishPart lesson={saved} shipped={shipped && (shippedHanzi.length ? 'ready' : 'soon')} dirty={writing.dirty} whole={!missing.length} mine={!saved || saved.author?.id === user!.id} onSaved={setSaved} />
         </aside>
       </div>
       {!readOnly && <SaveBar saved={saved} dirty={writing.dirty} kept={writing.kept} busy={writing.busy} problem={writing.problem} onSave={() => save()} />}
@@ -283,7 +288,12 @@ function Editor({ id, start, lesson }: { id: string; start: LessonDraft; lesson:
         <ConflictDialog theirs={conflict} text={writeLesson(draftOfLesson(conflict).lines)} onClose={() => setConflict(null)}
           onMine={() => { setConflict(null); void save(conflict.version) }} onTheirs={() => { setConflict(null); cut.forget(); giveUp(conflict) }} />
       )}
-      {deleting && (
+      {deleting && shipped && (
+        <ConfirmDialog title="Khôi phục bài có sẵn?" item={saved?.title || undefined} action="Khôi phục" danger run={remove} onClose={() => setDeleting(false)}>
+          <p>{shippedHanzi.length ? 'Bài trở về đúng như app có sẵn, với mọi người học. Phần đội ngũ đã sửa bị xóa và không lấy lại được; điểm của người học vẫn giữ nguyên.' : 'Bài trở về "Sắp có". Phần đội ngũ đã soạn bị xóa và không lấy lại được.'}</p>
+        </ConfirmDialog>
+      )}
+      {deleting && !shipped && (
         <ConfirmDialog title="Xóa bài nghe?" item={saved?.title || undefined} action="Xóa bài" danger typed run={remove} onClose={() => setDeleting(false)}>
           <p>Bài và bản dịch bị xóa cho cả đội ngũ và không lấy lại được.</p>
         </ConfirmDialog>
@@ -295,10 +305,10 @@ function Editor({ id, start, lesson }: { id: string; start: LessonDraft; lesson:
 /** Writes one lesson for dictation and shadowing. As with articles, its id is made in the browser. */
 export default function LessonEditor() {
   const { id = '' } = useParams()
-  const valid = StaffLesson.shape.id.safeParse(id).success
+  const valid = LessonId.safeParse(id).success
   const { now, failure, load } = useLoaded(LESSON_WRITING, id, valid)
   if (!valid || (now?.saved === 'missing' && !now.draft)) return <ComingSoon title="Không tìm thấy bài nghe" missing />
   if (now?.saved === 'missing') return <Gone kind={LESSON_WRITING} id={id} draft={now.draft!} back="Quay lại danh sách bài nghe" />
   if (!now) return failure !== null ? <LoadFailed failure={failure} again={load} /> : <i className="skeleton tall" />
-  return <Editor key={id} id={id} lesson={now.saved} start={now.draft ?? (now.saved ? draftOfLesson(now.saved) : NEW_LESSON)} />
+  return <Editor key={id} id={id} lesson={now.saved} start={now.draft ?? (now.saved ? draftOfLesson(now.saved) : shippedDraft(id) ?? NEW_LESSON)} />
 }

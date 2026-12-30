@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { firstUntimed, LessonCategory, LessonSentence, minutesOf, missingInLesson } from '../../shared/src/lessons'
+import { canRestore, firstUntimed, LessonCategory, LessonId, LessonSentence, minutesOf, missingInLesson, SaveLesson } from '../../shared/src/lessons'
 import { addPinyin } from '../../src/admin/article-text'
+import { shippedDraft } from '../../src/admin/lesson-drafts'
 import { addTranslation, clock, parseLesson, seconds, timesFit, toLessonLine, toLessonSentence, writeLesson } from '../../src/admin/lesson-text'
 import { youtubeId } from '../../src/custom'
 import { CATEGORIES } from '../../src/lessons'
@@ -101,5 +102,22 @@ describe('contract', () => {
   it('finds the video in a link', () => {
     for (const link of ['https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=3', 'youtu.be/dQw4w9WgXcQ?si=x', 'https://m.youtube.com/shorts/dQw4w9WgXcQ']) expect(youtubeId(link)).toBe('dQw4w9WgXcQ')
     for (const link of ['', 'dQw4w9WgXcQ', 'https://example.com/watch?v=dQw4w9WgXcQ', 'https://youtu.be/short']) expect(youtubeId(link)).toBeNull()
+  })
+})
+
+describe('lessons that ship with the app', () => {
+  it('can be saved as they are; those with sentences lack nothing', () => {
+    for (const { id } of CATEGORIES.flatMap((c) => c.lessons)) {
+      const draft = shippedDraft(id)!
+      expect(LessonId.safeParse(id).success, id).toBe(true)
+      const body = SaveLesson.parse({ ...draft, youtubeId: '', sentences: draft.lines.map(toLessonSentence), levelBy: 'person' })
+      expect(missingInLesson(body), id).toEqual(draft.lines.length ? [] : ['text', 'source', 'rights'])
+      expect(body).toMatchObject({ title: draft.title, cover: draft.cover, emoji: draft.emoji })
+    }
+    expect(shippedDraft('animation-1')).toBe(shippedDraft('animation-1'))
+    expect([shippedDraft('a1'), LessonId.safeParse('a1').success, LessonId.safeParse('animation-1000').success]).toEqual([null, false, false])
+  })
+  it('come back only where scores stay right', () => {
+    expect([canRestore({ publishedHanzi: null }, []), canRestore({ publishedHanzi: ['一', '二'] }, ['一', '2']), canRestore({ publishedHanzi: ['一'] }, [])]).toEqual([true, true, false])
   })
 })

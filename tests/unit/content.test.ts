@@ -85,6 +85,11 @@ describe('lessons', () => {
     expect(repeated(LESSONS.map((l) => l.id))).toEqual([])
     expect(repeated(CATEGORIES.map((c) => c.slug))).toEqual([])
   })
+  it('the server has an up-to-date list of them (npm test -- -u writes it)', async () => {
+    const rows = LESSONS.map(({ id }) => `  '${id}': [${(TRANSCRIPTS[id] ?? []).map((s) => `\n    '${s.hanzi}',`).join('')}${id in TRANSCRIPTS ? '\n  ' : ''}],\n`)
+    await expect(`// The lessons that ship with the app and the Chinese text of their sentences, for the server. Written by "npm test -- -u"\nexport const BUILT_IN_LESSONS: Record<string, string[]> = {\n${rows.join('')}}\n`)
+      .toMatchFileSnapshot('../../shared/src/built-in-lessons.ts')
+  })
   it('youtubeId has 11 characters', () => expect(LESSONS.filter((l) => l.youtubeId && !/^[\w-]{11}$/.test(l.youtubeId))).toEqual([]))
   it('transcripts belong to a lesson', () => {
     const ids = LESSONS.map((l) => l.id)

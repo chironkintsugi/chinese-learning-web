@@ -17,32 +17,41 @@ export function registerLesson({ sentences, ...lesson }: CustomLesson) {
   TRANSCRIPTS[lesson.id] = sentences
 }
 
+/** The lessons as the app ships them, by id and in their order, whatever staff have made of them. */
+export const SHIPPED = new Map(CATEGORIES.flatMap((c) => c.lessons.map((lesson) => [lesson.id, { lesson, category: c.slug }] as const)))
+
 /** Those that staff have published, the newest first. Their sentences are not in TRANSCRIPTS. */
-let published: { lesson: Lesson; length: number }[] = []
-let lengths = new Map<string, number>()
-/** Puts them behind the lessons of the app, in place of the ones before. */
+let published = new Map<string, { lesson: Lesson; category: string; length: number }>()
+/** Puts them behind the lessons of the app, or in place of the one with the same id, and takes back what was there before. */
 export function registerPublished(items: PublishedLesson[]) {
-  const old = new Set(published.map((p) => p.lesson))
-  for (const all of [LESSONS, ...CATEGORIES.map((c) => c.lessons)]) {
-    const rest = all.filter((l) => !old.has(l))
-    all.splice(0, all.length, ...rest)
-  }
-  published = items.flatMap(({ id, version, title, cover, emoji, category, youtubeId, level, minutes, length, source, sourceUrl }) => {
+  const own = LESSONS.filter((l) => !SHIPPED.has(l.id) && !published.has(l.id))
+  published = new Map(items.flatMap(({ id, version, title, cover, emoji, category, youtubeId, level, minutes, length, source, sourceUrl }) => {
     const lessons = CATEGORIES.find((c) => c.slug === category)?.lessons
     // A category that only a newer version of the app knows
     if (!lessons) return []
     const color = [...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 360, 0)
-    const lesson: Lesson = { id, version, title, hanzi: cover, emoji: emoji || '🎧', youtubeId: youtubeId || undefined, hsk: level, minutes, hue: (lessons[0].hue + (color % 5) * 22) % 360, source, sourceUrl }
-    lessons.push(lesson)
-    LESSONS.push(lesson)
-    return { lesson, length }
-  })
-  lengths = new Map(published.map((p) => [p.lesson.id, p.length]))
+    const shipped = SHIPPED.get(id)
+    const hue = shipped?.category === category ? shipped.lesson.hue : (lessons[0].hue + (color % 5) * 22) % 360
+    const lesson: Lesson = { id, version, title, hanzi: cover, emoji: emoji || '🎧', youtubeId: youtubeId || undefined, hsk: level, minutes, hue, source, sourceUrl }
+    return [[id, { lesson, category, length }]]
+  }))
+  const shipped = [...SHIPPED].map(([id, was]) => ({ from: was.category, ...(published.get(id) ?? was) }))
+  const added = [...published.values()]
+  for (const { slug, lessons } of CATEGORIES) {
+    lessons.splice(0, lessons.length, ...[
+      ...shipped.filter((l) => l.category === slug && l.from === slug),
+      ...added.filter((l) => l.category === slug && SHIPPED.get(l.lesson.id)?.category !== slug),
+    ].map((l) => l.lesson))
+  }
+  LESSONS.splice(0, LESSONS.length, ...shipped.map((l) => l.lesson), ...own, ...added.filter((l) => !SHIPPED.has(l.lesson.id)).map((l) => l.lesson))
 }
 /** Number of sentences; 0: it cannot be practiced yet. */
-export const lengthOf = (id: string) => (Object.hasOwn(TRANSCRIPTS, id) ? TRANSCRIPTS[id].length : lengths.get(id) ?? 0)
-/** For "Bài học mới". */
-export const newLessons = () => [...published.map((p) => p.lesson), ...NEW_LESSONS].slice(0, NEW_LESSONS.length)
+export const lengthOf = (id: string) => published.get(id)?.length ?? (Object.hasOwn(TRANSCRIPTS, id) ? TRANSCRIPTS[id].length : 0)
+/** For "Bài học mới". A corrected lesson of the app is not a new one, but one that could not be practiced before is. */
+export const newLessons = () => [...new Set([
+  ...[...published.values()].flatMap(({ lesson }) => (Object.hasOwn(TRANSCRIPTS, lesson.id) ? [] : lesson)),
+  ...NEW_LESSONS.map((l) => published.get(l.id)?.lesson ?? l),
+])].slice(0, NEW_LESSONS.length)
 
 export const siblingsOf = (lesson: Lesson) =>
   CATEGORIES.find((c) => c.lessons.includes(lesson))?.lessons ?? LESSONS.filter((l) => l.id.startsWith('yt-'))

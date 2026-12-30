@@ -11,7 +11,7 @@ const PAGES = [
 ]
 const ARTICLE = '00000000-0000-4000-8000-0000000000a1'
 /** Only for somebody with a role; checked in the same way. */
-const ADMIN = ['/admin', '/admin/team', '/admin/log', '/admin/topics', '/admin/topics/health', '/admin/classifier', '/admin/articles', `/admin/articles/${ARTICLE}`, '/admin/lessons', `/admin/lessons/${ARTICLE}`, `/admin/lessons/${ARTICLE}/try`, '/admin/lessons/does-not-exist', '/admin/topics/does-not-exist', '/admin/articles/does-not-exist', '/admin/does-not-exist']
+const ADMIN = ['/admin', '/admin/team', '/admin/log', '/admin/topics', '/admin/topics/health', '/admin/classifier', '/admin/articles', `/admin/articles/${ARTICLE}`, '/admin/lessons', `/admin/lessons/${ARTICLE}`, '/admin/lessons?show=built-in', `/admin/lessons/${ARTICLE}/try`, '/admin/lessons/animation-1', '/admin/lessons/does-not-exist', '/admin/topics/does-not-exist', '/admin/articles/does-not-exist', '/admin/does-not-exist']
 /** Interface text left in Vietnamese; study content marked translate="no" is meant to stay. */
 const VIETNAMESE = /[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i
 
@@ -95,7 +95,7 @@ test.describe('admin area', () => {
       api.admin.note(action, me, null, { article: ARTICLE })
       api.admin.note(action, me, other, { article: ARTICLE })
     }
-    for (const action of ['lesson.added', 'lesson.changed', 'lesson.deleted', 'lesson.submitted', 'lesson.withdrawn', 'lesson.published', 'lesson.hidden', 'lesson.shown'] as const) {
+    for (const action of ['lesson.added', 'lesson.changed', 'lesson.deleted', 'lesson.submitted', 'lesson.withdrawn', 'lesson.published', 'lesson.hidden', 'lesson.shown', 'lesson.restored'] as const) {
       api.admin.note(action, me, null, { lesson: ARTICLE })
       api.admin.note(action, me, other, { lesson: ARTICLE })
     }
@@ -116,7 +116,7 @@ test.describe('admin area', () => {
   ADMIN.forEach(check);
   // The published lesson, as learners see it
   ['/dictation', '/topics/journey-to-the-west', `/lessons/${ARTICLE}`, `/dictation/${ARTICLE}`, `/shadowing/${ARTICLE}`].forEach(check)
-  ADMIN.slice(0, 10).forEach(checkSizes) // up to trying a lesson, which has the screens for practice
+  ADMIN.slice(0, 11).forEach(checkSizes) // up to trying a lesson, which has the screens for practice
 })
 
 for (const [name, heading] of [['修改密码', '修改密码'], ['删除账号', '删除账号']]) {

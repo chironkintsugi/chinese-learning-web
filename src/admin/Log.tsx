@@ -51,6 +51,7 @@ const SENTENCES: Record<Action, (e: LogEntry) => ReactNode> = {
   'lesson.published': (e) => <><Who person={e.actor} /> <span>{e.subject ? 'đã xuất bản bài nghe của' : 'đã xuất bản một bài nghe'}</span> {e.subject && <Who person={e.subject} />} <LessonLink entry={e} /></>,
   'lesson.hidden': (e) => <><Who person={e.actor} /> <span>{e.subject ? 'đã ẩn bài nghe của' : 'đã ẩn một bài nghe'}</span> {e.subject && <Who person={e.subject} />} <LessonLink entry={e} /></>,
   'lesson.shown': (e) => <><Who person={e.actor} /> <span>{e.subject ? 'đã hiện lại bài nghe của' : 'đã hiện lại một bài nghe'}</span> {e.subject && <Who person={e.subject} />} <LessonLink entry={e} /></>,
+  'lesson.restored': (e) => <><Who person={e.actor} /> <span>{e.subject ? 'đã khôi phục bài có sẵn, bỏ phần sửa của' : 'đã khôi phục một bài có sẵn'}</span> {e.subject && <Who person={e.subject} />} <LessonLink entry={e} /></>,
   'lesson.deleted': (e) => <><Who person={e.actor} /> <span>{e.subject ? 'đã xóa bài nghe của' : 'đã xóa một bài nghe'}</span> {e.subject && <Who person={e.subject} />}</>,
 }
 /** An update of the server may bring actions that this tab does not know yet. */

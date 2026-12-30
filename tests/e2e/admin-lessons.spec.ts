@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import { BUILT_IN_LESSONS } from '@schinese/shared'
 import { agree, expect, expectNoOverflow, hear, LEARNER, seed, stored, test } from './fixtures'
 
 const ME = LEARNER!
@@ -518,6 +519,116 @@ test.describe('publishing', () => {
   })
 })
 
+test.describe('lessons that ship with the app', () => {
+  const rows = (page: Page) => page.locator('.staff-articles li')
+  const status = (page: Page) => page.locator('.staff-publish').getByRole('status')
+  const publish = (page: Page) => page.locator('.staff-publish').getByRole('button', { name: 'Xuất bản', exact: true })
+
+  test('one that says "Sắp có" is filled in and reaches learners under its id', async ({ page, api }) => {
+    api.admin.join(ME, 'admin')
+    await seed(page, { favorites: ['animation-2'] })
+    await page.goto('/admin/lessons')
+    await expect(page.getByText('Chưa có bài nào.')).toBeVisible()
+    await page.getByRole('button', { name: 'Có sẵn' }).click()
+    await expect(rows(page)).toHaveCount(65)
+    await expect(page.getByText('Còn 51 bài "Sắp có".')).toBeVisible()
+    await expect(rows(page).nth(1)).toContainText('Sắp có')
+    await rows(page).nth(1).getByRole('link').click()
+    await expect(page).toHaveURL('/admin/lessons/animation-2')
+    await expect(heading(page, '猴子和乌龟：你到底在笑什么？')).toBeVisible()
+    await expect(status(page)).toHaveText('Người học đang thấy "Sắp có".')
+    await expect(missing(page)).toHaveText([/Nội dung/, /Nguồn/, /Quyền sử dụng/])
+    await expect(save(page)).toBeDisabled()
+    await expect(page.getByRole('button', { name: 'Khôi phục' })).toHaveCount(0)
+
+    await text(page).fill('你笑什么？\nBạn cười gì thế?\n我没笑。\nTôi có cười đâu.')
+    await page.getByLabel('Nguồn', { exact: true }).fill('SCHINESE')
+    await pick(page, 'Quyền sử dụng', /viết/)
+    await save(page).click()
+    await expect(save(page)).toBeDisabled()
+    expect(api.admin.lessons).toMatchObject([{ id: 'animation-2', category: 'animation', level: 5, levelBy: 'person', emoji: '🐵', publishedVersion: null }])
+    await publish(page).click()
+    await agree(page, 'Xuất bản')
+    await expect(status(page)).toHaveText('Người học đang thấy bản này.')
+    // Learners have scores for it from now on
+    await expect(page.getByRole('button', { name: 'Khôi phục' })).toHaveCount(0)
+    await page.goto('/admin/lessons?show=built-in')
+    await expect(page.getByText('Còn 50 bài "Sắp có".')).toBeVisible()
+    await expect(rows(page).nth(1)).toContainText('Đã xuất bản')
+  })
+
+  test('one that was filled in and published is hidden, not deleted', async ({ page, api }) => {
+    const me = api.admin.join(ME, 'admin')
+    api.admin.writeLesson(me, 'animation-2', { title: '猴子', category: 'animation', level: 5, source: 'SCHINESE', rights: 'own', sentences: [HELLO] })
+    api.admin.publishLesson('animation-2')
+    await page.goto('/admin/lessons/animation-2')
+    await expect(status(page)).toHaveText('Người học đang thấy bản này.')
+    await expect(page.getByRole('button', { name: 'Khôi phục' })).toHaveCount(0)
+    await page.getByRole('button', { name: 'Ẩn bài' }).click()
+    await expect(status(page)).toHaveText('Người học lại thấy "Sắp có". Điểm của họ vẫn được giữ.')
+  })
+
+  test('one with sentences is corrected and keeps their places', async ({ page, api }) => {
+    api.admin.join(ME, 'admin')
+    await page.goto('/admin/lessons/animation-1')
+    await expect(status(page)).toHaveText('Người học đang thấy bản có sẵn trong app.')
+    await expect(missing(page)).toHaveCount(0)
+    const whole = await text(page).inputValue()
+    await text(page).fill('你好！')
+    await expect(page.getByText('Bài đã xuất bản có 6 câu;')).toBeVisible()
+    await text(page).fill(whole)
+    await expect(save(page)).toBeDisabled()
+    await view(page, 'Từng câu').click()
+    await page.getByLabel('Bản dịch câu 1').fill('Ngày xưa có một chú sư tử nhỏ.')
+    await expect(page.getByRole('button', { name: /^Nối với câu sau/ })).toBeDisabled()
+
+    // What is not saved yet stays, and can be dropped for what the app ships
+    await page.reload()
+    await expect(page.getByText('Đang hiện phần bạn đã sửa')).toBeVisible()
+    await page.getByRole('button', { name: 'Dùng bản có sẵn' }).click()
+    await expect(save(page)).toBeDisabled()
+    await page.locator('.toast').getByRole('button', { name: 'Hoàn tác' }).click()
+    await save(page).click()
+    await expect(save(page)).toBeDisabled()
+    await publish(page).click()
+    await agree(page, 'Xuất bản')
+    await expect(status(page)).toHaveText('Người học đang thấy bản này.')
+    await expect(page.getByRole('button', { name: 'Ẩn bài' })).toHaveCount(0)
+  })
+
+  test('one with sentences is restored, also after it was published', async ({ page, api }) => {
+    api.admin.join(ME, 'admin')
+    const lan = api.admin.join('lan@example.com', 'editor', 'Lan')
+    const sentences = BUILT_IN_LESSONS['animation-1'].map(() => HELLO)
+    api.admin.writeLesson(lan, 'animation-1', { title: '狮子', category: 'animation', level: 5, source: 'SCHINESE', rights: 'own', sentences })
+    api.admin.publishLesson('animation-1')
+    await page.goto('/admin/lessons')
+    await expect(rows(page)).toHaveCount(1)
+    await expect(rows(page)).toContainText('Có sẵn trong app')
+    await rows(page).getByRole('link').click()
+    await page.getByRole('button', { name: 'Khôi phục' }).click()
+    await agree(page, 'Khôi phục')
+    await expect(page.locator('.toast').filter({ hasText: 'Đã khôi phục bài có sẵn' })).toBeVisible()
+    expect(api.admin.lessons).toEqual([])
+    await page.goto('/admin/lessons/animation-1')
+    await view(page, 'Từng câu').click()
+    await expect(page.getByLabel('Bản dịch câu 1')).toHaveValue('Trong rừng có một chú sư tử nhỏ, chú rất thích hát.')
+  })
+
+  test('an untouched one can be tried; one that somebody else has changed is only read', async ({ page, api }) => {
+    api.admin.join(ME, 'editor')
+    const lan = api.admin.join('lan@example.com', 'editor', 'Lan')
+    await page.goto('/admin/lessons/animation-1')
+    await page.getByRole('link', { name: 'Luyện thử' }).click()
+    await expect(page.getByText('Luyện thử, không tính điểm')).toBeVisible()
+    await expect(page.getByRole('heading', { name: '小狮子学唱歌：谁在森林里大声叫？' })).toBeVisible()
+    api.admin.writeLesson(lan, 'animation-1', { title: '狮子' })
+    await page.goto('/admin/lessons/animation-1')
+    await expect(heading(page, '狮子')).toBeVisible()
+    await expect(page.getByText('Bạn chỉ xem được bài này.')).toBeVisible()
+  })
+})
+
 test('editors read the lessons of others, admins change and delete them', async ({ page, api }) => {
   const me = api.admin.join(ME, 'editor')
   const lan = api.admin.join('lan@example.com', 'editor', 'Lan')
@@ -530,7 +641,7 @@ test('editors read the lessons of others, admins change and delete them', async 
   await page.getByRole('button', { name: 'Của tôi' }).click()
   await expect(rows).toHaveCount(1)
   await expect(rows).toContainText('Bài chưa có tiêu đề')
-  await page.getByRole('button', { name: 'Tất cả' }).click()
+  await page.getByRole('button', { name: 'Đã soạn' }).click()
   await page.getByRole('link', { name: /早安/ }).click()
   await expect(page.getByText('Bạn chỉ xem được bài này.')).toBeVisible()
   await expect(title(page)).toBeDisabled()

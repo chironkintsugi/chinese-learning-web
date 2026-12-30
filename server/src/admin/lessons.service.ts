@@ -1,11 +1,20 @@
 import { isDeepStrictEqual } from 'node:util'
 import { Injectable } from '@nestjs/common'
-import { keepsPlaces, LessonCard, LessonItem, minutesOf, missingInLesson, Role, SaveLesson, StaffLesson, type Action, type LessonList, type LessonQuery, type LessonSentence } from '@schinese/shared'
+import { BUILT_IN_LESSONS, canRestore, keepsPlaces, LessonCard, LessonItem, minutesOf, missingInLesson, Role, SaveLesson, StaffLesson, type Action, type LessonList, type LessonQuery, type LessonSentence } from '@schinese/shared'
+import { z } from 'zod'
 import { AppError } from '../common/app-error.js'
 import type { Prisma } from '../generated/prisma/client.js'
 import { PrismaService } from '../prisma/prisma.service.js'
 import { AuditService } from './audit.service.js'
 import { COLLEAGUE, cursorOf, goesOn, olderThan, otherThan, PEOPLE } from './writing.js'
+
+/** The sentences of a lesson that ships with the app, none for one that says "Sắp có"; undefined for all others. */
+const shippedAs = (id: string) => (Object.hasOwn(BUILT_IN_LESSONS, id) ? BUILT_IN_LESSONS[id] : undefined)
+/**
+ * A restored lesson can be changed again under the same id. Browsers keep sentences by version, so its versions go on
+ * from the time instead of starting at 1: people save less than once a second.
+ */
+const firstVersion = (id: string) => (shippedAs(id) ? Math.floor((Date.now() - Date.UTC(2026, 0)) / 1000) : 1)
 
 type Row = Prisma.LessonGetPayload<{ include: typeof PEOPLE }>
 const toLesson = (r: Row) => StaffLesson.parse({
@@ -19,7 +28,7 @@ export class LessonsService {
 
   async list(userId: string, { show, video, cursor, limit }: LessonQuery): Promise<LessonList> {
     const rows = await this.prisma.lesson.findMany({
-      where: { ...(show === 'mine' && { authorId: userId }), ...(show === 'waiting' && { submittedVersion: { not: null } }), ...(video && { youtubeId: video }), ...olderThan(cursor) },
+      where: { ...(show === 'mine' && { authorId: userId }), ...(show === 'waiting' && { submittedVersion: { not: null } }), ...(show === 'built-in' && { id: { in: Object.keys(BUILT_IN_LESSONS) } }), ...(video && { youtubeId: video }), ...olderThan(cursor) },
       orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }], take: limit + 1,
       select: {
         id: true, title: true, cover: true, emoji: true, category: true, youtubeId: true, level: true, length: true, author: COLLEAGUE, updatedAt: true,
@@ -29,10 +38,11 @@ export class LessonsService {
     return { items: rows.slice(0, limit).map((r) => LessonItem.parse({ ...r, updatedAt: r.updatedAt.toISOString() })), nextCursor: cursorOf(rows, limit) }
   }
 
+  /** undefined: it ships with the app, and nobody has changed it. */
   async get(id: string) {
     const row = await this.prisma.lesson.findUnique({ where: { id }, include: PEOPLE })
-    if (!row) throw this.unknown()
-    return toLesson(row)
+    if (!row && !shippedAs(id)) throw this.unknown()
+    return row ? toLesson(row) : undefined
   }
 
   /** Sending the same again changes nothing, so a browser may repeat a request whose answer got lost. */
@@ -40,20 +50,23 @@ export class LessonsService {
     return this.prisma.$transaction(async (tx) => {
       const { role, before } = await this.open(tx, actorId, id)
       if (before && isDeepStrictEqual({ ...content, version: before.version }, SaveLesson.parse(before))) return before
+      const shipped = shippedAs(id)
+      if (!before && !shipped && !z.uuid().safeParse(id).success) throw this.unknown()
       if (before ? before.version !== version : version) throw before ? this.outdated() : this.unknown()
       // Otherwise it would change under the eyes of whoever is reading it to publish it
       if (before && before.submittedVersion !== null && role !== 'admin') throw new AppError(409, 'lesson_waiting', 'Take the lesson back before changing it')
-      if (before?.publishedHanzi && !keepsPlaces(before.publishedHanzi, content.sentences.map((s) => s.hanzi))) {
+      const hanzi = content.sentences.map((s) => s.hanzi)
+      if ([before?.publishedHanzi, shipped].some((known) => known?.length && !keepsPlaces(known, hanzi))) {
         throw new AppError(409, 'sentences_fixed', 'Learners have scores for the sentences of this lesson')
       }
 
       const updatedAt = new Date()
       const data = { ...content, length: content.sentences.length, editorId: actorId, updatedAt }
       if (!before) {
-        const { count } = await tx.lesson.createMany({ data: { ...data, id, authorId: actorId, createdAt: updatedAt }, skipDuplicates: true })
+        const { count } = await tx.lesson.createMany({ data: { ...data, id, version: firstVersion(id), authorId: actorId, createdAt: updatedAt }, skipDuplicates: true })
         // The same new lesson arrived twice at once
         if (!count) throw this.outdated()
-        await this.audit.write(tx, actorId, 'lesson.added', null, { lesson: id })
+        await this.audit.write(tx, actorId, shipped ? 'lesson.changed' : 'lesson.added', null, { lesson: id })
       } else {
         await tx.lesson.update({ where: { id }, data: { ...data, version: { increment: 1 }, ...(before.submittedVersion !== null && { submittedVersion: before.version + 1 }) } })
         if (!goesOn(before, actorId, updatedAt)) await this.audit.write(tx, actorId, 'lesson.changed', otherThan(actorId, before.author?.id), { lesson: id })
@@ -93,14 +106,18 @@ export class LessonsService {
     })
   }
 
-  /** Only what learners have never seen; the rest is hidden, because their scores belong to it. */
+  /**
+   * Only what learners have never seen; the rest is hidden, because their scores belong to it. A changed lesson of the
+   * app gives way to what the app ships, which has the same sentences at the same places.
+   */
   async remove(actorId: string, id: string) {
     await this.prisma.$transaction(async (tx) => {
       const { before } = await this.open(tx, actorId, id)
       if (!before) throw this.unknown()
-      if (before.publishedVersion !== null) throw new AppError(409, 'lesson_published', 'Hide a lesson that learners know')
+      const shipped = shippedAs(id)
+      if (!canRestore(before, shipped ?? [])) throw new AppError(409, 'lesson_published', 'Hide a lesson that learners know')
       await tx.lesson.delete({ where: { id } })
-      await this.audit.write(tx, actorId, 'lesson.deleted', otherThan(actorId, before.author?.id), { lesson: id })
+      await this.audit.write(tx, actorId, shipped ? 'lesson.restored' : 'lesson.deleted', otherThan(actorId, before.author?.id), { lesson: id })
     })
   }
 

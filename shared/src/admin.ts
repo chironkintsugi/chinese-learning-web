@@ -25,7 +25,7 @@ export type Action = 'admin.made' | 'member.added' | 'member.changed' | 'member.
   | 'topic.changed' | 'topic.hidden' | 'topic.shown' | 'topic.merged' | 'topic.split' | 'topic.words' | 'topic.restored' | 'topics.ordered' | 'classifier.changed'
   | 'article.added' | 'article.changed' | 'article.deleted'
   | 'lesson.added' | 'lesson.changed' | 'lesson.deleted'
-  | 'lesson.submitted' | 'lesson.withdrawn' | 'lesson.published' | 'lesson.hidden' | 'lesson.shown'
+  | 'lesson.submitted' | 'lesson.withdrawn' | 'lesson.published' | 'lesson.hidden' | 'lesson.shown' | 'lesson.restored'
 /** Small facts only: never content, names or secrets, which would outlive a deleted account. */
 export const LogDetail = z.object({
   role: Role.optional(),

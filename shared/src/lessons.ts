@@ -8,6 +8,9 @@ export const LessonCategory = z.enum([
 ])
 export type LessonCategory = z.infer<typeof LessonCategory>
 
+/** Made in the browser, or that of a lesson that ships with the app, such as "animation-2". */
+export const LessonId = z.union([z.uuid(), z.string().regex(new RegExp(`^(${LessonCategory.options.join('|')})-[1-9]\\d{0,2}$`))])
+
 /** Seconds from the start of the video, to the millisecond. */
 const Seconds = z.number().min(0).max(24 * 3600).transform((n) => Math.round(n * 1000) / 1000)
 
@@ -62,7 +65,7 @@ export const isAhead = ({ version, publishedVersion }: Pick<LessonStanding, 'ver
 export const StaffLesson = z.object({
   ...content,
   ...standing,
-  id: z.uuid(),
+  id: LessonId,
   /** When learners got it for the first time. */
   publishedAt: z.iso.datetime().nullable(),
   /** The Chinese text of each published sentence, for keepsPlaces(). */
@@ -78,13 +81,14 @@ export const LessonItem = StaffLesson.pick({ id: true, title: true, cover: true,
   .extend({ /** Number of sentences. */ length: z.number().int() })
 export type LessonItem = z.infer<typeof LessonItem>
 
-export const LessonFilter = z.enum(['all', 'mine', 'waiting'])
+/** built-in: the changed ones among those that ship with the app. */
+export const LessonFilter = z.enum(['all', 'mine', 'waiting', 'built-in'])
 export type LessonFilter = z.infer<typeof LessonFilter>
 /** The one saved last comes first; video finds the lessons that use it already. */
 export const LessonQuery = z.object({
   show: LessonFilter.default('all'),
   video: z.string().regex(/^[\w-]{11}$/).optional(),
-  cursor: z.string().regex(/^\d{1,13}_[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/).optional(),
+  cursor: z.string().regex(/^\d{1,13}_[\da-z-]{1,40}$/).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(50),
 })
 export type LessonQuery = z.infer<typeof LessonQuery>
@@ -117,6 +121,9 @@ export function keepsPlaces(published: string[], next: string[]) {
   const moved = new Set(published.filter((s, i) => next[i] !== s))
   return !next.some((s, i) => published[i] !== s && moved.has(s))
 }
+
+/** What the app ships can come back only where the scores for what learners have now would stay right. */
+export const canRestore = ({ publishedHanzi }: Pick<StaffLesson, 'publishedHanzi'>, shipped: string[]) => !publishedHanzi || keepsPlaces(publishedHanzi, shipped)
 
 /** For submitting and publishing: the version that the person has read. */
 export const LessonVersion = z.object({ version: z.number().int().min(1) })

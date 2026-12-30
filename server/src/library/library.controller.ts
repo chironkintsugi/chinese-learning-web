@@ -1,5 +1,5 @@
 import { Controller, Get, Param, Query, Res, UseGuards } from '@nestjs/common'
-import { SentencesQuery, StaffLesson, type LessonSentences, type Library } from '@schinese/shared'
+import { LessonId, SentencesQuery, type LessonSentences, type Library } from '@schinese/shared'
 import type { Response } from 'express'
 import { SessionGuard } from '../auth/session.guard.js'
 import { LibraryService } from './library.service.js'
@@ -16,7 +16,7 @@ export class LibraryController {
 
   @Get(':id')
   async sentences(
-    @Param('id', { schema: StaffLesson.shape.id }) id: string, @Query({ schema: SentencesQuery }) { v }: SentencesQuery, @Res({ passthrough: true }) res: Response,
+    @Param('id', { schema: LessonId }) id: string, @Query({ schema: SentencesQuery }) { v }: SentencesQuery, @Res({ passthrough: true }) res: Response,
   ): Promise<LessonSentences> {
     const found = await this.library.sentences(id)
     // Lets lessons that were opened before work without a connection

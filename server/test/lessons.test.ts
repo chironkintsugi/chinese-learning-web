@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { LessonList, LessonSentences, Library, LogPage, SaveLesson, StaffLesson, type Role } from '@schinese/shared'
+import { BUILT_IN_LESSONS, LessonList, LessonSentences, Library, LogPage, SaveLesson, StaffLesson, type Role } from '@schinese/shared'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { PrismaService } from '../src/prisma/prisma.service.js'
 import { startApp, type TestApp } from './app.js'
@@ -85,7 +85,7 @@ describe('writing', () => {
       { sentences: [{ ...HELLO, start: 1 }] }, { sentences: [{ ...HELLO, end: 1 }] }, { sentences: [{ ...HELLO, start: 2, end: 2 }] }, { sentences: [{ ...HELLO, start: -1, end: 2 }] },
       { sentences: Array(6).fill(han(1700)) }, { sentences: Array(2001).fill(HELLO) }, { level: 8 }, { rights: 'stolen' }, { sourceUrl: 'javascript:alert(1)' }, { version: -1 },
     ]) expect(result(await an.put(id, wrong as object)), JSON.stringify(wrong).slice(0, 90)).toEqual([400, 'invalid_input'])
-    expect(await an.refused('PUT', '/animation-1', EMPTY)).toEqual([400, 'invalid_input'])
+    for (const other of ['cooking-1', 'animation-0', 'animation-1x', 'x']) expect(await an.refused('PUT', `/${other}`, EMPTY), other).toEqual([400, 'invalid_input'])
     expect(await db.lesson.count()).toBe(0)
     // The longest one goes through
     expect((await an.save(id, { sentences: Array(2000).fill({ ...han(5), vi: 'ữ'.repeat(50), start: 1, end: 2 }) })).sentences).toHaveLength(2000)
@@ -217,7 +217,8 @@ describe('publishing', () => {
     expect(LessonSentences.parse(JSON.parse(one.text))).toEqual({ version: 1, sentences: WHOLE.sentences })
     for (const { text } of [list, one]) for (const secret of ['BÍ MẬT', 'minh', minh.id, an.id, 'author', 'rights', 'ubmitted']) expect(text).not.toContain(secret)
     for (const id of [draft, waiting, hidden, randomUUID()]) expect(result(await hoa.send('GET', `/lessons/${id}`)), id).toEqual([404, 'no_lesson'])
-    expect(result(await hoa.send('GET', '/lessons/animation-1'))).toEqual([400, 'invalid_input'])
+    expect(result(await hoa.send('GET', '/lessons/animation-1'))).toEqual([404, 'no_lesson'])
+    expect(result(await hoa.send('GET', '/lessons/nothing'))).toEqual([400, 'invalid_input'])
     // Nor somebody without an account, and the way there is closed to learners
     for (const path of ['/lessons', `/lessons/${ahead}`]) expect((await openBrowser(server, google).send('GET', path)).status).toBe(401)
     for (const step of ['submit', 'publish', 'hide']) expect(await hoa.refused('POST', `/${ahead}/${step}`, { version: 2, hidden: false })).toEqual([404, 'not_found'])
@@ -299,5 +300,82 @@ describe('publishing', () => {
     expect((await hoa.library()).map((l) => l.id)).toEqual([newer])
     await an.step('POST', `${id}/hide`, { hidden: false })
     expect((await hoa.library()).map((l) => l.id)).toEqual([newer, id])
+  })
+})
+
+describe('lessons that ship with the app', () => {
+  const [READY, SOON] = ['animation-1', 'animation-2']
+  const shipped = BUILT_IN_LESSONS[READY].map((hanzi) => ({ hanzi, pinyin: [...hanzi].filter((c) => /\p{Script=Han}/u.test(c)).map(() => 'x'), vi: '' }))
+  const ABOUT = { title: '小狮子', category: 'animation' as const, level: 5, source: 'SCHINESE', rights: 'own' as const }
+
+  it('one without sentences is filled in under its id, by an editor too', async () => {
+    const [an, minh, lan, hoa] = [await person('admin', 'an'), await person('editor', 'minh'), await person('editor', 'lan'), await person(null, 'hoa')]
+    expect(await minh.refused('GET', `/${SOON}`)).toEqual([204])
+    expect((await minh.list('?show=built-in')).items).toEqual([])
+    const { version, author } = await minh.save(SOON, { ...ABOUT, sentences: [HELLO] })
+    expect(author?.first).toBe('minh')
+    expect(result(await lan.put(SOON, { ...ABOUT, version, title: 'B' }))).toEqual([403, 'not_author'])
+    // Nothing is fixed before learners have it
+    const next = await minh.save(SOON, { ...ABOUT, version, sentences: [TIMED, HELLO] })
+    expect(next.version).toBe(version + 1)
+    await minh.step('POST', `${SOON}/submit`, { version: next.version })
+    await an.step('POST', `${SOON}/publish`, { version: next.version })
+    expect(await hoa.library()).toMatchObject([{ id: SOON, version: next.version, length: 2 }])
+    expect(LessonSentences.parse(JSON.parse((await hoa.send('GET', `/lessons/${SOON}`)).text)).sentences).toEqual([TIMED, HELLO])
+    // Now there are scores, and the app has no such sentences to go back to
+    expect(await an.refused('DELETE', `/${SOON}`)).toEqual([409, 'lesson_published'])
+    await an.step('POST', `${SOON}/hide`, { hidden: true })
+    expect(await hoa.library()).toEqual([])
+    expect((await an.log()).at(-1)).toEqual(['lesson.changed', null, SOON])
+  })
+
+  it('one with sentences keeps their places from the start, and can be restored', async () => {
+    const [an, minh, hoa] = [await person('admin', 'an'), await person('editor', 'minh'), await person(null, 'hoa')]
+    for (const sentences of [[], shipped.slice(1), [...shipped, HELLO], [shipped[1], shipped[0], ...shipped.slice(2)]]) {
+      expect(result(await minh.put(READY, { ...ABOUT, sentences }))).toEqual([409, 'sentences_fixed'])
+    }
+    const corrected = [HELLO, ...shipped.slice(1)]
+    const { version } = await minh.save(READY, { ...ABOUT, sentences: corrected })
+    await an.step('POST', `${READY}/publish`, { version })
+    expect(await hoa.library()).toMatchObject([{ id: READY, version }])
+    expect((await an.list('?show=built-in')).items).toMatchObject([{ id: READY, length: shipped.length }])
+
+    expect(await minh.refused('DELETE', `/${READY}`)).toEqual([404, 'not_found'])
+    expect(await an.refused('DELETE', `/${READY}`)).toEqual([204])
+    expect(await an.refused('GET', `/${READY}`)).toEqual([204])
+    expect(await hoa.library()).toEqual([])
+    expect((await an.log())[0]).toEqual(['lesson.restored', 'minh', READY])
+    // Whoever still has the old version open is told
+    expect(result(await minh.put(READY, { ...ABOUT, version, sentences: corrected }))).toEqual([404, 'no_lesson'])
+  })
+
+  it('never uses a version again after restoring, because browsers keep the sentences by it', async () => {
+    const an = await person('admin')
+    const { version } = await an.save(READY, { ...ABOUT, sentences: shipped })
+    await db.lesson.update({ where: { id: READY }, data: { createdAt: new Date(Date.now() - 60_000), version: version - 60 } })
+    await an.save(READY, { ...ABOUT, version: version - 60, title: 'B', sentences: shipped })
+    await an.refused('DELETE', `/${READY}`)
+    expect((await an.save(READY, { ...ABOUT, sentences: shipped })).version).toBeGreaterThan(version - 59)
+  })
+
+  it('only those that the app has can be written', async () => {
+    const an = await person('admin')
+    for (const [method, body] of [['GET'], ['DELETE'], ['PUT', EMPTY]] as const) expect(await an.refused(method, '/animation-999', body)).toEqual([404, 'no_lesson'])
+    expect(await an.refused('DELETE', `/${SOON}`)).toEqual([404, 'no_lesson'])
+  })
+
+  it('stand in the list between the others', async () => {
+    const an = await person('admin')
+    const ids = [READY, randomUUID(), SOON, 'journey-to-the-west-2', randomUUID()]
+    for (const id of ids) await an.save(id, { ...ABOUT, sentences: id === READY ? shipped : [] })
+    await db.lesson.updateMany({ data: { updatedAt: new Date('2026-01-01T00:00:00.123Z') } })
+    const seen: string[] = []
+    for (let cursor: string | null = ''; cursor !== null;) {
+      const page: LessonList = await an.list(`?limit=1${cursor && `&cursor=${cursor}`}`)
+      seen.push(...page.items.map((l) => l.id))
+      cursor = page.nextCursor
+    }
+    expect(seen.sort()).toEqual([...ids].sort())
+    expect((await an.list('?show=built-in&limit=100')).items.map((l) => l.id).sort()).toEqual([READY, SOON, 'journey-to-the-west-2'].sort())
   })
 })
