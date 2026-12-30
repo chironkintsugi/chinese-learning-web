@@ -109,6 +109,23 @@ div.staff-field { display: grid; justify-items: start; gap: 6px; font-size: 13px
 /* Lessons for dictation and shadowing */
 .staff-video { width: 100%; max-width: 420px; aspect-ratio: 16 / 9; background: var(--surface); border-radius: var(--radius); overflow: hidden; }
 .staff-video iframe { display: block; width: 100%; height: 100%; border: 0; }
+.staff-cut { position: sticky; top: 0; z-index: 4; display: grid; grid-template-columns: 356px minmax(0, 1fr); gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--border); background: var(--bg); }
+.staff-cut > :only-child { grid-column: 1 / -1; }
+.staff-tools { container-type: inline-size; display: grid; align-content: center; gap: 8px; min-width: 0; }
+@container (max-width: 440px) { .staff-tools kbd { display: none; } }
+.staff-tools .row { gap: 8px; min-width: 0; }
+.staff-tools .btn { min-width: 0; }
+.staff-now { color: var(--muted); font-variant-numeric: tabular-nums; }
+.staff-back { display: flex; margin-left: auto; }
+.staff-back :disabled { opacity: .4; cursor: default; }
+.staff-main .staff-sentences li { scroll-margin: 256px 0 84px; }
+.staff-main .staff-sentences textarea[data-field='hanzi'] { padding-block: 6px; font-size: 18px; line-height: 28px; }
+.staff-sentences li[aria-current] .staff-place { color: var(--text); font-weight: 700; }
+.staff-sentences li[aria-current] { box-shadow: -10px 0 0 var(--bg), -12px 0 0 var(--text); }
+.staff-clash { display: flex; align-items: center; gap: 6px; color: var(--ink-fbbf24); font-size: 13px; }
+.staff-help dl { display: grid; gap: 8px; margin-top: 8px; }
+.staff-help dl div { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 12px; }
+.staff-help dt { display: flex; gap: 4px; }
 .staff-times { flex-wrap: wrap; gap: 8px 16px; }
 .staff-times label { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
 .staff-write .staff-times input { width: 104px; height: 36px; color: var(--text); }
@@ -131,6 +148,19 @@ div.staff-field { display: grid; justify-items: start; gap: 6px; font-size: 13px
   .staff-numbers input, .staff-try input, .staff-write input { height: 44px; font-size: 16px; }
   .staff-write textarea { font-size: 16px; }
   .staff-chips { gap: 16px 8px; }
+}
+@media (hover: none) {
+  .staff-tools kbd, .staff-help:has(kbd) { display: none; }
+}
+@media (max-width: 900px) {
+  .staff-cut { top: 52px; } /* below the top bar */
+  .staff-main .staff-sentences li { scroll-margin-top: 308px; }
+}
+@media (max-width: 700px) {
+  /* The video scrolls away, but goes on playing; the tools stay below the top bar */
+  .staff-cut { display: contents; }
+  .staff-cut .staff-video { max-width: none; }
+  .staff-tools { position: sticky; top: 52px; z-index: 4; padding: 8px 0; border-bottom: 1px solid var(--border); background: var(--bg); }
 }
 @media (max-width: 560px) {
   .staff-topics .staff-name { flex-basis: 0; }

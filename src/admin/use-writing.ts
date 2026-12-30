@@ -108,8 +108,8 @@ export function useWriting<S extends Saved, D extends AnyDraft, B>(kind: Kind<S,
     if (lines.every((l) => l.pinyin !== null)) return
     let live = true
     addPinyin(lines).then((all) => {
-      const made = new Map(all.map((l) => [l.hanzi, l.pinyin]))
-      if (live) setDraft((d) => ({ ...d, lines: d.lines.map((l) => (l.pinyin === null ? { ...l, pinyin: made.get(l.hanzi) ?? null } : l)) }))
+      // Where a line changed meanwhile, the next round fills it in
+      if (live) setDraft((d) => ({ ...d, lines: d.lines.map((l, i) => (l === lines[i] ? all[i] : l)) }))
     }, () => {}) // without a connection: saving tries again and says so
     return () => { live = false }
   }, [lines])

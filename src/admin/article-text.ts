@@ -6,7 +6,11 @@ import { LEVEL_OF } from '../vocab'
 import { toWords } from '../words'
 
 /** A sentence while it is edited. pinyin is what stands in the field, with spaces; null: not made yet. */
-export type Line = { hanzi: string; pinyin: string | null; vi: string; para?: true }
+export type Line = {
+  hanzi: string; pinyin: string | null; vi: string; para?: true
+  /** While pinyin is null: what stood here before characters were typed, for mendPinyin(). */
+  was?: { hanzi: string; pinyin: string }
+}
 
 export const hasHanzi = (s: string) => [...s].some(isHanzi)
 /** A line of pinyin: Vietnamese has neither ā nor ǎ. */
@@ -138,13 +142,34 @@ export function writeArticle(lines: Line[]): string {
   }).join('\n\n')
 }
 
+const syllables = (pinyin: string | null) => pinyin?.trim().split(/\s+/).filter(Boolean) ?? []
+/**
+ * Pinyin after characters were changed: those before and behind the change keep theirs, the new ones take it from made.
+ * Without made: null as soon as something new needs it.
+ */
+export function mendPinyin(was: { hanzi: string; pinyin: string }, hanzi: string, made: string[] | null): string | null {
+  const [a, b] = [[...was.hanzi].filter(isHanzi), [...hanzi].filter(isHanzi)]
+  const old = syllables(was.pinyin)
+  if (old.length !== a.length) return made?.join(' ') ?? null
+  const most = Math.min(a.length, b.length)
+  let head = 0
+  while (head < most && a[head] === b[head]) head++
+  let tail = 0
+  while (tail < most - head && a[a.length - 1 - tail] === b[b.length - 1 - tail]) tail++
+  if (!made && head + tail < b.length) return null
+  return [...old.slice(0, head), ...(made ?? []).slice(head, b.length - tail), ...old.slice(a.length - tail)].join(' ')
+}
+
 /** Fills in the pinyin that is missing; what people typed stays. */
 export async function addPinyin(lines: Line[]): Promise<Line[]> {
   const made = await Promise.all(lines.map((l) => (l.pinyin === null ? pinyinOf(l.hanzi) : null)))
-  return lines.map((l, i) => (made[i] ? { ...l, pinyin: made[i].join(' ') } : l))
+  return lines.map((l, i) => {
+    if (!made[i]) return l
+    const { was, ...line } = l
+    return { ...line, pinyin: was ? mendPinyin(was, l.hanzi, made[i]) : made[i].join(' ') }
+  })
 }
 
-const syllables = (pinyin: string | null) => pinyin?.trim().split(/\s+/).filter(Boolean) ?? []
 /** One syllable for each Chinese character, and nothing but letters. */
 export const pinyinFits = (l: Line) => {
   const all = syllables(l.pinyin)

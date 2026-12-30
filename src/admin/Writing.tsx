@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ReactNode, Ref } from 'react'
 import { Circle, CircleCheck, CircleHelp, FileX, Info, Lock } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { countHanzi, type Rights } from '@schinese/shared'
@@ -43,36 +43,42 @@ export function Lost({ lost }: { lost: string[] }) {
 export const PinyinLeftOut = () => <p className="notice"><Info size={16} /> <span>Các dòng chỉ có phiên âm được bỏ qua, vì máy tự tạo phiên âm. Bạn sửa được ở phần Từng câu.</span></p>
 
 type SentencesProps<L extends Line> = {
-  lines: L[]; readOnly: boolean; change: (i: number, line: L) => void; shown: number; onMore: () => void
-  hint: string
+  lines: L[]; readOnly: boolean; change: (i: number, line: L, field: string) => void; shown: number; onMore: () => void
+  hint: ReactNode
   /** Stands above the pinyin. */
   extra?: (line: L, i: number) => ReactNode
+  /** Instead of characters that can only be read. */
+  characters?: (line: L, i: number) => ReactNode
+  /** The sentence that tools work on. */
+  chosen?: number
+  onChoose?: (i: number) => void
+  list?: Ref<HTMLOListElement>
 }
-/** Sentence by sentence, to correct pinyin and translations. The characters are changed in the text. */
-export function Sentences<L extends Line>({ lines, readOnly, change, shown, onMore, hint, extra }: SentencesProps<L>) {
+/** Sentence by sentence, to correct pinyin and translations. */
+export function Sentences<L extends Line>({ lines, readOnly, change, shown, onMore, hint, extra, characters, chosen, onChoose, list }: SentencesProps<L>) {
   if (!lines.length) return <Nothing icon={Info} text="Chưa có câu nào. Hãy dán bài ở phần Văn bản trước." />
   return (
     <>
-      {!readOnly && <p className="muted small-text">{hint}</p>}
-      <ol className="staff-sentences">
+      {!readOnly && <div className="muted small-text">{hint}</div>}
+      <ol className="staff-sentences" ref={list}>
         {lines.slice(0, shown).map((l, i) => {
           const wrong = l.pinyin !== null && !pinyinFits(l)
           return (
-            <li key={i} className={l.para && 'is-para'}>
+            <li key={i} className={l.para && 'is-para'} aria-current={i === chosen || undefined} onFocus={() => onChoose?.(i)} onClick={() => onChoose?.(i)}>
               <span className="staff-place">{i + 1}</span>
-              <p lang="zh-CN" translate="no">{l.hanzi}</p>
+              {characters ? characters(l, i) : <p lang="zh-CN" translate="no">{l.hanzi}</p>}
               {extra?.(l, i)}
               <div translate="no">
                 <textarea
-                  aria-label={`Phiên âm câu ${i + 1}`} rows={1} aria-invalid={wrong} spellCheck={false} autoCapitalize="off" readOnly={readOnly} value={l.pinyin ?? ''}
-                  onChange={(e) => change(i, { ...l, pinyin: oneLine(e.target.value) })} onBlur={() => { if (!readOnly && l.pinyin !== null && !l.pinyin.trim()) change(i, { ...l, pinyin: null }) }}
+                  data-field="pinyin" aria-label={`Phiên âm câu ${i + 1}`} rows={1} aria-invalid={wrong} spellCheck={false} autoCapitalize="off" readOnly={readOnly} value={l.pinyin ?? ''}
+                  onChange={(e) => change(i, { ...l, pinyin: oneLine(e.target.value) }, 'pinyin')} onBlur={() => { if (!readOnly && l.pinyin !== null && !l.pinyin.trim()) change(i, { ...l, pinyin: null }, 'pinyin') }}
                 />
               </div>
               {wrong && <p className="error">{`Cần ${countHanzi(l.hanzi)} âm tiết, cách nhau bằng dấu cách, chỉ gồm chữ cái; đang có ${l.pinyin!.split(/\s+/).filter(Boolean).length}.`}</p>}
               <div translate="no">
                 <textarea
-                  aria-label={`Bản dịch câu ${i + 1}`} rows={1} placeholder="Chưa có bản dịch" readOnly={readOnly} maxLength={5000} value={l.vi}
-                  onChange={(e) => change(i, { ...l, vi: oneLine(e.target.value) })}
+                  data-field="vi" aria-label={`Bản dịch câu ${i + 1}`} rows={1} placeholder="Chưa có bản dịch" readOnly={readOnly} maxLength={5000} value={l.vi}
+                  onChange={(e) => change(i, { ...l, vi: oneLine(e.target.value) }, 'vi')}
                 />
               </div>
             </li>

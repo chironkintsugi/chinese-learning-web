@@ -1,6 +1,6 @@
 # Lessons for dictation and shadowing in the admin area
 
-**Status:** approved by the owner on 2026-12-30, milestones 1 and 2 are built. It comes before milestone 4 and the following ones of [admin.md](admin.md).
+**Status:** approved by the owner on 2026-12-30, milestones 1 to 3 are built. It comes before milestone 4 and the following ones of [admin.md](admin.md).
 
 ## Problem and goal
 
@@ -40,6 +40,14 @@ Scores are saved by the position of a sentence. If one were added or removed, th
 ### Times
 
 Subtitles of YouTube often cut a sentence in two or are a little late. For each sentence the page offers: play it, "start here" and "end here" at the place where the video stands, 0.1 seconds earlier or later, join with the next one, split at the cursor. All of it works by keyboard. Overlapping times are marked.
+
+The tools stand beside the video, stay in sight while the sentences scroll, and work on the sentence that was chosen last. Without a video only listening, joining and splitting are offered. On phones the video scrolls away and goes on playing.
+
+- **Characters** can be corrected in the view by sentence too. Those that stay keep their pinyin, also where it was corrected; new ones get theirs. An empty sentence can be removed.
+- **Joining** puts characters, pinyin, translation and times together. **Splitting** shares the time out by the number of characters, moves marks such as 。 to the sentence that they end, and splits the translation if it has two sentences; otherwise it stays with the first.
+- **A new start takes the end of the sentence above along** if the two touched, as in transcripts that name only the start. A new end never moves the next start, because the silence between two sentences would be lost.
+- **Undo and redo** cover everything about the sentences, also a file that was opened, for as long as the page is open. Title, category and source are not part of it.
+- **Keys:** `Alt+L` listen, `Alt+K` stop or go on, `Alt+↑` `Alt+↓` other sentence, `Alt+[` `Alt+]` starts or ends here, `Alt+,` `Alt+.` start 0.1 seconds earlier or later (with Shift: the end), `Alt+J` join, `Enter` split, `Ctrl+Z` `Ctrl+Y` undo and redo. They do not reach the page while the video itself has the focus.
 
 ### For learners
 
@@ -129,15 +137,13 @@ Each fits one chat and leaves the app working. Start with: "Implement milestone 
 |---|---|---|
 | 1 | Writing and trying | done |
 | 2 | Publishing, and the lessons for learners | done |
-| 3 | Times, joining and splitting | |
+| 3 | Times, joining and splitting | done |
 | 4 | Built-in lessons | |
 
 1. **Writing and trying.** Table, endpoints for staff, list, editor with link, subtitles, translation from a second file, trial. **Done when:** a real `.srt` with a second one in Vietnamese ends up in the right places; two people do not overwrite each other; nothing typed is lost without a connection; trying a draft changes no score, minute or streak.
 2. **Publishing, and the lessons for learners.** **Done when:** a published lesson appears in both libraries without a release; learners never receive a draft; the server refuses to change the number of sentences after publishing; scores of a new lesson show on a second device; the app still starts and practices built-in lessons when the server cannot be reached; old saves and backups still load.
 3. **Times, joining and splitting.** **Done when:** a transcript copied from YouTube, with a start only to the second and sentences cut in two, can be turned into a clean lesson by keyboard alone; every change can be undone.
 4. **Built-in lessons.** **Done when:** one of the 51 can be filled in under its old id; one of the 14 can be corrected and restored; favorites and scores of both stay where they were.
-
-After milestone 2 the feature can be used for real, with subtitles whose times are good. Milestone 3 is for those whose times are not.
 
 Decision record: [0007](../decisions/0007-lessons-in-the-database.md).
 

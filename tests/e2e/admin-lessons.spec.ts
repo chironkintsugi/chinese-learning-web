@@ -28,10 +28,10 @@ const write = async (page: Page) => {
   await page.getByRole('button', { name: 'Thêm bài nghe' }).click()
   await expect(heading(page, 'Bài nghe mới')).toBeVisible()
 }
-/** A player that reports this error, or plays when there is none. */
+/** A player that reports this error, or plays when there is none. Its video stands where window.video says, and moves only by hand. */
 const player = (page: Page, error?: number) => page.route('https://www.youtube.com/iframe_api', (r) => r.fulfill({
   contentType: 'text/javascript',
-  body: `window.YT = { Player: function (el, o) { setTimeout(() => ${error ? `o.events.onError({ data: ${error} })` : 'o.events.onReady?.()'}, 50); Object.assign(this, { destroy() {}, getCurrentTime: () => 0, getDuration: () => 9, seekTo() {}, playVideo() {}, pauseVideo() {}, setPlaybackRate() {} }) } }; window.onYouTubeIframeAPIReady()`,
+  body: `window.YT = { Player: function (el, o) { setTimeout(() => ${error ? `o.events.onError({ data: ${error} })` : 'o.events.onReady?.()'}, 50); const v = window.video = { time: 0, state: 2 }; Object.assign(this, { destroy() {}, getCurrentTime: () => v.time, getPlayerState: () => v.state, getDuration: () => 9, seekTo(t) { v.time = t }, playVideo() { v.state = 1 }, pauseVideo() { v.state = 2 }, setPlaybackRate() {} }) } }; window.onYouTubeIframeAPIReady()`,
 }))
 
 test('subtitles and a translation from a second file end up in the right places', async ({ page, api }) => {
@@ -126,6 +126,166 @@ test('a video that others may not show is named, and can be left out', async ({ 
   await save(page).click()
   await expect(save(page)).toBeDisabled()
   expect(api.admin.lessons[0]).toMatchObject({ id: ID, youtubeId: '', emoji: '🎬', cover: '你好', sentences: [{ start: 1, end: 2 }] })
+})
+
+/** Where the player stands; with a time, it goes there first, as if it had played on. */
+const video = (page: Page, time?: number) => page.evaluate((time) => {
+  const v = (window as unknown as { video: { time: number; state: number } }).video
+  if (time !== undefined) v.time = time
+  return [v.time, v.state === 1]
+}, time)
+const all = (page: Page, name: string) => page.getByLabel(new RegExp(`^${name} câu \\d+$`)).evaluateAll((fields) => fields.map((f) => (f as HTMLInputElement).value))
+
+test.describe('cutting', () => {
+  /** As copied from YouTube: only starts, to the second, and sentences cut in two. */
+  const COPIED = '0:01\n今天天气\n0:03\n很好。我们\n0:05\n出去玩吧！'
+
+  test('a transcript of YouTube becomes a clean lesson by keyboard alone', async ({ page, api }) => {
+    const me = api.admin.join(ME, 'editor')
+    api.admin.writeLesson(me, ID, { title: '天气', youtubeId: VIDEO })
+    await player(page)
+    await page.goto(`/admin/lessons/${ID}`)
+    await expect(page.locator('.staff-video')).toBeVisible()
+    await text(page).focus()
+    await page.keyboard.insertText(COPIED)
+    await view(page, 'Từng câu').focus()
+    await page.keyboard.press('Enter')
+    const hanzi = (n: number) => page.getByLabel(`Chữ Hán câu ${n}`, { exact: true })
+    await expect(hanzi(3)).toHaveValue('出去玩吧！')
+    await expect(page.getByLabel('Phiên âm câu 3')).toHaveValue(/^chū qù/)
+    await hanzi(1).focus()
+
+    // Joining, and the cursor stands where the second part begins
+    await page.keyboard.press('Alt+j')
+    await expect(hanzi(1)).toHaveValue('今天天气很好。我们')
+    await expect(hanzi(1)).toBeFocused()
+    for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight')
+    await page.keyboard.press('Enter')
+    await expect(hanzi(2)).toBeFocused()
+    await expect(hanzi(2)).toHaveValue('我们')
+    await page.keyboard.press('Alt+j')
+    expect(await all(page, 'Chữ Hán')).toEqual(['今天天气很好。', '我们出去玩吧！'])
+    expect((await all(page, 'Phiên âm')).map((p) => p.split(' ').length)).toEqual([6, 6])
+
+    // Its times: the end of the first goes along with the start of the second
+    await page.keyboard.press('Alt+l')
+    expect((await video(page))[1]).toBe(true)
+    await video(page, 4.267)
+    await page.keyboard.press('Alt+[')
+    await expect(page.getByLabel('Bắt đầu câu 2')).toHaveValue('0:04.27')
+    await expect(page.getByLabel('Kết thúc câu 1')).toHaveValue('0:04.27')
+    await video(page, 6.5)
+    await page.keyboard.press('Alt+]')
+    await expect(page.getByLabel('Kết thúc câu 2')).toHaveValue('0:06.5')
+    await expect.poll(async () => (await video(page))[1]).toBe(false) // it has reached the end
+    await page.keyboard.press('Alt+Shift+.')
+    await page.keyboard.press('Alt+,')
+    await expect(page.getByLabel('Kết thúc câu 2')).toHaveValue('0:06.6')
+    await expect(page.getByLabel('Bắt đầu câu 2')).toHaveValue('0:04.17')
+    await page.keyboard.press('Alt+ArrowUp')
+    await expect(hanzi(1)).toBeFocused()
+    await page.keyboard.press('Alt+.')
+    await expect(page.getByLabel('Bắt đầu câu 1')).toHaveValue('0:01.1')
+    // It plays the sentence and stops by itself
+    await page.keyboard.press('Alt+l')
+    expect(await video(page)).toEqual([1.1, true])
+    await page.waitForFunction(() => new Promise((r) => setTimeout(() => r(true), 150)))
+    await video(page, 4.2)
+    await expect.poll(async () => (await video(page))[1]).toBe(false)
+    await page.keyboard.press('Alt+k') // and goes on past the end when asked
+    await page.waitForFunction(() => new Promise((r) => setTimeout(() => r(true), 150)))
+    expect((await video(page))[1]).toBe(true)
+
+    await save(page).focus()
+    await page.keyboard.press('Enter')
+    await expect(save(page)).toBeDisabled()
+    expect(api.admin.lessons[0].sentences).toMatchObject([{ hanzi: '今天天气很好。', start: 1.1, end: 4.17 }, { hanzi: '我们出去玩吧！', start: 4.17, end: 6.6 }])
+  })
+
+  test('every change can be undone and done again', async ({ page, api }) => {
+    const me = api.admin.join(ME, 'editor')
+    api.admin.writeLesson(me, ID, { title: '天气', youtubeId: VIDEO, sentences: [{ ...HELLO, pinyin: ['ní', 'hǎo'], start: 1, end: 3 }, { ...BYE, start: 3, end: 5 }] })
+    await player(page)
+    await page.goto(`/admin/lessons/${ID}`)
+    await view(page, 'Từng câu').click()
+    const tools = page.getByRole('group', { name: 'Công cụ cho câu đang chọn' })
+    const state = async () => JSON.stringify(await Promise.all(['Chữ Hán', 'Phiên âm', 'Bản dịch', 'Bắt đầu', 'Kết thúc'].map((n) => all(page, n))))
+    await expect(tools).toContainText('Câu 1 / 2')
+    await expect(tools.getByRole('button', { name: 'Hoàn tác' })).toBeDisabled()
+    const states = [await state()]
+    const hanzi = page.getByLabel('Chữ Hán câu 1', { exact: true })
+    const steps = [
+      () => page.getByLabel('Bản dịch câu 2').fill('Chào nhé.'),
+      () => page.getByLabel('Bắt đầu câu 2').fill('0:02.5'),
+      () => tools.getByRole('button', { name: 'Kết thúc muộn hơn 0,1 giây' }).click(),
+      () => tools.getByRole('button', { name: 'Bắt đầu ở đây' }).click(),
+      () => page.getByLabel('Phiên âm câu 1').fill('nǐ hǎo'),
+      () => tools.getByRole('button', { name: 'Nối với câu sau' }).click(),
+      () => hanzi.fill('你好！明天再见。'),
+      async () => { await hanzi.press('Home'); for (let i = 0; i < 3; i++) await hanzi.press('ArrowRight'); await tools.getByRole('button', { name: 'Tách tại con trỏ' }).click() },
+    ]
+    for (const [i, step] of steps.entries()) {
+      await step()
+      await expect.poll(state, `step ${i + 1}`).not.toBe(states.at(-1))
+      await expect.poll(async () => (await all(page, 'Phiên âm')).every(Boolean)).toBe(true) // the new ones are made a moment later
+      states.push(await state())
+    }
+    expect(await all(page, 'Chữ Hán')).toEqual(['你好！', '明天再见。'])
+    for (const before of states.slice(0, -1).reverse()) {
+      await page.keyboard.press('Control+z')
+      await expect.poll(state).toBe(before)
+    }
+    await expect(save(page)).toBeDisabled()
+    for (const after of states.slice(1)) {
+      await tools.getByRole('button', { name: 'Làm lại' }).click()
+      await expect.poll(state).toBe(after)
+    }
+    await expect(tools.getByRole('button', { name: 'Làm lại' })).toBeDisabled()
+  })
+
+  test('says what is wrong, and removes an empty sentence', async ({ page, api }) => {
+    const me = api.admin.join(ME, 'editor')
+    api.admin.writeLesson(me, ID, { title: '天气', sentences: [{ ...HELLO, start: 1, end: 3.5 }, { ...BYE, start: 3, end: 5 }, { ...HELLO, start: 2, end: 6 }] })
+    await page.goto(`/admin/lessons/${ID}`)
+    await view(page, 'Từng câu').click()
+    await expect(page.getByText('Trùng 0,5 giây với câu ở trên.')).toBeVisible()
+    await expect(page.getByText('Câu này bắt đầu trước câu ở trên.')).toBeVisible()
+    const tools = page.getByRole('group', { name: 'Công cụ cho câu đang chọn' })
+    await expect(tools.getByRole('button', { name: 'Bắt đầu ở đây' })).toHaveCount(0) // there is no video
+    const third = page.getByLabel('Chữ Hán câu 3', { exact: true })
+    await third.click()
+    await third.press('Home')
+    await third.press('Enter')
+    await expect(tools.getByRole('alert')).toHaveText('Hãy đặt con trỏ giữa hai chữ Hán của câu rồi tách.')
+    await third.fill('')
+    await save(page).click()
+    await expect(page.getByRole('alert').last()).toHaveText('Câu 3 chưa có chữ Hán.')
+    await third.press('Backspace')
+    await expect(page.getByLabel('Chữ Hán câu 2', { exact: true })).toBeFocused()
+    await expect(third).toHaveCount(0)
+    await tools.getByRole('button', { name: 'Nghe câu' }).click()
+    await save(page).click()
+    await expect(save(page)).toBeDisabled()
+    expect(api.admin.lessons[0].sentences.map((s) => s.hanzi)).toEqual(['你好！', '再见。'])
+  })
+
+  test('a published lesson can be timed, but not joined or split', async ({ page, api }) => {
+    const me = api.admin.join(ME, 'editor')
+    api.admin.writeLesson(me, ID, { title: '天气', category: 'shopping', level: 1, source: 'SCHINESE', rights: 'own', youtubeId: VIDEO, sentences: [{ ...HELLO, start: 1, end: 3 }, { ...BYE, start: 3, end: 5 }] })
+    api.admin.publishLesson(ID)
+    await player(page)
+    await page.goto(`/admin/lessons/${ID}`)
+    await view(page, 'Từng câu').click()
+    const first = page.getByLabel('Chữ Hán câu 1', { exact: true })
+    await expect(page.getByRole('button', { name: 'Nối với câu sau' })).toBeDisabled()
+    await expect(page.getByRole('button', { name: 'Tách tại con trỏ' })).toBeDisabled()
+    await first.click()
+    await first.press('Alt+j')
+    await first.press('Enter')
+    await first.press('Alt+.')
+    await expect(page.getByLabel('Bắt đầu câu 1')).toHaveValue('0:01.1')
+    expect(await all(page, 'Chữ Hán')).toEqual(['你好！', '再见。'])
+  })
 })
 
 test.describe('trying', () => {

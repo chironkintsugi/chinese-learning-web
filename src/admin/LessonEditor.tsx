@@ -1,5 +1,5 @@
-import { useDeferredValue, useMemo, useState } from 'react'
-import { CircleHelp, CirclePlay, Copy, FileUp, Info, Languages, Trash2 } from 'lucide-react'
+import { useCallback, useDeferredValue, useMemo, useState } from 'react'
+import { CircleHelp, CirclePlay, Copy, FileUp, Info, Keyboard, Languages, Trash2, TriangleAlert } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { countHanzi, keepsPlaces, LONGEST_ARTICLE, missingInLesson, SaveLesson, StaffLesson, stateOf, type LessonCategory, type LessonNeeds } from '@schinese/shared'
 import { useAccount } from '../account'
@@ -17,10 +17,14 @@ import { useToast } from '../toast'
 import { deleteLesson, useAsk } from './api'
 import { addPinyin, clean, pinyinFits, suggestLevel } from './article-text'
 import { ColleagueName } from './Colleague'
+import { clash, withHanzi } from './cutting'
+import CutTools from './CutTools'
 import { draftOfLesson, LESSON_WRITING, NEW_LESSON, type LessonDraft } from './lesson-drafts'
 import { addTranslation, parseLesson, timesFit, toLessonSentence, writeLesson, type LessonLine } from './lesson-text'
 import LoadFailed from './LoadFailed'
 import PublishPart, { STATES } from './PublishPart'
+import { useCutting } from './use-cutting'
+import { usePreview } from './use-preview'
 import { useLoaded, useWriting } from './use-writing'
 import VideoPart from './VideoPart'
 import { ConflictDialog, Gone, LevelPart, Lost, NeededPart, Notices, PART, PinyinLeftOut, readText, SaveBar, Sentences, SourcePart } from './Writing'
@@ -57,20 +61,39 @@ function TextView({ draft, readOnly, change, known }: { draft: LessonDraft; read
   )
 }
 
+const KEYS: [string, string][] = [
+  ['Alt+L', 'Nghe câu đang chọn'], ['Alt+K', 'Dừng, hoặc phát tiếp'], ['Alt+↑ Alt+↓', 'Sang câu trên, câu dưới'],
+  ['Alt+[ Alt+]', 'Câu bắt đầu, kết thúc ở chỗ video đang dừng hoặc đang phát'],
+  ['Alt+, Alt+.', 'Bắt đầu sớm hơn, muộn hơn 0,1 giây; thêm Shift để đổi lúc kết thúc'],
+  ['Alt+J', 'Nối với câu sau'], ['Enter', 'Tách câu tại con trỏ trong ô chữ Hán'], ['Backspace', 'Bỏ câu, khi ô chữ Hán đã trống'],
+  ['Ctrl+Z Ctrl+Y', 'Hoàn tác, làm lại'],
+]
+const Hint = () => (
+  <>
+    <p>Sửa chữ Hán, thời gian, phiên âm và bản dịch ở đây. Xóa hết phiên âm của một câu thì máy điền lại.</p>
+    <details className="staff-help">
+      <summary><Keyboard size={14} /> Phím tắt</summary>
+      <dl>{KEYS.map(([keys, what]) => <div key={keys}><dt translate="no">{keys.split(' ').map((k) => <kbd key={k} translate="no">{k}</kbd>)}</dt><dd>{what}</dd></div>)}</dl>
+    </details>
+  </>
+)
+
 /** Start and end of one sentence. */
-function Times({ line, i, readOnly, change }: { line: LessonLine; i: number; readOnly: boolean; change: (line: LessonLine) => void }) {
+function Times({ line, i, readOnly, clashes, change }: { line: LessonLine; i: number; readOnly: boolean; clashes: ReturnType<typeof clash>; change: (line: LessonLine, field: string) => void }) {
   const wrong = !timesFit(line)
   return (
     <>
       <div className="row staff-times">
         {(['start', 'end'] as const).map((k) => (
           <label key={k}><span aria-hidden="true">{k === 'start' ? 'Từ' : 'Đến'}</span>
-            <input aria-label={k === 'start' ? `Bắt đầu câu ${i + 1}` : `Kết thúc câu ${i + 1}`} aria-invalid={wrong} placeholder="0:00" maxLength={12} readOnly={readOnly} value={line[k]}
-              onChange={(e) => change({ ...line, [k]: e.target.value })} />
+            <input data-field={k} aria-label={k === 'start' ? `Bắt đầu câu ${i + 1}` : `Kết thúc câu ${i + 1}`} aria-invalid={wrong} placeholder="0:00" maxLength={12} readOnly={readOnly} value={line[k]}
+              onChange={(e) => change({ ...line, [k]: e.target.value }, k)} />
           </label>
         ))}
       </div>
       {wrong && <p className="error">Ghi cả hai thời gian, ví dụ 0:03.5 và 0:05; lúc kết thúc phải sau lúc bắt đầu.</p>}
+      {clashes === 'order' && <p className="error">Câu này bắt đầu trước câu ở trên.</p>}
+      {typeof clashes === 'number' && <p className="staff-clash"><TriangleAlert size={14} /> <span>{`Trùng ${clashes.toLocaleString(locale, { maximumFractionDigits: 2, minimumFractionDigits: 1 })} giây với câu ở trên.`}</span></p>}
     </>
   )
 }
@@ -89,15 +112,25 @@ function Editor({ id, start, lesson }: { id: string; start: LessonDraft; lesson:
 
   const later = useDeferredValue(lines)
   const hanzi = useMemo(() => later.reduce((n, l) => n + countHanzi(l.hanzi), 0), [later])
-  const level = useMemo(() => suggestLevel(later), [later])
+  /** Times and translations say nothing about the level. */
+  const said = useMemo(() => later.map((l) => l.hanzi).join('\n'), [later])
+  const level = useMemo(() => suggestLevel(said.split('\n').map((hanzi) => ({ hanzi }))), [said])
   const videoId = youtubeId(video.trim()) ?? ''
+  const preview = usePreview(lines)
+  /** Learners have scores for these sentences, so none may be added, removed or moved any more. */
+  const fixed = saved?.publishedHanzi ?? null
+  const cut = useCutting({
+    lines, text, preview, fixed: !!fixed, active: !readOnly && view === 'sentences', shown, onShow: (i) => setShown(i + PART),
+    apply: useCallback((next) => {
+      setProblem('')
+      setDraft((d) => ({ ...d, ...next }))
+    }, [setProblem, setDraft]),
+  })
   const missing = missingInLesson({
     title: name, youtubeId: videoId, category, level: draft.level ?? level?.level ?? null, source: draft.source, rights: draft.rights,
     sentences: lines.map((l) => (timesFit(l) ? toLessonSentence(l) : {})),
   })
 
-  /** Learners have scores for these sentences, so none may be added, removed or moved any more. */
-  const fixed = saved?.publishedHanzi ?? null
   const misplaced = useMemo(() => !!fixed && !keepsPlaces(fixed, later.map((l) => l.hanzi)), [fixed, later])
 
   const build = async (version: number) => {
@@ -107,10 +140,11 @@ function Editor({ id, start, lesson }: { id: string; start: LessonDraft; lesson:
     if (video.trim() && !videoId) return 'Link YouTube chưa đúng. Ví dụ: https://youtu.be/xxxxxxxxxxx'
     const whole = await addPinyin(lines).catch(() => null) as LessonLine[] | null
     if (!whole) return 'Không tạo được phiên âm. Kiểm tra mạng rồi thử lại.'
-    const wrong = whole.findIndex((l) => !pinyinFits(l) || !timesFit(l))
+    const wrong = whole.findIndex((l) => !countHanzi(l.hanzi) || !pinyinFits(l) || !timesFit(l))
     if (wrong >= 0) {
       setView('sentences')
       setShown((n) => Math.max(n, wrong + 1))
+      if (!countHanzi(whole[wrong].hanzi)) return `Câu ${wrong + 1} chưa có chữ Hán.`
       return timesFit(whole[wrong]) ? `Phiên âm câu ${wrong + 1} chưa khớp với chữ Hán.` : `Thời gian câu ${wrong + 1} chưa đúng.`
     }
     const body = SaveLesson.safeParse({
@@ -136,6 +170,7 @@ function Editor({ id, start, lesson }: { id: string; start: LessonDraft; lesson:
     const file = await read(e)
     if (!file) return
     if (!countHanzi(file.text)) return setFileProblem('File này không có chữ Hán nào.')
+    cut.remember()
     change({ text: file.text, lines: parseLesson(file.text, known).lines })
     setView('text')
     toast({ text: 'Đã mở file', item: file.name, undo: lines.length || text ? undo() : undefined })
@@ -145,6 +180,7 @@ function Editor({ id, start, lesson }: { id: string; start: LessonDraft; lesson:
     if (!file) return
     const { lines: next, lost, placed } = addTranslation(lines, file.text)
     if (!placed) return setFileProblem(`Bản dịch không khớp: file có ${lost.length} dòng tiếng Việt, bài có ${lines.length} câu. Hãy dùng file có thời gian, hoặc mỗi câu đúng một dòng.`)
+    cut.remember()
     change({ text: null, lines: next })
     setView('sentences')
     if (lost.length) setFileProblem(`Có ${lost.length} dòng dịch không trùng thời gian với câu nào: ${lost.slice(0, 3).join(' / ')}`)
@@ -172,13 +208,15 @@ function Editor({ id, start, lesson }: { id: string; start: LessonDraft; lesson:
         {saved && saved.publishedVersion !== null && <button className="btn outline tall" onClick={copy}><Copy size={14} /> Tạo bản sao</button>}
         {saved && saved.publishedVersion === null && role === 'admin' && <button className="btn outline tall danger" onClick={() => setDeleting(true)}><Trash2 size={14} /> Xóa bài</button>}
       </PageHeader>
-      <Notices readOnly={readOnly} waiting={waiting} onDrop={restored && saved ? () => giveUp(saved) : null} />
+      <Notices readOnly={readOnly} waiting={waiting} onDrop={restored && saved ? () => { cut.forget(); giveUp(saved) } : null} />
       <div className="staff-write">
-        <div className="staff-main">
+        <div className="staff-main" onKeyDown={cut.onKeyDown}>
           <fieldset disabled={readOnly}>
             <label className="staff-field">Tiêu đề<input maxLength={200} value={draft.title} onChange={(e) => change({ title: e.target.value })} /></label>
           </fieldset>
-          <VideoPart lesson={id} link={video} readOnly={readOnly} onChange={(video) => change({ video })} />
+          <VideoPart lesson={id} link={video} readOnly={readOnly} onChange={(video) => change({ video })} onPlayer={preview.setVideo} tools={view === 'sentences' && lines.length > 0 && (
+            <CutTools cut={cut} preview={preview} count={lines.length} readOnly={readOnly} fixed={!!fixed} hasVideo={preview.ready} />
+          )} />
           <div className="row staff-bar">
             <Segmented label="Cách xem bài" value={view} onChange={setView} options={[{ value: 'text', label: 'Văn bản' }, { value: 'sentences', label: 'Từng câu' }]} />
             {!readOnly && (
@@ -197,11 +235,22 @@ function Editor({ id, start, lesson }: { id: string; start: LessonDraft; lesson:
           </div>
           {fileProblem && <p className="error" role="alert">{fileProblem}</p>}
           {misplaced && <p className="error" role="alert">{`Bài đã xuất bản có ${fixed!.length} câu; không thêm, bớt hay đổi thứ tự câu được. Muốn vậy, hãy tạo bản sao.`}</p>}
-          {view === 'text' ? <TextView draft={draft} readOnly={readOnly} change={change} known={known} /> : (
+          {view === 'text' ? <TextView draft={draft} readOnly={readOnly} change={(some) => { cut.remember('text'); change(some) }} known={known} /> : (
             <Sentences<LessonLine> lines={lines} readOnly={readOnly} shown={shown} onMore={() => setShown(shown + PART * 4)}
-              hint="Sửa thời gian, phiên âm và bản dịch ở đây; chữ Hán sửa ở phần Văn bản. Xóa hết phiên âm của một câu thì máy điền lại."
-              extra={(line, i) => (videoId || line.start || line.end) && <Times line={line} i={i} readOnly={readOnly} change={(line) => setLine(i, line)} />}
-              change={setLine} />
+              hint={<Hint />} list={cut.list} chosen={cut.at} onChoose={cut.choose} change={cut.edit}
+              characters={(line, i) => (
+                <>
+                  <div lang="zh-CN" translate="no">
+                    <textarea data-field="hanzi" aria-label={`Chữ Hán câu ${i + 1}`} rows={1} spellCheck={false} readOnly={readOnly} value={line.hanzi}
+                      onChange={(e) => cut.edit(i, withHanzi(line, e.target.value.replace(/\s*[\r\n]+\s*/g, '')), 'hanzi')} />
+                  </div>
+                  {!readOnly && !line.hanzi.trim() && (
+                    <p className="error"><span>Câu này trống.</span> {!fixed && <button type="button" className="link" onClick={() => cut.remove(i)}>Bỏ câu</button>}</p>
+                  )}
+                </>
+              )}
+              extra={(line, i) => (videoId || line.start || line.end) && <Times line={line} i={i} readOnly={readOnly} clashes={clash(lines, i)} change={(line, field) => cut.edit(i, line, field)} />}
+            />
           )}
         </div>
         <aside aria-label="Thông tin bài">
@@ -232,7 +281,7 @@ function Editor({ id, start, lesson }: { id: string; start: LessonDraft; lesson:
       {!readOnly && <SaveBar saved={saved} dirty={writing.dirty} kept={writing.kept} busy={writing.busy} problem={writing.problem} onSave={() => save()} />}
       {conflict && (
         <ConflictDialog theirs={conflict} text={writeLesson(draftOfLesson(conflict).lines)} onClose={() => setConflict(null)}
-          onMine={() => { setConflict(null); void save(conflict.version) }} onTheirs={() => { setConflict(null); giveUp(conflict) }} />
+          onMine={() => { setConflict(null); void save(conflict.version) }} onTheirs={() => { setConflict(null); cut.forget(); giveUp(conflict) }} />
       )}
       {deleting && (
         <ConfirmDialog title="Xóa bài nghe?" item={saved?.title || undefined} action="Xóa bài" danger typed run={remove} onClose={() => setDeleting(false)}>
@@ -241,11 +290,6 @@ function Editor({ id, start, lesson }: { id: string; start: LessonDraft; lesson:
       )}
     </>
   )
-
-  function setLine(i: number, line: LessonLine) {
-    setProblem('')
-    setDraft((d) => ({ ...d, text: null, lines: d.lines.map((l, k) => (k === i ? line : l)) }))
-  }
 }
 
 /** Writes one lesson for dictation and shadowing. As with articles, its id is made in the browser. */

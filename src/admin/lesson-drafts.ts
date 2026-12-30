@@ -32,11 +32,18 @@ export const draftOfLesson = (l: StaffLesson): LessonDraft => ({
   version: l.version, title: l.title, lines: l.sentences.map(toLessonLine), text: null, video: l.youtubeId && `https://youtu.be/${l.youtubeId}`, cover: l.cover, emoji: l.emoji,
   category: l.category, level: l.levelBy === 'person' ? l.level : null, source: l.source, sourceUrl: l.sourceUrl, rights: l.rights,
 })
+/** Lines are never changed in place, so each is written once; with a thousand of them, typing would stumble otherwise. */
+const written = new WeakMap<LessonLine, string>()
+function essenceOf(l: LessonLine) {
+  let text = written.get(l)
+  // A time that cannot be read is a change too
+  if (text === undefined) written.set(l, text = JSON.stringify([toLessonSentence(l), [l.start, l.end].filter((t) => t.trim()).length]))
+  return text
+}
 const essence = ({ title, lines, video, cover, emoji, category, level, source, sourceUrl, rights }: LessonDraft) =>
   JSON.stringify([
     [title, cover, emoji, source, sourceUrl].map(clean), youtubeId(video.trim()) ?? video.trim(), category, level, rights,
-    // A time that cannot be read is a change too
-    lines.map((l) => [toLessonSentence(l), [l.start, l.end].filter((t) => t.trim()).length]),
+    lines.map(essenceOf),
   ])
 
 export const LESSON_WRITING: Kind<StaffLesson, LessonDraft, SaveLesson> = {
