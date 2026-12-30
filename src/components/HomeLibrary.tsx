@@ -1,22 +1,23 @@
 import { ArrowRight, BookOpen, Circle, Rocket, UserRound } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { UPDATES } from '../data'
+import { lengthOf } from '../custom'
 import { CATEGORIES } from '../lessons'
+import { useLibrary } from '../library'
 import { hskLabel, SCENARIOS } from '../scenarios'
 import { progressOf } from '../srs'
 import { useStore } from '../store'
-import { TRANSCRIPTS } from '../transcripts'
 import { LEVELS } from '../vocab'
 import Carousel from './Carousel'
 import Cover from './Cover'
 import LessonCard from './LessonCard'
 import Updates from './Updates'
 
-/** Only lessons that can be practiced, the easiest first. The rest stands in the library. */
-const READY = CATEGORIES.flatMap((c) => c.lessons).filter((l) => l.id in TRANSCRIPTS).sort((a, b) => a.hsk - b.hsk)
-
 export default function HomeLibrary() {
   const { cards, talks } = useStore()
+  useLibrary()
+  // Only lessons that can be practiced, the easiest first. The rest stands in the library
+  const ready = CATEGORIES.flatMap((c) => c.lessons).filter((l) => lengthOf(l.id)).sort((a, b) => a.hsk - b.hsk)
   return (
     <>
       <div className="duo">
@@ -69,10 +70,10 @@ export default function HomeLibrary() {
       <section className="block">
         <div className="head">
           <h2>Bài nghe và nói theo</h2>
-          <span className="count">{READY.length}</span>
+          <span className="count">{ready.length}</span>
           <Link className="more" to="/dictation">Xem thêm <ArrowRight size={14} /></Link>
         </div>
-        <div className="lessons">{READY.slice(0, 10).map((l) => <LessonCard key={l.id} lesson={l} />)}</div>
+        <div className="lessons">{ready.slice(0, 10).map((l) => <LessonCard key={l.id} lesson={l} />)}</div>
       </section>
 
       <section className="block">

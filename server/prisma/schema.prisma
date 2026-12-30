@@ -250,6 +250,19 @@ model Lesson {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
 
+  /// The version that waits for an admin
+  submittedVersion   Int?      @map("submitted_version")
+  /// The version that learners see; the columns above may be ahead of it
+  publishedVersion   Int?      @map("published_version")
+  /// When it was published for the first time
+  publishedAt        DateTime? @map("published_at") @db.Timestamptz(3)
+  /// LessonCard: everything for lists, so that these need not read the sentences
+  published          Json?
+  /// LessonSentence[]
+  publishedSentences Json?     @map("published_sentences")
+  /// Taken away from learners, who keep their scores
+  hidden             Boolean   @default(false)
+
   author User? @relation("lessonAuthor", fields: [authorId], references: [id], onDelete: SetNull)
   editor User? @relation("lessonEditor", fields: [editorId], references: [id], onDelete: SetNull)
 

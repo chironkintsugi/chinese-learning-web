@@ -12,6 +12,6 @@
 
 ## Consequences
 
-- Scores are saved by the position of a sentence. After publishing, sentences can be corrected but not added, removed or reordered; the server will refuse it.
+- Scores are saved by the position of a sentence. After publishing, sentences can be corrected but not added, removed or reordered; the server refuses it.
 - Subtitles have to be brought by a person: YouTube hands them out only to the owner of a video.
 - Trying a draft uses the real practice screens inside `TrialStore` (`src/store.tsx`), which keeps scores and minutes away from the learner's data. New state that practice writes has to be added there too.

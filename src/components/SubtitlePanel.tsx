@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { Captions, Check, ChevronRight, RotateCcw, Sparkles } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { nearestLessons } from '../custom'
+import { lengthOf, nearestLessons } from '../custom'
 import { useDeviceSettings } from '../device-settings'
 import type { Lesson } from '../lessons'
+import { hskText } from '../scenarios'
 import { isHanzi } from '../speech'
 import { isPassed, type LessonScores, type Mode } from '../store'
-import { TRANSCRIPTS, type Sentence } from '../transcripts'
+import type { Sentence } from '../transcripts'
 import Cover from './Cover'
+import LessonSource from './LessonSource'
 import Toggle from './Toggle'
 
 type Props = {
@@ -91,12 +93,13 @@ export default function SubtitlePanel({ lesson, mode, sentences, scores, index, 
             <li key={l.id}>
               <Link to={`/${mode}/${l.id}`}>
                 <Cover {...l} />
-                <span><strong>{l.title}</strong><small>HSK {l.hsk} · {TRANSCRIPTS[l.id].length} câu</small></span>
+                <span><strong>{l.title}</strong><small>{hskText(l.hsk)} · {lengthOf(l.id)} câu</small></span>
               </Link>
             </li>
           ))}
         </ul>
       )}
+      {tab === 'subs' && <LessonSource {...lesson} />}
     </aside>
   )
 }

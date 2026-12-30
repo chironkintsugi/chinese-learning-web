@@ -31,6 +31,7 @@ import SignIn from './pages/SignIn'
 import ResetPassword from './pages/ResetPassword'
 import { useAccount } from './account'
 import { useDeviceSettings } from './device-settings'
+import { useLibraryUpdates } from './library'
 import { useStore } from './store'
 import { lang } from './i18n'
 import { appear } from './motion'
@@ -95,6 +96,7 @@ export default function App() {
   const back = useNavigationType() === 'POP'
   const { user, role, confirmed } = useAccount()
   const { sessionEnded } = useStore()
+  useLibraryUpdates()
   /** To learners the admin area does not exist: once the server has said that there is no role, its addresses are unknown ones. */
   const admin = /^\/admin(\/|$)/i.test(pathname) && !!(role || !confirmed)
   const content = useRef<HTMLElement>(null)

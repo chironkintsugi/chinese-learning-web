@@ -8,11 +8,13 @@ import Nothing from '../components/Nothing'
 import PageHeader from '../components/PageHeader'
 import PickMenu from '../components/PickMenu'
 import Toggle from '../components/Toggle'
-import { CATEGORIES, NEW_LESSONS } from '../lessons'
+import { lengthOf, newLessons } from '../custom'
+import { CATEGORIES, LESSONS } from '../lessons'
+import { useLibrary } from '../library'
+import { hskText } from '../scenarios'
 import { practiceStats, useStore, type Mode } from '../store'
-import { TRANSCRIPTS } from '../transcripts'
 
-const LEVELS = [1, 2, 3, 4, 5, 6]
+const LEVELS = [1, 2, 3, 4, 5, 6, 7]
 
 const TEXT = {
   dictation: { icon: Headphones, title: 'Luyện Dictation', sub: 'Chọn chủ đề để luyện kỹ năng nghe' },
@@ -21,6 +23,7 @@ const TEXT = {
 
 export default function PracticeLibrary({ mode }: { mode: Mode }) {
   const store = useStore()
+  useLibrary()
   const { icon, title, sub } = TEXT[mode]
   const [params, setParams] = useSearchParams()
   const slug = params.get('topic')
@@ -42,7 +45,7 @@ export default function PracticeLibrary({ mode }: { mode: Mode }) {
   }
 
   // Lessons that already have a transcript come first. The others show only on request, or when the learner waits for them
-  const ready = (id: string) => Number(id in TRANSCRIPTS)
+  const ready = (id: string) => Number(lengthOf(id) > 0)
   const categories = CATEGORIES.map((c) => ({ ...c, lessons: c.lessons.filter((l) => soon || ready(l.id) || store.favorites.includes(l.id)) }))
     .filter((c) => c.lessons.length || c.slug === slug)
   const sections = categories.filter((c) => !slug || c.slug === slug)
@@ -70,8 +73,8 @@ export default function PracticeLibrary({ mode }: { mode: Mode }) {
       <div className="lib-filters">
         <div className="pills" role="group" aria-label="Lọc theo cấp độ">
           <button aria-pressed={!level} onClick={() => go({ level: null })}>Tất cả</button>
-          {LEVELS.map((l) => (
-            <button key={l} aria-pressed={level === l} onClick={() => go({ level: l })}>HSK {l}</button>
+          {LEVELS.filter((l) => l < 7 || l === level || LESSONS.some((x) => x.hsk === l)).map((l) => (
+            <button key={l} aria-pressed={level === l} onClick={() => go({ level: l })}>{hskText(l)}</button>
           ))}
         </div>
         <Toggle label="Hiện bài sắp có" checked={soon} onChange={(v) => go({ topics, soon: v })} />
@@ -107,7 +110,7 @@ export default function PracticeLibrary({ mode }: { mode: Mode }) {
               <section className="block">
                 <div className="head"><h2>Bài học mới</h2></div>
                 <Carousel label="Bài học mới" perView={5}>
-                  {NEW_LESSONS.map((l) => <LessonCard key={l.id} lesson={l} compact mode={mode} />)}
+                  {newLessons().map((l) => <LessonCard key={l.id} lesson={l} compact mode={mode} />)}
                 </Carousel>
               </section>
             )}
@@ -124,7 +127,7 @@ export default function PracticeLibrary({ mode }: { mode: Mode }) {
           </Later>
         )}
         {!sections.length && !own.length && (
-          <Nothing icon={SearchX} text={!level ? 'Chủ đề này chưa có bài nào.' : slug ? `Chưa có bài HSK ${level} trong chủ đề này.` : `Chưa có bài HSK ${level}.`}>
+          <Nothing icon={SearchX} text={!level ? 'Chủ đề này chưa có bài nào.' : slug ? `Chưa có bài ${hskText(level)} trong chủ đề này.` : `Chưa có bài ${hskText(level)}.`}>
             <button className="btn outline tall" onClick={() => go({ slug: null, level: null })}>Xóa bộ lọc</button>
           </Nothing>
         )}

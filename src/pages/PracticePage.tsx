@@ -7,12 +7,15 @@ import { Link, useParams } from 'react-router-dom'
 import Cover from '../components/Cover'
 import DictationWork from '../components/DictationWork'
 import LessonFinish from '../components/LessonFinish'
+import LessonGone, { NoConnection } from '../components/LessonGone'
 import ShadowingWork from '../components/ShadowingWork'
 import SpeedPicker from '../components/SpeedPicker'
 import SubtitlePanel from '../components/SubtitlePanel'
 import { useDeviceSettings } from '../device-settings'
 import { LESSONS, type Lesson as LessonData } from '../lessons'
+import { fetchSentences, openedSentences, useLibrary } from '../library'
 import { usePlayer } from '../player'
+import { hskLabel } from '../scenarios'
 import { isPassed, useStore, type Mode } from '../store'
 import { TRANSCRIPTS, type Sentence } from '../transcripts'
 import ComingSoon from './ComingSoon'
@@ -78,7 +81,7 @@ function Practice({ mode, lesson, sentences, trial, only, onFinish }: Props & { 
     <div className={`wide pp ${layout} ${audioOnly ? 'audio-only' : ''}`} ref={shell}>
       <header className="pp-head">
         <Link to={trial?.back ?? `/${mode}`} className="icon-btn" aria-label={trial ? 'Về trang soạn bài' : 'Về danh sách bài'}><ArrowLeft size={18} /></Link>
-        <span className="pp-hsk">HSK{lesson.hsk}</span>
+        <span className="pp-hsk">{hskLabel(lesson.hsk)}</span>
         <h1 title={lesson.title}>{lesson.title}</h1>
         {trial ? <span className="chip">Luyện thử, không tính điểm</span> : (
           <button className={`icon-btn ${saved ? 'saved' : ''}`} aria-pressed={saved} aria-label="Lưu bài học" onClick={() => store.toggleFavorite(id)}>
@@ -175,10 +178,34 @@ export function PracticeLesson(props: Props) {
   return <Practice {...props} only={only} onFinish={finish} />
 }
 
+/** A lesson that staff have published. It stays as it was opened, also when a correction arrives meanwhile. */
+function Published({ mode, lesson }: { mode: Mode; lesson: LessonData }) {
+  const [opened, setOpened] = useState(() => ({ lesson, sentences: openedSentences(lesson) ?? null }))
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const { sentences } = opened
+  useEffect(() => {
+    if (sentences) return
+    let live = true
+    setFailed(false)
+    fetchSentences(opened.lesson).then((sentences) => {
+      if (!live) return
+      if (sentences) setOpened({ lesson: opened.lesson, sentences })
+      else setFailed(true) // it was taken away a moment ago; with the new list, PracticePage says so instead
+    }, () => live && setFailed(true))
+    return () => { live = false }
+  }, [opened, sentences, attempt])
+  if (sentences) return <PracticeLesson mode={mode} lesson={opened.lesson} sentences={sentences} />
+  return failed ? <NoConnection retry={() => setAttempt(attempt + 1)} /> : <i className="skeleton tall" />
+}
+
 export default function PracticePage({ mode }: { mode: Mode }) {
   const { id = '' } = useParams()
+  useLibrary()
   const sentences = Object.hasOwn(TRANSCRIPTS, id) ? TRANSCRIPTS[id] : undefined
   const lesson = LESSONS.find((l) => l.id === id)
-  if (!sentences || !lesson) return <ComingSoon title="Bài này chưa có lời thoại" />
+  if (!lesson) return <LessonGone id={id} />
+  if (lesson.version) return <Published key={`${mode}/${id}`} mode={mode} lesson={lesson} />
+  if (!sentences) return <ComingSoon title="Bài này chưa có lời thoại" />
   return <PracticeLesson key={`${mode}/${id}`} mode={mode} lesson={lesson} sentences={sentences} />
 }

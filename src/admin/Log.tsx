@@ -46,6 +46,11 @@ const SENTENCES: Record<Action, (e: LogEntry) => ReactNode> = {
   'article.deleted': (e) => <><Who person={e.actor} /> <span>{e.subject ? 'đã xóa bài đọc của' : 'đã xóa một bài đọc'}</span> {e.subject && <Who person={e.subject} />}</>,
   'lesson.added': (e) => <><Who person={e.actor} /> <span>đã thêm một bài nghe</span> <LessonLink entry={e} /></>,
   'lesson.changed': (e) => <><Who person={e.actor} /> <span>{e.subject ? 'đã sửa bài nghe của' : 'đã sửa một bài nghe'}</span> {e.subject && <Who person={e.subject} />} <LessonLink entry={e} /></>,
+  'lesson.submitted': (e) => <><Who person={e.actor} /> <span>{e.subject ? 'đã gửi duyệt bài nghe của' : 'đã gửi duyệt một bài nghe'}</span> {e.subject && <Who person={e.subject} />} <LessonLink entry={e} /></>,
+  'lesson.withdrawn': (e) => <><Who person={e.actor} /> <span>{e.subject ? 'đã trả lại bài nghe cho' : 'đã rút lại một bài nghe'}</span> {e.subject && <Who person={e.subject} />} <LessonLink entry={e} /></>,
+  'lesson.published': (e) => <><Who person={e.actor} /> <span>{e.subject ? 'đã xuất bản bài nghe của' : 'đã xuất bản một bài nghe'}</span> {e.subject && <Who person={e.subject} />} <LessonLink entry={e} /></>,
+  'lesson.hidden': (e) => <><Who person={e.actor} /> <span>{e.subject ? 'đã ẩn bài nghe của' : 'đã ẩn một bài nghe'}</span> {e.subject && <Who person={e.subject} />} <LessonLink entry={e} /></>,
+  'lesson.shown': (e) => <><Who person={e.actor} /> <span>{e.subject ? 'đã hiện lại bài nghe của' : 'đã hiện lại một bài nghe'}</span> {e.subject && <Who person={e.subject} />} <LessonLink entry={e} /></>,
   'lesson.deleted': (e) => <><Who person={e.actor} /> <span>{e.subject ? 'đã xóa bài nghe của' : 'đã xóa một bài nghe'}</span> {e.subject && <Who person={e.subject} />}</>,
 }
 /** An update of the server may bring actions that this tab does not know yet. */

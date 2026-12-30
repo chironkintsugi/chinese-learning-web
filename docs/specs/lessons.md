@@ -1,6 +1,6 @@
 # Lessons for dictation and shadowing in the admin area
 
-**Status:** approved by the owner on 2026-12-30, milestone 1 is built. It comes before milestone 4 and the following ones of [admin.md](admin.md).
+**Status:** approved by the owner on 2026-12-30, milestones 1 and 2 are built. It comes before milestone 4 and the following ones of [admin.md](admin.md).
 
 ## Problem and goal
 
@@ -24,10 +24,10 @@ The app cannot fetch subtitles from YouTube by itself: YouTube hands them out on
 
 | State | Meaning |
 |---|---|
-| Nháp | being written |
-| Chờ duyệt | submitted; the editor can take it back |
+| Bản nháp | being written |
+| Chờ duyệt | submitted. The editor can take it back and only then change it; an admin may correct it, and it goes on waiting |
 | Đã xuất bản | visible to learners. Changes stay invisible until an admin publishes them too |
-| Đã ẩn | no longer visible; everything is kept |
+| Đã ẩn | no longer visible; everything is kept. Showing it again brings back the version that was published |
 
 Editors write and submit their own lessons and read all of them. Admins change, publish and hide all, and delete those that were never published. An admin always publishes the version they have read: if it has changed meanwhile, the page says so.
 
@@ -35,7 +35,7 @@ Editors write and submit their own lessons and read all of them. Admins change, 
 
 ### After publishing, sentences keep their places
 
-Scores are saved by the position of a sentence. If one were added or removed, the scores of all learners would move to the wrong sentences. So after the first publication, text, pinyin, translation and times can still be corrected, but sentences can no longer be added, removed, joined, split or reordered. The server refuses it too. Whoever needs that makes a copy as a new lesson and hides the old one.
+Scores are saved by the position of a sentence. If one were added or removed, the scores of all learners would move to the wrong sentences. So after the first publication, text, pinyin, translation and times can still be corrected, but sentences can no longer be added, removed, joined, split or reordered. The server refuses it too. It compares the number of sentences and whether one now stands in a place that belonged to another; a sentence that is rewritten in its place looks like a correction, which only the person who writes can judge. Whoever needs more makes a copy as a new lesson ("Tạo bản sao") and hides the old one.
 
 ### Times
 
@@ -46,7 +46,9 @@ Subtitles of YouTube often cut a sentence in two or are a little late. For each 
 - Published lessons stand among the built-in ones in `/dictation`, `/shadowing`, `/topics/:slug`, on the home page and in the suggestions for the next step. "Bài học mới" shows the newest first.
 - Favorites, scores, practice time, XP and streak work as for the other lessons. Lesson ids are already plain text in sync, so the protocol stays as it is.
 - A hidden lesson disappears from the lists. Its scores are kept and count again when it comes back.
-- The page of the lesson names its source.
+- The page of the lesson and the practice screens name its source.
+- The levels 7 to 9 are one, "HSK 7-9". The libraries offer it as a filter only while there is such a lesson.
+- A page that is open asks for the list again when somebody comes back to it after 10 minutes. A lesson that is being practiced does not change under the learner.
 
 ### Built-in lessons
 
@@ -89,9 +91,9 @@ One new table, nothing that exists changes. Learners' data keeps its shape.
 | `id` text | random for a new lesson; for a changed built-in one its id, such as `animation-2` |
 | `version` | goes up with each change; who sends an older one is refused |
 | `title`, `cover`, `emoji`, `category`, `level`, `level_by`, `youtube_id`, `sentences` jsonb with times, `length`, `source`, `source_url`, `rights` | the working copy, in columns as for `articles` |
-| `submitted_version` (milestone 2) | null, or the version that waits for an admin |
-| `published` jsonb, `published_version`, `published_at` (milestone 2) | what learners see |
-| `hidden` (milestone 2) | taken away from learners |
+| `submitted_version` | null, or the version that waits for an admin |
+| `published` jsonb, `published_sentences` jsonb, `published_version`, `published_at` | what learners see: about the lesson, its sentences, which version that is, and when it was published first |
+| `hidden` | taken away from learners |
 | `author_id`, `editor_id`, `created_at`, `updated_at` | as for `articles` |
 
 The state follows from these columns and is not saved a second time. Actions go into `audit_log`, without titles.
@@ -101,11 +103,11 @@ The state follows from these columns and is not saved a second time. Actions go 
 | `GET /api/lessons` | signed in | published lessons without sentences: title, cover, category, level, minutes, number of sentences, version |
 | `GET /api/lessons/:id?v=` | signed in | the sentences. An address with a version never changes its answer, so the browser may keep it |
 | `/api/admin/lessons`, `/api/admin/lessons/:id` | staff | list, read, save, delete, as for articles |
-| `POST /api/admin/lessons/:id/submit`, `…/publish`, `…/hide` | staff | submitting for editors, the rest for admins; each names the version it means |
+| `POST /api/admin/lessons/:id/submit`, `…/publish`, `…/hide` | staff | submitting for editors (`DELETE` takes it back), the rest for admins. Submitting and publishing name the version that was read; hiding concerns the lesson as a whole and does not |
 
 Learners never receive a draft, a name of staff or a lesson that waits. A test checks this.
 
-**In the web app** `LESSONS` and `TRANSCRIPTS` are complete today when a page is drawn, and many places ask `id in TRANSCRIPTS`. With lessons from the server, the list and the number of sentences are known first and the sentences are fetched when a lesson is opened, the way `useWords()` does it for vocabulary. The list is kept in `clw:lessons`, so that it shows without a connection. Sentences are not saved in `localStorage`, whose room the progress needs. This concerns `LessonCard`, `LessonFinish`, `SubtitlePanel`, `HomeLibrary`, `PracticeLibrary`, `CategoryPage`, `LessonPage`, `PracticePage`, `Videos`, `src/next-step.ts`, `src/custom.ts` and `practiceStats()` in `src/store.tsx`. The examples in the dictionary stay with the built-in lessons.
+**In the web app** the list and the number of sentences are known first, and the sentences are fetched when a lesson is opened. The list is kept in `clw:lessons`, so that it shows without a connection. Sentences are not saved in `localStorage`, whose room the progress needs; the browser keeps the answers of the server. [architecture.md](../architecture.md#published-lessons) describes how. The examples in the dictionary stay with the built-in lessons.
 
 ## Interface
 
@@ -126,7 +128,7 @@ Each fits one chat and leaves the app working. Start with: "Implement milestone 
 | # | Milestone | Status |
 |---|---|---|
 | 1 | Writing and trying | done |
-| 2 | Publishing, and the lessons for learners | |
+| 2 | Publishing, and the lessons for learners | done |
 | 3 | Times, joining and splitting | |
 | 4 | Built-in lessons | |
 
@@ -138,8 +140,6 @@ Each fits one chat and leaves the app working. Start with: "Implement milestone 
 After milestone 2 the feature can be used for real, with subtitles whose times are good. Milestone 3 is for those whose times are not.
 
 Decision record: [0007](../decisions/0007-lessons-in-the-database.md).
-
-For milestone 2: a lesson can have level 7 (HSK 7 to 9), but the filter in `PracticeLibrary` ends at 6, the practice screens would write "HSK7", and there is no color for it.
 
 ## Risks
 

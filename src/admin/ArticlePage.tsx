@@ -191,7 +191,9 @@ function Editor({ id, start, article, changes, topics }: EditorProps) {
             <LevelPart chosen={draft.level} suggested={level} onChange={(level) => change({ level })} />
             <SourcePart source={draft.source} sourceUrl={draft.sourceUrl} rights={draft.rights} change={change} />
           </fieldset>
-          <NeededPart names={NEEDED} missing={missing} untranslated={lines.filter((l) => !l.vi.trim()).length} />
+          <NeededPart names={NEEDED} missing={missing} untranslated={lines.filter((l) => !l.vi.trim()).length}>
+            <p className="muted small-text">Gửi duyệt và đăng bài đang được xây dựng. Hiện bài được lưu làm bản nháp cho đội ngũ xem.</p>
+          </NeededPart>
         </aside>
       </div>
       {!readOnly && <SaveBar saved={saved} dirty={writing.dirty} kept={writing.kept} busy={writing.busy} problem={writing.problem} onSave={() => save()} />}

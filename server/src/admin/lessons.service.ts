@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util'
 import { Injectable } from '@nestjs/common'
-import { LessonItem, Role, SaveLesson, StaffLesson, type LessonList, type LessonQuery } from '@schinese/shared'
+import { keepsPlaces, LessonCard, LessonItem, minutesOf, missingInLesson, Role, SaveLesson, StaffLesson, type Action, type LessonList, type LessonQuery, type LessonSentence } from '@schinese/shared'
 import { AppError } from '../common/app-error.js'
 import type { Prisma } from '../generated/prisma/client.js'
 import { PrismaService } from '../prisma/prisma.service.js'
@@ -8,7 +8,10 @@ import { AuditService } from './audit.service.js'
 import { COLLEAGUE, cursorOf, goesOn, olderThan, otherThan, PEOPLE } from './writing.js'
 
 type Row = Prisma.LessonGetPayload<{ include: typeof PEOPLE }>
-const toLesson = (r: Row) => StaffLesson.parse({ ...r, createdAt: r.createdAt.toISOString(), updatedAt: r.updatedAt.toISOString() })
+const toLesson = (r: Row) => StaffLesson.parse({
+  ...r, createdAt: r.createdAt.toISOString(), updatedAt: r.updatedAt.toISOString(), publishedAt: r.publishedAt?.toISOString() ?? null,
+  publishedHanzi: (r.publishedSentences as LessonSentence[] | null)?.map((s) => s.hanzi) ?? null,
+})
 
 @Injectable()
 export class LessonsService {
@@ -16,9 +19,12 @@ export class LessonsService {
 
   async list(userId: string, { show, video, cursor, limit }: LessonQuery): Promise<LessonList> {
     const rows = await this.prisma.lesson.findMany({
-      where: { ...(show === 'mine' && { authorId: userId }), ...(video && { youtubeId: video }), ...olderThan(cursor) },
+      where: { ...(show === 'mine' && { authorId: userId }), ...(show === 'waiting' && { submittedVersion: { not: null } }), ...(video && { youtubeId: video }), ...olderThan(cursor) },
       orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }], take: limit + 1,
-      select: { id: true, title: true, cover: true, emoji: true, category: true, youtubeId: true, level: true, length: true, author: COLLEAGUE, updatedAt: true },
+      select: {
+        id: true, title: true, cover: true, emoji: true, category: true, youtubeId: true, level: true, length: true, author: COLLEAGUE, updatedAt: true,
+        version: true, submittedVersion: true, publishedVersion: true, hidden: true,
+      },
     })
     return { items: rows.slice(0, limit).map((r) => LessonItem.parse({ ...r, updatedAt: r.updatedAt.toISOString() })), nextCursor: cursorOf(rows, limit) }
   }
@@ -32,16 +38,14 @@ export class LessonsService {
   /** Sending the same again changes nothing, so a browser may repeat a request whose answer got lost. */
   async save(actorId: string, id: string, { version, ...content }: SaveLesson) {
     return this.prisma.$transaction(async (tx) => {
-      const actor = await tx.user.findUnique({ where: { id: actorId }, select: { role: true } })
-      const role = Role.safeParse(actor?.role).data
-      if (!role) throw new AppError(404, 'not_found', 'Not found')
-      // Two people who save at the same moment wait here for each other
-      await tx.$queryRaw`SELECT 1 FROM lessons WHERE id = ${id} FOR UPDATE`
-      const row = await tx.lesson.findUnique({ where: { id }, include: PEOPLE })
-      const before = row && toLesson(row)
-      if (before && role !== 'admin' && before.author?.id !== actorId) throw new AppError(403, 'not_author', 'Editors change only their own lessons')
+      const { role, before } = await this.open(tx, actorId, id)
       if (before && isDeepStrictEqual({ ...content, version: before.version }, SaveLesson.parse(before))) return before
       if (before ? before.version !== version : version) throw before ? this.outdated() : this.unknown()
+      // Otherwise it would change under the eyes of whoever is reading it to publish it
+      if (before && before.submittedVersion !== null && role !== 'admin') throw new AppError(409, 'lesson_waiting', 'Take the lesson back before changing it')
+      if (before?.publishedHanzi && !keepsPlaces(before.publishedHanzi, content.sentences.map((s) => s.hanzi))) {
+        throw new AppError(409, 'sentences_fixed', 'Learners have scores for the sentences of this lesson')
+      }
 
       const updatedAt = new Date()
       const data = { ...content, length: content.sentences.length, editorId: actorId, updatedAt }
@@ -51,20 +55,82 @@ export class LessonsService {
         if (!count) throw this.outdated()
         await this.audit.write(tx, actorId, 'lesson.added', null, { lesson: id })
       } else {
-        await tx.lesson.update({ where: { id }, data: { ...data, version: { increment: 1 } } })
+        await tx.lesson.update({ where: { id }, data: { ...data, version: { increment: 1 }, ...(before.submittedVersion !== null && { submittedVersion: before.version + 1 }) } })
         if (!goesOn(before, actorId, updatedAt)) await this.audit.write(tx, actorId, 'lesson.changed', otherThan(actorId, before.author?.id), { lesson: id })
       }
       return toLesson(await tx.lesson.findUniqueOrThrow({ where: { id }, include: PEOPLE }))
     })
   }
 
+  /** Asks an admin to publish this version. */
+  async submit(actorId: string, id: string, version: number) {
+    return this.step(actorId, id, 'lesson.submitted', (now) => {
+      this.sameAndWhole(now, version)
+      return now.submittedVersion === version || now.publishedVersion === version ? null : { submittedVersion: version }
+    })
+  }
+
+  async withdraw(actorId: string, id: string) {
+    return this.step(actorId, id, 'lesson.withdrawn', (now) => (now.submittedVersion === null ? null : { submittedVersion: null }))
+  }
+
+  /** Learners get this version. A hidden lesson becomes visible again. */
+  async publish(actorId: string, id: string, version: number) {
+    return this.step(actorId, id, 'lesson.published', (now) => {
+      this.sameAndWhole(now, version)
+      if (now.publishedVersion === version && !now.hidden) return null
+      return {
+        published: LessonCard.parse({ ...now, minutes: minutesOf(now.sentences), length: now.sentences.length }), publishedSentences: now.sentences,
+        publishedVersion: version, publishedAt: now.publishedAt ?? new Date(), submittedVersion: null, hidden: false,
+      }
+    })
+  }
+
+  async hide(actorId: string, id: string, hidden: boolean) {
+    return this.step(actorId, id, hidden ? 'lesson.hidden' : 'lesson.shown', (now) => {
+      if (now.publishedVersion === null) throw new AppError(409, 'lesson_unpublished', 'Learners have never seen this lesson')
+      return now.hidden === hidden ? null : { hidden }
+    })
+  }
+
+  /** Only what learners have never seen; the rest is hidden, because their scores belong to it. */
   async remove(actorId: string, id: string) {
     await this.prisma.$transaction(async (tx) => {
-      const gone = await tx.lesson.findUnique({ where: { id }, select: { authorId: true } })
-      // Of two who delete at once, one finds nothing left
-      if (!gone || !(await tx.lesson.deleteMany({ where: { id } })).count) throw this.unknown()
-      await this.audit.write(tx, actorId, 'lesson.deleted', otherThan(actorId, gone.authorId), { lesson: id })
+      const { before } = await this.open(tx, actorId, id)
+      if (!before) throw this.unknown()
+      if (before.publishedVersion !== null) throw new AppError(409, 'lesson_published', 'Hide a lesson that learners know')
+      await tx.lesson.delete({ where: { id } })
+      await this.audit.write(tx, actorId, 'lesson.deleted', otherThan(actorId, before.author?.id), { lesson: id })
     })
+  }
+
+  /** Reads the lesson for somebody who may change it. Two people who do so at the same moment wait here for each other. */
+  private async open(tx: Prisma.TransactionClient, actorId: string, id: string) {
+    const actor = await tx.user.findUnique({ where: { id: actorId }, select: { role: true } })
+    const role = Role.safeParse(actor?.role).data
+    if (!role) throw new AppError(404, 'not_found', 'Not found')
+    await tx.$queryRaw`SELECT 1 FROM lessons WHERE id = ${id} FOR UPDATE`
+    const row = await tx.lesson.findUnique({ where: { id }, include: PEOPLE })
+    const before = row && toLesson(row)
+    if (before && role !== 'admin' && before.author?.id !== actorId) throw new AppError(403, 'not_author', 'Editors change only their own lessons')
+    return { role, before }
+  }
+
+  /** One step on the way to learners. next answers null when nothing is left to do, as after a request that was sent twice. */
+  private async step(actorId: string, id: string, action: Action, next: (now: StaffLesson) => Prisma.LessonUpdateInput | null) {
+    return this.prisma.$transaction(async (tx) => {
+      const { before } = await this.open(tx, actorId, id)
+      if (!before) throw this.unknown()
+      const data = next(before)
+      if (!data) return before
+      await this.audit.write(tx, actorId, action, otherThan(actorId, before.author?.id), { lesson: id })
+      return toLesson(await tx.lesson.update({ where: { id }, data, include: PEOPLE }))
+    })
+  }
+
+  private sameAndWhole(now: StaffLesson, version: number) {
+    if (now.version !== version) throw this.outdated()
+    if (missingInLesson(now).length) throw new AppError(409, 'lesson_incomplete', 'Something is missing in this lesson')
   }
 
   private unknown = () => new AppError(404, 'no_lesson', 'This lesson does not exist')

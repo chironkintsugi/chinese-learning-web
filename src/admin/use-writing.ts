@@ -27,6 +27,8 @@ export type Kind<S extends Saved, D extends AnyDraft, B> = {
   same: (a: D, b: D) => boolean
   /** Whether something that was typed would be gone after saving. */
   loses: (draft: D) => boolean
+  /** Whether it has to stay as it is for now; admins may change it nevertheless. */
+  waits?: (saved: S) => boolean
 }
 
 type Loaded<S, D> = { id: string; saved: S | null | 'missing'; draft: D | null }
@@ -70,7 +72,8 @@ export function useWriting<S extends Saved, D extends AnyDraft, B>(kind: Kind<S,
   const { pathname } = useLocation()
   const [draft, setDraft] = useState(start)
   const [saved, setSaved] = useState(first)
-  const readOnly = !!saved && role !== 'admin' && saved.author?.id !== userId
+  const waiting = !!saved && role !== 'admin' && !!kind.waits?.(saved)
+  const readOnly = waiting || (!!saved && role !== 'admin' && saved.author?.id !== userId)
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState('')
   const [conflict, setConflict] = useState<S | null>(null)
@@ -165,7 +168,7 @@ export function useWriting<S extends Saved, D extends AnyDraft, B>(kind: Kind<S,
   }
 
   return {
-    draft, setDraft, change, saved, readOnly, dirty, kept, name, known: known.current, busy, problem, setProblem, conflict, setConflict, save, giveUp, undo, leave,
+    draft, setDraft, change, saved, setSaved, readOnly, waiting, dirty, kept, name, known: known.current, busy, problem, setProblem, conflict, setConflict, save, giveUp, undo, leave,
     /** Shows what somebody changed here some time ago instead of what the server has. */
     restored: restored && dirty,
   }

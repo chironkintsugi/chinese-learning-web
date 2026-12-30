@@ -20,6 +20,7 @@ function toPractice(id: string, d: LessonDraft, lines: LessonLine[]) {
   const lesson: Lesson = {
     id, title: clean(d.title) || 'Bài chưa có tiêu đề', hsk: d.level ?? suggestLevel(lines)?.level ?? 1, minutes: minutesOf(sentences), hanzi: d.cover, emoji: d.emoji || '🎧',
     hue: CATEGORIES.find((c) => c.slug === d.category)?.lessons[0].hue ?? 210, youtubeId: youtubeId(d.video.trim()) ?? undefined,
+    source: clean(d.source), sourceUrl: /^https?:\/\//i.test(clean(d.sourceUrl)) ? clean(d.sourceUrl) : '',
   }
   return { lesson, sentences }
 }

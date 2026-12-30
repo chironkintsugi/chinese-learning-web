@@ -95,7 +95,7 @@ test.describe('admin area', () => {
       api.admin.note(action, me, null, { article: ARTICLE })
       api.admin.note(action, me, other, { article: ARTICLE })
     }
-    for (const action of ['lesson.added', 'lesson.changed', 'lesson.deleted'] as const) {
+    for (const action of ['lesson.added', 'lesson.changed', 'lesson.deleted', 'lesson.submitted', 'lesson.withdrawn', 'lesson.published', 'lesson.hidden', 'lesson.shown'] as const) {
       api.admin.note(action, me, null, { lesson: ARTICLE })
       api.admin.note(action, me, other, { lesson: ARTICLE })
     }
@@ -109,9 +109,13 @@ test.describe('admin area', () => {
       title: '一个非常非常长的标题'.repeat(8), category: 'journey-to-the-west', youtubeId: 'dQw4w9WgXcQ', level: 7, rights: 'license', source: 'x'.repeat(300),
       sentences: [{ ...sentence, vi: 'Trận bóng đá bắt đầu rồi.', start: 1, end: 3 }, { ...sentence, start: 3, end: 5.5 }],
     })
+    api.admin.publishLesson(ARTICLE)
+    Object.assign(api.admin.lessons[0], { version: 2, submittedVersion: 2 })
     api.admin.topics.words.push({ slug: 'health', word: '测试词', weight: 2 })
   })
-  ADMIN.forEach(check)
+  ADMIN.forEach(check);
+  // The published lesson, as learners see it
+  ['/dictation', '/topics/journey-to-the-west', `/lessons/${ARTICLE}`, `/dictation/${ARTICLE}`, `/shadowing/${ARTICLE}`].forEach(check)
   ADMIN.slice(0, 10).forEach(checkSizes) // up to trying a lesson, which has the screens for practice
 })
 

@@ -1,7 +1,7 @@
 import { useDeferredValue, useMemo, useState } from 'react'
-import { CircleHelp, CirclePlay, FileUp, Info, Languages, Trash2 } from 'lucide-react'
-import { Link, useParams } from 'react-router-dom'
-import { countHanzi, LONGEST_ARTICLE, missingInLesson, SaveLesson, StaffLesson, type LessonCategory, type LessonNeeds } from '@schinese/shared'
+import { CircleHelp, CirclePlay, Copy, FileUp, Info, Languages, Trash2 } from 'lucide-react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { countHanzi, keepsPlaces, LONGEST_ARTICLE, missingInLesson, SaveLesson, StaffLesson, stateOf, type LessonCategory, type LessonNeeds } from '@schinese/shared'
 import { useAccount } from '../account'
 import { ApiFailure } from '../api'
 import ConfirmDialog from '../components/ConfirmDialog'
@@ -12,6 +12,7 @@ import { youtubeId } from '../custom'
 import { locale } from '../i18n'
 import { CATEGORIES } from '../lessons'
 import ComingSoon from '../pages/ComingSoon'
+import { newId } from '../sync'
 import { useToast } from '../toast'
 import { deleteLesson, useAsk } from './api'
 import { addPinyin, clean, pinyinFits, suggestLevel } from './article-text'
@@ -19,6 +20,7 @@ import { ColleagueName } from './Colleague'
 import { draftOfLesson, LESSON_WRITING, NEW_LESSON, type LessonDraft } from './lesson-drafts'
 import { addTranslation, parseLesson, timesFit, toLessonSentence, writeLesson, type LessonLine } from './lesson-text'
 import LoadFailed from './LoadFailed'
+import PublishPart, { STATES } from './PublishPart'
 import { useLoaded, useWriting } from './use-writing'
 import VideoPart from './VideoPart'
 import { ConflictDialog, Gone, LevelPart, Lost, NeededPart, Notices, PART, PinyinLeftOut, readText, SaveBar, Sentences, SourcePart } from './Writing'
@@ -74,10 +76,11 @@ function Times({ line, i, readOnly, change }: { line: LessonLine; i: number; rea
 }
 
 function Editor({ id, start, lesson }: { id: string; start: LessonDraft; lesson: StaffLesson | null }) {
-  const { role } = useAccount()
+  const { user, role } = useAccount()
+  const navigate = useNavigate()
   const ask = useAsk()
   const toast = useToast()
-  const { draft, setDraft, change, saved, readOnly, name, known, setProblem, conflict, setConflict, giveUp, undo, leave, restored, ...writing } = useWriting(LESSON_WRITING, id, lesson, start)
+  const { draft, setDraft, change, saved, setSaved, readOnly, waiting, name, known, setProblem, conflict, setConflict, giveUp, undo, leave, restored, ...writing } = useWriting(LESSON_WRITING, id, lesson, start)
   const { text, lines, video, category } = draft
   const [view, setView] = useState<'text' | 'sentences'>(readOnly ? 'sentences' : 'text')
   const [shown, setShown] = useState(PART)
@@ -93,7 +96,12 @@ function Editor({ id, start, lesson }: { id: string; start: LessonDraft; lesson:
     sentences: lines.map((l) => (timesFit(l) ? toLessonSentence(l) : {})),
   })
 
+  /** Learners have scores for these sentences, so none may be added, removed or moved any more. */
+  const fixed = saved?.publishedHanzi ?? null
+  const misplaced = useMemo(() => !!fixed && !keepsPlaces(fixed, later.map((l) => l.hanzi)), [fixed, later])
+
   const build = async (version: number) => {
+    if (fixed && !keepsPlaces(fixed, lines.map((l) => l.hanzi))) return `Bài đã xuất bản có ${fixed.length} câu; không thêm, bớt hay đổi thứ tự câu được. Muốn vậy, hãy tạo bản sao.`
     const count = lines.reduce((n, l) => n + countHanzi(l.hanzi), 0)
     if (count > LONGEST_ARTICLE) return `Bài có ${count.toLocaleString(locale)} chữ Hán, tối đa ${LONGEST_ARTICLE.toLocaleString(locale)}.`
     if (video.trim() && !videoId) return 'Link YouTube chưa đúng. Ví dụ: https://youtu.be/xxxxxxxxxxx'
@@ -143,6 +151,14 @@ function Editor({ id, start, lesson }: { id: string; start: LessonDraft; lesson:
     toast({ text: `Đã ghép bản dịch cho ${placed} câu`, undo: undo() })
   }
 
+  /** A new lesson with the same content, for changes that this one can no longer take. */
+  const copy = () => {
+    const next = newId()
+    if (!LESSON_WRITING.drafts.keep(user!.id, next, { ...draft, version: 0 })) return setProblem('Trình duyệt không giữ được bản sao.')
+    navigate(`${LESSON_WRITING.path}/${next}`)
+    toast({ text: 'Đã tạo bản sao, chưa lưu' })
+  }
+
   const remove = async () => {
     await ask(deleteLesson(id))
     leave()
@@ -151,11 +167,12 @@ function Editor({ id, start, lesson }: { id: string; start: LessonDraft; lesson:
   return (
     <>
       <PageHeader back={{ to: LESSON_WRITING.path, label: 'Quay lại danh sách bài nghe' }} title={name ? <span translate="no">{name}</span> : saved ? 'Bài chưa có tiêu đề' : 'Bài nghe mới'}
-        sub={saved ? <><span>Người viết:</span> <ColleagueName who={saved.author} /><i>·</i><span>Bản nháp</span></> : 'Bản nháp'}>
+        sub={saved ? <><span>Người viết:</span> <ColleagueName who={saved.author} /><i>·</i><span>{STATES[stateOf(saved)]}</span></> : 'Bản nháp'}>
         {lines.length > 0 && <Link className="btn outline tall" to={`${LESSON_WRITING.path}/${id}/try`}><CirclePlay size={14} /> Luyện thử</Link>}
-        {saved && role === 'admin' && <button className="btn outline tall danger" onClick={() => setDeleting(true)}><Trash2 size={14} /> Xóa bài</button>}
+        {saved && saved.publishedVersion !== null && <button className="btn outline tall" onClick={copy}><Copy size={14} /> Tạo bản sao</button>}
+        {saved && saved.publishedVersion === null && role === 'admin' && <button className="btn outline tall danger" onClick={() => setDeleting(true)}><Trash2 size={14} /> Xóa bài</button>}
       </PageHeader>
-      <Notices readOnly={readOnly} onDrop={restored && saved ? () => giveUp(saved) : null} />
+      <Notices readOnly={readOnly} waiting={waiting} onDrop={restored && saved ? () => giveUp(saved) : null} />
       <div className="staff-write">
         <div className="staff-main">
           <fieldset disabled={readOnly}>
@@ -179,6 +196,7 @@ function Editor({ id, start, lesson }: { id: string; start: LessonDraft; lesson:
             <small className={hanzi > LONGEST_ARTICLE ? 'error' : ''}>{`${hanzi.toLocaleString(locale)} / ${LONGEST_ARTICLE.toLocaleString(locale)} chữ Hán, ${lines.length.toLocaleString(locale)} câu`}</small>
           </div>
           {fileProblem && <p className="error" role="alert">{fileProblem}</p>}
+          {misplaced && <p className="error" role="alert">{`Bài đã xuất bản có ${fixed!.length} câu; không thêm, bớt hay đổi thứ tự câu được. Muốn vậy, hãy tạo bản sao.`}</p>}
           {view === 'text' ? <TextView draft={draft} readOnly={readOnly} change={change} known={known} /> : (
             <Sentences<LessonLine> lines={lines} readOnly={readOnly} shown={shown} onMore={() => setShown(shown + PART * 4)}
               hint="Sửa thời gian, phiên âm và bản dịch ở đây; chữ Hán sửa ở phần Văn bản. Xóa hết phiên âm của một câu thì máy điền lại."
@@ -208,6 +226,7 @@ function Editor({ id, start, lesson }: { id: string; start: LessonDraft; lesson:
             <SourcePart source={draft.source} sourceUrl={draft.sourceUrl} rights={draft.rights} change={change} />
           </fieldset>
           <NeededPart names={NEEDED} missing={missing} untranslated={lines.filter((l) => !l.vi.trim()).length} />
+          <PublishPart lesson={saved} dirty={writing.dirty} whole={!missing.length} mine={!saved || saved.author?.id === user!.id} onSaved={setSaved} />
         </aside>
       </div>
       {!readOnly && <SaveBar saved={saved} dirty={writing.dirty} kept={writing.kept} busy={writing.busy} problem={writing.problem} onSave={() => save()} />}

@@ -43,11 +43,30 @@ const content = {
 export const SaveLesson = z.object({ ...content, version: z.number().int().min(0) })
 export type SaveLesson = z.infer<typeof SaveLesson>
 
-/** A lesson as staff see it. Submitting and publishing come with milestone 2 of docs/specs/lessons.md. */
+/** Where a lesson stands. What is written may be ahead of what learners see, so this is more than one state. */
+const standing = {
+  version: z.number().int(),
+  /** The version that waits for an admin. */
+  submittedVersion: z.number().int().nullable(),
+  /** The version that learners see, unless it is hidden. */
+  publishedVersion: z.number().int().nullable(),
+  hidden: z.boolean(),
+}
+export type LessonStanding = z.infer<z.ZodObject<typeof standing>>
+export type LessonState = 'draft' | 'published' | 'hidden'
+export const stateOf = ({ publishedVersion, hidden }: Pick<LessonStanding, 'publishedVersion' | 'hidden'>): LessonState => (publishedVersion === null ? 'draft' : hidden ? 'hidden' : 'published')
+/** Whether something was written since it was published. */
+export const isAhead = ({ version, publishedVersion }: Pick<LessonStanding, 'version' | 'publishedVersion'>) => publishedVersion !== null && version > publishedVersion
+
+/** A lesson as staff see it. */
 export const StaffLesson = z.object({
   ...content,
+  ...standing,
   id: z.uuid(),
-  version: z.number().int(),
+  /** When learners got it for the first time. */
+  publishedAt: z.iso.datetime().nullable(),
+  /** The Chinese text of each published sentence, for keepsPlaces(). */
+  publishedHanzi: z.array(z.string()).nullable(),
   author: Article.shape.author,
   editor: Article.shape.editor,
   createdAt: z.iso.datetime(),
@@ -55,11 +74,11 @@ export const StaffLesson = z.object({
 })
 export type StaffLesson = z.infer<typeof StaffLesson>
 
-export const LessonItem = StaffLesson.pick({ id: true, title: true, cover: true, emoji: true, category: true, youtubeId: true, level: true, author: true, updatedAt: true })
+export const LessonItem = StaffLesson.pick({ id: true, title: true, cover: true, emoji: true, category: true, youtubeId: true, level: true, author: true, updatedAt: true, version: true, submittedVersion: true, publishedVersion: true, hidden: true })
   .extend({ /** Number of sentences. */ length: z.number().int() })
 export type LessonItem = z.infer<typeof LessonItem>
 
-export const LessonFilter = z.enum(['all', 'mine'])
+export const LessonFilter = z.enum(['all', 'mine', 'waiting'])
 export type LessonFilter = z.infer<typeof LessonFilter>
 /** The one saved last comes first; video finds the lessons that use it already. */
 export const LessonQuery = z.object({
@@ -88,3 +107,39 @@ export function missingInLesson(l: Pick<SaveLesson, 'title' | 'youtubeId' | 'cat
   }
   return (Object.keys(has) as LessonNeeds[]).filter((k) => !has[k])
 }
+
+/**
+ * Scores are saved by the place of a sentence, so once learners have a lesson, its sentences can be corrected, but not
+ * added, removed or moved: a sentence that stands at another place than before gives that away.
+ */
+export function keepsPlaces(published: string[], next: string[]) {
+  if (published.length !== next.length) return false
+  const moved = new Set(published.filter((s, i) => next[i] !== s))
+  return !next.some((s, i) => published[i] !== s && moved.has(s))
+}
+
+/** For submitting and publishing: the version that the person has read. */
+export const LessonVersion = z.object({ version: z.number().int().min(1) })
+export type LessonVersion = z.infer<typeof LessonVersion>
+export const HideLesson = z.object({ hidden: z.boolean() })
+export type HideLesson = z.infer<typeof HideLesson>
+
+/** A published lesson without its sentences, as learners get it. Nothing in it says who wrote it. */
+export const LessonCard = StaffLesson.pick({ title: true, cover: true, emoji: true, youtubeId: true, source: true, sourceUrl: true }).extend({
+  category: LessonCategory,
+  level: z.number().int().min(1).max(7),
+  minutes: z.number().int(),
+  /** Number of sentences. */
+  length: z.number().int().min(1),
+})
+export type LessonCard = z.infer<typeof LessonCard>
+export const PublishedLesson = LessonCard.extend({ id: z.string(), version: z.number().int() })
+export type PublishedLesson = z.infer<typeof PublishedLesson>
+/** The one published last comes first. */
+export const Library = z.object({ items: z.array(PublishedLesson) })
+export type Library = z.infer<typeof Library>
+/** v: the version from the library. An address with the current one never changes its answer. */
+export const SentencesQuery = z.object({ v: z.coerce.number().int().optional() })
+export type SentencesQuery = z.infer<typeof SentencesQuery>
+export const LessonSentences = z.object({ version: z.number().int(), sentences: z.array(LessonSentence) })
+export type LessonSentences = z.infer<typeof LessonSentences>

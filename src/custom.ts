@@ -1,4 +1,5 @@
-import { CATEGORIES, LESSONS, type Lesson } from './lessons'
+import type { PublishedLesson } from '@schinese/shared'
+import { CATEGORIES, LESSONS, NEW_LESSONS, type Lesson } from './lessons'
 import { isHanzi } from './speech'
 import { TRANSCRIPTS, type Sentence } from './transcripts'
 
@@ -15,13 +16,41 @@ export function registerLesson({ sentences, ...lesson }: CustomLesson) {
   LESSONS.push(lesson)
   TRANSCRIPTS[lesson.id] = sentences
 }
+
+/** Those that staff have published, the newest first. Their sentences are not in TRANSCRIPTS. */
+let published: { lesson: Lesson; length: number }[] = []
+let lengths = new Map<string, number>()
+/** Puts them behind the lessons of the app, in place of the ones before. */
+export function registerPublished(items: PublishedLesson[]) {
+  const old = new Set(published.map((p) => p.lesson))
+  for (const all of [LESSONS, ...CATEGORIES.map((c) => c.lessons)]) {
+    const rest = all.filter((l) => !old.has(l))
+    all.splice(0, all.length, ...rest)
+  }
+  published = items.flatMap(({ id, version, title, cover, emoji, category, youtubeId, level, minutes, length, source, sourceUrl }) => {
+    const lessons = CATEGORIES.find((c) => c.slug === category)?.lessons
+    // A category that only a newer version of the app knows
+    if (!lessons) return []
+    const color = [...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 360, 0)
+    const lesson: Lesson = { id, version, title, hanzi: cover, emoji: emoji || '🎧', youtubeId: youtubeId || undefined, hsk: level, minutes, hue: (lessons[0].hue + (color % 5) * 22) % 360, source, sourceUrl }
+    lessons.push(lesson)
+    LESSONS.push(lesson)
+    return { lesson, length }
+  })
+  lengths = new Map(published.map((p) => [p.lesson.id, p.length]))
+}
+/** Number of sentences; 0: it cannot be practiced yet. */
+export const lengthOf = (id: string) => (Object.hasOwn(TRANSCRIPTS, id) ? TRANSCRIPTS[id].length : lengths.get(id) ?? 0)
+/** For "Bài học mới". */
+export const newLessons = () => [...published.map((p) => p.lesson), ...NEW_LESSONS].slice(0, NEW_LESSONS.length)
+
 export const siblingsOf = (lesson: Lesson) =>
   CATEGORIES.find((c) => c.lessons.includes(lesson))?.lessons ?? LESSONS.filter((l) => l.id.startsWith('yt-'))
 /** Other lessons that can be practiced, the most similar first. */
 export function nearestLessons(lesson: Lesson) {
   const siblings = siblingsOf(lesson)
   const distance = (l: Lesson) => (siblings.includes(l) ? 0 : 1) + Math.abs(l.hsk - lesson.hsk)
-  return LESSONS.filter((l) => l.id !== lesson.id && l.id in TRANSCRIPTS).sort((a, b) => distance(a) - distance(b))
+  return LESSONS.filter((l) => l.id !== lesson.id && lengthOf(l.id)).sort((a, b) => distance(a) - distance(b))
 }
 
 /** The id of a video in any of the usual links to YouTube; null when it is none. */

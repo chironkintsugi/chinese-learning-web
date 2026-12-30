@@ -51,10 +51,16 @@ Conventions and the planned endpoints. The exact shapes live in `shared/`.
 | admin 3 | `GET /api/admin/articles/:id` | editor | the whole article; `404 no_article` |
 | admin 3 | `PUT /api/admin/articles/:id` | editor | add or change: the whole content with the `version` it started from, 0 for a new one, whose id the browser makes; `topics: null` leaves them to the rules. Answers the article; sending the same again changes nothing. `403 not_author` when an editor changes the article of somebody else, `409 article_changed` when the version is outdated, `404 no_article` when it was deleted |
 | admin 3 | `DELETE /api/admin/articles/:id` | admin | `204`; `404 no_article` |
-| lessons 1 | `GET /api/admin/lessons` | editor | lessons without their sentences, the one saved last first; `?show=all` or `mine`, `?video=` for those with this YouTube id, `?limit=&cursor=` |
+| lessons 1 | `GET /api/admin/lessons` | editor | lessons without their sentences, the one saved last first; `?show=all`, `mine` or `waiting` (for an admin), `?video=` for those with this YouTube id, `?limit=&cursor=` |
 | lessons 1 | `GET /api/admin/lessons/:id` | editor | the whole lesson; `404 no_lesson` |
-| lessons 1 | `PUT /api/admin/lessons/:id` | editor | add or change, by the rules of articles; `403 not_author`, `409 lesson_changed`, `404 no_lesson` |
-| lessons 1 | `DELETE /api/admin/lessons/:id` | admin | `204`; `404 no_lesson` |
+| lessons 1 | `PUT /api/admin/lessons/:id` | editor | add or change, by the rules of articles; `403 not_author`, `409 lesson_changed`, `404 no_lesson`; `409 lesson_waiting` when an editor changes one that is submitted, `409 sentences_fixed` when the sentences of a published one would not keep their places |
+| lessons 1 | `DELETE /api/admin/lessons/:id` | admin | `204`; `404 no_lesson`, `409 lesson_published` when it was ever published |
+| lessons 2 | `POST /api/admin/lessons/:id/submit` | editor | `version` that was read: let it wait for an admin. This and the next three answer with the lesson, and repeating them changes nothing; `404 no_lesson`, `403 not_author`, `409 lesson_changed`, `409 lesson_incomplete` |
+| lessons 2 | `DELETE /api/admin/lessons/:id/submit` | editor | take it back; an admin returns it in the same way |
+| lessons 2 | `POST /api/admin/lessons/:id/publish` | admin | `version` that was read: learners get it, also when it was hidden; `409 lesson_changed`, `409 lesson_incomplete` |
+| lessons 2 | `POST /api/admin/lessons/:id/hide` | admin | `hidden`: take it from learners or give it back; `409 lesson_unpublished` |
+| lessons 2 | `GET /api/lessons` | yes | published lessons without their sentences, the newest first |
+| lessons 2 | `GET /api/lessons/:id?v=` | yes | `version` and `sentences`. If `v` is the published version, the browser may keep the answer for a year; `404 no_lesson`, also for drafts and hidden ones |
 
 The web app changes the profile through sync, so it also works offline; `PATCH /api/me` remains for old tabs and writes the same fields.
 

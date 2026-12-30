@@ -1,4 +1,4 @@
-import { Erased, SyncResponse, type ApiError, type AskReset, type CheckReset, type ChangePassword, type Confirming, type ConfirmEmail, type ConfirmReset, type DeleteAccount, type Login, type PasswordReset, type Register, type Registration, type ResendCode, type Session, type SyncRequest } from '@schinese/shared'
+import { Erased, SyncResponse, type ApiError, type AskReset, type CheckReset, type ChangePassword, type Confirming, type ConfirmEmail, type ConfirmReset, type DeleteAccount, type LessonSentences, type Library, type Login, type PasswordReset, type Register, type Registration, type ResendCode, type Session, type SyncRequest } from '@schinese/shared'
 
 /** A failed request. code comes from the server, or is 'unreachable' when it gave no usable answer. */
 export class ApiFailure extends Error {
@@ -41,6 +41,10 @@ export function explain(code: string, fields: string[] = []) {
     case 'no_lesson':
     case 'no_article': return 'Bài này vừa bị xóa. Hãy tải lại trang để giữ phần bạn viết thành bài mới.'
     case 'not_author': return 'Chỉ người viết và quản trị viên sửa được bài này.'
+    case 'lesson_waiting': return 'Bài đang chờ duyệt. Hãy tải lại trang, rút bài lại rồi sửa.'
+    case 'lesson_incomplete': return 'Bài còn thiếu thông tin nên chưa xuất bản được.'
+    case 'lesson_published': return 'Bài đã xuất bản nên không xóa được. Hãy ẩn bài.'
+    case 'sentences_fixed': return 'Bài đã xuất bản nên không thêm, bớt hay đổi thứ tự câu được. Muốn vậy, hãy tạo bản sao.'
     case 'lesson_changed':
     case 'article_changed': return 'Bài vừa được lưu ở nơi khác. Hãy bấm Lưu lần nữa để chọn bản cần giữ.'
     case 'topic_merged': return 'Chủ đề được chọn vừa được gộp vào chủ đề khác. Hãy tải lại trang rồi chọn lại.'
@@ -95,6 +99,9 @@ export const postPassword = (body: ChangePassword) => call<void>('POST', '/me/pa
 export const postLogoutAll = () => call<void>('POST', '/me/logout-all')
 export const deleteMe = (body: DeleteAccount) => call<void>('DELETE', '/me', body)
 export const deleteGoogle = () => call<void>('DELETE', '/me/identities/google')
+/** The lessons that staff have published, without their sentences. */
+export const getLibrary = () => call<Library>('GET', '/lessons')
+export const getSentences = (id: string, version: number) => call<LessonSentences>('GET', `/lessons/${id}?v=${version}`)
 /** The answer goes into saved data, so it is checked first. */
 export async function postSync(body: SyncRequest) {
   // Lets the request finish when the tab is closed; browsers allow that only up to 64 KB

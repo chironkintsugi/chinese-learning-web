@@ -197,3 +197,5 @@ export const SCENARIOS: Scenario[] = [
 ]
 
 export const hskLabel = (n: number) => (n >= 7 ? 'HSK7-9' : `HSK${n}`)
+/** The same for lessons, whose cards write it with a space. */
+export const hskText = (n: number) => (n >= 7 ? 'HSK 7-9' : `HSK ${n}`)

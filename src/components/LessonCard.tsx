@@ -1,8 +1,9 @@
 import { Clock, Star } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { lengthOf } from '../custom'
 import type { Lesson } from '../lessons'
+import { hskText } from '../scenarios'
 import { isPassed, useStore, type Mode } from '../store'
-import { TRANSCRIPTS } from '../transcripts'
 import Cover from './Cover'
 
 type Props = { lesson: Lesson; compact?: boolean; mode?: Mode }
@@ -10,7 +11,7 @@ type Props = { lesson: Lesson; compact?: boolean; mode?: Mode }
 export default function LessonCard({ lesson, compact, mode }: Props) {
   const store = useStore()
   const saved = store.favorites.includes(lesson.id)
-  const total = TRANSCRIPTS[lesson.id]?.length ?? 0
+  const total = lengthOf(lesson.id)
   const locked = mode && !total // without a mode the card still leads to the page of the lesson
   const passed = (m: Mode) => Object.values(store[m][lesson.id] ?? {}).filter(isPassed).length
   const started = (['dictation', 'shadowing'] as const).filter((m) => (!mode || m === mode) && store[m][lesson.id])
@@ -25,7 +26,7 @@ export default function LessonCard({ lesson, compact, mode }: Props) {
   const body = (
     <>
       <Cover {...lesson}>
-        <span className={`hsk ${compact && !mode ? '' : `hsk-${lesson.hsk}`}`}>HSK {lesson.hsk}</span>
+        <span className={`hsk ${compact && !mode ? '' : `hsk-${lesson.hsk}`}`}>{hskText(lesson.hsk)}</span>
         {!mode && <span className="duration"><Clock size={12} /> {lesson.minutes} phút</span>}
       </Cover>
       <div className="lesson-body">

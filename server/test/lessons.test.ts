@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { LessonList, LogPage, SaveLesson, StaffLesson, type Role } from '@schinese/shared'
+import { LessonList, LessonSentences, Library, LogPage, SaveLesson, StaffLesson, type Role } from '@schinese/shared'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { PrismaService } from '../src/prisma/prisma.service.js'
 import { startApp, type TestApp } from './app.js'
@@ -47,6 +47,13 @@ const person = async (role: Role | null, name = 'an') => {
     },
     get: async (id: string) => StaffLesson.parse(JSON.parse((await b.send('GET', `/admin/lessons/${id}`)).text)),
     list: async (query = '') => LessonList.parse(JSON.parse((await b.send('GET', `/admin/lessons${query}`)).text)),
+    /** One step on the way to learners, which has to work. */
+    step: async (method: string, path: string, body?: unknown) => {
+      const res = await b.send(method, `/admin/lessons/${path}`, body)
+      expect(result(res)).toEqual([200])
+      return StaffLesson.parse(JSON.parse(res.text))
+    },
+    library: async () => Library.parse(JSON.parse((await b.send('GET', '/lessons')).text)).items,
     refused: async (method: string, path: string, body?: unknown) => result(await b.send(method, `/admin/lessons${path}`, body)),
     log: async () => LogPage.parse(JSON.parse((await b.send('GET', '/admin/log')).text)).items.map((e) => [e.action, e.subject?.first ?? null, e.detail.lesson]),
   }
@@ -168,4 +175,129 @@ it('the list comes in parts, filtered by author or video, without the sentences'
   expect(raw.items[0]).toMatchObject({ title: '4', length: 2, author: { first: 'an' } })
   expect(JSON.stringify(raw)).not.toContain('你好')
   for (const query of ['?cursor=x', '?show=topic', '?limit=0', '?limit=101', '?video=x']) expect((await an.send('GET', `/admin/lessons${query}`)).status, query).toBe(400)
+})
+
+describe('publishing', () => {
+  const BYE = { hanzi: '再见。', pinyin: ['zài', 'jiàn'], vi: 'Tạm biệt.', start: 3, end: 70 }
+  const WHOLE = {
+    title: 'Chào hỏi', cover: '你好', emoji: '👋', category: 'daily-life' as const, youtubeId: VIDEO, sentences: [TIMED, BYE], level: 1,
+    source: 'SCHINESE', sourceUrl: 'https://example.com', rights: 'own' as const,
+  }
+
+  it('an editor submits, an admin publishes, a learner gets exactly the lesson', async () => {
+    const [an, minh, hoa] = [await person('admin', 'an'), await person('editor', 'minh'), await person(null, 'hoa')]
+    const id = randomUUID()
+    await minh.save(id, WHOLE)
+    expect(await minh.step('POST', `${id}/submit`, { version: 1 })).toMatchObject({ version: 1, submittedVersion: 1, publishedVersion: null })
+    expect((await an.list('?show=waiting')).items).toMatchObject([{ id, submittedVersion: 1 }])
+    expect(await hoa.library()).toEqual([])
+    expect(await an.step('POST', `${id}/publish`, { version: 1 })).toMatchObject({ submittedVersion: null, publishedVersion: 1, hidden: false, publishedHanzi: ['你好！', '再见。'] })
+    expect((await an.list('?show=waiting')).items).toEqual([])
+
+    const { rights: _r, sentences, ...card } = WHOLE
+    expect(JSON.parse((await hoa.send('GET', '/lessons')).text)).toEqual({ items: [{ ...card, id, version: 1, minutes: 1, length: 2 }] })
+    const res = await hoa.send('GET', `/lessons/${id}?v=1`)
+    expect(JSON.parse(res.text)).toEqual({ version: 1, sentences })
+    expect(await an.log()).toEqual([['lesson.published', 'minh', id], ['lesson.submitted', null, id], ['lesson.added', null, id]])
+  })
+
+  it('learners never get a draft, what waits, what is hidden, or a name of staff', async () => {
+    const [an, minh, hoa] = [await person('admin', 'an'), await person('editor', 'minh'), await person(null, 'hoa')]
+    const [draft, waiting, hidden, ahead] = Array.from({ length: 4 }, () => randomUUID())
+    for (const id of [draft, waiting, hidden, ahead]) await minh.save(id, WHOLE)
+    await minh.step('POST', `${waiting}/submit`, { version: 1 })
+    for (const id of [hidden, ahead]) await an.step('POST', `${id}/publish`, { version: 1 })
+    await an.step('POST', `${hidden}/hide`, { hidden: true })
+    await minh.save(ahead, { ...WHOLE, version: 1, title: 'BÍ MẬT', sentences: [{ ...TIMED, vi: 'BÍ MẬT' }, BYE] })
+    await minh.step('POST', `${ahead}/submit`, { version: 2 })
+
+    const list = await hoa.send('GET', '/lessons')
+    const one = await hoa.send('GET', `/lessons/${ahead}`)
+    expect((await hoa.library()).map((l) => l.id)).toEqual([ahead])
+    expect(LessonSentences.parse(JSON.parse(one.text))).toEqual({ version: 1, sentences: WHOLE.sentences })
+    for (const { text } of [list, one]) for (const secret of ['BÍ MẬT', 'minh', minh.id, an.id, 'author', 'rights', 'ubmitted']) expect(text).not.toContain(secret)
+    for (const id of [draft, waiting, hidden, randomUUID()]) expect(result(await hoa.send('GET', `/lessons/${id}`)), id).toEqual([404, 'no_lesson'])
+    expect(result(await hoa.send('GET', '/lessons/animation-1'))).toEqual([400, 'invalid_input'])
+    // Nor somebody without an account, and the way there is closed to learners
+    for (const path of ['/lessons', `/lessons/${ahead}`]) expect((await openBrowser(server, google).send('GET', path)).status).toBe(401)
+    for (const step of ['submit', 'publish', 'hide']) expect(await hoa.refused('POST', `/${ahead}/${step}`, { version: 2, hidden: false })).toEqual([404, 'not_found'])
+  })
+
+  it('only an answer that can never change may be kept by the browser', async () => {
+    const an = await person('admin')
+    const id = randomUUID()
+    await an.save(id, WHOLE)
+    await an.step('POST', `${id}/publish`, { version: 1 })
+    const cache = async (path: string) => (await server.call(path, { headers: { cookie: [...an.cookies].map((c) => c.join('=')).join('; ') } })).headers.get('cache-control')
+    expect(await cache(`/lessons/${id}?v=1`)).toContain('immutable')
+    for (const path of [`/lessons/${id}`, `/lessons/${id}?v=2`, '/lessons']) expect(await cache(path), path).toBe('no-store')
+  })
+
+  it('only what was read is published, and only when nothing is missing', async () => {
+    const [an, minh] = [await person('admin', 'an'), await person('editor', 'minh')]
+    const id = randomUUID()
+    await minh.save(id, { ...WHOLE, rights: null })
+    for (const step of ['submit', 'publish']) expect(await an.refused('POST', `/${id}/${step}`, { version: 1 })).toEqual([409, 'lesson_incomplete'])
+    await minh.save(id, { ...WHOLE, version: 1, sentences: [TIMED, { ...HELLO, hanzi: '好！', pinyin: ['hǎo'] }] })
+    expect(await minh.refused('POST', `/${id}/submit`, { version: 2 })).toEqual([409, 'lesson_incomplete']) // a video needs all times
+    await minh.save(id, { ...WHOLE, version: 2 })
+    for (const step of ['submit', 'publish']) expect(await an.refused('POST', `/${id}/${step}`, { version: 2 })).toEqual([409, 'lesson_changed'])
+    expect(await minh.refused('POST', `/${id}/publish`, { version: 3 })).toEqual([404, 'not_found'])
+    expect(await an.refused('POST', `/${id}/hide`, { hidden: true })).toEqual([409, 'lesson_unpublished'])
+    expect(await an.refused('POST', `/${randomUUID()}/publish`, { version: 1 })).toEqual([404, 'no_lesson'])
+    expect(await (await person('editor', 'lan')).refused('POST', `/${id}/submit`, { version: 3 })).toEqual([403, 'not_author'])
+  })
+
+  it('what waits stays as it is until it is taken back; an admin may correct it', async () => {
+    const [an, minh] = [await person('admin', 'an'), await person('editor', 'minh')]
+    const id = randomUUID()
+    await minh.save(id, WHOLE)
+    await minh.step('POST', `${id}/submit`, { version: 1 })
+    expect(result(await minh.put(id, { ...WHOLE, version: 1, title: 'B' }))).toEqual([409, 'lesson_waiting'])
+    expect(await an.save(id, { ...WHOLE, version: 1, title: 'C' })).toMatchObject({ version: 2, submittedVersion: 2 })
+    expect(await minh.step('DELETE', `${id}/submit`)).toMatchObject({ submittedVersion: null })
+    expect(await minh.save(id, { ...WHOLE, version: 2, title: 'B' })).toMatchObject({ version: 3 })
+  })
+
+  it('each step can be sent twice', async () => {
+    const an = await person('admin')
+    const id = randomUUID()
+    await an.save(id, WHOLE)
+    for (const [method, path, body] of [
+      ['POST', 'submit', { version: 1 }], ['DELETE', 'submit', undefined], ['POST', 'publish', { version: 1 }], ['POST', 'hide', { hidden: true }], ['POST', 'hide', { hidden: false }],
+    ] as const) expect(await an.step(method, `${id}/${path}`, body)).toEqual(await an.step(method, `${id}/${path}`, body))
+    expect((await an.log()).map(([action]) => action)).toEqual(['lesson.shown', 'lesson.hidden', 'lesson.published', 'lesson.withdrawn', 'lesson.submitted', 'lesson.added'])
+  })
+
+  it('published sentences are corrected, but keep their places', async () => {
+    const [an, hoa] = [await person('admin', 'an'), await person(null, 'hoa')]
+    const id = randomUUID()
+    await an.save(id, WHOLE)
+    const { publishedAt } = await an.step('POST', `${id}/publish`, { version: 1 })
+    const other = { hanzi: '谢谢。', pinyin: ['xiè', 'xie'], vi: '', start: 3, end: 4 }
+    for (const sentences of [[TIMED], [], [TIMED, BYE, other], [{ ...BYE, start: 1, end: 2 }, { ...TIMED, start: 3, end: 4 }], [other, { ...TIMED, start: 5, end: 6 }]]) {
+      expect(result(await an.put(id, { ...WHOLE, version: 1, sentences }))).toEqual([409, 'sentences_fixed'])
+    }
+    const corrected = [{ ...TIMED, hanzi: '你好吗？', pinyin: ['nǐ', 'hǎo', 'ma'] }, { ...BYE, vi: 'Chào nhé.' }]
+    await an.save(id, { ...WHOLE, version: 1, sentences: corrected })
+    expect(await hoa.library()).toMatchObject([{ version: 1 }])
+    expect(await an.step('POST', `${id}/publish`, { version: 2 })).toMatchObject({ publishedVersion: 2, publishedAt })
+    expect(await hoa.library()).toMatchObject([{ version: 2, length: 2 }])
+    expect(JSON.parse((await hoa.send('GET', `/lessons/${id}?v=1`)).text)).toEqual({ version: 2, sentences: corrected })
+  })
+
+  it('what learners know is hidden instead of deleted, and comes back as it was', async () => {
+    const [an, hoa] = [await person('admin', 'an'), await person(null, 'hoa')]
+    const [id, newer] = [randomUUID(), randomUUID()]
+    for (const x of [id, newer]) {
+      await an.save(x, WHOLE)
+      await an.step('POST', `${x}/publish`, { version: 1 })
+    }
+    expect((await hoa.library()).map((l) => l.id)).toEqual([newer, id])
+    expect(await an.refused('DELETE', `/${id}`)).toEqual([409, 'lesson_published'])
+    await an.step('POST', `${id}/hide`, { hidden: true })
+    expect((await hoa.library()).map((l) => l.id)).toEqual([newer])
+    await an.step('POST', `${id}/hide`, { hidden: false })
+    expect((await hoa.library()).map((l) => l.id)).toEqual([newer, id])
+  })
 })

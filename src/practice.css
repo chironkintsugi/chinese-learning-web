@@ -172,6 +172,7 @@ button.word-box:hover:not(:disabled) { border-color: var(--line-hover); }
 [aria-current] .line-text { color: var(--text); }
 .line-actions { position: absolute; top: 9px; right: 10px; display: flex; }
 .box { display: inline-block; width: 14px; height: 14px; margin-right: 2px; border: 1px solid var(--g-525252); border-radius: 4px; background: var(--g-1f1f1f); vertical-align: -2px; }
+.subs .lesson-source { padding: 0 20px 20px; }
 .more-lessons { display: grid; gap: 8px; padding: 16px; }
 .more-lessons a { display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: var(--radius); }
 .more-lessons a:hover { background: var(--hover); }

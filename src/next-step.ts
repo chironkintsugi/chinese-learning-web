@@ -1,7 +1,7 @@
+import { lengthOf } from './custom'
 import { LESSONS, type Lesson } from './lessons'
 import { isDue, progressOf } from './srs'
-import { isPassed, type Mode, type State } from './store'
-import { TRANSCRIPTS } from './transcripts'
+import { passedOf, type Mode, type State } from './store'
 import { findSet, learnedIds, LEVELS } from './vocab'
 
 export type Step =
@@ -16,10 +16,10 @@ export function nextStep({ cards, lists, dictation, shadowing }: Pick<State, 'ca
   if (due) return { kind: 'review', due }
 
   const scores = { dictation, shadowing }
-  const lessons = (['dictation', 'shadowing'] as const).flatMap((mode) => LESSONS.filter((l) => TRANSCRIPTS[l.id]?.length).map((lesson) => {
-    const sentences = TRANSCRIPTS[lesson.id]
+  const lessons = (['dictation', 'shadowing'] as const).flatMap((mode) => LESSONS.filter((l) => lengthOf(l.id)).map((lesson) => {
+    const total = lengthOf(lesson.id)
     const own = scores[mode][lesson.id]
-    return { kind: 'lesson' as const, mode, lesson, begun: !!own, done: sentences.filter((_, i) => isPassed(own?.[i])).length, total: sentences.length }
+    return { kind: 'lesson' as const, mode, lesson, begun: !!own, done: passedOf(own, total), total }
   })).filter((l) => l.done < l.total)
   // When a lesson was practiced is not saved, so the one closest to its end stands for the latest
   const [begun] = lessons.filter((l) => l.begun).sort((a, b) => b.done / b.total - a.done / a.total)

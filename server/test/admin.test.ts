@@ -33,6 +33,10 @@ const ROUTES: Record<string, Role> = {
   'GET /admin/lessons/:id': 'editor',
   'PUT /admin/lessons/:id': 'editor',
   'DELETE /admin/lessons/:id': 'admin',
+  'POST /admin/lessons/:id/submit': 'editor',
+  'DELETE /admin/lessons/:id/submit': 'editor',
+  'POST /admin/lessons/:id/publish': 'admin',
+  'POST /admin/lessons/:id/hide': 'admin',
 }
 
 let server: TestApp

@@ -34,7 +34,10 @@
 .hsk-4 { background: #f59e0b; }
 .hsk-5 { background: #f97316; }
 .hsk-6 { background: #ef4444; }
+.hsk-7 { background: #a855f7; }
 .duration { right: 8px; bottom: 8px; display: flex; align-items: center; gap: 4px; padding: 0 8px; background: #000000b3; font-size: 12px; line-height: 24px; font-weight: 600; }
+
+.lesson-source { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 
 .mini, .lesson { display: block; border: 1px solid var(--border); border-radius: var(--radius-l); overflow: hidden; }
 .mini:hover { border-color: var(--line-hover); }

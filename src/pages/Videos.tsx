@@ -7,13 +7,16 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import LessonCard from '../components/LessonCard'
 import Nothing from '../components/Nothing'
 import PageHeader from '../components/PageHeader'
-import { LESSONS, NEW_LESSONS } from '../lessons'
+import { newLessons } from '../custom'
+import { LESSONS } from '../lessons'
+import { useLibrary } from '../library'
 import { FREE_VIDEOS, useStore, type Video as OwnVideo } from '../store'
 import { useToast } from '../toast'
 
 export default function Videos() {
   const { videos, removeVideo, favorites, isPremium, canAddVideo } = useStore()
   const toast = useToast()
+  useLibrary()
   const saved = favorites.flatMap((id) => LESSONS.find((l) => l.id === id) ?? [])
   const [adding, setAdding] = useState(false)
   const [removing, setRemoving] = useState<OwnVideo | null>(null)
@@ -63,7 +66,7 @@ export default function Videos() {
 
       <section className="block">
         <div className="head"><h2>Bài học mới</h2></div>
-        <Carousel label="Bài học mới" perView={5}>{NEW_LESSONS.map((l) => <LessonCard key={l.id} lesson={l} compact />)}</Carousel>
+        <Carousel label="Bài học mới" perView={5}>{newLessons().map((l) => <LessonCard key={l.id} lesson={l} compact />)}</Carousel>
       </section>
       {adding && <AddVideoDialog onClose={() => setAdding(false)} />}
       {removing && (

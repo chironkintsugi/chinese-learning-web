@@ -1,5 +1,6 @@
 import { ArrowRight, BookOpen, Clock, Headphones, Mic, Speech, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { useLibrary } from '../library'
 import { nextStep, type Step } from '../next-step'
 import { useStore } from '../store'
 
@@ -17,6 +18,7 @@ function view(s: Step): View {
 
 /** The one thing to do now, chosen in src/next-step.ts. */
 export default function NextStep({ loading }: { loading: boolean }) {
+  useLibrary()
   const step = nextStep(useStore())
   const { icon: Icon, tone, title, text, to, action } = view(step)
   return (

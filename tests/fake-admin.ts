@@ -1,6 +1,6 @@
 import {
-  AddMember, ChangeMember, ChangeTopic, ChangeWords, Classifier, CLASSIFIER, Confirm, countHanzi, OrderTopics, SaveArticle, SaveLesson, shippedWords, sortArticle, TOPICS, topicsByRules,
-  type Action, type Article, type ArticlePage, type LessonList, type LogDetail, type LogEntry, type LogPage, type Member, type Role, type StaffLesson, type Team, type TopicChange, type TopicChanges, type TopicSlug,
+  AddMember, ChangeMember, ChangeTopic, ChangeWords, Classifier, CLASSIFIER, Confirm, countHanzi, HideLesson, keepsPlaces, LessonCard, LessonVersion, minutesOf, missingInLesson, OrderTopics, SaveArticle, SaveLesson, shippedWords, sortArticle, TOPICS, topicsByRules,
+  type Action, type Article, type ArticlePage, type LessonList, type LessonSentences, type Library, type LogDetail, type LogEntry, type LogPage, type Member, type Role, type StaffLesson, type Team, type TopicChange, type TopicChanges, type TopicSlug,
 } from '@schinese/shared'
 
 /** The admin area in memory, for tests of the web app. The real rules are tested in server/test/. */
@@ -12,6 +12,8 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
   /** The one saved last comes first. */
   const articles: Article[] = []
   const lessons: StaffLesson[] = []
+  /** What learners get, by lesson. */
+  const published = new Map<string, { card: LessonCard } & LessonSentences>()
   const topic = (slug: TopicSlug) => {
     const found = topics.topics.find((t) => t.slug === slug)
     if (found) return found
@@ -56,12 +58,32 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
         version: 0, title: '', cover: '', emoji: '', category: null, youtubeId: '', sentences: [], level: null, levelBy: 'rules', source: '', sourceUrl: '', rights: null, ...body,
       })
       const at = lessons.findIndex((l) => l.id === id)
-      const [before] = at < 0 ? [] : lessons.splice(at, 1)
+      const before = at < 0 ? undefined : lessons.splice(at, 1)[0]
       const now = new Date().toISOString()
       const editor = { id: member.id, first: member.first, last: member.last }
-      const lesson: StaffLesson = { ...content, id, version: (before?.version ?? 0) + 1, author: before ? before.author : editor, editor, createdAt: before?.createdAt ?? now, updatedAt: now }
+      const lesson: StaffLesson = {
+        submittedVersion: null, publishedVersion: null, publishedAt: null, publishedHanzi: null, hidden: false, ...before, ...content, id, version: (before?.version ?? 0) + 1,
+        author: before ? before.author : editor, editor, createdAt: before?.createdAt ?? now, updatedAt: now,
+      }
+      if (before?.submittedVersion) lesson.submittedVersion = lesson.version
       lessons.unshift(lesson)
       return lesson
+    },
+    /** Gives a lesson to learners as it is now. */
+    publishLesson(id: string) {
+      const lesson = lessons.find((l) => l.id === id)!
+      const { version, sentences } = lesson
+      published.set(id, { card: LessonCard.parse({ ...lesson, minutes: minutesOf(sentences), length: sentences.length }), version, sentences })
+      return Object.assign(lesson, {
+        submittedVersion: null, publishedVersion: version, publishedAt: lesson.publishedAt ?? new Date().toISOString(), publishedHanzi: sentences.map((s) => s.hanzi), hidden: false,
+      })
+    },
+    /** What /api/lessons answers to everybody who is signed in. */
+    library(path: string): [number, (object | string)?] {
+      const visible = [...published].filter(([id]) => lessons.some((l) => l.id === id && !l.hidden))
+      if (path === '/lessons') return [200, { items: visible.map(([id, { card, version }]) => ({ ...card, id, version })).reverse() } satisfies Library]
+      const found = visible.find(([id]) => path === `/lessons/${id}`)?.[1]
+      return found ? [200, { version: found.version, sentences: found.sentences } satisfies LessonSentences] : [404, 'no_lesson']
     },
     /** Status with a body, or with the code of an error. */
     answer(method: string, path: string, query: URLSearchParams, body: unknown, email: string | null): [number, (object | string)?] {
@@ -88,11 +110,28 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
       }
       if (method === 'GET' && path === '/lessons') {
         const video = query.get('video')
-        const found = lessons.filter((l) => (query.get('show') !== 'mine' || l.author?.id === me.id) && (!video || l.youtubeId === video))
+        const found = lessons.filter((l) => (query.get('show') !== 'mine' || l.author?.id === me.id) && (query.get('show') !== 'waiting' || l.submittedVersion !== null) && (!video || l.youtubeId === video))
         const from = Number(query.get('cursor') ?? 0)
-        const items = found.slice(from, from + 50).map(({ id, title, cover, emoji, category, youtubeId, level, author, updatedAt, sentences }) =>
-          ({ id, title, cover, emoji, category, youtubeId, level, author, updatedAt, length: sentences.length }))
+        const items = found.slice(from, from + 50).map(({ id, title, cover, emoji, category, youtubeId, level, author, updatedAt, version, submittedVersion, publishedVersion, hidden, sentences }) =>
+          ({ id, title, cover, emoji, category, youtubeId, level, author, updatedAt, version, submittedVersion, publishedVersion, hidden, length: sentences.length }))
         return [200, { items, nextCursor: found.length > from + 50 ? String(from + 50) : null } satisfies LessonList]
+      }
+      const [, , of, step] = path.split('/')
+      if (path.startsWith('/lessons/') && step) {
+        const lesson = lessons.find((l) => l.id === of)
+        if (step !== 'submit' && me.role !== 'admin') return [404, 'not_found']
+        if (!lesson) return [404, 'no_lesson']
+        if (me.role !== 'admin' && lesson.author?.id !== me.id) return [403, 'not_author']
+        if (step === 'hide') lesson.hidden = HideLesson.parse(body).hidden
+        else if (method === 'DELETE') lesson.submittedVersion = null
+        else {
+          const { version } = LessonVersion.parse(body)
+          if (version !== lesson.version) return [409, 'lesson_changed']
+          if (missingInLesson(lesson).length) return [409, 'lesson_incomplete']
+          if (step === 'publish') admin.publishLesson(lesson.id)
+          else lesson.submittedVersion = version
+        }
+        return [200, lesson]
       }
       if (path.startsWith('/lessons/') && method !== 'DELETE') {
         const id = path.split('/')[2]
@@ -101,12 +140,15 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
         const next = SaveLesson.parse(body)
         if (lesson && me.role !== 'admin' && lesson.author?.id !== me.id) return [403, 'not_author']
         if (lesson ? lesson.version !== next.version : next.version) return lesson ? [409, 'lesson_changed'] : [404, 'no_lesson']
+        if (lesson?.submittedVersion && me.role !== 'admin') return [409, 'lesson_waiting']
+        if (lesson?.publishedHanzi && !keepsPlaces(lesson.publishedHanzi, next.sentences.map((s) => s.hanzi))) return [409, 'sentences_fixed']
         return [200, admin.writeLesson(me, id, next)]
       }
       if (me.role !== 'admin') return [404, 'not_found']
       if (path.startsWith('/lessons/')) {
         const at = lessons.findIndex((l) => path === `/lessons/${l.id}`)
         if (at < 0) return [404, 'no_lesson']
+        if (lessons[at].publishedVersion) return [409, 'lesson_published']
         lessons.splice(at, 1)
         return [204]
       }

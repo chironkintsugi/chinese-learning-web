@@ -104,6 +104,7 @@ div.staff-field { display: grid; justify-items: start; gap: 6px; font-size: 13px
 .staff-suggest [aria-pressed='true'] { background: var(--surface); }
 .staff-needed { display: grid; gap: 6px; }
 .staff-needed li, .staff-write aside p:has(> svg) { display: flex; align-items: center; gap: 8px; }
+.staff-publish .row { gap: 8px; }
 
 /* Lessons for dictation and shadowing */
 .staff-video { width: 100%; max-width: 420px; aspect-ratio: 16 / 9; background: var(--surface); border-radius: var(--radius); overflow: hidden; }

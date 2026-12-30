@@ -26,7 +26,7 @@ The PostgreSQL tables. `server/prisma/schema.prisma` is the source of truth.
 | `topic_terms` | `topic`, `word` | `weight`; 0 is a word taken away from the topic | |
 | `settings` | `key` | `value` jsonb; under `classifier` the numbers that differ from the usual ones | |
 | `articles` | `id` uuid from the browser | `state`, `version`, `title`, `sentences` jsonb, `hanzi` their number of characters, `topic`, `more_topics`, `topics_by`, `evidence` jsonb, `level`, `level_by`, `source`, `source_url`, `rights`, `author_id`, `editor_id` who saved it last, `created_at`, `updated_at` | |
-| `lessons` | `id` text from the browser | `version`, `title`, `cover`, `emoji`, `category`, `youtube_id`, `sentences` jsonb, `length` their number, `level`, `level_by`, `source`, `source_url`, `rights`, `author_id`, `editor_id`, `created_at`, `updated_at`; lessons for dictation and shadowing written by staff, all of them drafts so far | |
+| `lessons` | `id` text from the browser | `version`, `title`, `cover`, `emoji`, `category`, `youtube_id`, `sentences` jsonb, `length` their number, `level`, `level_by`, `source`, `source_url`, `rights`, `submitted_version`, `published` jsonb, `published_sentences` jsonb, `published_version`, `published_at`, `hidden`, `author_id`, `editor_id`, `created_at`, `updated_at`; lessons for dictation and shadowing written by staff | |
 | `check_ins` | `user_id, day` | `rev` | `checkins` |
 | `practice_minutes` | `user_id, device_id, day, skill` | `minutes` double, `rev` | `minutes` |
 | `sentence_scores` | `user_id, mode, lesson_id, sentence` | `score` smallint, null = self-assessed; `rev` | `dictation`, `shadowing` |
@@ -49,10 +49,11 @@ The PostgreSQL tables. `server/prisma/schema.prisma` is the source of truth.
 - `role` is text that Zod checks when it is read, so that a new role needs no migration; unknown text gives no rights.
 - `topics`, `topic_terms` and `settings` hold only what admins changed. The rest ships in `shared/src/topics.ts` and `shared/src/topic-words.ts`, so deleting a row restores it, and rows that a version of the app does not know are left out when reading.
 - `lessons` works like `articles`, without topics. `id` is text, because a changed built-in lesson will keep its id; `sentences` may hold `start` and `end` in seconds.
+- The state of a lesson follows from its columns and is not saved: never published is a draft, `submitted_version` means that it waits, `version` above `published_version` that learners do not have the last changes. Learners are answered from the `published…` columns only, so a draft cannot reach them. `published_at` is the first time and never changes.
 - `articles.version` goes up with each change; who sends an older one is refused. `evidence` is what `classify()` said when title or characters last changed, so that words changed by admins later do not move an article.
 - `audit_log` holds small facts only, never content, names or secrets, because it outlives the accounts it is about. Entries older than a year are not shown any more and are deleted when the next one is written.
 - `lesson`, `lines` and `data` are `jsonb` because they are always read and written whole. Their shape is checked with Zod.
-- Lessons, vocabulary and transcripts are **not** in the database. They ship with the web app, and `lesson_id`, `word` and `game` are plain text without foreign keys. That is why those ids must never change.
+- Vocabulary and the built-in lessons with their transcripts are **not** in the database. They ship with the web app, and `lesson_id`, `word` and `game` are plain text without foreign keys. That is why those ids must never change.
 - `practice_minutes` is per device so that repeating a sync cannot add time twice.
 - `avatar` holds a data URL today. Limit it to 200 KB in the schema; moving pictures to file storage is a later step.
 - Streak, XP and level are computed, not stored, with the same rules as `src/store.tsx`.

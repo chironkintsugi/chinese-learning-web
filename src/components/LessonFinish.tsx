@@ -1,22 +1,21 @@
 import { ArrowRight, PartyPopper } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { nearestLessons } from '../custom'
+import { lengthOf, nearestLessons } from '../custom'
 import type { Lesson } from '../lessons'
 import type { Trial } from '../pages/PracticePage'
-import { isPassed, useStore, type Mode } from '../store'
-import { TRANSCRIPTS, type Sentence } from '../transcripts'
+import { isPassed, passedOf, useStore, type Mode } from '../store'
+import type { Sentence } from '../transcripts'
 
 type Props = { lesson: Lesson; sentences: Sentence[]; mode: Mode; trial?: Trial; onAgain: (rest?: number[]) => void }
 
 /** After the last sentence. `onAgain` gets the sentences still to pass, or nothing to start over. */
 export default function LessonFinish({ lesson, sentences, mode, trial, onAgain }: Props) {
   const store = useStore()
-  const passedIn = (id: string, all = TRANSCRIPTS[id]) => all.map((_, i) => isPassed(store[mode][id]?.[i]))
-  const passed = passedIn(lesson.id, sentences)
+  const passed = sentences.map((_, i) => isPassed(store[mode][lesson.id]?.[i]))
   const rest = passed.flatMap((ok, i) => (ok ? [] : i))
   const scores = Object.values(store[mode][lesson.id] ?? {}).filter((s) => typeof s === 'number')
   const others = trial ? [] : nearestLessons(lesson)
-  const next = others.find((l) => !passedIn(l.id).every(Boolean)) ?? others[0]
+  const next = others.find((l) => passedOf(store[mode][l.id], lengthOf(l.id)) < lengthOf(l.id)) ?? others[0]
 
   return (
     <div className="choose finish">

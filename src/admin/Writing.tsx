@@ -112,7 +112,7 @@ export function SourcePart({ source, sourceUrl, rights, change }: Origin & { cha
 }
 
 /** What there has to be before it can be submitted. */
-export function NeededPart<K extends string>({ names, missing, untranslated }: { names: Record<K, string>; missing: K[]; untranslated: number }) {
+export function NeededPart<K extends string>({ names, missing, untranslated, children }: { names: Record<K, string>; missing: K[]; untranslated: number; children?: ReactNode }) {
   return (
     <section>
       <h2>Cần có để gửi duyệt</h2>
@@ -124,16 +124,16 @@ export function NeededPart<K extends string>({ names, missing, untranslated }: {
         ))}
       </ul>
       {untranslated > 0 && <p className="muted small-text"><CircleHelp size={14} /> <span>{`${untranslated} câu chưa có bản dịch, không bắt buộc.`}</span></p>}
-      <p className="muted small-text">Gửi duyệt và đăng bài đang được xây dựng. Hiện bài được lưu làm bản nháp cho đội ngũ xem.</p>
+      {children}
     </section>
   )
 }
 
 /** Says what the person cannot do, or that the page shows what was not saved. */
-export function Notices({ readOnly, onDrop }: { readOnly: boolean; onDrop: (() => void) | null }) {
+export function Notices({ readOnly, waiting, onDrop }: { readOnly: boolean; waiting?: boolean; onDrop: (() => void) | null }) {
   return (
     <>
-      {readOnly && <p className="notice"><Lock size={16} /> <span>Bạn chỉ xem được bài này. Người viết và quản trị viên mới sửa được.</span></p>}
+      {readOnly && <p className="notice"><Lock size={16} /> <span>{waiting ? 'Bài đang chờ duyệt nên không sửa được. Muốn sửa, hãy rút bài lại ở phần Xuất bản.' : 'Bạn chỉ xem được bài này. Người viết và quản trị viên mới sửa được.'}</span></p>}
       {onDrop && (
         <div className="notice"><Info size={16} /> <span className="grow">Đang hiện phần bạn đã sửa nhưng chưa lưu lần trước.</span>
           <button className="btn outline" onClick={onDrop}>Dùng bản đã lưu</button>

@@ -9,6 +9,10 @@ export type Lesson = {
   title: string
   youtubeId?: string
   hue: number
+  /** Only of lessons that staff have published, see src/library.ts. */
+  version?: number
+  source?: string
+  sourceUrl?: string
 }
 export type Category = { slug: string; title: string; hanzi?: string; lessons: Lesson[] }
 
@@ -117,5 +121,6 @@ export const CATEGORIES: Category[] = [
   ]),
 ]
 
+/** Lessons that staff publish and those of the learner's own videos are added while the app runs, see src/custom.ts. */
 export const LESSONS = CATEGORIES.flatMap((c) => c.lessons)
 export const NEW_LESSONS = CATEGORIES.slice(0, 9).map((c) => c.lessons[0]).reverse()

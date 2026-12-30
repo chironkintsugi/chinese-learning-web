@@ -13,10 +13,11 @@ import { getLessons } from './api'
 import { ColleagueName, When } from './Colleague'
 import { LESSON_WRITING } from './lesson-drafts'
 import LoadFailed from './LoadFailed'
+import { Standing } from './PublishPart'
 import Unsent, { Title } from './Unsent'
 import { usePages } from './use-pages'
 
-const FILTERS: Record<LessonFilter, string> = { all: 'Tất cả', mine: 'Của tôi' }
+const FILTERS: Record<LessonFilter, string> = { all: 'Tất cả', mine: 'Của tôi', waiting: 'Chờ duyệt' }
 
 /** Lessons for dictation and shadowing that staff write. Those that ship with the app do not stand here yet. */
 export default function Lessons() {
@@ -40,7 +41,7 @@ export default function Lessons() {
         ))}
       </div>
       {!items ? (failure !== null ? <LoadFailed failure={failure} again={() => load()} /> : <i className="skeleton tall staff-more" />)
-        : !items.length ? <Nothing icon={Headphones} text='Chưa có bài nào. Bấm "Thêm bài nghe" để bắt đầu.' /> : (
+        : !items.length ? <Nothing icon={Headphones} text={show === 'waiting' ? 'Không có bài nào chờ duyệt.' : 'Chưa có bài nào. Bấm "Thêm bài nghe" để bắt đầu.'} /> : (
           <>
             <ul className="staff-list staff-topics staff-articles">
               {items.map((l) => {
@@ -57,7 +58,7 @@ export default function Lessons() {
                         {changed.has(l.id) && <span className="chip">Có phần chưa lưu</span>}
                         <span className="chip">{category?.title ?? 'Chưa có danh mục'}</span>
                         {l.level && <span className="tag-hsk">{LEVELS[l.level - 1].name}</span>}
-                        <span className="chip">Nháp</span>
+                        <Standing lesson={l} />
                       </span>
                       <ChevronRight size={16} />
                     </Link>

@@ -2,8 +2,7 @@ import { better, isPassed, type Profile as AccountProfile, type ProfileChange } 
 import { useAccount } from './account'
 import { ApiFailure, deleteData, postSync } from './api'
 import { tr } from './i18n'
-import { registerLesson, unregisterLesson, type CustomLesson } from './custom'
-import { TRANSCRIPTS } from './transcripts'
+import { lengthOf, registerLesson, unregisterLesson, type CustomLesson } from './custom'
 import type { Scenario } from './scenarios'
 import { renameIds } from './renamed-ids'
 import { EMPTY_CARD, review, type Card, type Rating } from './srs'
@@ -61,9 +60,12 @@ export const XP_PER_MINUTE = 2
 export const FREE_WORDS = 50
 export const FREE_VIDEOS = 3
 
+/** How many of the first `length` sentences are passed. */
+export const passedOf = (scores: LessonScores | undefined, length: number) => Array.from({ length }, (_, i) => isPassed(scores?.[i])).filter(Boolean).length
+
 export function practiceStats(all: Progress) {
-  const lessons = Object.entries(all).filter(([id]) => id in TRANSCRIPTS)
-  const completed = lessons.filter(([id, s]) => TRANSCRIPTS[id].every((_, i) => isPassed(s[i]))).length
+  const lessons = Object.entries(all).filter(([id]) => lengthOf(id))
+  const completed = lessons.filter(([id, s]) => passedOf(s, lengthOf(id)) === lengthOf(id)).length
   const scores = lessons.flatMap(([, s]) => Object.values(s)).filter((s) => s !== null)
   return {
     completed,

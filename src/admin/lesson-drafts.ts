@@ -43,5 +43,6 @@ export const LESSON_WRITING: Kind<StaffLesson, LessonDraft, SaveLesson> = {
   path: '/admin/lessons', missing: 'no_lesson', changed: 'lesson_changed', get: getLesson, put: putLesson, draftOf: draftOfLesson,
   drafts: draftStore('lesson', NEW_LESSON, (l) => typeof l.start === 'string' && typeof l.end === 'string'),
   same: (a, b) => essence(a) === essence(b),
+  waits: (saved) => saved.submittedVersion !== null,
   loses: ({ text }) => !!text && parseLesson(text).lost.length > 0,
 }
