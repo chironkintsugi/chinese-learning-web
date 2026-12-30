@@ -4,10 +4,13 @@ import { useAccount } from '../account'
 import { showTitle } from '../page-title'
 import ComingSoon from '../pages/ComingSoon'
 import { useStore } from '../store'
+import ClassifierPage from './ClassifierPage'
 import LoadFailed from './LoadFailed'
 import Log from './Log'
 import Overview from './Overview'
 import Team from './Team'
+import TopicPage from './TopicPage'
+import Topics from './Topics'
 import './admin.css'
 
 const missing = <ComingSoon title="Không tìm thấy trang" missing />
@@ -26,6 +29,9 @@ export default function AdminPages() {
   return (
     <Routes>
       <Route path="/admin" element={<Overview />} />
+      <Route path="/admin/topics" element={<Topics />} />
+      <Route path="/admin/topics/:slug" element={<TopicPage />} />
+      <Route path="/admin/classifier" element={<ClassifierPage />} />
       <Route path="/admin/team" element={onlyAdmin(<Team />)} />
       <Route path="/admin/log" element={onlyAdmin(<Log />)} />
       <Route path="*" element={missing} />

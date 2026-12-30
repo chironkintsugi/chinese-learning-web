@@ -134,6 +134,43 @@ model AuditEntry {
   @@map("audit_log")
 }
 
+// Topics of the reading passages. These tables hold only what admins changed: the rest ships in shared/src/topics.ts
+// and topic-words.ts, so deleting a row restores it. Written only by TopicsService.
+
+/// Null: as the app ships it
+model Topic {
+  slug       String  @id
+  nameVi     String? @map("name_vi")
+  nameZh     String? @map("name_zh")
+  emoji      String?
+  /// Hue from 0 to 359
+  color      Int?    @db.SmallInt
+  position   Int?    @db.SmallInt
+  hidden     Boolean @default(false)
+  /// Slug of the topic that its words speak for instead. No foreign key: that topic may have no row
+  mergedInto String? @map("merged_into")
+
+  @@map("topics")
+}
+
+model TopicTerm {
+  topic  String
+  word   String
+  /// 0: taken away from the topic
+  weight Float
+
+  @@id([topic, word])
+  @@map("topic_terms")
+}
+
+/// Under the key "classifier" the numbers that differ from CLASSIFIER in shared/src/topics.ts
+model Setting {
+  key   String @id
+  value Json
+
+  @@map("settings")
+}
+
 // Synced data. Rows are written only by SyncService, see docs/specs/accounts-and-sync.md
 
 model CheckIn {

@@ -21,6 +21,9 @@ export function explain(code: string, fields: string[] = []) {
     case 'invalid_input':
       if (fields.includes('code')) return 'Mã chưa đúng. Hãy kiểm tra lại.'
       if (fields.includes('avatar')) return 'Không dùng được ảnh này. Hãy chọn ảnh khác.'
+      if (fields.includes('emoji')) return 'Hãy nhập đúng một biểu tượng cảm xúc.'
+      if (fields.includes('nameVi') || fields.includes('nameZh')) return 'Tên chủ đề cần từ 1 đến 40 ký tự.'
+      if (fields.includes('words')) return 'Mỗi từ chỉ gồm chữ Hán, chữ Latinh hoặc chữ số, dài tối đa 10 ký tự; mỗi lần thêm tối đa 500 từ.'
       if (fields.includes('first') || fields.includes('last')) return 'Tên và họ chỉ được dài tối đa 40 ký tự.'
       return fields.includes('email') ? 'Email chưa đúng. Hãy kiểm tra lại.' : 'Mật khẩu cần từ 10 đến 200 ký tự.'
     case 'other_account':
@@ -33,6 +36,8 @@ export function explain(code: string, fields: string[] = []) {
     case 'already_member': return 'Người này đã có trong đội ngũ.'
     case 'no_member': return 'Người này không còn trong đội ngũ.'
     case 'last_admin': return 'Đội ngũ cần ít nhất một quản trị viên.'
+    case 'topic_merged': return 'Chủ đề được chọn vừa được gộp vào chủ đề khác. Hãy tải lại trang rồi chọn lại.'
+    case 'topic_has_merged': return 'Có chủ đề khác đang gộp vào chủ đề này. Hãy tải lại trang và tách chúng ra trước.'
     case 'last_sign_in_method': return 'Đây là cách đăng nhập duy nhất của bạn nên chưa thể hủy liên kết.'
     case 'google_email_taken': return 'Tài khoản có email này đang liên kết với một tài khoản Google khác. Hãy đăng nhập bằng tài khoản Google đó hoặc bằng mật khẩu.'
     case 'google_in_use': return 'Tài khoản Google này đang thuộc về một tài khoản khác. Hãy chọn tài khoản Google khác.'

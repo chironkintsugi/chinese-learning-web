@@ -1,7 +1,6 @@
-import { Hammer, LayoutDashboard, type LucideIcon, ScrollText, UsersRound } from 'lucide-react'
+import { Hammer, LayoutDashboard, type LucideIcon, ScrollText, SlidersHorizontal, Tags, UsersRound } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAccount } from '../account'
-import Nothing from '../components/Nothing'
 import PageHeader from '../components/PageHeader'
 
 const Card = ({ to, icon: Icon, title, text }: { to: string; icon: LucideIcon; title: string; text: string }) => (
@@ -14,22 +13,16 @@ const Card = ({ to, icon: Icon, title, text }: { to: string; icon: LucideIcon; t
 )
 
 export default function Overview() {
-  const { role } = useAccount()
-  if (role !== 'admin') {
-    return (
-      <>
-        <PageHeader icon={LayoutDashboard} title="Tổng quan" sub="Bạn là biên tập viên." />
-        <Nothing icon={Hammer} title="Phần soạn bài đang được xây dựng" text="Khi hoàn thành, bạn sẽ soạn, tải lên và gửi duyệt bài đọc tiếng Trung ở đây." />
-      </>
-    )
-  }
+  const admin = useAccount().role === 'admin'
   return (
     <>
-      <PageHeader icon={LayoutDashboard} title="Tổng quan" sub="Bạn là quản trị viên." />
-      <p className="notice"><Hammer size={16} /> <span>Phần bài đọc, chủ đề, tải lên và người học đang được xây dựng.</span></p>
+      <PageHeader icon={LayoutDashboard} title="Tổng quan" sub={admin ? 'Bạn là quản trị viên.' : 'Bạn là biên tập viên.'} />
+      <p className="notice"><Hammer size={16} /> <span>{admin ? 'Phần bài đọc, tải lên và người học đang được xây dựng.' : 'Phần soạn, tải lên và gửi duyệt bài đọc đang được xây dựng.'}</span></p>
       <ul className="list-grid">
-        <Card to="/admin/team" icon={UsersRound} title="Đội ngũ" text="Thêm biên tập viên, đổi hoặc gỡ vai trò." />
-        <Card to="/admin/log" icon={ScrollText} title="Nhật ký" text="Xem ai đã làm gì trong khu quản trị, lúc nào." />
+        <Card to="/admin/topics" icon={Tags} title="Chủ đề" text={admin ? 'Đổi tên, thứ tự, từ nhận biết; ẩn hoặc gộp chủ đề.' : 'Xem các chủ đề của bài đọc và từ nhận biết.'} />
+        <Card to="/admin/classifier" icon={SlidersHorizontal} title="Bộ phân loại" text="Dán một bài để xem máy gợi ý chủ đề nào và vì sao." />
+        {admin && <Card to="/admin/team" icon={UsersRound} title="Đội ngũ" text="Thêm biên tập viên, đổi hoặc gỡ vai trò." />}
+        {admin && <Card to="/admin/log" icon={ScrollText} title="Nhật ký" text="Xem ai đã làm gì trong khu quản trị, lúc nào." />}
       </ul>
     </>
   )

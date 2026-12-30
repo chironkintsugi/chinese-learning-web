@@ -18,7 +18,7 @@ A trial with a word list from the HSK vocabulary and `Intl.Segmenter`, on passag
 | 23 with a clear topic | 19 | 21 (two) | 16 of 17 |
 | 22 short or mixed | 14 | 19 (three) | 5 of 7 |
 
-So rules alone are not enough for short texts. Editors always see three suggestions, the limit for "certain" has to be stricter than in the trial, and milestone 2 measures again on other passages. How well Haiku does is not known yet.
+So rules alone are not enough for short texts. Editors always see three suggestions, the limit for "certain" has to be stricter than in the trial, and milestone 2 measured again on other passages: with stricter limits, "certain" was right for 39 of 42 and the right topic among three for 83 of 88 ([details](../specs/admin.md#how-well-the-rules-sort)). How well Haiku does is not known yet.
 
 - Splitting by the longest known word cuts 发展中国家 in the wrong place. `Intl.Segmenter` does not, but splits 人工智能, so neighbors are joined afterwards.
 - `unpdf` needs a newer Node than this project uses, so PDFs are read with `pdfjs-dist` directly. It needs its character maps for Chinese, which the app serves itself.

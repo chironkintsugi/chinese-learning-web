@@ -1,12 +1,13 @@
 import { Fragment, useCallback, useEffect, useState, type ReactNode } from 'react'
 import { ScrollText } from 'lucide-react'
-import type { Action, LogEntry, Person } from '@schinese/shared'
+import { TOPICS, type Action, type LogEntry, type Person } from '@schinese/shared'
 import { explainFailure } from '../api'
 import Nothing from '../components/Nothing'
 import PageHeader from '../components/PageHeader'
 import { locale } from '../i18n'
 import { getLog, useAsk } from './api'
 import LoadFailed from './LoadFailed'
+import { nameOf } from './use-topics'
 
 /** The email as well, because names can be changed and need not be unique. */
 function Who({ person }: { person: Person | null }) {
@@ -15,11 +16,26 @@ function Who({ person }: { person: Person | null }) {
   return <><b translate="no">{name || person.email}</b>{name && <span className="muted" translate="no"> ({person.email})</span>}</>
 }
 
+/** By the name that the app ships, because the log does not follow later changes. */
+function TopicName({ slug = '' }: { slug?: string }) {
+  const topic = TOPICS.find((t) => t.slug === slug)
+  return <b translate="no">{topic ? nameOf(topic) : slug}</b>
+}
+
 const SENTENCES: Record<Action, (e: LogEntry) => ReactNode> = {
   'admin.made': (e) => <><Who person={e.subject} /> <span>trở thành quản trị viên bằng lệnh trên máy chủ</span></>,
   'member.added': (e) => <><Who person={e.actor} /> <span>đã thêm</span> <Who person={e.subject} /> <span>{e.detail.role === 'admin' ? 'làm quản trị viên' : 'làm biên tập viên'}</span></>,
   'member.changed': (e) => <><Who person={e.actor} /> <span>đã đổi vai trò của</span> <Who person={e.subject} /> <span>{e.detail.role === 'admin' ? 'từ biên tập viên thành quản trị viên' : 'từ quản trị viên thành biên tập viên'}</span></>,
   'member.removed': (e) => <><Who person={e.actor} /> <span>đã gỡ</span> <Who person={e.subject} /> <span>{e.detail.from === 'admin' ? 'khỏi đội ngũ, trước là quản trị viên' : 'khỏi đội ngũ, trước là biên tập viên'}</span></>,
+  'topic.changed': (e) => <><Who person={e.actor} /> <span>đã sửa tên, biểu tượng hoặc màu của chủ đề</span> <TopicName slug={e.detail.topic} /></>,
+  'topic.hidden': (e) => <><Who person={e.actor} /> <span>đã ẩn chủ đề</span> <TopicName slug={e.detail.topic} /></>,
+  'topic.shown': (e) => <><Who person={e.actor} /> <span>đã hiện lại chủ đề</span> <TopicName slug={e.detail.topic} /></>,
+  'topic.merged': (e) => <><Who person={e.actor} /> <span>đã gộp chủ đề</span> <TopicName slug={e.detail.topic} /> <span>vào chủ đề</span> <TopicName slug={e.detail.into} /></>,
+  'topic.split': (e) => <><Who person={e.actor} /> <span>đã tách chủ đề</span> <TopicName slug={e.detail.topic} /> <span>khỏi chủ đề</span> <TopicName slug={e.detail.into} /></>,
+  'topic.words': (e) => <><Who person={e.actor} /> <span>{`đã sửa ${e.detail.words} từ của chủ đề`}</span> <TopicName slug={e.detail.topic} /></>,
+  'topic.restored': (e) => <><Who person={e.actor} /> <span>đã khôi phục chủ đề</span> <TopicName slug={e.detail.topic} /></>,
+  'topics.ordered': (e) => <><Who person={e.actor} /> <span>đã đổi thứ tự chủ đề</span></>,
+  'classifier.changed': (e) => <><Who person={e.actor} /> <span>đã đổi các con số của bộ phân loại</span></>,
 }
 /** An update of the server may bring actions that this tab does not know yet. */
 const sentence = (e: LogEntry) => SENTENCES[e.action as Action]?.(e) ?? <><Who person={e.actor} /> <span translate="no">{e.action}</span></>

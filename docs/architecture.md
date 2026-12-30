@@ -100,6 +100,7 @@ What it does is described in [specs/admin.md](specs/admin.md). Under `/admin` th
 
 - The role comes with `GET /api/session`. The one in `clw:account` only chooses the menu while the answer is on its way: nothing is asked under `/api/admin` before `confirmed` is true in `useAccount()`. Without a role the addresses are unknown ones, like any other.
 - Requests stand in `src/admin/api.ts` and go through `useAsk()`. When the server answers `not_found`, the role may be gone; the app then asks who is signed in, and the area closes.
+- Topics and the classifier are one pure function, `classify()` in `shared/src/classify.ts`, with its words in `shared/src/topic-words.ts` and its numbers in `shared/src/topics.ts`. The server sends only what admins changed; `useTopics()` in `src/admin/use-topics.ts` puts both together. The words are large, so only pages of the admin area may import them.
 - `usePasswordAgain()` gives a `ConfirmDialog` the field for the password, which appears only if the server asks for it.
 - What these pages show about others is neither saved in the browser nor part of `useStore()`.
 

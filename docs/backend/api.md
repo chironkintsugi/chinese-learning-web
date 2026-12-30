@@ -41,6 +41,12 @@ Conventions and the planned endpoints. The exact shapes live in `shared/`.
 | admin 1 | `PATCH /api/admin/team/:id` * | admin | `role`; `404 no_member`, `409 last_admin` |
 | admin 1 | `DELETE /api/admin/team/:id` * | admin | take the role away, not the account; same errors |
 | admin 1 | `GET /api/admin/log` | admin | what staff did, newest first, `?limit=&cursor=` |
+| admin 2 | `GET /api/admin/topics` | editor | what admins changed about topics, their words and the numbers of the classifier; everything else ships in `shared/`. The five routes below answer with the same |
+| admin 2 | `PATCH /api/admin/topics/:slug` | admin | any of `nameVi`, `nameZh`, `emoji`, `color`, `hidden`, `mergedInto`; `409 topic_merged` when the other topic is merged itself, `409 topic_has_merged` when others are merged into this one |
+| admin 2 | `PUT /api/admin/topics/order` | admin | `order`: every slug once |
+| admin 2 | `PUT /api/admin/topics/:slug/words` | admin | `words`, up to 500 with `word` and `weight` from 0 (taken away) to 5, or null for the usual one |
+| admin 2 | `DELETE /api/admin/topics/:slug` | admin | back to how the app ships it, except for its place |
+| admin 2 | `PUT /api/admin/classifier` | admin | all numbers of `classify()` |
 
 The web app changes the profile through sync, so it also works offline; `PATCH /api/me` remains for old tabs and writes the same fields.
 

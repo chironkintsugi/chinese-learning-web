@@ -22,15 +22,24 @@ export type ChangeMember = z.infer<typeof ChangeMember>
 
 /** Everything that gets into the log. admin.made is the command make-admin on the server, so it has no actor. */
 export type Action = 'admin.made' | 'member.added' | 'member.changed' | 'member.removed'
+  | 'topic.changed' | 'topic.hidden' | 'topic.shown' | 'topic.merged' | 'topic.split' | 'topic.words' | 'topic.restored' | 'topics.ordered' | 'classifier.changed'
 /** Small facts only: never content, names or secrets, which would outlive a deleted account. */
-export const LogDetail = z.object({ role: Role.optional(), from: Role.optional() })
+export const LogDetail = z.object({
+  role: Role.optional(),
+  from: Role.optional(),
+  /** Slugs; text for the same reason as action below. */
+  topic: z.string().optional(),
+  into: z.string().optional(),
+  /** How many words of the topic were changed. */
+  words: z.number().int().optional(),
+})
 export type LogDetail = z.infer<typeof LogDetail>
 export const LogEntry = z.object({
   id: z.number().int(),
   at: z.iso.datetime(),
   /** An Action; text, so that an old tab can still show the rest of the log after an update. */
   action: z.string(),
-  /** null: that account is gone. */
+  /** null: that account is gone, or for subject also that it was not about a person. */
   actor: Person.nullable(),
   subject: Person.nullable(),
   detail: LogDetail,

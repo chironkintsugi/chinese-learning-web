@@ -1,6 +1,6 @@
 # Admin area and reading passages
 
-**Status:** approved by the owner on 2026-12-30. Milestone 1 is done; the table under [Milestones](#milestones) shows the rest.
+**Status:** approved by the owner on 2026-12-30. Milestones 1 and 2 are done; the table under [Milestones](#milestones) shows the rest.
 
 ## Problem and goal
 
@@ -48,13 +48,15 @@ Somebody without a role is a learner. For them the admin area does not exist: th
 ### Sorting into topics
 
 1. **Splitting into words** with `Intl.Segmenter`, which browsers and Node have. Neighbors are joined when the word list knows the longer word, so that 人工智能 is found.
-2. **Counting.** Each word adds to its topic. A word that belongs to several topics adds less to each, repeating it adds less every time, and a word in the title counts more.
+2. **Counting.** Each word adds to its topic. A word that belongs to several topics adds less to each, repeating it adds less every time, and a word in the title counts more. Words that any text may use, such as those of HSK 1 and 2, count half, and topics that such words speak for all the time, such as family, are held back.
 3. **Deciding.** The rules call a topic certain when enough different words speak for it and it is far ahead of the second. Otherwise Claude Haiku 5.5 is asked. If it is not set up, fails, declines or its budget is used up, the article waits under "Cần chọn chủ đề".
 4. **Showing why.** Editors see the first three suggestions, the words that spoke for them, and who decided: rules, AI or a person. One click changes the topic. A topic chosen by a person is never overwritten.
 
 An article has one main topic and up to two more. The server decides what is saved; the browser runs the same function only for the preview.
 
-The word list starts from the 238 topics of the HSK vocabulary in this app, assigned to 22 topics for articles, with words added by hand where that is too thin, mainly for HSK 1 and 2. It ships with the code. The database holds only what admins changed, so that restoring a topic means deleting those rows.
+The word list starts from the 238 topics of the HSK vocabulary in this app, assigned to 22 topics for articles, with words added by hand where that is too thin, mainly for HSK 1 and 2. It ships with the code: `shared/topic-words.txt` is the source, `npm test -- -u` writes `shared/src/topic-words.ts` from it. The database holds only what admins changed, so that restoring a topic means deleting those rows. Its place in the list stays, because the order has a button of its own.
+
+A topic can be merged into another one: its words then speak for that one. There are no chains, so a topic that others are merged into cannot be merged itself. New topics cannot be added; that needs a slug in the code.
 
 The first topics, with slugs that never change: `food`, `family`, `health`, `education`, `work`, `business`, `shopping`, `travel`, `nature`, `environment`, `technology`, `science`, `sports`, `entertainment`, `culture`, `history`, `language`, `media`, `society`, `city`, `emotions`, `daily-life`. They have nothing to do with the topics of the lesson library under `/topics/:slug`.
 
@@ -109,7 +111,7 @@ Only additions; nothing that exists changes. Each milestone brings its own table
 | `users.role` | 1 | `editor`, `admin`, or null for a learner |
 | `sessions.confirmed_at` | 1 | when the password was last typed for a sensitive change |
 | `audit_log` | 1 | the log |
-| `topics` | 2 | slug, names in Vietnamese and Chinese, emoji, color, position, hidden, merged into, a hint for the AI |
+| `topics` | 2 | slug, names in Vietnamese and Chinese, emoji, color, position, hidden, merged into; milestone 8 adds a hint for the AI |
 | `topic_terms` | 2 | words added, removed or weighted by admins |
 | `settings` | 2 | numbers of the classifier; later the AI budget |
 | `articles` | 3 | the working copy: title, sentences as `jsonb`, topics with their origin and evidence, level, source and rights, state, version |
@@ -144,7 +146,7 @@ The area stands in the frame of the app with a menu of its own. Its pages in `sr
 | Articles: columns, conditions, saved views, changing many at once with undo | `/admin/articles` | 3, 9 |
 | Writing: text at the left; topic, level, source, own fields and what is missing at the right | `/admin/articles/:id` | 3, 5 |
 | Upload: several files, preview, columns of a CSV, undo | `/admin/import` | 4, 7 |
-| Topics: names, order, hidden, merging, words and weights, restore | `/admin/topics` | 2 |
+| Topics: names, order, hidden, merging, words and weights, restore | `/admin/topics`, `/admin/topics/:slug` | 2 |
 | Classifier: weights, limits, when to ask the AI, budget, trial run on existing articles before saving | `/admin/classifier` | 2, 8, 10 |
 | Own fields: text, number, one choice, several choices; usable as column, condition and in bulk; optionally shown to learners | `/admin/fields` | 9 |
 | Learners: search, progress, Premium, sign out everywhere, block | `/admin/learners`, `/admin/learners/:id` | 11 |
@@ -158,7 +160,7 @@ Each fits one chat and leaves the app working. Start with: "Implement milestone 
 | # | Milestone | Status |
 |---|---|---|
 | 1 | Roles, frame, team, log | done |
-| 2 | Topics and rules | |
+| 2 | Topics and rules | done |
 | 3 | Writing | |
 | 4 | Uploading many | |
 | 5 | Approving, publishing, reading | |
@@ -170,7 +172,7 @@ Each fits one chat and leaves the app working. Start with: "Implement milestone 
 | 11 | Learners and Premium | |
 
 1. **Roles, frame, team, log.** **Done when:** a test goes through every admin route as visitor, learner, editor and admin; a learner who opens `/admin` sees that the page does not exist, and no admin route is asked; taking a role away counts at once; two admins who remove each other at the same moment do not both succeed.
-2. **Topics and rules.** One pure function in `shared/` for browser and server; a file with the words, written by `npm test -- -u` like `src/vocab-data-index.ts`; the two pages, with a box to try a text. **Done when:** on at least 60 passages that were not used for tuning, "certain" is right in 9 of 10, and the right topic is among the first three in 9 of 10. If not, make the limits stricter and report the real numbers; do not make the passages easier.
+2. **Topics and rules.** One pure function in `shared/` for browser and server; a file with the words, written by `npm test -- -u` like `src/vocab-data-index.ts`; the two pages, with a box to try a text. **Done when:** on at least 60 passages that were not used for tuning, "certain" is right in 9 of 10, and the right topic is among the first three in 9 of 10. If not, make the limits stricter and report the real numbers; do not make the passages easier. **Measured:** see [How well the rules sort](#how-well-the-rules-sort).
 3. **Writing**, with pasting, `.txt` and `.md`. Reuses `toSentences()` in `src/custom.ts`, `toWords()` in `src/words.ts` and `LEVEL_OF` in `src/vocab.ts`. **Done when:** a text with translations between the lines ends up in the right places; two people do not overwrite each other; nothing typed is lost without a connection.
 4. **Uploading many**: Word, CSV, several files. **Done when:** a CSV with 200 articles goes through; a broken row does not stop the others; duplicates are pointed out; an upload can be undone.
 5. **Approving, publishing, reading.** Versions, times, the pages for learners, the menu entry. **Done when:** learners never receive a draft, a note or the name of an author; an article with a time appears by itself; the menu still needs no scrolling at 600px (`tests/e2e/sidebar.spec.ts`).
@@ -182,6 +184,26 @@ Each fits one chat and leaves the app working. Start with: "Implement milestone 
 11. **Learners and Premium.** **Done when:** giving and taking away show after the next sync; a blocked account gets in neither with password nor with Google nor by resetting the password, and its progress is kept.
 
 New packages, approved with this spec: `fflate` (milestone 4), `pdfjs-dist` (7), both loaded only on the upload page, and `@anthropic-ai/sdk` (8) on the server.
+
+## How well the rules sort
+
+Each measurement used 88 new passages, four for each topic, from HSK 1 to 6, among them dialogues, letters and notices. The word list, the function and the numbers were frozen before the passages were written, and each set was measured once.
+
+| Measurement | First suggestion right | Right one among three | Called certain | Certain and right |
+|---|---|---|---|---|
+| First, limits as first chosen | 70 (80%) | 78 (89%) | 68 (77%) | 58 of 68 (85%) |
+| Second, on other passages | 72 (82%) | 83 (94%) | 42 (48%) | 39 of 42 (93%) |
+
+The first one missed both goals. Everyday topics such as family and feelings collected points in every text, so they are held back now; a topic also has to be twice as strong as the second one instead of one and a half times, and words were added. The passages of the first measurement then belonged to those used for tuning.
+
+What the numbers do not say:
+
+- An AI wrote the passages, as it did the word list. Real articles may do worse; milestone 10 can compare with what people chose.
+- 42 passages are few: with another set, "certain" could well come out a little below 9 in 10.
+- For about half of the articles the rules are not certain, so a person or, from milestone 8 on, the AI decides.
+- `society` is by far the weakest: in the second measurement none of its four passages had it first, and for three it was not among the three. Texts about it use the words of other topics, such as health or family.
+
+`tests/unit/classify-passages.test.ts` repeats the second measurement on `tests/data/passages/check.txt`. Whoever improves the list with the mistakes in that file has to write new passages before stating numbers again.
 
 ## Decisions
 

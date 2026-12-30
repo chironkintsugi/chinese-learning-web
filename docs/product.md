@@ -25,7 +25,7 @@ A Chinese learning app for Vietnamese speakers. Interface in Vietnamese or Chine
 | Profile, sync state, ways to sign in, password, sign out everywhere, delete account, backup, erase | `/profile` | `src/pages/ProfilePage.tsx` |
 | Sign in, register, with a password or Google | `/login`, `/register` | `src/pages/SignIn.tsx` |
 | Set a new password with a code from the email; also reachable while signed in | `/reset-password` | `src/pages/ResetPassword.tsx` |
-| Admin area, for people with a role: overview, team, log; opened from the account menu | `/admin`, `/admin/team`, `/admin/log` | `src/admin/` |
+| Admin area, for people with a role: overview, topics, classifier, team, log; opened from the account menu | `/admin`, `/admin/topics`, `/admin/topics/:slug`, `/admin/classifier`, `/admin/team`, `/admin/log` | `src/admin/` |
 | Lesson details, category, changelog | `/lessons/:id`, `/topics/:slug`, `/changelog` | `src/pages/LessonPage.tsx`, `src/pages/CategoryPage.tsx`, `src/pages/Changelog.tsx` |
 
 Paths are Vietnamese without accents, in kebab-case.
@@ -57,7 +57,7 @@ Say plainly in the interface when something is not real. Never present sample da
 | Strokes for writing | real data of Make Me a Hanzi: about 9,500 characters, among them all of the HSK words. A character without data says so |
 | HSK levels of lessons and conversations | estimates, made for the older HSK |
 | Transcripts | only some lessons have one; `src/transcripts.ts` lists them. Home shows only those; the libraries and topics show the others as "Sắp có" on request (`?soon=1`) or when the learner marked them |
-| Admin area | team and log are real. Reading passages, topics, uploads and looking after learners are [planned](specs/admin.md), and the overview says so |
+| Admin area | team, log, topics and classifier are real, but the classifier only sorts texts that somebody tries in its box. Reading passages, uploads and looking after learners are [planned](specs/admin.md), and the overview says so |
 | `/community`, `/feedback` | placeholder pages; nothing in the app links to them until they are real |
 
 Known limits: writing works with a finger on a real phone, tried by the owner in December 2026 on one device, while the automatic tests use a simulated mouse; speech recognition and the microphone have been tested with simulated input only; recognition needs a supporting browser and a network connection. Words and sentences are read by the voice of the device, so the sound differs, and a male voice is not available everywhere; [recordings of our own](decisions/0004-voices.md) are planned.

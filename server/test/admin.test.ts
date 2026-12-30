@@ -1,9 +1,6 @@
 import { execFile } from 'node:child_process'
-import { Controller, Get, Module } from '@nestjs/common'
 import { LogPage, Member, Team, type Role } from '@schinese/shared'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Staff } from '../src/admin/staff.guard.js'
-import { AuthModule } from '../src/auth/auth.module.js'
 import { GoogleClient } from '../src/auth/google-client.js'
 import { PrismaService } from '../src/prisma/prisma.service.js'
 import { startApp, type TestApp } from './app.js'
@@ -22,27 +19,20 @@ const ROUTES: Record<string, Role> = {
   'POST /admin/team': 'admin',
   'PATCH /admin/team/:id': 'admin',
   'DELETE /admin/team/:id': 'admin',
-  'GET /admin/for-editors': 'editor',
+  'GET /admin/topics': 'editor',
+  'PUT /admin/topics/order': 'admin',
+  'PATCH /admin/topics/:slug': 'admin',
+  'PUT /admin/topics/:slug/words': 'admin',
+  'DELETE /admin/topics/:slug': 'admin',
+  'PUT /admin/classifier': 'admin',
 }
-
-/** Exists only here, until the first real route for editors. */
-@Controller('admin/for-editors')
-@Staff('editor')
-class ForEditorsController {
-  @Get()
-  get() {
-    return {}
-  }
-}
-@Module({ imports: [AuthModule], controllers: [ForEditorsController] })
-class ForEditorsModule {}
 
 let server: TestApp
 let db: PrismaService
 let google: FakeGoogle
 beforeAll(async () => {
   google = await startFakeGoogle()
-  server = await startApp({ ...CLIENT, PUBLIC_URL: 'http://localhost:5173' }, [ForEditorsModule])
+  server = await startApp({ ...CLIENT, PUBLIC_URL: 'http://localhost:5173' })
   server.app.get(GoogleClient).issuer = new URL(google.issuer)
   db = server.app.get(PrismaService)
 })
@@ -92,7 +82,7 @@ describe('who gets in', () => {
     for (const [route, needed] of Object.entries(ROUTES)) {
       const [method, path] = route.split(' ')
       for (const [who, b] of Object.entries(people)) {
-        const answer = result(await b.send(method, path.replace(':id', people.admin.id)))
+        const answer = result(await b.send(method, path.replace(':id', people.admin.id).replace(':slug', 'food')))
         const [status] = answer
         if (who === 'visitor') expect(answer, `${route} as ${who}`).toEqual([401, 'unauthorized'])
         else if (who === 'admin' || who === needed) expect([401, 404], `${route} as ${who}`).not.toContain(status)
@@ -164,14 +154,14 @@ describe('team', () => {
     const [a, b] = [await admin(), await person('minh')]
     const res = await add(a, ' Minh@Example.com ')
     expect([res.status, Member.parse(JSON.parse(res.text))]).toEqual([201, { id: b.id, email: 'minh@example.com', first: '', last: '', role: 'editor' }])
-    expect(result(await b.send('GET', '/admin/for-editors'))).toEqual([200])
+    expect(result(await b.send('GET', '/admin/topics'))).toEqual([200])
     expect(result(await b.send('GET', '/admin/team'))).toEqual([404, 'not_found'])
     expect(result(await change(a, b.id, 'admin'))).toEqual([204])
     expect(await team(b)).toEqual([['an@example.com', 'admin'], ['minh@example.com', 'admin']])
     expect(result(await change(a, b.id, 'editor'))).toEqual([204])
     expect(await team(a)).toEqual([['an@example.com', 'admin'], ['minh@example.com', 'editor']])
     expect(result(await remove(a, b.id))).toEqual([204])
-    expect(result(await b.send('GET', '/admin/for-editors'))).toEqual([404, 'not_found'])
+    expect(result(await b.send('GET', '/admin/topics'))).toEqual([404, 'not_found'])
     // Still signed in and a learner like before
     expect(await b.session()).toMatchObject({ user: { id: b.id }, role: null })
     expect(await team(a)).toEqual([['an@example.com', 'admin']])

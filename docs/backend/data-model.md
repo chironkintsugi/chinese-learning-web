@@ -22,6 +22,9 @@ The PostgreSQL tables. `server/prisma/schema.prisma` is the source of truth.
 | `password_resets` | `id` uuid | `user_id`, `code_hash`, `attempts`, `expires_at`, `created_at` | |
 | `sessions` | `token_hash` | `user_id`, `created_at`, `last_used_at`, `expires_at`, `confirmed_at` when staff last typed the password again, `user_agent` | |
 | `audit_log` | `id` serial | `at`, `action`, `actor_id` null for a command on the server, `subject_id`, `detail` jsonb | |
+| `topics` | `slug` | `name_vi`, `name_zh`, `emoji`, `color`, `position`, `merged_into`, each null when it is as the app ships it; `hidden` | |
+| `topic_terms` | `topic`, `word` | `weight`; 0 is a word taken away from the topic | |
+| `settings` | `key` | `value` jsonb; under `classifier` the numbers that differ from the usual ones | |
 | `check_ins` | `user_id, day` | `rev` | `checkins` |
 | `practice_minutes` | `user_id, device_id, day, skill` | `minutes` double, `rev` | `minutes` |
 | `sentence_scores` | `user_id, mode, lesson_id, sentence` | `score` smallint, null = self-assessed; `rev` | `dictation`, `shadowing` |
@@ -42,6 +45,7 @@ The PostgreSQL tables. `server/prisma/schema.prisma` is the source of truth.
 - `password_resets` is apart from `registrations`, which belong to an email without an account and must hold a password hash. An account may have several, so that a stranger who asks for a code does not cancel the owner's.
 - `identities` holds the outside ways to sign in: `provider` is `google`, `subject` its permanent id for the person. Another provider is a new value, not a new column. Provider tokens are not stored, because nothing needs them after signing in.
 - `role` is text that Zod checks when it is read, so that a new role needs no migration; unknown text gives no rights.
+- `topics`, `topic_terms` and `settings` hold only what admins changed. The rest ships in `shared/src/topics.ts` and `shared/src/topic-words.ts`, so deleting a row restores it, and rows that a version of the app does not know are left out when reading.
 - `audit_log` holds small facts only, never content, names or secrets, because it outlives the accounts it is about. Entries older than a year are not shown any more and are deleted when the next one is written.
 - `lesson`, `lines` and `data` are `jsonb` because they are always read and written whole. Their shape is checked with Zod.
 - Lessons, vocabulary and transcripts are **not** in the database. They ship with the web app, and `lesson_id`, `word` and `game` are plain text without foreign keys. That is why those ids must never change.

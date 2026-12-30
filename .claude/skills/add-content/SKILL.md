@@ -17,9 +17,9 @@ The standard is HSK 3.0, syllabus of November 2025; [the plan](../../../docs/spe
 One line per word: `word|pinyin|part of speech|meaning|emoji|example|translation`. The file header explains the letters for parts of speech. The emoji may be empty; no screen shows it at present.
 
 - No word may appear twice, in any level. A word that the syllabus repeats stands in its lowest level, and the meaning names the other uses and readings.
-- `# …` starts a topic of 10 to 25 words; its name needs a line in `src/i18n/zh.ts`.
+- `# …` starts a topic of 10 to 25 words; its name needs a line in `src/i18n/zh.ts`, and `shared/topic-words.txt` has to say which topic of the reading passages its words speak for.
 - When a new level takes a word from `FORMER`, move its line there.
-- After a change in `src/vocab/` run `npm test -- -u`: it writes `src/vocab-data-index.ts`. If the number of words changes, correct `docs/product.md`. Never publish part of a level as if it were complete.
+- After a change in `src/vocab/` run `npm test -- -u`: it writes `src/vocab-data-index.ts` and `shared/src/topic-words.ts`. If the number of words changes, correct `docs/product.md`. Never publish part of a level as if it were complete.
 - For large amounts work in groups of about 50 and run `npm test` after each.
 
 ## Lesson: `src/lessons.ts`

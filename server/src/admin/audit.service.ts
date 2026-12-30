@@ -15,8 +15,8 @@ export const PERSON = { id: true, email: true, first: true, last: true } satisfi
 export class AuditService {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** Runs in the transaction of the change, so that neither exists without the other. */
-  async write(tx: Prisma.TransactionClient, actorId: string, action: Action, subjectId: string, detail: LogDetail) {
+  /** Runs in the transaction of the change, so that neither exists without the other. subjectId is null when it is not about a person. */
+  async write(tx: Prisma.TransactionClient, actorId: string, action: Action, subjectId: string | null, detail: LogDetail) {
     await tx.auditEntry.deleteMany({ where: { at: { lt: oldest() } } })
     await tx.auditEntry.create({ data: { actorId, action, subjectId, detail } })
   }

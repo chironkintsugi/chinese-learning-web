@@ -10,7 +10,7 @@ const PAGES = [
   '/topics/shopping', '/lessons/journey-to-the-west-3', '/changelog', '/community', '/feedback', '/reset-password', '/does-not-exist',
 ]
 /** Only for somebody with a role; checked in the same way. */
-const ADMIN = ['/admin', '/admin/team', '/admin/log', '/admin/does-not-exist']
+const ADMIN = ['/admin', '/admin/team', '/admin/log', '/admin/topics', '/admin/topics/health', '/admin/classifier', '/admin/topics/does-not-exist', '/admin/does-not-exist']
 /** Interface text left in Vietnamese; study content marked translate="no" is meant to stay. */
 const VIETNAMESE = /[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i
 
@@ -85,9 +85,15 @@ test.describe('admin area', () => {
     const other = api.admin.join(`${'long'.repeat(15)}@example.com`, 'editor', 'Nguyễn Hoàng Bảo Trân'.repeat(2), 'Tôn Nữ')
     for (const action of ['admin.made', 'member.added', 'member.changed', 'member.removed', 'something.new'] as const) api.admin.note(action, me, other, { role: 'editor', from: 'admin' })
     api.admin.note('member.added', null, null, { role: 'admin' })
+    for (const action of ['topic.changed', 'topic.hidden', 'topic.shown', 'topic.merged', 'topic.split', 'topic.words', 'topic.restored', 'topics.ordered', 'classifier.changed'] as const) {
+      api.admin.note(action, me, null, { topic: 'food', into: 'health', words: 3 })
+    }
+    Object.assign(api.admin.topic('food'), { nameVi: 'Tên rất dài của một chủ đề nào đó', nameZh: '一个非常非常长的主题名称'.repeat(3), mergedInto: 'health' })
+    Object.assign(api.admin.topic('health'), { nameZh: '一个非常非常长的主题名称'.repeat(3), hidden: true })
+    api.admin.topics.words.push({ slug: 'health', word: '测试词', weight: 2 })
   })
   ADMIN.forEach(check)
-  ADMIN.slice(0, 3).forEach(checkSizes)
+  ADMIN.slice(0, 6).forEach(checkSizes)
 })
 
 for (const [name, heading] of [['修改密码', '修改密码'], ['删除账号', '删除账号']]) {

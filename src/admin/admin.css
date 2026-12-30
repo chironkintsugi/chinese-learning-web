@@ -20,7 +20,60 @@ div.staff-field { display: grid; justify-items: start; gap: 6px; font-size: 13px
 .staff-log .staff-day:first-child { padding-top: 0; }
 .staff-more { margin-top: 16px; }
 
+/* Topics and classifier */
+.staff-emoji { font-size: 20px; }
+.staff-topics li { padding-block: 10px; }
+.staff-topics li:has(> a) { padding: 0; }
+.staff-topics a { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px 12px; padding: 10px 16px; border-radius: var(--radius-l); }
+.staff-topics a:hover { background: var(--hover); }
+.staff-topics a > svg { flex: none; color: var(--muted); }
+.staff-topics .staff-name { flex-basis: 0; min-width: 0; }
+.staff-topics .icon-btn:disabled { opacity: .35; cursor: default; }
+.staff-place { min-width: 20px; color: var(--muted); font-weight: 600; text-align: right; }
+.staff-bar { flex-wrap: wrap; gap: 8px; }
+.staff-topics, .staff-problem { margin-top: 16px; }
+.hero + .staff-topics { margin-top: 0; }
+.staff-pick, .staff-pick > .btn { width: 100%; max-width: none; justify-content: space-between; }
+/* Not above the dialog, which would cut it off */
+.staff-pick .menu { position: static; width: 100%; max-height: 220px; margin-top: 6px; }
+.staff-color { width: 100%; gap: 12px; }
+.dialog .staff-color input { height: 24px; padding: 0; border: 0; accent-color: var(--primary); }
+.dialog .staff-field textarea { color: var(--text); font-size: 16px; }
+
+.staff-words, .staff-try, .staff-numbers { display: grid; gap: 12px; }
+:is(.staff-words, .staff-try, .staff-numbers) .head { margin: 0; }
+.staff-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.staff-chips .chip-btn { font-weight: 500; font-size: 15px; }
+.staff-chips span.chip-btn:hover { background: none; }
+.staff-words .staff-more { justify-self: start; margin-top: 4px; }
+
+.staff-try .staff-field { display: grid; gap: 6px; font-size: 13px; }
+.staff-try :is(input, textarea), .staff-numbers input { border: 1px solid var(--g-404040); border-radius: var(--radius); background: var(--bg); color: var(--text); font: inherit; }
+.staff-try :is(input, textarea):focus-visible, .staff-numbers input:focus-visible { border-color: var(--line-hover); }
+.staff-try input { height: 40px; padding: 0 12px; font-size: 16px; }
+.staff-try textarea { padding: 10px 12px; font-size: 16px; line-height: 26px; resize: vertical; }
+.staff-verdict { display: grid; gap: 4px; }
+.staff-verdict p { display: flex; align-items: center; gap: 8px; }
+.staff-verdict svg { flex: none; }
+.staff-certain { color: var(--green-ink); }
+.staff-evidence { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.staff-evidence .chip { font-size: 12px; line-height: 22px; }
+
+.staff-numbers { margin-top: 36px; gap: 28px; }
+.staff-numbers section { display: grid; gap: 12px; }
+.staff-numbers li .grow { flex-basis: 60%; }
+.staff-numbers li small { display: block; }
+.staff-numbers input { width: 88px; height: 40px; padding: 0 12px; }
+.staff-numbers input[aria-invalid='true'] { border-color: var(--ink-f87171); }
+.staff-numbers li .error { flex-basis: 100%; }
+
+@media (pointer: coarse) {
+  .staff-numbers input, .staff-try input { height: 44px; font-size: 16px; }
+  .staff-chips { gap: 16px 8px; }
+}
 @media (max-width: 560px) {
+  .staff-topics .staff-name { flex-basis: 0; }
+  .staff-topics a { padding: 10px 12px; }
   .staff-list li { padding: 12px; }
   /* The name has a row of its own, role and buttons share the next one */
   .staff-name { flex-basis: calc(100% - 60px); }

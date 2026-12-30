@@ -1,10 +1,17 @@
-import { LayoutDashboard, ScrollText, UsersRound } from 'lucide-react'
+import { LayoutDashboard, ScrollText, SlidersHorizontal, Tags, UsersRound } from 'lucide-react'
 import type { Role } from '@schinese/shared'
 import type { NAV } from '../data'
 
 /** Menu of the admin area: only what this role can open. */
 export const adminNav = (role: Role): typeof NAV => [
   { items: [{ to: '/admin', label: 'Tổng quan', icon: LayoutDashboard }] },
+  {
+    title: 'Bài đọc',
+    items: [
+      { to: '/admin/topics', label: 'Chủ đề', icon: Tags },
+      { to: '/admin/classifier', label: 'Bộ phân loại', icon: SlidersHorizontal },
+    ],
+  },
   ...(role === 'admin' ? [{
     title: 'Hệ thống',
     items: [

@@ -1,8 +1,10 @@
 import type { Page } from '@playwright/test'
+import { TOPICS } from '@schinese/shared'
 import { agree, expect, expectNoOverflow, LEARNER, PASSWORD, test } from './fixtures'
 
 const ME = LEARNER!
 const LAN = 'lan@example.com'
+const EDITOR_MENU = ['Tổng quan', 'Chủ đề', 'Bộ phân loại']
 
 /** The different requests to the admin area; React sends some twice in development. */
 const asked = (api: { calls: string[] }) => [...new Set(api.calls.filter((c) => c.includes(' /admin')))]
@@ -44,7 +46,7 @@ test.describe('signed out', () => {
   })
 })
 
-test('an editor finds the area in the account menu, sees only the overview and comes back', async ({ page, api }) => {
+test('an editor finds the area in the account menu, sees only what editors may open and comes back', async ({ page, api }) => {
   api.admin.join(ME, 'editor')
   await page.goto('/')
   await page.locator('.user-button').click()
@@ -52,11 +54,11 @@ test('an editor finds the area in the account menu, sees only the overview and c
   await expect(heading(page, 'Tổng quan')).toBeVisible()
   await expect(page).toHaveTitle(/^Tổng quan/)
   await expect(page.getByText('Bạn là biên tập viên.')).toBeVisible()
-  await expect(menu(page)).toHaveText(['Tổng quan'])
+  await expect(menu(page)).toHaveText(EDITOR_MENU)
   for (const path of ['/admin/team', '/admin/log']) {
     await page.goto(path)
     await expect(heading(page, 'Không tìm thấy trang')).toBeVisible()
-    await expect(menu(page)).toHaveText(['Tổng quan'])
+    await expect(menu(page)).toHaveText(EDITOR_MENU)
   }
   await page.getByRole('link', { name: 'Về trang học' }).click()
   await expect(page.locator('h1')).toContainText('Chào mừng')
@@ -162,7 +164,7 @@ test.describe('team', () => {
     await expect(page.getByRole('dialog')).toContainText('Đây là tài khoản của bạn')
     await agree(page, 'Đổi vai trò')
     await expect(page.getByText('Bạn là biên tập viên.')).toBeVisible()
-    await expect(menu(page)).toHaveText(['Tổng quan'])
+    await expect(menu(page)).toHaveText(EDITOR_MENU)
 
     api.admin.team.find((m) => m.email === ME)!.role = 'admin'
     await page.goto('/admin/team')
@@ -282,4 +284,232 @@ test('on a phone the menu opens from the bar at the top, and the dialogs fit', a
     await page.keyboard.press('Escape')
     await expect(dialog).toHaveCount(0)
   }
+})
+
+const topicRow = (page: Page, name: string) => page.locator('.staff-topics li').filter({ has: page.getByText(name, { exact: true }) })
+const word = (page: Page, text: string) => page.locator('.staff-chips').getByRole('button', { name: text, exact: true })
+const FOOTBALL = '昨天的足球比赛很精彩，我们的球队赢了，球员和教练都很高兴。'
+
+test('an editor reads topics and classifier but changes nothing', async ({ page, api }) => {
+  api.admin.join(ME, 'editor')
+  api.admin.topic('food').hidden = true
+  await page.goto('/admin')
+  await page.locator('main').getByRole('link', { name: /^Chủ đề/ }).click()
+  await expect(topicRow(page, 'Ẩm thực')).toContainText('Đã ẩn')
+  await expect(page.locator('.staff-topics li')).toHaveCount(22)
+  await expect(page.locator('main').getByRole('button')).toHaveCount(0)
+  await topicRow(page, 'Thể thao').click()
+  await expect(heading(page, 'Thể thao')).toBeVisible()
+  await expect(page).toHaveTitle(/^Thể thao/)
+  await expect(page.locator('.staff-chips li').first()).toBeVisible()
+  await expect(page.locator('.staff-chips').getByRole('button')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /Sửa|Ẩn|Gộp|Thêm từ/ })).toHaveCount(0)
+  await menu(page).getByText('Bộ phân loại').click()
+  await page.getByLabel('Bài tiếng Trung').fill(FOOTBALL)
+  await expect(page.getByRole('status')).toContainText('Chắc chắn: Thể thao')
+  await expect(page.locator('main').getByRole('spinbutton')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Lưu' })).toHaveCount(0)
+  expect(asked(api)).toEqual(['GET /admin/topics'])
+})
+
+test.describe('topics', () => {
+  test.use({ failures: [409, 500] })
+  test.beforeEach(({ api }) => { api.admin.join(ME, 'admin') })
+
+  test('are put into another order with the keyboard', async ({ page, api }) => {
+    await page.goto('/admin/topics')
+    const names = page.locator('.staff-topics b')
+    await page.getByRole('button', { name: 'Sắp xếp' }).click()
+    await expect(page.getByRole('button', { name: 'Đưa lên: Ẩm thực' })).toBeDisabled()
+    await page.getByRole('button', { name: 'Đưa lên: Sức khỏe' }).focus()
+    await page.keyboard.press('Enter')
+    await expect(names.nth(1)).toHaveText('Sức khỏe')
+    await expect(page.getByRole('button', { name: 'Đưa lên: Sức khỏe' })).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(names.nth(0)).toHaveText('Sức khỏe')
+    // Cannot go further up, so the focus waits on the other button
+    await expect(page.getByRole('button', { name: 'Đưa xuống: Sức khỏe' })).toBeFocused()
+    expect(asked(api)).toEqual(['GET /admin/topics'])
+    await page.getByRole('button', { name: 'Lưu thứ tự' }).click()
+    await expect(page.locator('.toast')).toContainText('Đã lưu thứ tự chủ đề')
+    await page.reload()
+    await expect(names.first()).toHaveText('Sức khỏe')
+
+    // Given up: nothing changes
+    await page.getByRole('button', { name: 'Sắp xếp' }).click()
+    await page.getByRole('button', { name: 'Thứ tự mặc định' }).click()
+    await expect(names.first()).toHaveText('Ẩm thực')
+    await page.getByRole('button', { name: 'Huỷ' }).click()
+    await expect(names.first()).toHaveText('Sức khỏe')
+  })
+
+  test('are renamed, hidden and restored', async ({ page, api }) => {
+    await page.goto('/admin/topics/food')
+    await expect(page.getByRole('button', { name: 'Khôi phục' })).toHaveCount(0)
+    await page.getByRole('button', { name: 'Sửa', exact: true }).click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog.getByLabel('Tên tiếng Việt')).toBeFocused()
+    await dialog.getByLabel('Tên tiếng Việt').fill('Món ăn')
+    await dialog.getByLabel('Biểu tượng cảm xúc').fill('food')
+    await agree(page, 'Lưu')
+    await expect(dialog.getByRole('alert')).toHaveText('Hãy nhập đúng một biểu tượng cảm xúc.')
+    await dialog.getByLabel('Biểu tượng cảm xúc').fill('🍲')
+    await dialog.getByLabel('Màu').press('ArrowRight')
+    await agree(page, 'Lưu')
+    await expect(heading(page, 'Món ăn')).toBeVisible()
+    await expect(page).toHaveTitle(/^Món ăn/)
+    expect(api.admin.topic('food')).toMatchObject({ nameVi: 'Món ăn', emoji: '🍲', color: 25 })
+
+    await page.getByRole('button', { name: 'Ẩn' }).click()
+    await agree(page, 'Ẩn')
+    await expect(page.getByText('Chủ đề đang ẩn nên không được gợi ý cho bài đọc.')).toBeVisible()
+    await page.getByRole('button', { name: 'Khôi phục' }).click()
+    await expect(dialog.getByRole('button', { name: 'Huỷ' })).toBeFocused()
+    await agree(page, 'Khôi phục')
+    await expect(heading(page, 'Ẩm thực')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Khôi phục' })).toHaveCount(0)
+    await expect(page.getByText('Chủ đề đang ẩn')).toHaveCount(0)
+  })
+
+  test('are merged and taken apart; the words then speak for the other one', async ({ page }) => {
+    await page.goto('/admin/topics/sports')
+    await page.getByRole('button', { name: 'Gộp' }).click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByRole('button', { name: /^Gộp vào/ }).click()
+    await expect(dialog.getByRole('group', { name: 'Gộp vào' }).getByRole('button')).toHaveCount(TOPICS.length - 1)
+    await dialog.getByRole('button', { name: /Sức khỏe/ }).click()
+    await agree(page, 'Gộp')
+    await expect(page.getByText('Từ của chủ đề này đang tính điểm cho: Sức khỏe')).toBeVisible()
+
+    await menu(page).getByText('Bộ phân loại').click()
+    await page.getByLabel('Bài tiếng Trung').fill(FOOTBALL)
+    await expect(page.getByRole('status')).toContainText('Chắc chắn: Sức khỏe')
+    await menu(page).getByText('Chủ đề').click()
+    await expect(topicRow(page, 'Thể thao')).toContainText('Gộp vào Sức khỏe')
+    // No chains
+    await topicRow(page, 'Sức khỏe').filter({ hasNotText: 'Gộp vào' }).click()
+    await expect(page.getByText('Đang nhận từ của các chủ đề gộp vào đây: Thể thao')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Gộp' })).toHaveCount(0)
+
+    await page.getByRole('link', { name: 'Quay lại chủ đề' }).click()
+    await topicRow(page, 'Thể thao').click()
+    await page.getByRole('button', { name: 'Tách ra' }).click()
+    await agree(page, 'Tách ra')
+    await expect(page.getByRole('button', { name: 'Gộp' })).toBeVisible()
+  })
+
+  test('words are found, added, weighted and taken away', async ({ page, api }) => {
+    await page.goto('/admin/topics/sports')
+    await expect(page.locator('.staff-chips li')).toHaveCount(120)
+    await page.getByRole('button', { name: 'Xem thêm' }).click()
+    await expect(page.locator('.staff-chips li').nth(120)).toBeVisible()
+    await page.getByRole('button', { name: 'Thêm từ' }).click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByRole('textbox').fill('测试词， ai测试\nbóng')
+    await expect(dialog).toContainText('Chưa dùng được: bóng')
+    await dialog.getByRole('button', { name: '2', exact: true }).click()
+    await agree(page, 'Thêm')
+    await expect(dialog.getByRole('alert')).toContainText('Mỗi từ chỉ gồm chữ Hán')
+    await dialog.getByRole('textbox').fill('测试词， ai测试 测试词')
+    await agree(page, 'Thêm')
+    await expect(page.locator('.toast')).toContainText('Đã lưu 2 từ')
+    expect(api.admin.topics.words).toEqual([{ slug: 'sports', word: '测试词', weight: 2 }, { slug: 'sports', word: 'AI测试', weight: 2 }])
+    // What was changed stands first
+    await expect(page.locator('.staff-chips li').first()).toHaveText('测试词2')
+
+    await page.getByRole('searchbox', { name: 'Tìm từ' }).fill('教练')
+    await word(page, '教练').click()
+    await dialog.getByRole('button', { name: 'Bỏ' }).click()
+    await agree(page, 'Lưu')
+    await expect(page.getByText('Không có từ nào.')).toBeVisible()
+    await page.getByRole('button', { name: /^Đã bỏ/ }).click()
+    await expect(page.getByRole('button', { name: /^Đã bỏ/ })).toHaveText('Đã bỏ 1')
+    await word(page, '教练').click()
+    await dialog.getByRole('button', { name: '1', exact: true }).click()
+    await agree(page, 'Lưu')
+    await expect(page.getByRole('button', { name: /^Đã bỏ/ })).toHaveText('Đã bỏ 0')
+    expect(api.admin.topics.words).toHaveLength(2)
+  })
+
+  test('an unknown topic is named as such, and a failed change stays open', async ({ page, api }) => {
+    await page.goto('/admin/topics/does-not-exist')
+    await expect(heading(page, 'Không tìm thấy chủ đề')).toBeVisible()
+    await page.goto('/admin/topics/food')
+    await page.getByRole('button', { name: 'Ẩn' }).click()
+    api.down = true
+    await agree(page, 'Ẩn')
+    await expect(page.getByRole('dialog').getByRole('alert')).toHaveText('Không kết nối được máy chủ. Hãy thử lại sau.')
+    api.down = false
+    await agree(page, 'Ẩn')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(page.getByText('Chủ đề đang ẩn')).toBeVisible()
+  })
+})
+
+test.describe('classifier', () => {
+  test.use({ failures: [500] })
+  test.beforeEach(({ api }) => { api.admin.join(ME, 'admin') })
+
+  test('sorts a text at once, says why, and sends it nowhere', async ({ page, api }) => {
+    await page.goto('/admin/classifier')
+    const status = page.getByRole('status')
+    await expect(status).toHaveText('Dán một bài vào để xem kết quả.')
+    const text = page.getByLabel('Bài tiếng Trung')
+    await text.fill(FOOTBALL)
+    await expect(status).toContainText('Chắc chắn: Thể thao')
+    const first = page.getByRole('list', { name: 'Chủ đề được gợi ý' }).getByRole('listitem').first()
+    await expect(first).toContainText('Thể thao')
+    await expect(first).toContainText('教练')
+    await text.fill('教练')
+    await expect(status).toContainText('Chưa chắc, cần người chọn chủ đề')
+    await expect(status).toContainText('mới có 1 từ khác nhau, cần ít nhất 3.')
+    await text.fill('Xin chào')
+    await expect(status).toContainText('Không có từ nào quen thuộc')
+    await text.fill('球'.repeat(10_001))
+    await expect(status).toContainText('Bài có 10.001 chữ Hán, tối đa 10.000.')
+    expect(asked(api)).toEqual(['GET /admin/topics'])
+  })
+
+  test('numbers count in the box before they are saved', async ({ page, api }) => {
+    await page.goto('/admin/classifier')
+    const status = page.getByRole('status')
+    const words = page.getByRole('spinbutton', { name: /Số từ khác nhau/ })
+    const save = page.getByRole('button', { name: 'Lưu' })
+    await page.getByLabel('Bài tiếng Trung').fill(FOOTBALL)
+    await expect(status).toContainText('Chắc chắn')
+    await expect(save).toBeDisabled()
+    await words.fill('20')
+    await expect(status).toContainText('cần ít nhất 20.')
+    await words.fill('0')
+    await expect(page.getByRole('alert')).toHaveText('Nhập số từ 1 đến 20.')
+    await expect(save).toBeDisabled()
+    await words.fill('4')
+    api.down = true
+    await save.click()
+    await expect(page.getByRole('alert')).toHaveText('Không kết nối được máy chủ. Hãy thử lại sau.')
+    await expect(words).toHaveValue('4')
+    api.down = false
+    await save.click()
+    await expect(page.locator('.toast')).toContainText('Đã lưu bộ phân loại')
+    expect(api.admin.topics.classifier).toEqual({ minWords: 4 })
+    await page.reload()
+    await expect(words).toHaveValue('4')
+    await page.getByRole('button', { name: 'Số mặc định' }).click()
+    await save.click()
+    await expect(save).toBeDisabled()
+    expect(api.admin.topics.classifier).toEqual({})
+  })
+})
+
+test('the log tells what was done to topics', async ({ page, api }) => {
+  const me = api.admin.join(ME, 'admin')
+  api.admin.note('classifier.changed', me, null)
+  api.admin.note('topic.words', me, null, { topic: 'food', words: 12 })
+  api.admin.note('topic.merged', me, null, { topic: 'city', into: 'society' })
+  api.admin.note('topic.hidden', me, null, { topic: 'from-the-future' })
+  await page.goto('/admin/log')
+  await expect(page.locator('.staff-log p')).toHaveText([
+    `${ME} đã ẩn chủ đề from-the-future`, `${ME} đã gộp chủ đề Đô thị vào chủ đề Xã hội`,
+    `${ME} đã sửa 12 từ của chủ đề Ẩm thực`, `${ME} đã đổi các con số của bộ phân loại`,
+  ])
 })
