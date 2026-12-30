@@ -29,6 +29,16 @@ npm run dev:server   # in a second terminal, next to "npm run dev"
 
 Then http://localhost:5173/api/health answers `{"ok":true}`. If PostgreSQL listens elsewhere, set `PGHOST`, `PGPORT` and `PGUSER` before the setup.
 
+### The admin area
+
+The first admin is made on the command line, with the email of an account that exists already:
+
+```bash
+npm run make-admin -- you@example.com
+```
+
+After reloading the app, that account has "Trang quản trị" in its menu and can add others there.
+
 ### Mail
 
 Registering sends a 6-digit code. Without a mail server the code appears in the window of `npm run dev:server`, which is enough for development. To send real mail, add `SMTP_HOST`, `SMTP_USER` and `SMTP_PASSWORD` to `server/.env` and restart the server. For Gmail: `smtp.gmail.com`, your address, and an [app password](https://myaccount.google.com/apppasswords), which needs 2-step verification.

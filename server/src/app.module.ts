@@ -1,4 +1,5 @@
 import { Module, type DynamicModule, type Type } from '@nestjs/common'
+import { AdminModule } from './admin/admin.module.js'
 import { AuthModule } from './auth/auth.module.js'
 import { ConfigModule } from './config/config.module.js'
 import type { Env } from './config/env.js'
@@ -10,6 +11,6 @@ import { UsersModule } from './users/users.module.js'
 @Module({})
 export class AppModule {
   static with(env: Env, extra: Type[] = []): DynamicModule {
-    return { module: AppModule, imports: [ConfigModule.with(env), PrismaModule, HealthModule, AuthModule, UsersModule, SyncModule, ...extra] }
+    return { module: AppModule, imports: [ConfigModule.with(env), PrismaModule, HealthModule, AuthModule, UsersModule, SyncModule, AdminModule, ...extra] }
   }
 }

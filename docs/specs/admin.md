@@ -1,0 +1,190 @@
+# Admin area and reading passages
+
+**Status:** approved by the owner on 2026-12-30. Milestone 1 is done; the table under [Milestones](#milestones) shows the rest.
+
+## Problem and goal
+
+All learning content is part of the source code, so adding one text means changing code and releasing the app. There is no section for reading, and nobody has more rights than a learner: giving somebody Premium or blocking an account means editing the database by hand.
+
+With this feature an editor uploads Chinese reading passages, the app suggests a topic and an HSK level for each, an admin approves them, and learners read them in a new section, "Bài đọc". Admins also look after accounts.
+
+## Behavior
+
+### The way of an article
+
+An article comes in by pasting, from a file or from a link. The app splits it into sentences, adds pinyin and suggests topic and level. The editor corrects it and submits it. An admin publishes it at once, sets a time for it, or returns it with a note.
+
+| State | Meaning |
+|---|---|
+| Nháp | being written |
+| Chờ duyệt | submitted; the editor can take it back |
+| Bị trả lại | returned with a note, can be changed and submitted again |
+| Hẹn giờ | approved, visible from a set time on. No job runs for this: queries compare the time |
+| Đã xuất bản | visible to learners |
+| Lưu trữ | no longer visible, kept |
+
+- **Changing a published article:** learners go on reading the approved version until the new one is approved. Approved versions are kept and can be brought back.
+- **An article can be submitted when** it has a title, a topic, a source and the right to use it (own text, permission, open license), and no draft translation that nobody has looked at.
+- Two people changing the same article at once do not overwrite each other: the second one is told and chooses.
+
+### Roles
+
+| | Editor (Biên tập viên) | Admin (Quản trị viên) |
+|---|---|---|
+| Write, upload, submit | yes | yes |
+| Articles of others | read | change |
+| Approve, set a time, take down, delete | no | yes |
+| Topics, classifier, own fields | read | change |
+| Learners, Premium, team, log | no | yes |
+
+Somebody without a role is a learner. For them the admin area does not exist: the page says "Không tìm thấy trang", and the API answers 404. Role changes count from the next request on.
+
+- The first admin is made by the owner on the server with `npm run make-admin -- <email>`. There is no way through the web.
+- Further people are added by the email of an existing account.
+- The last admin can neither be removed nor become an editor. Deleting their own account stays possible, as for everybody; `make-admin` then makes the next one.
+- **Changing roles, blocking and Premium ask for the password again.** The session remembers it for 10 minutes. An account that only uses Google has to set a password first.
+- What people do here is written to a log, in the same transaction as the change. It holds who, what, about whom and small facts such as the new role, never content or secrets. Entries older than 12 months are deleted.
+
+### Sorting into topics
+
+1. **Splitting into words** with `Intl.Segmenter`, which browsers and Node have. Neighbors are joined when the word list knows the longer word, so that 人工智能 is found.
+2. **Counting.** Each word adds to its topic. A word that belongs to several topics adds less to each, repeating it adds less every time, and a word in the title counts more.
+3. **Deciding.** The rules call a topic certain when enough different words speak for it and it is far ahead of the second. Otherwise Claude Haiku 5.5 is asked. If it is not set up, fails, declines or its budget is used up, the article waits under "Cần chọn chủ đề".
+4. **Showing why.** Editors see the first three suggestions, the words that spoke for them, and who decided: rules, AI or a person. One click changes the topic. A topic chosen by a person is never overwritten.
+
+An article has one main topic and up to two more. The server decides what is saved; the browser runs the same function only for the preview.
+
+The word list starts from the 238 topics of the HSK vocabulary in this app, assigned to 22 topics for articles, with words added by hand where that is too thin, mainly for HSK 1 and 2. It ships with the code. The database holds only what admins changed, so that restoring a topic means deleting those rows.
+
+The first topics, with slugs that never change: `food`, `family`, `health`, `education`, `work`, `business`, `shopping`, `travel`, `nature`, `environment`, `technology`, `science`, `sports`, `entertainment`, `culture`, `history`, `language`, `media`, `society`, `city`, `emotions`, `daily-life`. They have nothing to do with the topics of the lesson library under `/topics/:slug`.
+
+**The HSK level** is suggested as the lowest level whose words, with those below it, cover 80% of the words of the text. Editors can change it.
+
+### Sources
+
+| Source | How |
+|---|---|
+| Pasted text, `.txt`, `.md` | a Vietnamese line below a Chinese one is its translation |
+| Word `.docx` | unpacked in the browser with `fflate` |
+| CSV | one article per row; the editor says which column is what |
+| PDF with text | read in the browser with `pdfjs-dist`; a scan without text is named as such |
+| Link | the server fetches the page, the browser picks the article out of it |
+
+Files are read in the browser and only text is sent, as JSON. The server neither accepts nor keeps files, and nothing stores or shows HTML from outside. UTF-8 and GB18030 are recognized. Each file has a preview before anything is saved, a broken row does not hold up the others, a text that exists already is pointed out, and a whole upload can be undone.
+
+### Translation
+
+It comes from the file or is typed. "Dịch nháp" asks Haiku for a draft of the missing sentences. Drafts are marked, and the article cannot be submitted before somebody has looked at each.
+
+### For learners
+
+- `/reading`: articles by topic, level and whether they were read, with a search in the titles. Like every page it needs an account.
+- `/reading/:id`: pinyin and translation can be switched off, a tapped word shows its meaning and can be saved, each sentence can be heard in the voice of the device, the article can be marked as read, and the next one follows. The source is named.
+- What was read is synced. Reading time counts for XP and streak.
+- `/premium` says "Được tặng đến …" when an admin gave it. `/profile` says what admins can see: email, name and totals, never conversations, own scenarios, videos or word lists.
+
+### Cases
+
+| Case | What happens |
+|---|---|
+| Somebody loses the role while the area is open | the next request answers 404, and the page asks who is signed in and then shows that it does not exist |
+| Somebody gives up their own role | they go on to a page that they may still open: the overview as an editor, otherwise the home page |
+| Server cannot be reached | the area says so and offers to try again; typed text stays in the browser |
+| No key for Claude | everything about AI is hidden, the rest works |
+| Author deletes the account | articles and log stay, without a name |
+| Many rows | lists load in parts with `?limit=&cursor=` |
+| Phone | the table of articles becomes cards, the menu a drawer |
+| Keyboard | everything works without a mouse; order is changed with buttons, not only by dragging |
+
+## Out of scope
+
+Statistics about all learners, announcements and the changelog, editing the existing lesson library, payments, articles only for Premium, uploading pictures (an article has an emoji and a color), questions about a text, reading text from scanned pages.
+
+## Data
+
+Only additions; nothing that exists changes. Each milestone brings its own tables.
+
+| Table or column | Milestone | Holds |
+|---|---|---|
+| `users.role` | 1 | `editor`, `admin`, or null for a learner |
+| `sessions.confirmed_at` | 1 | when the password was last typed for a sensitive change |
+| `audit_log` | 1 | the log |
+| `topics` | 2 | slug, names in Vietnamese and Chinese, emoji, color, position, hidden, merged into, a hint for the AI |
+| `topic_terms` | 2 | words added, removed or weighted by admins |
+| `settings` | 2 | numbers of the classifier; later the AI budget |
+| `articles` | 3 | the working copy: title, sentences as `jsonb`, topics with their origin and evidence, level, source and rights, state, version |
+| `imports` | 4 | which upload an article came with |
+| `article_versions` | 5 | approved versions, never changed |
+| `article_reads` | 6 | what a learner has read; synced |
+| `ai_calls` | 8 | tokens, cost and result of each request to Claude, no text |
+| `custom_fields`, `admin_views` | 9 | own fields, saved views; values of own fields are `jsonb` on the article |
+| `admin_prefs` | 10 | tiles and their order, per person |
+| `users.blocked_at`, `users.blocked_reason` | 11 | |
+
+- Rows that staff leave behind point to them with `author_id`, `actor_id` or `subject_id` and `ON DELETE SET NULL`. A column called `user_id` means "belongs to this person" and is deleted with the account, which `server/test/me.test.ts` checks for every table.
+- Sentences have the shape of `Sentence` in `src/transcripts.ts`, so the existing word splitting and pinyin work.
+- **Sync, milestone 6.** A new kind `reads`, merged by the newest time, and a new kind of practice, `reading`, in `minutes`. A tab that is open during the update does not know them. Since milestone 1 it leaves out what it does not know instead of failing, but it has then seen the revision. The new version therefore asks once more from `since: 0` when it meets a device that synced with an older one.
+- **Taking Premium away sets `premium_until` to now, not to null.** `receive()` in `src/sync.ts` keeps the old date when the server answers null, because that also means "there never was any".
+
+## Security
+
+- Every route under `/api/admin` carries `@Staff(…)`, which reads the role from the database for each request. `server/test/admin.test.ts` finds the routes by itself and fails for one whose access is not listed.
+- Hiding a link in the web app is only tidiness.
+- **Links** (milestone 7): only `http` and `https`, no private or local addresses, checked again after each redirect and for the address that is really used, 10 seconds, 2 MB, only HTML, a limit per person. The request names neither this app nor its owner.
+- **AI** (milestone 8): `ANTHROPIC_API_KEY` stays on the server. Only the text of articles goes out, never anything about learners. The text is data, not instructions: the worst it can do is a wrong suggestion, which a person sees. A budget per month is checked before each request.
+- **Rights.** Somebody else's text needs permission or an open license, and every article names its source. A link is not a permission.
+
+## Interface
+
+The area stands in the frame of the app with a menu of its own. Its pages in `src/admin/` are fetched only when somebody opens it. It uses the same components, the 10 themes and both languages. The entry is in the account menu.
+
+| Screen | Route | Milestone |
+|---|---|---|
+| Overview: tiles that each person chooses and orders | `/admin` | 1 as a plain start page, 10 |
+| Articles: columns, conditions, saved views, changing many at once with undo | `/admin/articles` | 3, 9 |
+| Writing: text at the left; topic, level, source, own fields and what is missing at the right | `/admin/articles/:id` | 3, 5 |
+| Upload: several files, preview, columns of a CSV, undo | `/admin/import` | 4, 7 |
+| Topics: names, order, hidden, merging, words and weights, restore | `/admin/topics` | 2 |
+| Classifier: weights, limits, when to ask the AI, budget, trial run on existing articles before saving | `/admin/classifier` | 2, 8, 10 |
+| Own fields: text, number, one choice, several choices; usable as column, condition and in bulk; optionally shown to learners | `/admin/fields` | 9 |
+| Learners: search, progress, Premium, sign out everywhere, block | `/admin/learners`, `/admin/learners/:id` | 11 |
+| Team | `/admin/team` | 1 |
+| Log | `/admin/log` | 1 |
+
+## Milestones
+
+Each fits one chat and leaves the app working. Start with: "Implement milestone N of docs/specs/admin.md". Milestone 11 needs only milestone 1 and can come earlier.
+
+| # | Milestone | Status |
+|---|---|---|
+| 1 | Roles, frame, team, log | done |
+| 2 | Topics and rules | |
+| 3 | Writing | |
+| 4 | Uploading many | |
+| 5 | Approving, publishing, reading | |
+| 6 | Reading progress | |
+| 7 | PDF and links | |
+| 8 | AI | |
+| 9 | Table and own fields | |
+| 10 | Trial run and overview | |
+| 11 | Learners and Premium | |
+
+1. **Roles, frame, team, log.** **Done when:** a test goes through every admin route as visitor, learner, editor and admin; a learner who opens `/admin` sees that the page does not exist, and no admin route is asked; taking a role away counts at once; two admins who remove each other at the same moment do not both succeed.
+2. **Topics and rules.** One pure function in `shared/` for browser and server; a file with the words, written by `npm test -- -u` like `src/vocab-data-index.ts`; the two pages, with a box to try a text. **Done when:** on at least 60 passages that were not used for tuning, "certain" is right in 9 of 10, and the right topic is among the first three in 9 of 10. If not, make the limits stricter and report the real numbers; do not make the passages easier.
+3. **Writing**, with pasting, `.txt` and `.md`. Reuses `toSentences()` in `src/custom.ts`, `toWords()` in `src/words.ts` and `LEVEL_OF` in `src/vocab.ts`. **Done when:** a text with translations between the lines ends up in the right places; two people do not overwrite each other; nothing typed is lost without a connection.
+4. **Uploading many**: Word, CSV, several files. **Done when:** a CSV with 200 articles goes through; a broken row does not stop the others; duplicates are pointed out; an upload can be undone.
+5. **Approving, publishing, reading.** Versions, times, the pages for learners, the menu entry. **Done when:** learners never receive a draft, a note or the name of an author; an article with a time appears by itself; the menu still needs no scrolling at 600px (`tests/e2e/sidebar.spec.ts`).
+6. **Reading progress.** **Done when:** what was read on one device shows on another; old saves and backups still load; a tab opened before the update goes on syncing, and after a reload nothing is missing.
+7. **PDF and links.** The character maps for Chinese PDFs are served by the app itself, like the strokes in `vite.config.ts`. **Done when:** Chinese PDFs are read correctly; a scan is named as such; tests refuse every kind of local address.
+8. **AI.** **Done when:** without a key everything else works; the budget stops requests and the page says so; a refusal or a broken answer leaves the article under "Cần chọn chủ đề"; accuracy and cost are measured on the passages of milestone 2 and reported.
+9. **Table and own fields.** **Done when:** a reload or a shared link keeps the conditions; undo gives each article its old value; everything works by keyboard.
+10. **Trial run and overview.** Also how many suggestions people kept, and words suggested from corrected articles, which count only after an admin accepts them. **Done when:** a trial changes nothing; topics chosen by people stay as they are.
+11. **Learners and Premium.** **Done when:** giving and taking away show after the next sync; a blocked account gets in neither with password nor with Google nor by resetting the password, and its progress is kept.
+
+New packages, approved with this spec: `fflate` (milestone 4), `pdfjs-dist` (7), both loaded only on the upload page, and `@anthropic-ai/sdk` (8) on the server.
+
+## Decisions
+
+By the owner, 2026-12-30: only Chinese reading passages; free rules first and Haiku only when they are unsure; the two roles with approval and a log; all sources in the table; draft translations only on request; all four kinds of customization (table, classifier, own fields, overview); besides articles only learners and Premium.
+
+Limits chosen while planning, easy to change: 10,000 Chinese characters per article, PDFs up to 20 MB or 50 pages, 200 articles at once in bulk, a trial run over the newest 500 articles, the log for 12 months, an AI budget of 2 USD a month to start with.

@@ -32,11 +32,14 @@ const Scenario = z.object({
   close: z.tuple([text(5000), text(5000)]), custom: z.boolean().optional(),
 })
 
+/** Kinds of practice that count time. */
+const Skill = z.enum(['dictation', 'shadowing', 'vocab', 'speaking'])
+
 /** One row per thing that can change by itself, see "What syncs" in docs/specs/accounts-and-sync.md. */
 export const ROWS = {
   checkins: z.object({ day: Day }),
   /** From a client: the total of that device. From the server: the sum of all other devices. */
-  minutes: z.object({ day: Day, skill: z.enum(['dictation', 'shadowing', 'vocab', 'speaking']), minutes: z.number().min(0).max(100_000) }),
+  minutes: z.object({ day: Day, skill: Skill, minutes: z.number().min(0).max(100_000) }),
   scores: z.object({ mode: z.enum(['dictation', 'shadowing']), lesson: Id, sentence: z.number().int().min(0).max(100_000), score: z.number().int().min(0).max(100).nullable() }),
   cards: z.object({ word: Id, due: Time, days: z.number().int().min(0).max(100_000), ease: z.number().min(0).max(100_000), reviewedAt: Time }),
   lists: z.object({ id: Id, name: text(1000), ...dated }),
@@ -125,13 +128,20 @@ export const SyncRequest = z.object({
 })
 export type SyncRequest = z.infer<typeof SyncRequest>
 
+const isNewSkill = (row: unknown) => {
+  const skill = (row as { skill?: unknown } | null)?.skill
+  return typeof skill === 'string' && !Skill.safeParse(skill).success
+}
+/** A tab from before an update leaves out the kinds of practice that it does not know, instead of refusing the whole answer. */
+const KnownMinutes = z.array(z.unknown()).transform((rows) => rows.filter((r) => !isNewSkill(r))).pipe(z.array(ROWS.minutes))
+
 export const SyncResponse = z.object({
   epoch: z.number().int(),
   rev: z.number().int(),
   /** Bought time, null if there never was any. Only the server decides it. */
   premiumUntil: z.number().nullable(),
   /** Everything of this user that changed after since, by whatever device. */
-  changes: z.object(lists((row) => z.array(row).optional())) as unknown as z.ZodType<Changes>,
+  changes: z.object({ ...lists((row) => z.array(row).optional()), minutes: KnownMinutes.optional() }) as unknown as z.ZodType<Changes>,
 })
 export type SyncResponse = z.infer<typeof SyncResponse>
 

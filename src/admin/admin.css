@@ -1,0 +1,28 @@
+/* The admin area. Loaded with it, after phone.css, so its rules for phones and touch screens stand here too. */
+.staff-list { display: grid; gap: 8px; }
+.staff-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 64px; padding: 12px 16px; border: 1px solid var(--border); border-radius: var(--radius-l); }
+.staff-name { flex-basis: 200px; }
+.staff-name :is(b, small) { overflow-wrap: anywhere; }
+.staff-name small { display: block; }
+.staff-name .chip { margin-left: 8px; }
+.staff-role { font-weight: 600; }
+.staff-actions { gap: 8px; }
+
+/* Fields in a ConfirmDialog, whose text is muted */
+.staff-field { width: 100%; color: var(--text); }
+div.staff-field { display: grid; justify-items: start; gap: 6px; font-size: 13px; }
+.confirm-text .password-field { width: 100%; color: var(--text); }
+
+.staff-log li { display: flex; align-items: baseline; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.staff-log p { min-width: 0; overflow-wrap: anywhere; }
+.staff-log time { flex: none; min-width: 36px; color: var(--muted); }
+.staff-log .staff-day { padding: 24px 0 8px; font-weight: 700; }
+.staff-log .staff-day:first-child { padding-top: 0; }
+.staff-more { margin-top: 16px; }
+
+@media (max-width: 560px) {
+  .staff-list li { padding: 12px; }
+  /* The name has a row of its own, role and buttons share the next one */
+  .staff-name { flex-basis: calc(100% - 60px); }
+  .staff-role { flex: 1; }
+}

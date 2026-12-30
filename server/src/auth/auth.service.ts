@@ -1,7 +1,8 @@
 import { createHash, randomBytes, randomInt } from 'node:crypto'
 import { Injectable, type OnModuleInit } from '@nestjs/common'
-import { Email, type CheckReset, type ConfirmEmail, type ConfirmReset, type Login, type PasswordReset, type Register, type Registration, type Session, type User } from '@schinese/shared'
+import { Email, Role, type CheckReset, type ConfirmEmail, type ConfirmReset, type Login, type PasswordReset, type Register, type Registration, type Session, type User } from '@schinese/shared'
 import { AppError } from '../common/app-error.js'
+import { RateLimit } from '../common/rate-limit.js'
 import { Prisma } from '../generated/prisma/client.js'
 import { PrismaService } from '../prisma/prisma.service.js'
 import { resetMail } from './code-mail.js'
@@ -19,7 +20,7 @@ const WAITING_LIFETIME = DAY
 export const SESSION_LIFETIME = 30 * DAY
 /** A session in use is extended at most this often, so that not every request writes to the database. */
 const EXTEND_AFTER = DAY
-/** How long a sign-in with Google can stand in for the password that the account does not have. */
+/** How long a proof counts: a sign-in with Google for an account without a password, and the password for confirmSession(). */
 const RECENT = 10 * 60 * 1000
 
 const USER = { id: true, email: true } satisfies Prisma.UserSelect
@@ -29,6 +30,8 @@ const isDuplicate = (e: unknown) => e instanceof Prisma.PrismaClientKnownRequest
 const isOrphan = (e: unknown) => e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2003'
 const codeExpired = () => new AppError(400, 'code_expired', 'The code is too old, was used, or was guessed too often')
 const noAccount = () => new AppError(404, 'no_account', 'No account has this email')
+/** Text in the database; anything unknown gives no rights. */
+const toRole = (role: string | null) => Role.safeParse(role).data ?? null
 const hashToken = (token: string) => new Uint8Array(createHash('sha256').update(token).digest())
 
 /** What the browser sent along: its current token, if any, and its name. */
@@ -37,6 +40,8 @@ export type Client = { token?: string; userAgent: string }
 @Injectable()
 export class AuthService implements OnModuleInit {
   private dummyHash: string
+  /** One for every place that asks for the current password, or somebody could guess more often. */
+  private readonly proofByUser = new RateLimit(10, 15 * 60 * 1000)
 
   constructor(private readonly prisma: PrismaService, private readonly mailer: Mailer) {}
 
@@ -247,10 +252,12 @@ export class AuthService implements OnModuleInit {
    * Gives the stored hash; a change must apply only while it is still the same.
    */
   async prove(userId: string, token: string | undefined, password: string | undefined): Promise<string | null> {
+    this.proofByUser.hit(userId)
     const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { passwordHash: true } })
     if (!user) throw new AppError(401, 'unauthorized', 'Sign in first')
     if (user.passwordHash) {
       if (!password || !await verifyPassword(user.passwordHash, password)) throw new AppError(400, 'wrong_password', 'Wrong password')
+      this.proofByUser.clear(userId)
       return user.passwordHash
     }
     const recent = token && await this.prisma.session.count({
@@ -260,18 +267,47 @@ export class AuthService implements OnModuleInit {
     return null
   }
 
+  /** Remembers in this session that the owner is at the keyboard, for requireConfirmed(). */
+  async confirmSession(userId: string, token: string, password: string) {
+    await this.requirePassword(userId)
+    await this.prove(userId, token, password)
+    await this.prisma.session.updateMany({ where: { tokenHash: hashToken(token) }, data: { confirmedAt: new Date() } })
+  }
+
+  /** Lets nobody through who has not typed the password in this session a moment ago. */
+  async requireConfirmed(userId: string, token: string) {
+    if (await this.prisma.session.count({ where: { tokenHash: hashToken(token), confirmedAt: { gt: new Date(Date.now() - RECENT) } } })) return
+    await this.requirePassword(userId)
+    throw new AppError(403, 'password_needed', 'Type the password again first')
+  }
+
+  /** An account that only uses Google has to set one first. */
+  private async requirePassword(userId: string) {
+    if (await this.prisma.user.count({ where: { id: userId, passwordHash: null } })) throw new AppError(403, 'password_missing', 'Set a password first')
+  }
+
+  /** Asked anew for every request, so that a role that was taken away is gone at once. */
+  async role(userId: string): Promise<Role | null> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId }, select: { role: true } })
+    return user && toRole(user.role)
+  }
+
   /** Ends the sessions of this person in every browser, except the one with this token. */
   async endSessions(tx: Prisma.TransactionClient, userId: string, except?: string) {
     await tx.session.deleteMany({ where: { userId, ...(except && { tokenHash: { not: hashToken(except) } }) } })
   }
 
-  async describe(userId: string): Promise<Pick<Session, 'signIn' | 'profile'>> {
+  async describe(userId: string): Promise<Pick<Session, 'signIn' | 'profile' | 'role'>> {
     const user = await this.prisma.user.findUnique({
-      where: { id: userId }, select: { ...PROFILE, passwordHash: true, identities: { where: { provider: GOOGLE }, select: { email: true } } },
+      where: { id: userId }, select: { ...PROFILE, passwordHash: true, role: true, identities: { where: { provider: GOOGLE }, select: { email: true } } },
     })
     // Deleted in this very moment
     if (!user) return {}
-    return { signIn: { password: !!user.passwordHash, google: user.identities[0]?.email ?? null }, profile: toProfile(user) }
+    return {
+      signIn: { password: !!user.passwordHash, google: user.identities[0]?.email ?? null },
+      profile: toProfile(user),
+      role: toRole(user.role),
+    }
   }
 
   async logout(token: string) {

@@ -64,7 +64,7 @@ Controls. Whatever stands in one row has one height; `tests/e2e/pages.spec.ts` c
 - `.wide` as the root element: full width with no padding, only for the practice and talk screens.
 - Sidebar: 240px, a drawer below 900px. Collapsed it is 76px with icons only; the logo becomes the open button on hover.
 - The menu shows all items without scrolling in windows from 600px high, open and collapsed; items stay 36px. Below 680px the group titles become lines, and Premium shares a row with the account. `tests/e2e/sidebar.spec.ts` fails when a new item no longer fits.
-- `src/phone.css` holds what only phones and touch screens need and is loaded last. Below 900px `src/components/BottomNav.tsx` shows the main places; it hides on practice, talk and game screens and while typing.
+- `src/phone.css` holds what only phones and touch screens need and is loaded last; only the admin area comes later. Below 900px `src/components/BottomNav.tsx` shows the main places; it hides on practice, talk and game screens and while typing.
 - Touch targets are at least 44px on touch screens. A control that stays smaller belongs in the list in `phone.css` that enlarges only the area it reacts to; `tests/e2e/phone.spec.ts` names what is missing.
 
 Breakpoints: 1180 (two columns become one), 900 (drawer), 700 (compact), 560 (phone). Pages must not scroll sideways at 375px.
@@ -86,6 +86,7 @@ Breakpoints: 1180 (two columns become one), 900 (drawer), 700 (compact), 560 (ph
 | Horizontal list | `src/components/Carousel.tsx` |
 | Line chart by day | `src/components/DayChart.tsx` |
 | Password, with a button to show it | `src/components/PasswordField.tsx` |
+| Asking for the password again before a change in the admin area | `usePasswordAgain()` from `src/admin/password-again.tsx`, in a `ConfirmDialog` |
 | Code from an email, six boxes | `src/components/CodeInput.tsx` |
 | Save a word | `src/components/SaveWord.tsx` |
 | Row of a word with sound, pinyin and meaning, inside `.word-list` | `src/components/WordRow.tsx` |
@@ -105,7 +106,7 @@ Icons come from `lucide-react`: 14px in small buttons, 16px in normal ones, 20px
 
 ## Adding styles
 
-- Put rules in the file of that area: `src/styles.css` layout, shared, home; `src/library.css` lesson library; `src/practice.css` dictation and shadowing; `src/learn.css` vocabulary, speaking, games; `src/account.css` lists, dictionary, ranking, stats, billing, profile; `src/landing.css` start page.
+- Put rules in the file of that area: `src/styles.css` layout, shared, home; `src/library.css` lesson library; `src/practice.css` dictation and shadowing; `src/learn.css` vocabulary, speaking, games; `src/account.css` lists, dictionary, ranking, stats, billing, profile; `src/landing.css` start page; `src/admin/admin.css` admin area, with its own rules for phones.
 - Class names are global. Search all CSS files for a name before using it; generic names such as `.level`, `.line` and `.blank` have collided before. Scope with a page class: `.lists .foo`.
 
 ## Behavior and wording

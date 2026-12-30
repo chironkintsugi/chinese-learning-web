@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ChevronDown, ChevronRight, CircleUserRound, CreditCard, Crown, Languages, LogOut, Moon, Sun, UserRound } from 'lucide-react'
+import { ChevronDown, ChevronRight, CircleUserRound, CreditCard, Crown, Languages, LogOut, Moon, ShieldCheck, Sun, UserRound } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAccount } from '../account'
 import { lang, setLang } from '../i18n'
@@ -13,7 +13,7 @@ const LANGS = [{ id: 'vi', code: 'VN', label: 'Tiếng Việt' }, { id: 'zh', co
 
 export default function UserMenu() {
   const { ownName, isPremium } = useStore()
-  const { user } = useAccount()
+  const { user, role } = useAccount()
   const shown = ownName || user?.email || ''
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
@@ -70,6 +70,7 @@ export default function UserMenu() {
           {user && <><p className="user-email clip" title={user.email} translate="no">{user.email}</p><hr /></>}
           <Link to="/premium" onPointerEnter={hover(null)}><CreditCard size={16} /> Quản lý nâng cấp</Link>
           <Link to="/profile" onPointerEnter={hover(null)}><UserRound size={16} /> Hồ sơ</Link>
+          {role && <Link to="/admin" onPointerEnter={hover(null)}><ShieldCheck size={16} /> Trang quản trị</Link>}
           <hr />
           <div className="sub-wrap" onPointerEnter={hover('theme')}>
             <button {...parent('theme')}>{theme.endsWith('light') ? <Sun size={16} /> : <Moon size={16} />} Giao diện <ChevronRight size={14} /></button>

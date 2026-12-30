@@ -13,7 +13,7 @@ export default function Segmented<T extends string>({ label, value, options, onC
   return (
     <div className={`segmented ${small ? 'small' : ''}`} role="group" aria-label={label}>
       {options.map((o) => (
-        <button key={o.value} aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
+        <button key={o.value} type="button" aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
           {o.label}
         </button>
       ))}

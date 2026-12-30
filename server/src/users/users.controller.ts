@@ -13,8 +13,6 @@ const MINUTE = 60_000
 @Controller('me')
 @UseGuards(SessionGuard)
 export class UsersController {
-  /** Shared by the two routes that take the current password, or somebody could guess twice as often. */
-  private readonly passwordByUser = new RateLimit(10, 15 * MINUTE)
   private readonly eraseByUser = new RateLimit(20, MINUTE)
 
   constructor(private readonly users: UsersService, private readonly sync: SyncService, private readonly cookie: SessionCookie) {}
@@ -27,9 +25,7 @@ export class UsersController {
   @Post('password')
   @HttpCode(204)
   async password(@CurrentUser() user: User, @Body({ schema: ChangePassword }) body: ChangePassword, @Req() req: Request) {
-    this.passwordByUser.hit(user.id)
     await this.users.changePassword(user.id, this.cookie.read(req), body)
-    this.passwordByUser.clear(user.id)
   }
 
   @Post('logout-all')
@@ -48,7 +44,6 @@ export class UsersController {
   @Delete()
   @HttpCode(204)
   async remove(@CurrentUser() user: User, @Body({ schema: DeleteAccount }) body: DeleteAccount, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
-    this.passwordByUser.hit(user.id)
     await this.users.remove(user, this.cookie.read(req), body)
     this.cookie.clear(res)
   }

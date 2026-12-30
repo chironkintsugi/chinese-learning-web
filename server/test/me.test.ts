@@ -1,9 +1,9 @@
-import { ApiError, Profile } from '@schinese/shared'
+import { Profile } from '@schinese/shared'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { GoogleClient } from '../src/auth/google-client.js'
 import { PrismaService } from '../src/prisma/prisma.service.js'
 import { startApp, type TestApp } from './app.js'
-import { openBrowser, password } from './browser.js'
+import { openBrowser, password, result } from './browser.js'
 import { AN, CLIENT, startFakeGoogle, type FakeGoogle } from './fake-google.js'
 
 const MINUTE = 60_000
@@ -37,8 +37,6 @@ const registered = async (email = 'an@example.com') => {
 }
 const signIn = (b: Browser, word = password, email = 'an@example.com') => b.send('POST', '/auth/login', { email, password: word })
 const signedIn = async (b: Browser) => !!(await b.session()).user
-/** Status and, after a failure, the code. */
-const result = ({ status, text }: { status: number; text: string }) => [status, ...(status < 400 ? [] : [ApiError.parse(JSON.parse(text)).error.code])]
 /** The sign-in of everybody was some time ago. */
 const later = () => db.session.updateMany({ data: { createdAt: new Date(Date.now() - 11 * MINUTE) } })
 

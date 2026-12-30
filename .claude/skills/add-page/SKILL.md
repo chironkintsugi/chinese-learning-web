@@ -17,4 +17,5 @@ Page: $ARGUMENTS
 7. Add the Chinese text to `src/i18n/zh.ts`.
 8. Tests: add the path to `PAGES` in `tests/e2e/pages.spec.ts` (checks 375px and translation), and write one test of the main flow in the matching spec file.
 9. Add the page to the table in `docs/product.md`.
+   A page of the admin area goes into `src/admin/` instead: route in `src/admin/AdminPages.tsx`, menu in `src/admin/nav.ts`, path in `ADMIN` in `tests/e2e/pages.spec.ts`.
 10. Use the `verify` skill.

@@ -4,7 +4,8 @@ import type { Request, Response } from 'express'
 import { AppError } from '../common/app-error.js'
 import { SessionCookie } from './session-cookie.js'
 
-type SignedIn = Request & { user: User }
+/** A request that SessionGuard has let through. */
+export type SignedIn = Request & { user: User }
 
 /** Lets only signed-in requests through: @UseGuards(SessionGuard) */
 @Injectable()

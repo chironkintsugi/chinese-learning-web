@@ -1,4 +1,4 @@
-import { CODE, enterCode, expect, expectNoOverflow, seed, test } from './fixtures'
+import { CODE, enterCode, expect, expectNoOverflow, LEARNER, seed, test } from './fixtures'
 
 /** Every route of the app. Add new pages here: they get checked at phone width and in Chinese for free. */
 const PAGES = [
@@ -9,6 +9,8 @@ const PAGES = [
   '/games', '/games/word-shooter', '/games/quiz', '/games/quiz?set=hsk-7', '/games/matching', '/games/drag-and-drop',
   '/topics/shopping', '/lessons/journey-to-the-west-3', '/changelog', '/community', '/feedback', '/reset-password', '/does-not-exist',
 ]
+/** Only for somebody with a role; checked in the same way. */
+const ADMIN = ['/admin', '/admin/team', '/admin/log', '/admin/does-not-exist']
 /** Interface text left in Vietnamese; study content marked translate="no" is meant to stay. */
 const VIETNAMESE = /[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i
 
@@ -54,7 +56,7 @@ PAGES.forEach(check)
 const PLAIN = ['/', '/video', '/word-lists', '/leaderboard', '/stats', '/profile', '/premium', '/dictation', '/shadowing', '/speaking', '/vocabulary',
   '/vocabulary/hsk-1', '/vocabulary/hsk-1-1/words', '/vocabulary/learned', '/games', '/topics/shopping', '/changelog']
 
-for (const path of PLAIN) {
+const checkSizes = (path: string) => {
   test(`${path} has the usual sizes of headings and buttons`, async ({ page }) => {
     await page.goto(path)
     await expect(page.locator('main h1')).toHaveCSS('font-size', '24px')
@@ -74,6 +76,19 @@ for (const path of PLAIN) {
     expect(odd).toEqual([])
   })
 }
+
+PLAIN.forEach(checkSizes)
+
+test.describe('admin area', () => {
+  test.beforeEach(({ api }) => {
+    const me = api.admin.join(LEARNER!, 'admin')
+    const other = api.admin.join(`${'long'.repeat(15)}@example.com`, 'editor', 'Nguyễn Hoàng Bảo Trân'.repeat(2), 'Tôn Nữ')
+    for (const action of ['admin.made', 'member.added', 'member.changed', 'member.removed', 'something.new'] as const) api.admin.note(action, me, other, { role: 'editor', from: 'admin' })
+    api.admin.note('member.added', null, null, { role: 'admin' })
+  })
+  ADMIN.forEach(check)
+  ADMIN.slice(0, 3).forEach(checkSizes)
+})
 
 for (const [name, heading] of [['修改密码', '修改密码'], ['删除账号', '删除账号']]) {
   test(`the dialog "${name}" fits a phone and is fully translated`, async ({ page }) => {

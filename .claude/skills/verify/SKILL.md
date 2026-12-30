@@ -15,6 +15,7 @@ description: Check a change properly before calling it done - pick the right tes
 | games | `npx playwright test games` |
 | dictionary, videos, plans, ranking, statistics | `npx playwright test library` |
 | profile, menu, language, themes | `npx playwright test account` |
+| `src/admin/` | `npx playwright test admin`, `npx playwright test pages -g admin` |
 | any page or CSS | `npx playwright test pages` |
 | `src/store.tsx`, `src/sync.ts` | `npx playwright test sync vocab practice` |
 | `src/i18n/`, `src/App.tsx` | `npx playwright test pages account` |

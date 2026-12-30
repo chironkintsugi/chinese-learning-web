@@ -27,6 +27,7 @@ The user may have a dev server open. Never stop a process you did not start; if 
 - `src/App.tsx` routes · `src/pages/` one file per page · `src/components/` shared parts
 - `src/account.tsx` who is signed in · `src/api.ts` requests to the server
 - `src/store.tsx` all saved state and the functions that change it · `src/sync.ts` what is sent to and taken from the account
+- `src/admin/` admin area, fetched only when somebody opens it
 - `src/theme.css` color tokens for 10 themes
 - `src/i18n/` translation built into the JSX runtime
 - `src/lessons.ts`, `src/transcripts.ts`, `src/vocab-data.ts`, `src/vocab/`, `src/scenarios.ts` learning content

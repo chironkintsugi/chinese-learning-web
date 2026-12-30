@@ -50,6 +50,6 @@ it('CLAUDE.md stays short enough to be followed', () => expect(read('CLAUDE.md')
 
 it('every route of the app is covered by the page tests', () => {
   const pages = read('tests/e2e/pages.spec.ts')
-  const routes = all(read('src/App.tsx'), /<Route path="(\/[^":*]*)/g).map((r) => r.replace(/(.)\/$/, '$1'))
+  const routes = all(read('src/App.tsx') + read('src/admin/AdminPages.tsx'), /<Route path="(\/[^":*]*)/g).map((r) => r.replace(/(.)\/$/, '$1'))
   expect(routes.filter((r) => !pages.includes(`'${r}`))).toEqual([])
 })

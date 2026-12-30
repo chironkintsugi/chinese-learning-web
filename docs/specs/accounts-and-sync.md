@@ -78,6 +78,7 @@ One request does both directions: `POST /api/sync`.
 - Sending the same changes again has no effect, so a request can simply be retried after a network error.
 - A change that loses is not stored, but the stored row gets the new `rev`, so the answer tells the sender what won.
 - `userId` is only compared with the session: an old tab must not send the data of one person into the account of another (`409 other_account`). `epoch` is missing until the server has answered once.
+- A tab that was opened before an update leaves out what it does not know in an answer: a new key in `changes`, or a new `skill` in `minutes`. Requests are checked strictly.
 - A request holds at most 1,000 changes and 900 KB; the client sends larger sets in several requests.
 - **Epoch.** Erasing or restoring raises `epoch`. A device with an older epoch gets `409 stale_epoch`, drops its local copy and pending changes, takes a new `deviceId`, and pulls again from 0. Only an unsent change of name or picture is kept. `DELETE /api/me/data` answers the new `epoch`, so that a restore interrupted by a later erase on another device loses against it.
 

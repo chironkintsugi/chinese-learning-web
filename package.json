@@ -19,6 +19,7 @@
     "test:e2e": "playwright test",
     "db:setup": "npm run db:setup -w server",
     "db:migrate": "npm run db:migrate -w server",
+    "make-admin": "npm run make-admin -w server --",
     "check": "npm run typecheck && npm run lint && npm test && npm run build && npm run build -w server"
   },
   "dependencies": {

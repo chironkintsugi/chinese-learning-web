@@ -1,5 +1,6 @@
 // Contracts and pure rules used by the web app and the server.
 // Node runs these files directly by stripping the types: write relative imports with ".ts" and use no enums or namespaces.
+export * from './admin.ts'
 export * from './auth.ts'
 export * from './error.ts'
 export * from './health.ts'

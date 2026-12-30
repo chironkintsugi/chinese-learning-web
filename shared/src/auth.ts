@@ -42,6 +42,10 @@ export type Login = z.infer<typeof Login>
 export const User = z.object({ id: z.uuid(), email: z.string() })
 export type User = z.infer<typeof User>
 
+/** What somebody may do in the admin area. Learners have no role; an admin may do everything that an editor may. */
+export const Role = z.enum(['editor', 'admin'])
+export type Role = z.infer<typeof Role>
+
 /** user is null when signed out. Only GET /session fills in the rest. */
 export const Session = z.object({
   user: User.nullable(),
@@ -50,6 +54,8 @@ export const Session = z.object({
   /** How this account can sign in; google is the address at Google, null when not linked. */
   signIn: z.object({ password: z.boolean(), google: z.string().nullable() }).optional(),
   profile: Profile.optional(),
+  /** null for a learner. */
+  role: Role.nullable().optional(),
 })
 export type Session = z.infer<typeof Session>
 

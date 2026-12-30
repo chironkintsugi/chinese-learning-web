@@ -5,8 +5,9 @@ The PostgreSQL tables. `server/prisma/schema.prisma` is the source of truth.
 ## Conventions
 
 - Tables and columns in `snake_case`, mapped to camelCase in Prisma. Times are `timestamptz` in UTC.
+- **Compare times in Prisma with a `Date`, never in SQL with `now()`.** Prisma writes and reads times as if the time zone of the database were UTC. Where it is another one, as on a computer in Vietnam, what is stored is shifted by its offset, which only shows in raw SQL. If raw SQL has to write a time, use `now() AT TIME ZONE 'UTC'`, as `server/scripts/make-admin.mjs` does.
 - **A practice day is a `date` sent by the client**: the learner's local day. Never derive it from a server time. Sync ignores days more than one day ahead; refusing the request would block a device with a wrong clock for ever.
-- Everything belonging to a user has `user_id` with `ON DELETE CASCADE`.
+- Everything belonging to a user has `user_id` with `ON DELETE CASCADE`. What staff leave behind does not belong to them: it points to them with `actor_id`, `subject_id` or `author_id` and `ON DELETE SET NULL`.
 - Synced tables have `rev bigint` (see the sync protocol) and an index on `(user_id, rev)`.
 - Tables whose rows can be edited or deleted also have `updated_at` (client time of the change) and `deleted_at`. A deleted row keeps no content.
 - Ids created by the client (lists, talks, scenarios) are only unique per user, so the key is `(user_id, id)`.
@@ -15,11 +16,12 @@ The PostgreSQL tables. `server/prisma/schema.prisma` is the source of truth.
 
 | Table | Key | Columns | `State` field |
 |---|---|---|---|
-| `users` | `id` uuid | `email` unique in lower case, `password_hash` null without a password, `first`, `last`, `avatar`, `profile_updated_at`, `skip_cloze_intro`, `premium_until`, `epoch`, `rev`, `own_rev` (last change of profile or `skip_cloze_intro`), `created_at` | `profile`, `skipClozeIntro`, `premiumUntil` |
+| `users` | `id` uuid | `email` unique in lower case, `password_hash` null without a password, `first`, `last`, `avatar`, `profile_updated_at`, `skip_cloze_intro`, `premium_until`, `role` null for a learner, `epoch`, `rev`, `own_rev` (last change of profile or `skip_cloze_intro`), `created_at` | `profile`, `skipClozeIntro`, `premiumUntil` |
 | `identities` | `provider, subject` | `user_id`, `email` as last reported, `created_at`; unique `(user_id, provider)` | |
 | `registrations` | `id` uuid | `email` not unique, `password_hash`, `code_hash`, `attempts`, `expires_at` of the code, `created_at` | |
 | `password_resets` | `id` uuid | `user_id`, `code_hash`, `attempts`, `expires_at`, `created_at` | |
-| `sessions` | `token_hash` | `user_id`, `created_at`, `last_used_at`, `expires_at`, `user_agent` | |
+| `sessions` | `token_hash` | `user_id`, `created_at`, `last_used_at`, `expires_at`, `confirmed_at` when staff last typed the password again, `user_agent` | |
+| `audit_log` | `id` serial | `at`, `action`, `actor_id` null for a command on the server, `subject_id`, `detail` jsonb | |
 | `check_ins` | `user_id, day` | `rev` | `checkins` |
 | `practice_minutes` | `user_id, device_id, day, skill` | `minutes` double, `rev` | `minutes` |
 | `sentence_scores` | `user_id, mode, lesson_id, sentence` | `score` smallint, null = self-assessed; `rev` | `dictation`, `shadowing` |
@@ -39,6 +41,8 @@ The PostgreSQL tables. `server/prisma/schema.prisma` is the source of truth.
 - `registrations` is apart from `users`, so that every row in `users` has a confirmed email and an unconfirmed request blocks nobody.
 - `password_resets` is apart from `registrations`, which belong to an email without an account and must hold a password hash. An account may have several, so that a stranger who asks for a code does not cancel the owner's.
 - `identities` holds the outside ways to sign in: `provider` is `google`, `subject` its permanent id for the person. Another provider is a new value, not a new column. Provider tokens are not stored, because nothing needs them after signing in.
+- `role` is text that Zod checks when it is read, so that a new role needs no migration; unknown text gives no rights.
+- `audit_log` holds small facts only, never content, names or secrets, because it outlives the accounts it is about. Entries older than a year are not shown any more and are deleted when the next one is written.
 - `lesson`, `lines` and `data` are `jsonb` because they are always read and written whole. Their shape is checked with Zod.
 - Lessons, vocabulary and transcripts are **not** in the database. They ship with the web app, and `lesson_id`, `word` and `game` are plain text without foreign keys. That is why those ids must never change.
 - `practice_minutes` is per device so that repeating a sync cannot add time twice.

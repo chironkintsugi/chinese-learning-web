@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, expectNoOverflow, seed, test } from './fixtures'
+import { expect, expectNoOverflow, LEARNER, seed, test } from './fixtures'
 
 test.use({ viewport: { width: 375, height: 740 }, isMobile: true, hasTouch: true })
 
@@ -87,7 +87,7 @@ test('a long dialog scrolls within the screen', async ({ page }) => {
   await expectNoOverflow(page)
 })
 
-for (const path of ['/', '/dictation', '/dictation/animation-1', '/shadowing/animation-1', '/speaking', '/speaking/greetings', '/vocabulary/hsk-1', '/vocabulary/hsk-1-1/words', '/games', '/games/quiz', '/dictionary', '/stats', '/profile', '/premium']) {
+const checkFingers = (path: string) =>
   test(`${path}: everything can be hit with a finger`, async ({ page }) => {
     await seed(page, {})
     await page.goto(path)
@@ -107,4 +107,14 @@ for (const path of ['/', '/dictation', '/dictation/animation-1', '/shadowing/ani
     })
     await expect.poll(small).toEqual([])
   })
-}
+
+for (const path of ['/', '/dictation', '/dictation/animation-1', '/shadowing/animation-1', '/speaking', '/speaking/greetings', '/vocabulary/hsk-1', '/vocabulary/hsk-1-1/words', '/games', '/games/quiz', '/dictionary', '/stats', '/profile', '/premium']) checkFingers(path)
+
+test.describe('admin area', () => {
+  test.beforeEach(({ api }) => {
+    api.admin.join(LEARNER!, 'admin')
+    api.admin.join('lan@example.com', 'editor')
+    for (let i = 0; i < 60; i++) api.admin.note('member.added', null, null, { role: 'editor' })
+  })
+  for (const path of ['/admin', '/admin/team', '/admin/log']) checkFingers(path)
+})

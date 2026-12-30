@@ -97,11 +97,15 @@ Left for later on purpose: trouble shows only on the profile page. With a full `
 - Acceptance points 4 and 6 pass.
 - Stopping the server in the middle of practice disturbs nothing, and the changes arrive after it returns.
 
+## Admin area and reading passages
+
+Roles, an area for staff, and Chinese reading passages that are uploaded there. It has milestones of its own, with their status, in [../specs/admin.md](../specs/admin.md); start with "Implement milestone N of docs/specs/admin.md".
+
 ## Later, each with its own spec first
 
 1. **Before opening to the public:** Google's consent screen set to production with a privacy page, password reset ([spec](../specs/password-reset.md), done), a mail service made for many recipients instead of a private mailbox, privacy text, backups with a tested restore, deployment, monitoring. Delete the accounts from before email confirmation existed; the spec says why.
 2. Limits on the server: 50 words and 3 videos on the free plan. Decide first what happens to accounts already above the limit.
 3. A real leaderboard. Practice time comes from the client and can be faked, so decide on limits, and ask learners before showing their names.
-4. Payments: Premium changes only after a verified notification from the payment provider.
-5. AI features: keys stay on the server, with a cost limit per user.
+4. Payments: Premium changes only after a verified notification from the payment provider. The exception is a present from an admin, which is logged ([spec](../specs/admin.md), milestone 11).
+5. AI features for learners: keys stay on the server, with a cost limit per user. AI for editors comes with the admin area.
 6. Sign in with Facebook, only if learners ask for it. It needs a Meta app, probably with a review, and may deliver no email. `identities` already has room for it.

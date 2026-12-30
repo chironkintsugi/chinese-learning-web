@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Menu } from 'lucide-react'
 import { Navigate, Route, Routes, useLocation, useNavigationType, useSearchParams } from 'react-router-dom'
 import BottomNav from './components/BottomNav'
@@ -32,10 +32,13 @@ import ResetPassword from './pages/ResetPassword'
 import { useAccount } from './account'
 import { useDeviceSettings } from './device-settings'
 import { useStore } from './store'
-import { lang, tr } from './i18n'
+import { lang } from './i18n'
 import { appear } from './motion'
 import { BRAND } from './data'
+import { showTitle } from './page-title'
 import { findSet } from './vocab'
+
+const AdminPages = lazy(() => import('./admin/AdminPages'))
 
 /** Writing once had a page of its own; old links lead to where it is now. */
 function OldWriting() {
@@ -83,20 +86,17 @@ const PAGES = (
   </Routes>
 )
 
-/** Name of the page for the browser tab: its heading without decoration. */
-function heading() {
-  const h1 = document.querySelector('h1')?.cloneNode(true) as HTMLElement | undefined
-  h1?.querySelectorAll('[aria-hidden], .beta, .tag-hsk').forEach((x) => x.remove())
-  return h1?.textContent?.trim()
-}
+const ADMIN_PAGES = <Suspense fallback={<i className="skeleton tall" />}><AdminPages /></Suspense>
 
 export default function App() {
   const [{ collapsed }, change] = useDeviceSettings()
   const [drawer, setDrawer] = useState(false)
   const { pathname, search, key } = useLocation()
   const back = useNavigationType() === 'POP'
-  const { user } = useAccount()
+  const { user, role, confirmed } = useAccount()
   const { sessionEnded } = useStore()
+  /** To learners the admin area does not exist: once the server has said that there is no role, its addresses are unknown ones. */
+  const admin = /^\/admin(\/|$)/i.test(pathname) && !!(role || !confirmed)
   const content = useRef<HTMLElement>(null)
   const oldLeft = useRef<number | null>(null)
   const visit = useRef({ key, back })
@@ -131,10 +131,7 @@ export default function App() {
     return () => window.removeEventListener('scroll', note)
   }, [])
 
-  useEffect(() => {
-    const name = pathname === '/' ? '' : heading()
-    document.title = name ? `${name} – ${BRAND}` : `${BRAND} – ${tr('Học tiếng Trung')}`
-  }, [pathname])
+  useEffect(() => showTitle(pathname), [pathname, admin])
 
   useEffect(() => {
     setDrawer(false)
@@ -176,6 +173,7 @@ export default function App() {
       <Sidebar
         collapsed={collapsed && !drawer}
         onToggle={toggleSidebar}
+        staff={admin ? role : null}
       />
       {drawer && <div className="scrim" onClick={() => setDrawer(false)} />}
       <div className="main">
@@ -183,13 +181,13 @@ export default function App() {
           <button className="icon-btn" aria-label="Mở menu" onClick={() => setDrawer(true)}>
             <Menu size={22} />
           </button>
-          <strong>{BRAND}</strong>
+          <strong>{admin && role ? 'Quản trị' : BRAND}</strong>
         </div>
         <main className="content" ref={content}>
-          {PAGES}
+          {admin ? ADMIN_PAGES : PAGES}
         </main>
       </div>
-      <BottomNav open={drawer} onMenu={() => setDrawer(true)} />
+      {!(admin && role) && <BottomNav open={drawer} onMenu={() => setDrawer(true)} />}
     </div>
   )
 }

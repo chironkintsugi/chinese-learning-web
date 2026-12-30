@@ -6,7 +6,7 @@ Conventions and the planned endpoints. The exact shapes live in `shared/`.
 
 - Base path `/api`, JSON only, camelCase. Errors as described in [architecture.md](architecture.md).
 - Every request except `GET` needs an `Origin` header of the same host (`403 forbidden`), and JSON if it has a body (`415 unsupported_type`).
-- Signed-in state comes from the session cookie. No user id in paths; the current user is `me`.
+- Signed-in state comes from the session cookie. No user id in paths; the current user is `me`. Only under `/api/admin` an `:id` names somebody else.
 - `200` with a body, `201` created, `204` nothing to return, `400` invalid input, `401` no session, `403` from another site or not confirmed, `404` missing or not yours, `409` conflict, `429` too many requests.
 - Timestamps are ISO 8601 in UTC; practice days are `yyyy-mm-dd`.
 - Lists that can grow use `?limit=&cursor=` and return `{ "items": [], "nextCursor": null }`.
@@ -22,7 +22,7 @@ Conventions and the planned endpoints. The exact shapes live in `shared/`.
 | 2c | `POST /api/auth/register/confirm` | no | `id` and code: create the account and sign in; `400 wrong_code`, `400 code_expired`, `409 email_taken` |
 | 2 | `POST /api/auth/login` | no | sign in; `401 invalid_credentials` |
 | 2 | `POST /api/auth/logout` | no | end this session; also `204` without one |
-| 2 | `GET /api/session` | no | `{ "user": … }` or `{ "user": null }`, always `200`; `providers` lists the outside sign-ins that are set up, `signIn` how this account can sign in, `profile` its name and picture |
+| 2 | `GET /api/session` | no | `{ "user": … }` or `{ "user": null }`, always `200`; `providers` lists the outside sign-ins that are set up, `signIn` how this account can sign in, `profile` its name and picture, `role` its rights in the admin area, `null` for a learner |
 | 2b | `GET /api/auth/google` | no | send the browser to Google; `?link=1` links to the current account, `?confirm=password` or `?confirm=delete` only proves who is there; both need a session |
 | 2b | `GET /api/auth/google/callback` | no | Google sends the browser back here; always ends with a redirect: `/login`, `/profile?google=linked`, `/profile?confirmed=…`, or one of the two pages with `?error=<code>` |
 | 2b | `DELETE /api/me/identities/google` | yes | unlink, also `204` when nothing is linked; `409 last_sign_in_method` |
@@ -35,9 +35,17 @@ Conventions and the planned endpoints. The exact shapes live in `shared/`.
 | 3 | `DELETE /api/me` | yes | delete the account; needs `password`, or the same Google sign-in; same errors |
 | 4 | `POST /api/sync` | yes | send and receive changes, always `200`; `409 other_account` if `userId` is not the one of the session, `409 stale_epoch`; at most 1,000 changes and 1 MB, 120 requests a minute |
 | 5 | `DELETE /api/me/data` | yes | erase progress, raise `epoch`; takes `userId` like sync, answers `{ "epoch" }`; name, picture and Premium stay; `409 other_account` |
+| admin 1 | `POST /api/admin/confirm` | admin | `password`, `204`; for 10 minutes this session may then use the routes marked with *; `400 wrong_password`, `403 password_missing` for an account that only uses Google |
+| admin 1 | `GET /api/admin/team` | admin | everybody with a role |
+| admin 1 | `POST /api/admin/team` * | admin | `email` and `role`: give an existing account a role, `201`; `404 unknown_email`, `409 already_member` |
+| admin 1 | `PATCH /api/admin/team/:id` * | admin | `role`; `404 no_member`, `409 last_admin` |
+| admin 1 | `DELETE /api/admin/team/:id` * | admin | take the role away, not the account; same errors |
+| admin 1 | `GET /api/admin/log` | admin | what staff did, newest first, `?limit=&cursor=` |
 
 The web app changes the profile through sync, so it also works offline; `PATCH /api/me` remains for old tabs and writes the same fields.
 
 The endpoints marked "reset" belong to [password-reset.md](../specs/password-reset.md); no page uses them yet.
+
+The endpoints marked "admin" belong to [admin.md](../specs/admin.md). Whoever lacks the role gets `404 not_found`, as if they did not exist; without a session it is `401`. The routes marked with * answer `403 password_needed` until `POST /api/admin/confirm` has succeeded, or `403 password_missing`.
 
 Later: `GET /api/leaderboard`, payments, AI features.

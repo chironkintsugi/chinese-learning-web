@@ -27,6 +27,12 @@ export function explain(code: string, fields: string[] = []) {
     case 'unauthorized': return 'Phiên đăng nhập đã hết. Hãy đăng nhập lại.'
     case 'wrong_password': return 'Mật khẩu hiện tại không đúng.'
     case 'confirmation_needed': return 'Đã quá 10 phút từ lần xác nhận với Google. Hãy xác nhận lại.'
+    case 'password_needed': return 'Hãy nhập lại mật khẩu để tiếp tục.'
+    case 'password_missing': return 'Tài khoản của bạn chưa có mật khẩu. Hãy đặt mật khẩu trong trang Hồ sơ rồi thử lại.'
+    case 'unknown_email': return 'Chưa có tài khoản nào dùng email này. Người đó cần tự tạo tài khoản trước.'
+    case 'already_member': return 'Người này đã có trong đội ngũ.'
+    case 'no_member': return 'Người này không còn trong đội ngũ.'
+    case 'last_admin': return 'Đội ngũ cần ít nhất một quản trị viên.'
     case 'last_sign_in_method': return 'Đây là cách đăng nhập duy nhất của bạn nên chưa thể hủy liên kết.'
     case 'google_email_taken': return 'Tài khoản có email này đang liên kết với một tài khoản Google khác. Hãy đăng nhập bằng tài khoản Google đó hoặc bằng mật khẩu.'
     case 'google_in_use': return 'Tài khoản Google này đang thuộc về một tài khoản khác. Hãy chọn tài khoản Google khác.'
@@ -44,7 +50,8 @@ export const explainFailure = (e: unknown) => (e instanceof ApiFailure ? explain
 /** After this long a server that accepts requests but never answers counts as unreachable. Slow connections need time for large syncs. */
 const TIMEOUT = 60_000
 
-async function call<T>(method: string, path: string, body?: unknown, keepalive = false): Promise<T> {
+/** Functions for the admin area stand in src/admin/api.ts, so that learners do not load them. */
+export async function call<T>(method: string, path: string, body?: unknown, keepalive = false): Promise<T> {
   let res: Response
   let data: unknown
   try {

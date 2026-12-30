@@ -21,6 +21,8 @@ model User {
   profileUpdatedAt DateTime? @map("profile_updated_at") @db.Timestamptz(3)
   skipClozeIntro   Boolean   @default(false) @map("skip_cloze_intro")
   premiumUntil     DateTime? @map("premium_until") @db.Timestamptz(3)
+  /// See Role in shared/src/auth.ts; null for a learner
+  role             String?
   epoch            Int       @default(1)
   /// Raised by every sync; synced rows remember the value of their last change
   rev              BigInt    @default(0)
@@ -31,6 +33,8 @@ model User {
   identities     Identity[]
   sessions       Session[]
   passwordResets PasswordReset[]
+  acted          AuditEntry[]    @relation("actor")
+  affected       AuditEntry[]    @relation("subject")
 
   checkIns        CheckIn[]
   practiceMinutes PracticeMinutes[]
@@ -96,17 +100,38 @@ model Identity {
 
 model Session {
   /// SHA-256 of the token in the cookie
-  tokenHash  Bytes    @id @map("token_hash")
-  userId     String   @map("user_id") @db.Uuid
-  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  lastUsedAt DateTime @default(now()) @map("last_used_at") @db.Timestamptz(3)
-  expiresAt  DateTime @map("expires_at") @db.Timestamptz(3)
-  userAgent  String   @map("user_agent")
+  tokenHash   Bytes     @id @map("token_hash")
+  userId      String    @map("user_id") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastUsedAt  DateTime  @default(now()) @map("last_used_at") @db.Timestamptz(3)
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz(3)
+  /// When the password was last typed again for a sensitive change in the admin area
+  confirmedAt DateTime? @map("confirmed_at") @db.Timestamptz(3)
+  userAgent   String    @map("user_agent")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@map("sessions")
+}
+
+/// What staff did in the admin area. Written only by AuditService, in the transaction of the change itself.
+model AuditEntry {
+  id        Int      @id @default(autoincrement())
+  at        DateTime @default(now()) @db.Timestamptz(3)
+  /// See Action in shared/src/admin.ts
+  action    String
+  /// Null when that account is gone. Not user_id: the entry does not belong to that person and stays
+  actorId   String?  @map("actor_id") @db.Uuid
+  subjectId String?  @map("subject_id") @db.Uuid
+  /// See LogDetail in shared/src/admin.ts: never content, names or secrets
+  detail    Json     @default("{}")
+
+  actor   User? @relation("actor", fields: [actorId], references: [id], onDelete: SetNull)
+  subject User? @relation("subject", fields: [subjectId], references: [id], onDelete: SetNull)
+
+  @@index([at])
+  @@map("audit_log")
 }
 
 // Synced data. Rows are written only by SyncService, see docs/specs/accounts-and-sync.md

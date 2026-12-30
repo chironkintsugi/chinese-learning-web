@@ -1,30 +1,33 @@
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react'
-import type { ConfirmEmail, ConfirmReset, DeleteAccount, Login, Profile, User } from '@schinese/shared'
+import type { ConfirmEmail, ConfirmReset, DeleteAccount, Login, Profile, Role, User } from '@schinese/shared'
 import { SYNC_KEY } from './sync'
 import { deleteMe, getSession, postConfirm, postConfirmReset, postLogin, postLogout, postLogoutAll } from './api'
 
 /** The account last signed in on this device. The session itself is a cookie that scripts cannot read. */
 const KEY = 'clw:account'
 
-/** profile is unknown until the server has answered once. confirmed: the server has said so since the page was loaded. */
-type Account = { user: User | null; profile?: Profile; confirmed?: boolean }
+/**
+ * profile and role are unknown until the server has answered once. confirmed: the server has said so since the page was loaded.
+ * role is remembered only so that the right menu shows at once; what somebody may do is decided by the server alone.
+ */
+type Account = { user: User | null; profile?: Profile; role?: Role | null; confirmed?: boolean }
 
 function remembered(): Account {
   try {
-    const { id, email, profile } = JSON.parse(localStorage.getItem(KEY)!)
+    const { id, email, profile, role } = JSON.parse(localStorage.getItem(KEY)!)
     if (typeof id !== 'string' || typeof email !== 'string') return { user: null }
     const whole = ['first', 'last', 'avatar'].every((k) => typeof profile?.[k] === 'string')
-    return { user: { id, email }, profile: whole ? profile : undefined }
+    return { user: { id, email }, profile: whole ? profile : undefined, role: role === 'editor' || role === 'admin' ? role : undefined }
   } catch {
     return { user: null }
   }
 }
 
-function remember({ user, profile }: Account) {
+function remember({ user, profile, role }: Account) {
   try {
     if (!user) return localStorage.removeItem(KEY)
     try {
-      localStorage.setItem(KEY, JSON.stringify({ id: user.id, email: user.email, profile }))
+      localStorage.setItem(KEY, JSON.stringify({ id: user.id, email: user.email, role: role ?? undefined, profile }))
     } catch {
       // The picture may not fit any more; being signed in matters more
       localStorage.setItem(KEY, JSON.stringify({ id: user.id, email: user.email }))
@@ -39,7 +42,7 @@ function leave() {
 }
 
 function useAccountValue() {
-  const [{ user, profile, confirmed = false }, setAccount] = useState(remembered)
+  const [{ user, profile, role, confirmed = false }, setAccount] = useState(remembered)
   const changes = useRef(0) // counts everything that makes an answer on its way outdated
 
   const change = useCallback((next: Account) => {
@@ -62,6 +65,7 @@ function useAccountValue() {
   return {
     user,
     profile,
+    role,
     confirmed,
     refresh,
     login: async (body: Login) => enter((await postLogin(body)).user),

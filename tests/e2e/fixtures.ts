@@ -1,5 +1,6 @@
 import { expect, test as base, type Browser, type Page } from '@playwright/test'
 import type { ApiError, PasswordReset, Profile, Registration, Session } from '@schinese/shared'
+import { fakeAdmin } from '../fake-admin'
 import { fakeSync, type FakeSync } from '../fake-sync'
 
 export { expect }
@@ -82,6 +83,8 @@ async function fakeApi(page: Page, visitor: boolean, synced = new Map<string, Fa
     confirmed: false,
     accounts,
     resets,
+    /** The admin area; admin.join(LEARNER!, 'admin') gives the learner a role. */
+    admin: fakeAdmin(idOf, (email): string | null | undefined => (email === LEARNER && !api.signIn.password ? null : accounts.get(email))),
     /** The synced data of an account; devices opened with openDevice() share it. */
     data: (email = LEARNER!) => {
       if (!synced.has(email)) synced.set(email, fakeSync())
@@ -103,6 +106,10 @@ async function fakeApi(page: Page, visitor: boolean, synced = new Map<string, Fa
     const session = (status = 200) => route.fulfill({ status, json: { user: user() } satisfies Session })
     const { email = '', password = '', code = '', ...rest } = req.postData() ? req.postDataJSON() : {}
     let id: string = rest.id ?? ''
+    if (path.startsWith('/admin/')) {
+      const [status, answer] = api.admin.answer(req.method(), path.slice('/admin'.length), searchParams, req.postData() && req.postDataJSON(), api.session)
+      return typeof answer === 'string' ? fail(status, answer) : route.fulfill({ status, json: answer })
+    }
     /** What the server checks before changing the password or deleting the account; undefined: fine. */
     const unproven = (given?: string) => {
       if (!api.session) return fail(401, 'unauthorized')
@@ -111,7 +118,7 @@ async function fakeApi(page: Page, visitor: boolean, synced = new Map<string, Fa
     }
     switch (api.calls.at(-1)) {
       case 'GET /session': return route.fulfill({ json: {
-        user: user(), providers: api.google ? ['google'] : [], ...(api.session && { signIn: api.signIn, profile: api.profile }),
+        user: user(), providers: api.google ? ['google'] : [], ...(api.session && { signIn: api.signIn, profile: api.profile, role: api.admin.roleOf(api.session) }),
       } satisfies Session })
       // A page, because a faked answer cannot redirect
       case 'GET /auth/google': return route.fulfill({

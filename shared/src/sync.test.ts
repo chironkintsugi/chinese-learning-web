@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { better } from './score.ts'
-import { fingerprint, keyOf, KINDS, MAX_CHANGES, merge, ROWS, SyncRequest, type Kind, type Row } from './sync.ts'
+import { fingerprint, keyOf, KINDS, MAX_CHANGES, merge, ROWS, SyncRequest, SyncResponse, type Kind, type Row } from './sync.ts'
 
 const dated = { updatedAt: 5, deleted: false }
 const lesson = { id: 'yt-a', hsk: 1, minutes: 1, hanzi: '', emoji: '🎬', title: 'A', hue: 1, sentences: [{ hanzi: '你好', pinyin: ['nǐ', 'hǎo'], vi: 'Xin chào' }] }
@@ -63,5 +63,21 @@ describe('a request', () => {
   it('counts the changes of all kinds together', () => {
     const favorites = Array.from({ length: MAX_CHANGES }, (_, i) => ({ lesson: `a-${i}`, updatedAt: 1, deleted: false }))
     expect([ok({ favorites }), ok({ favorites, flags: [{ id: 'skipClozeIntro' }] })]).toEqual([true, false])
+  })
+  it('names only the kinds of practice that exist', () => {
+    const minutes = (skill: string) => ok({ minutes: [{ day: '2026-01-05', skill, minutes: 1 }] })
+    expect([minutes('vocab'), minutes('juggling')]).toEqual([true, false])
+  })
+})
+
+describe('an answer', () => {
+  const row = { day: '2026-01-05', skill: 'vocab', minutes: 3 }
+  const read = (changes: object) => SyncResponse.safeParse({ epoch: 1, rev: 1, premiumUntil: null, changes })
+  it('from a newer server is read without the kinds that this version does not know', () => {
+    expect(read({ minutes: [{ ...row, skill: 'juggling' }, row], tricks: [{ id: 'x' }], checkins: [{ day: '2026-01-05' }] }).data?.changes)
+      .toEqual({ minutes: [row], checkins: [{ day: '2026-01-05' }] })
+  })
+  it('is refused if something known is wrong', () => {
+    for (const wrong of [{ ...row, minutes: -1 }, { ...row, skill: 1 }, { day: row.day, minutes: 1 }, null]) expect(read({ minutes: [wrong] }).success).toBe(false)
   })
 })

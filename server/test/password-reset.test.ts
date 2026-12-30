@@ -1,11 +1,11 @@
-import { ApiError, PasswordReset, Session } from '@schinese/shared'
+import { PasswordReset, Session } from '@schinese/shared'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { GoogleClient } from '../src/auth/google-client.js'
 import { Mailer } from '../src/auth/mailer.js'
 import { AppError } from '../src/common/app-error.js'
 import { PrismaService } from '../src/prisma/prisma.service.js'
 import { startApp, type TestApp } from './app.js'
-import { openBrowser, password } from './browser.js'
+import { openBrowser, password, result } from './browser.js'
 import { CLIENT, startFakeGoogle, type FakeGoogle } from './fake-google.js'
 
 const AN = 'an@example.com'
@@ -39,8 +39,6 @@ const registered = async (email = AN) => {
 }
 const signIn = (word: string, email = AN, b = browser()) => b.send('POST', '/auth/login', { email, password: word })
 const signedIn = async (b: Browser) => !!(await b.session()).user
-/** Status and, after a failure, the code. */
-const result = ({ status, text }: { status: number; text: string }) => [status, ...(status < 400 ? [] : [ApiError.parse(JSON.parse(text)).error.code])]
 
 const request = (email = AN, b = browser()) => b.send('POST', '/auth/password/reset', { email })
 /** Asks for a code and gives what the owner of the mailbox then knows. */

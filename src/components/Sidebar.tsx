@@ -1,5 +1,7 @@
-import { ArrowRight, Crown, PanelLeft } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Crown, PanelLeft } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
+import type { Role } from '@schinese/shared'
+import { adminNav } from '../admin/nav'
 import { BRAND, NAV } from '../data'
 import { useStore } from '../store'
 import UserMenu from './UserMenu'
@@ -17,7 +19,14 @@ export function Logo() {
   )
 }
 
-export default function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
+type Props = {
+  collapsed: boolean
+  onToggle: () => void
+  /** In the admin area: the role, which decides about the menu. */
+  staff?: Role | null
+}
+
+export default function Sidebar({ collapsed, onToggle, staff }: Props) {
   const { savedIds, isPremium } = useStore()
   const plan = isPremium ? 'Premium đang bật' : 'Nâng cấp Premium'
   return (
@@ -40,11 +49,11 @@ export default function Sidebar({ collapsed, onToggle }: { collapsed: boolean; o
       </div>
 
       <nav className="nav" aria-label="Điều hướng chính">
-        {NAV.map((group) => (
+        {(staff ? adminNav(staff) : NAV).map((group) => (
           <div key={group.items[0].to}>
             {group.title && <div className="nav-title"><span className="label">{group.title}</span></div>}
             {group.items.map(({ to, label, icon: Icon, badge }) => (
-              <NavLink key={to} to={to} end={to === '/'} className="nav-item" title={collapsed ? label : undefined}>
+              <NavLink key={to} to={to} end={to === '/' || to === '/admin'} className="nav-item" title={collapsed ? label : undefined}>
                 <Icon size={16} />
                 <span className="label">{label}</span>
                 {badge === 'words' && <span className="badge label">{savedIds.size}</span>}
@@ -55,11 +64,18 @@ export default function Sidebar({ collapsed, onToggle }: { collapsed: boolean; o
       </nav>
 
       <div className="side-foot">
-        <Link to="/premium" className="btn outline premium" title={plan}>
-          <Crown size={14} />
-          <span className="label">{plan}</span>
-          {!isPremium && <ArrowRight size={14} className="label" />}
-        </Link>
+        {staff ? (
+          <Link to="/" className="btn outline premium" title="Về trang học">
+            <ArrowLeft size={14} />
+            <span className="label">Về trang học</span>
+          </Link>
+        ) : (
+          <Link to="/premium" className="btn outline premium" title={plan}>
+            <Crown size={14} />
+            <span className="label">{plan}</span>
+            {!isPremium && <ArrowRight size={14} className="label" />}
+          </Link>
+        )}
         <UserMenu />
       </div>
     </aside>

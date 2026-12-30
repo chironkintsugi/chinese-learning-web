@@ -1,9 +1,12 @@
-import { Session, type Confirming } from '@schinese/shared'
+import { ApiError, Session, type Confirming } from '@schinese/shared'
 import type { TestApp } from './app.js'
 import { AN, type FakeGoogle } from './fake-google.js'
 
 /** Of every account that a test registers. */
 export const password = 'correct horse battery'
+
+/** Status and, after a failure, the code. */
+export const result = ({ status, text }: { status: number; text: string }) => [status, ...(status < 400 ? [] : [ApiError.parse(JSON.parse(text)).error.code])]
 
 let lastIp = 0
 /** A browser that keeps several cookies and does not follow redirects. */
