@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import type { AddMember, Article, ArticleFilter, ArticlePage, ChangeMember, ChangeTopic, ChangeWords, Classifier, Confirm, HideLesson, LessonFilter, LessonItem, LessonList, LessonVersion, LogPage, Member, OrderTopics, SaveArticle, SaveLesson, StaffLesson, Team, TopicChanges, TopicSlug } from '@schinese/shared'
+import type { AddMember, ApprovedArticle, ApprovedList, ArchiveArticle, Article, ArticleFilter, ArticlePage, ArticleVersion, ChangeMember, ChangeTopic, ChangeWords, Classifier, Confirm, HideLesson, LessonFilter, LessonItem, LessonList, LessonVersion, LogPage, Member, OrderTopics, PublishArticle, ReturnArticle, SaveArticle, SaveLesson, StaffLesson, Team, TopicChanges, TopicSlug } from '@schinese/shared'
 import { useAccount } from '../account'
 import { ApiFailure, call } from '../api'
 
@@ -19,6 +19,14 @@ export const getArticles = (show: ArticleFilter, cursor?: string) => call<Articl
 export const getArticle = (id: string) => call<Article>('GET', `/admin/articles/${id}`)
 export const putArticle = (id: string, body: SaveArticle) => call<Article>('PUT', `/admin/articles/${id}`, body)
 export const deleteArticle = (id: string) => call<void>('DELETE', `/admin/articles/${id}`)
+export const getApprovedList = (id: string) => call<ApprovedList>('GET', `/admin/articles/${id}/versions`)
+export const getApproved = (id: string, version: number) => call<ApprovedArticle>('GET', `/admin/articles/${id}/versions/${version}`)
+export const postArticleSubmit = (id: string, body: ArticleVersion) => call<Article>('POST', `/admin/articles/${id}/submit`, body)
+export const deleteArticleSubmission = (id: string) => call<Article>('DELETE', `/admin/articles/${id}/submit`)
+export const postReturn = (id: string, body: ReturnArticle) => call<Article>('POST', `/admin/articles/${id}/return`, body)
+export const postArticle = (id: string, body: PublishArticle) => call<Article>('POST', `/admin/articles/${id}/publish`, body)
+export const deleteSchedule = (id: string) => call<Article>('DELETE', `/admin/articles/${id}/publish`)
+export const postArchive = (id: string, body: ArchiveArticle) => call<Article>('POST', `/admin/articles/${id}/archive`, body)
 export const getLessons = (show: LessonFilter, cursor?: string) => call<LessonList>('GET', `/admin/lessons?show=${show}${cursor ? `&cursor=${cursor}` : ''}`)
 /** Those that ship with the app and were changed by staff. */
 export async function getChangedLessons() {

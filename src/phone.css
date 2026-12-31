@@ -9,6 +9,8 @@
   .bottom-nav > .active svg { stroke-width: 2.5; }
   .bottom-nav > :focus-visible { outline-offset: -2px; }
   .app:has(.bottom-nav) .main { padding-bottom: var(--bottom-nav); }
+  .read-bar { top: 52px; } /* below the top bar */
+  .read-lookup { bottom: calc(var(--bottom-nav) + 8px); }
   body:has(.bottom-nav) .toasts { bottom: calc(var(--bottom-nav) + 12px); }
   .dictionary:not(.has-query) { min-height: calc(100dvh - 112px - var(--bottom-nav)); }
 }
@@ -40,9 +42,9 @@ body { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
   .dialog input { height: 44px; }
   .field, .search-box { height: 46px; } /* with its border */
   .field input { align-self: stretch; }
-  :where(.icon-btn, .fav, .segmented button, .seg > *, .sizes button, .eyes button, .reveal-row button, .footer a, .back, .more, .how, .group-head, .toggle, .chip-btn, .play, .switch-input) { position: relative; }
+  :where(.icon-btn, .fav, .segmented button, .seg > *, .sizes button, .eyes button, .reveal-row button, .footer a, .back, .more, .how, .group-head, .toggle, .chip-btn, .play, .switch-input, .read-sound) { position: relative; }
   :is(.segmented button, .seg > *, .sizes button, .eyes button, .reveal-row button, .footer a, .back, .more, .how, .group-head, .toggle, .chip-btn, .play, .switch-input)::before { content: ''; position: absolute; inset: 50% 0 auto; height: 44px; translate: 0 -50%; }
-  :is(.icon-btn, .fav, .word-list .save-icon)::before { content: ''; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; translate: -50% -50%; }
+  :is(.icon-btn, .fav, .word-list .save-icon, .read-sound)::before { content: ''; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; translate: -50% -50%; }
   /* While typing, the keyboard needs the room */
   .app:has(textarea:focus, input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']):focus) .bottom-nav { display: none; }
   /* An iPhone zooms in on fields with smaller letters */

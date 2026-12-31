@@ -97,6 +97,7 @@ h2 { font-size: 14px; line-height: 20px; font-weight: 700; }
 @keyframes skeleton { to { opacity: .45; } }
 
 .tile { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius); }
+.tile-emoji { font-size: 20px; }
 .tile.orange { background: var(--tint-29160a); color: var(--orange); }
 .tile.blue { background: var(--tint-0b1a2c); color: var(--ink-3b82f6); }
 .tile.green { background: var(--tint-0b2016); color: var(--green-ink); }

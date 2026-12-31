@@ -17,7 +17,7 @@ import ComingSoon from '../pages/ComingSoon'
 import { useToast } from '../toast'
 import { deleteTopicChanges, patchTopic, putWords } from './api'
 import LoadFailed from './LoadFailed'
-import TopicTile from './TopicTile'
+import TopicTile from '../components/TopicTile'
 import { nameOf, useTopics } from './use-topics'
 
 /** So many words are drawn at first, and so many more each time. */

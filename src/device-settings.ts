@@ -9,6 +9,7 @@ const DEFAULTS = {
   dictationLayout: 'stack' as Layout, shadowingLayout: 'side' as Layout,
   auto: false, hideMeaning: false, tones: false, size: 1,
   model: true, pinyin: true, meaning: false, scoring: true,
+  readPinyin: true, readMeaning: false,
 }
 export type DeviceSettings = typeof DEFAULTS
 

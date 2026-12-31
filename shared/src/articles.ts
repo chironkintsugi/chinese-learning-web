@@ -31,8 +31,8 @@ export type Rights = z.infer<typeof Rights>
 /** Who decided: the rules, or a person, whom the rules never overrule. */
 export const DecidedBy = z.enum(['rules', 'person'])
 export type DecidedBy = z.infer<typeof DecidedBy>
-/** Submitting and publishing come with milestone 5 of docs/specs/admin.md, which adds the other states. */
-export const ArticleState = z.enum(['draft'])
+/** Of the working copy: being written, submitted to an admin, or returned with a note. What learners have is told by ArticleStanding. */
+export const ArticleState = z.enum(['draft', 'waiting', 'returned'])
 export type ArticleState = z.infer<typeof ArticleState>
 
 /** The main topic and up to two more. */
@@ -75,11 +75,35 @@ export type TopicSuggestions = z.infer<typeof TopicSuggestions>
 export const Colleague = z.object({ id: z.uuid(), first: z.string(), last: z.string() })
 export type Colleague = z.infer<typeof Colleague>
 
-export const Article = z.object({
-  ...content,
-  id: z.uuid(),
+/** Where an article stands. What is written may be ahead of what learners read, so this is more than one state. */
+const standing = {
   version: z.number().int(),
   state: ArticleState,
+  /** The version that learners read, unless it is archived; null: none. */
+  liveVersion: z.number().int().nullable(),
+  /** An approved version that takes its place at this time. No job does that, so an answer may be older than the time. */
+  next: z.object({ version: z.number().int(), at: z.iso.datetime() }).nullable(),
+  archived: z.boolean(),
+}
+export type ArticleStanding = z.infer<z.ZodObject<typeof standing>>
+/** The same a while later: what was planned for a time has happened. */
+export const standingAt = <T extends ArticleStanding>(a: T, now = Date.now()): T =>
+  (a.next && Date.parse(a.next.at) <= now ? { ...a, liveVersion: a.next.version, next: null } : a)
+export type Visibility = 'none' | 'scheduled' | 'published' | 'archived'
+export const visibilityOf = ({ liveVersion, next, archived }: ArticleStanding): Visibility =>
+  (archived ? 'archived' : liveVersion !== null ? 'published' : next ? 'scheduled' : 'none')
+/** Whether something was written since an admin last approved a version. */
+export const isUnapproved = ({ version, liveVersion, next }: ArticleStanding) => version !== (next?.version ?? liveVersion)
+
+/** What an admin asks to be changed. */
+export const Note = z.string().trim().min(1).max(1000).regex(/^[^\p{Cs}\0]*$/u)
+
+export const Article = z.object({
+  ...content,
+  ...standing,
+  id: z.uuid(),
+  /** Why it was returned; stays until it is submitted again. */
+  note: z.string().nullable(),
   /** null: the rules were not certain, and nobody has chosen yet. */
   topics: ArticleTopics.nullable(),
   topicsBy: DecidedBy,
@@ -93,11 +117,11 @@ export const Article = z.object({
 })
 export type Article = z.infer<typeof Article>
 
-export const ArticleItem = Article.pick({ id: true, state: true, title: true, topics: true, level: true, author: true, updatedAt: true }).extend({ hanzi: z.number().int() })
+export const ArticleItem = Article.pick({ id: true, version: true, state: true, liveVersion: true, next: true, archived: true, title: true, topics: true, level: true, author: true, updatedAt: true }).extend({ hanzi: z.number().int() })
 export type ArticleItem = z.infer<typeof ArticleItem>
 
-/** all, those of the person who asks, or those that still need somebody to choose a topic. */
-export const ArticleFilter = z.enum(['all', 'mine', 'topic'])
+/** all, those of the person who asks, those that wait for an admin, or those that still need somebody to choose a topic. */
+export const ArticleFilter = z.enum(['all', 'mine', 'waiting', 'topic'])
 export type ArticleFilter = z.infer<typeof ArticleFilter>
 /** The one saved last comes first; cursor is the nextCursor of the answer before. */
 export const ArticleQuery = z.object({
@@ -131,3 +155,24 @@ export function missingIn(a: Pick<Article, 'title' | 'topics' | 'level' | 'sourc
   const has: Record<Needed, boolean> = { title: !!a.title.trim(), text: a.sentences.length > 0, topic: !!a.topics, level: !!a.level, source: !!a.source.trim(), rights: !!a.rights }
   return (Object.keys(has) as Needed[]).filter((k) => !has[k])
 }
+
+/** For submitting: the version that the person has read. */
+export const ArticleVersion = z.object({ version: z.number().int().min(1) })
+export type ArticleVersion = z.infer<typeof ArticleVersion>
+export const ReturnArticle = ArticleVersion.extend({ note: Note })
+export type ReturnArticle = z.infer<typeof ReturnArticle>
+/** Without a time, or with one that has passed, learners get it at once. */
+export const PublishArticle = ArticleVersion.extend({ at: z.iso.datetime().optional() })
+export type PublishArticle = z.infer<typeof PublishArticle>
+export const ArchiveArticle = z.object({ archived: z.boolean() })
+export type ArchiveArticle = z.infer<typeof ArchiveArticle>
+
+/** An approved version, without its text. */
+export const ApprovedItem = z.object({ version: z.number().int(), title: z.string(), /** From when on learners had it. */ visibleFrom: z.iso.datetime() })
+export type ApprovedItem = z.infer<typeof ApprovedItem>
+/** Newest first. */
+export const ApprovedList = z.object({ items: z.array(ApprovedItem) })
+export type ApprovedList = z.infer<typeof ApprovedList>
+/** Everything to go on writing from an approved version. */
+export const ApprovedArticle = Article.pick({ title: true, sentences: true, source: true, sourceUrl: true, rights: true, level: true, topics: true })
+export type ApprovedArticle = z.infer<typeof ApprovedArticle>

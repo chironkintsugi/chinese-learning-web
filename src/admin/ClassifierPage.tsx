@@ -8,7 +8,7 @@ import { locale } from '../i18n'
 import { useToast } from '../toast'
 import { putClassifier } from './api'
 import LoadFailed from './LoadFailed'
-import TopicTile from './TopicTile'
+import TopicTile from '../components/TopicTile'
 import { nameOf, useTopics } from './use-topics'
 
 /** Of each topic so many words are named. */

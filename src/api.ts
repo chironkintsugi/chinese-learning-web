@@ -1,4 +1,4 @@
-import { Erased, SyncResponse, type ApiError, type AskReset, type CheckReset, type ChangePassword, type Confirming, type ConfirmEmail, type ConfirmReset, type DeleteAccount, type LessonSentences, type Library, type Login, type PasswordReset, type Register, type Registration, type ResendCode, type Session, type SyncRequest } from '@schinese/shared'
+import { Erased, SyncResponse, type ApiError, type AskReset, type CheckReset, type ChangePassword, type Confirming, type ConfirmEmail, type ConfirmReset, type DeleteAccount, type LessonSentences, type Library, type Login, type PasswordReset, type Reading, type ReadingPage, type ReadingTopics, type Register, type Registration, type ResendCode, type Session, type SyncRequest } from '@schinese/shared'
 
 /** A failed request. code comes from the server, or is 'unreachable' when it gave no usable answer. */
 export class ApiFailure extends Error {
@@ -49,6 +49,13 @@ export function explain(code: string, fields: string[] = []) {
     case 'article_changed': return 'Bài vừa được lưu ở nơi khác. Hãy bấm Lưu lần nữa để chọn bản cần giữ.'
     case 'topic_merged': return 'Chủ đề được chọn vừa được gộp vào chủ đề khác. Hãy tải lại trang rồi chọn lại.'
     case 'topic_has_merged': return 'Có chủ đề khác đang gộp vào chủ đề này. Hãy tải lại trang và tách chúng ra trước.'
+    case 'article_waiting': return 'Bài đang chờ duyệt. Hãy tải lại trang, rút bài lại rồi sửa.'
+    case 'article_incomplete': return 'Bài còn thiếu thông tin nên chưa xuất bản được.'
+    case 'article_not_waiting': return 'Bài không còn chờ duyệt. Hãy tải lại trang để xem.'
+    case 'article_visible': return 'Người học đã có bản này rồi. Hãy tải lại trang để xem.'
+    case 'article_unpublished': return 'Người học chưa có bài này. Hãy tải lại trang để xem.'
+    case 'article_published': return 'Người học đang đọc bài này. Hãy đưa bài vào lưu trữ trước khi xóa.'
+    case 'no_version': return 'Bản này không còn. Hãy tải lại trang để xem.'
     case 'last_sign_in_method': return 'Đây là cách đăng nhập duy nhất của bạn nên chưa thể hủy liên kết.'
     case 'google_email_taken': return 'Tài khoản có email này đang liên kết với một tài khoản Google khác. Hãy đăng nhập bằng tài khoản Google đó hoặc bằng mật khẩu.'
     case 'google_in_use': return 'Tài khoản Google này đang thuộc về một tài khoản khác. Hãy chọn tài khoản Google khác.'
@@ -102,6 +109,14 @@ export const deleteGoogle = () => call<void>('DELETE', '/me/identities/google')
 /** The lessons that staff have published, without their sentences. */
 export const getLibrary = () => call<Library>('GET', '/lessons')
 export const getSentences = (id: string, version: number) => call<LessonSentences>('GET', `/lessons/${id}?v=${version}`)
+/** Articles that staff have published, without their text. */
+export function getReadings(filter: { topic: string | null; level: number | null; q: string; cursor?: string }) {
+  const p = new URLSearchParams()
+  for (const [key, value] of Object.entries(filter)) if (value) p.set(key, String(value))
+  return call<ReadingPage>('GET', `/articles${p.size ? `?${p}` : ''}`)
+}
+export const getReadingTopics = () => call<ReadingTopics>('GET', '/articles/topics')
+export const getReading = (id: string) => call<Reading>('GET', `/articles/${id}`)
 /** The answer goes into saved data, so it is checked first. */
 export async function postSync(body: SyncRequest) {
   // Lets the request finish when the tab is closed; browsers allow that only up to 64 KB

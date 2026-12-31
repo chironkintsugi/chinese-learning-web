@@ -11,6 +11,8 @@ import LessonPage from './pages/LessonPage'
 import PracticeLibrary from './pages/PracticeLibrary'
 import PracticePage from './pages/PracticePage'
 import ComingSoon from './pages/ComingSoon'
+import ReadingLibrary from './pages/ReadingLibrary'
+import ReadingPage from './pages/ReadingPage'
 import Vocabulary from './pages/Vocabulary'
 import VocabLevel from './pages/VocabLevel'
 import VocabPractice from './pages/VocabPractice'
@@ -66,6 +68,8 @@ const PAGES = (
     ])}
     <Route path="/speaking" element={<Speaking />} />
     <Route path="/speaking/:id" element={<Talk />} />
+    <Route path="/reading" element={<ReadingLibrary />} />
+    <Route path="/reading/:id" element={<ReadingPage />} />
     <Route path="/vocabulary" element={<Vocabulary />} />
     <Route path="/vocabulary/learned" element={<LearnedWords />} />
     <Route path="/vocabulary/:slug" element={<VocabLevel />} />

@@ -118,7 +118,7 @@ export function SourcePart({ source, sourceUrl, rights, change }: Origin & { cha
 }
 
 /** What there has to be before it can be submitted. */
-export function NeededPart<K extends string>({ names, missing, untranslated, children }: { names: Record<K, string>; missing: K[]; untranslated: number; children?: ReactNode }) {
+export function NeededPart<K extends string>({ names, missing, untranslated }: { names: Record<K, string>; missing: K[]; untranslated: number }) {
   return (
     <section>
       <h2>Cần có để gửi duyệt</h2>
@@ -130,7 +130,6 @@ export function NeededPart<K extends string>({ names, missing, untranslated, chi
         ))}
       </ul>
       {untranslated > 0 && <p className="muted small-text"><CircleHelp size={14} /> <span>{`${untranslated} câu chưa có bản dịch, không bắt buộc.`}</span></p>}
-      {children}
     </section>
   )
 }

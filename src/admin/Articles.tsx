@@ -6,19 +6,20 @@ import { useAccount } from '../account'
 import { explainFailure } from '../api'
 import Nothing from '../components/Nothing'
 import PageHeader from '../components/PageHeader'
+import TopicTile from '../components/TopicTile'
 import { locale } from '../i18n'
 import { newId } from '../sync'
 import { LEVELS } from '../vocab'
 import { getArticles } from './api'
 import { ARTICLES } from './article-drafts'
+import { ArticleMarks } from './ArticlePublish'
 import { ColleagueName, When } from './Colleague'
 import LoadFailed from './LoadFailed'
-import TopicTile from './TopicTile'
 import Unsent, { Title } from './Unsent'
 import { usePages } from './use-pages'
 import { nameOf, useTopics } from './use-topics'
 
-const FILTERS: Record<ArticleFilter, string> = { all: 'Tất cả', mine: 'Của tôi', topic: 'Cần chọn chủ đề' }
+const FILTERS: Record<ArticleFilter, string> = { all: 'Tất cả', mine: 'Của tôi', waiting: 'Chờ duyệt', topic: 'Cần chọn chủ đề' }
 
 /** Reading passages of everybody. */
 export default function Articles() {
@@ -43,7 +44,7 @@ export default function Articles() {
         ))}
       </div>
       {!items ? (failure !== null ? <LoadFailed failure={failure} again={() => load()} /> : <i className="skeleton tall staff-more" />)
-        : !items.length ? <Nothing icon={FilePen} text={show === 'topic' ? 'Bài nào cũng đã có chủ đề.' : 'Chưa có bài nào. Bấm "Viết bài" để bắt đầu.'} /> : (
+        : !items.length ? <Nothing icon={FilePen} text={show === 'topic' ? 'Bài nào cũng đã có chủ đề.' : show === 'waiting' ? 'Không có bài nào chờ duyệt.' : 'Chưa có bài nào. Bấm "Viết bài" để bắt đầu.'} /> : (
           <>
             <ul className="staff-list staff-topics staff-articles">
               {items.map((a) => {
@@ -60,7 +61,7 @@ export default function Articles() {
                         {changed.has(a.id) && <span className="chip">Có phần chưa lưu</span>}
                         {topic ? <span className="chip" translate="no">{nameOf(topic)}</span> : <span className="chip">Cần chọn chủ đề</span>}
                         {a.level && <span className="tag-hsk">{LEVELS[a.level - 1].name}</span>}
-                        <span className="chip">Nháp</span>
+                        <ArticleMarks article={a} compact />
                       </span>
                       <ChevronRight size={16} />
                     </Link>

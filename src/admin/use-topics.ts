@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { allTopics, type Topic, type TopicChanges } from '@schinese/shared'
-import { lang } from '../i18n'
+import { allTopics, type TopicChanges } from '@schinese/shared'
 import { getTopics, useAsk } from './api'
 
-/** Topics have a name in each language, so it is not looked up in zh.ts: show it with translate="no". */
-export const nameOf = (t: Pick<Topic, 'nameVi' | 'nameZh'>) => (lang === 'zh' ? t.nameZh : t.nameVi)
+export { nameOf } from '../topic-name'
 
 /** The topics as they are now. Every change answers with the new state, so give its request to save(). */
 export function useTopics() {

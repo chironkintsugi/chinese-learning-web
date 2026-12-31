@@ -92,7 +92,7 @@ A YouTube video may be shown in YouTube's own player if its owner allows that. I
 - Uploading audio or video files. The server accepts only JSON up to 1 MB and keeps no files.
 - Fetching or recognizing subtitles automatically, translating with AI.
 - New categories, or renaming those in the code.
-- Setting a time for publishing, returning a lesson with a note, going back to an earlier version. Milestone 5 of [admin.md](admin.md) plans them for articles and can add them here.
+- Setting a time for publishing, returning a lesson with a note, going back to an earlier version. Articles have them since milestone 5 of [admin.md](admin.md).
 - Changing videos that learners added themselves; nobody else sees them.
 
 ## Data

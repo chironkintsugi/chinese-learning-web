@@ -1,6 +1,6 @@
 # Admin area and reading passages
 
-**Status:** approved by the owner on 2026-12-30. Milestones 1 to 3 are done; the table under [Milestones](#milestones) shows the rest.
+**Status:** approved by the owner on 2026-12-30. Milestones 1 to 3 and 5 are done; the table under [Milestones](#milestones) shows the rest.
 
 ## Problem and goal
 
@@ -23,7 +23,10 @@ An article comes in by pasting, from a file or from a link. The app splits it in
 | Đã xuất bản | visible to learners |
 | Lưu trữ | no longer visible, kept |
 
-- **Changing a published article:** learners go on reading the approved version until the new one is approved. Approved versions are kept and can be brought back.
+- **Changing a published article:** learners go on reading the approved version until the new one is approved. Approved versions are kept and can be brought back: the page opens one for reading and puts it into the editor, from where it goes the usual way.
+- The states follow from three things: what the working copy waits for (nothing, an admin, or its author after it was returned), which approved version learners have or will get, and whether the article is archived. So a published article can wait for approval at the same time.
+- **A time** can be changed or called off, up to a year ahead. Only one version waits for its time. An archived article that gets a time appears then, not earlier.
+- **Deleting** is possible only while learners cannot read the article; a published one is archived first.
 - **An article can be submitted when** it has a title, a topic, a source and the right to use it (own text, permission, open license), and no draft translation that nobody has looked at.
 - Two people changing the same article at once do not overwrite each other: the second one is told and chooses.
 - **Text with translations.** A Vietnamese line below a Chinese one is its translation, and an empty line begins a paragraph. If both lines have the same number of sentences, they are paired one by one; otherwise the Chinese line stays whole, and the page says so. Lines with nothing but pinyin are ignored. Vietnamese lines that belong to no Chinese one are named, not dropped in silence.
@@ -85,6 +88,7 @@ It comes from the file or is typed. "Dịch nháp" asks Haiku for a draft of the
 
 - `/reading`: articles by topic, level and whether they were read, with a search in the titles. Like every page it needs an account.
 - `/reading/:id`: pinyin and translation can be switched off, a tapped word shows its meaning and can be saved, each sentence can be heard in the voice of the device, the article can be marked as read, and the next one follows. The source is named.
+- A meaning comes from the HSK vocabulary. For other words the page says that it has none and links to the dictionary, whose 10 MB are too much to load here.
 - What was read is synced. Reading time counts for XP and streak.
 - `/premium` says "Được tặng đến …" when an admin gave it. `/profile` says what admins can see: email, name and totals, never conversations, own scenarios, videos or word lists.
 
@@ -117,9 +121,10 @@ Only additions; nothing that exists changes. Each milestone brings its own table
 | `topics` | 2 | slug, names in Vietnamese and Chinese, emoji, color, position, hidden, merged into; milestone 8 adds a hint for the AI |
 | `topic_terms` | 2 | words added, removed or weighted by admins |
 | `settings` | 2 | numbers of the classifier; later the AI budget |
-| `articles` | 3 | the working copy: title, sentences as `jsonb`, topics with their origin and evidence, level, source and rights, state (only `draft` before milestone 5), version, who wrote it and who saved it last |
+| `articles` | 3 | the working copy: title, sentences as `jsonb`, topics with their origin and evidence, level, source and rights, state, version, who wrote it and who saved it last |
 | `imports` | 4 | which upload an article came with |
-| `article_versions` | 5 | approved versions, never changed |
+| `articles.note`, `articles.archived` | 5 | what an admin wants changed; taken from learners |
+| `article_versions` | 5 | approved versions, never changed, with the time from which and until which learners get them |
 | `article_reads` | 6 | what a learner has read; synced |
 | `ai_calls` | 8 | tokens, cost and result of each request to Claude, no text |
 | `custom_fields`, `admin_views` | 9 | own fields, saved views; values of own fields are `jsonb` on the article |
@@ -166,7 +171,7 @@ Each fits one chat and leaves the app working. Start with: "Implement milestone 
 | 2 | Topics and rules | done |
 | 3 | Writing | done |
 | 4 | Uploading many | |
-| 5 | Approving, publishing, reading | |
+| 5 | Approving, publishing, reading | done |
 | 6 | Reading progress | |
 | 7 | PDF and links | |
 | 8 | AI | |

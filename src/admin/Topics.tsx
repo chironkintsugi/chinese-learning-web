@@ -9,7 +9,7 @@ import { lang } from '../i18n'
 import { useToast } from '../toast'
 import { putOrder } from './api'
 import LoadFailed from './LoadFailed'
-import TopicTile from './TopicTile'
+import TopicTile from '../components/TopicTile'
 import { nameOf, useTopics } from './use-topics'
 
 const Name = ({ topic }: { topic: Topic }) => (

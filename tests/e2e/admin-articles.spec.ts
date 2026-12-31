@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import type { SaveArticle } from '@schinese/shared'
 import { agree, expect, expectNoOverflow, LEARNER, seed, test } from './fixtures'
 
 const ME = LEARNER!
@@ -10,7 +11,7 @@ const heading = (page: Page, name: string) => page.locator('main').getByRole('he
 const text = (page: Page) => page.getByLabel('Nội dung bài')
 const title = (page: Page) => page.getByLabel('Tiêu đề', { exact: true })
 const save = (page: Page) => page.getByRole('button', { name: 'Lưu', exact: true })
-const status = (page: Page) => page.getByRole('status')
+const status = (page: Page) => page.locator('.staff-save').getByRole('status')
 const view = (page: Page, name: 'Văn bản' | 'Từng câu') => page.getByRole('group', { name: 'Cách xem bài' }).getByRole('button', { name })
 /** The list of what is still missing before an article can be submitted. */
 const missing = (page: Page) => page.locator('.staff-needed li').filter({ hasText: 'còn thiếu' })
@@ -346,4 +347,152 @@ test('the names of the fields are Chinese in the Chinese interface', async ({ pa
   await page.getByRole('button', { name: '逐句' }).click()
   await expect(page.locator('main textarea')).toHaveCount(2)
   expect(await names()).toEqual(['第 1 句拼音', '第 1 句译文'])
+})
+
+/** Everything that an article needs before it is submitted. */
+const WHOLE: Partial<SaveArticle> = { title: '足球', sentences: [SENTENCE], topics: { main: 'sports', more: [] }, level: 2, levelBy: 'person', source: 'SCHINESE', rights: 'own' }
+const part = (page: Page) => page.locator('.staff-publish')
+const button = (page: Page, name: string) => part(page).getByRole('button', { name, exact: true })
+
+test('an editor submits an article, an admin returns it with a note, and it is approved the second time', async ({ page, api }) => {
+  const me = api.admin.join(ME, 'editor')
+  const lan = api.admin.join('lan@example.com', 'editor', 'Lan')
+  api.admin.write(me, ID, { ...WHOLE, source: '' })
+  await page.goto(`/admin/articles/${ID}`)
+  await expect(part(page)).toContainText('Người học chưa thấy bài này.')
+  await expect(button(page, 'Gửi duyệt')).toBeDisabled()
+  await expect(button(page, 'Xuất bản')).toHaveCount(0)
+  await expect(button(page, 'Hẹn giờ')).toHaveCount(0)
+  await page.getByLabel('Nguồn', { exact: true }).fill('SCHINESE')
+  await expect(part(page)).toContainText('Hãy lưu bài trước.')
+  await save(page).click()
+  await button(page, 'Gửi duyệt').click()
+  await expect(page.getByText('Bài đang chờ duyệt nên không sửa được.')).toBeVisible()
+  await expect(title(page)).toBeDisabled()
+  await button(page, 'Rút lại để sửa').click()
+  await expect(title(page)).toBeEnabled()
+  await button(page, 'Gửi duyệt').click()
+  await expect(button(page, 'Rút lại để sửa')).toBeVisible()
+
+  // The admin reads it; written by somebody else
+  me.role = 'admin'
+  api.admin.articles[0].author = { id: lan.id, first: 'Lan', last: '' }
+  await page.goto('/admin/articles')
+  await page.getByRole('button', { name: 'Chờ duyệt' }).click()
+  await expect(page).toHaveURL('/admin/articles?show=waiting')
+  await expect(page.locator('.staff-articles li')).toContainText(['Chờ duyệt'])
+  await page.getByRole('link', { name: /足球/ }).click()
+  await button(page, 'Trả lại người viết').click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByLabel('Cần sửa gì?')).toBeFocused()
+  await agree(page, 'Trả lại')
+  await expect(dialog.getByRole('alert')).toHaveText('Hãy viết điều cần sửa.')
+  await dialog.getByLabel('Cần sửa gì?').fill('Câu 1 dịch chưa đúng.\nThêm nguồn.')
+  await agree(page, 'Trả lại')
+  await expect(page.locator('.staff-note')).toContainText('Câu 1 dịch chưa đúng.')
+  await expect(page.locator('.hero')).toContainText('Bị trả lại')
+  await expect(part(page)).not.toContainText('Bài đang chờ bạn duyệt.')
+
+  // The author corrects it, which leaves the note until it is submitted again
+  me.role = 'editor'
+  api.admin.articles[0].author = { id: me.id, first: '', last: '' }
+  await page.reload()
+  await expect(page.locator('.staff-note')).toContainText('Thêm nguồn.')
+  await title(page).fill('足球比赛')
+  await save(page).click()
+  await expect(page.locator('.staff-note')).toBeVisible()
+  await button(page, 'Gửi duyệt').click()
+  await expect(page.locator('.staff-note')).toHaveCount(0)
+
+  me.role = 'admin'
+  await page.reload()
+  await button(page, 'Xuất bản').click()
+  await agree(page, 'Xuất bản')
+  await expect(part(page)).toContainText('Người học đang đọc bản này.')
+  await expect(page.getByRole('button', { name: 'Xóa bài' })).toHaveCount(0)
+  await part(page).getByRole('link', { name: 'Xem như người học' }).click()
+  await expect(page).toHaveURL(`/reading/${ID}`)
+  await expect(heading(page, '足球比赛')).toBeVisible()
+})
+
+test('a version gets a time, another time and none, and appears by itself', async ({ page, api }) => {
+  const me = api.admin.join(ME, 'admin')
+  api.admin.write(me, ID, { ...WHOLE })
+  await page.goto(`/admin/articles/${ID}`)
+  await button(page, 'Hẹn giờ').click()
+  const dialog = page.getByRole('dialog')
+  const field = dialog.getByLabel('Người học thấy bài từ')
+  const local = (days: number) => page.evaluate((days) => {
+    const d = new Date(Date.now() + days * 86_400_000)
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
+  }, days)
+  await expect(field).toHaveValue(/T08:00$/)
+  const day3 = await local(3)
+  await field.fill(day3)
+  await agree(page, 'Hẹn giờ')
+  await expect(part(page)).toContainText('Bài tự hiện lúc')
+  expect(api.admin.articles[0].next).toEqual({ version: 1, at: await page.evaluate((v) => new Date(v).toISOString(), day3) })
+  await expect(page.locator('.hero')).toContainText('Hẹn giờ')
+  await expect(page.locator('.hero')).not.toContainText('Bản nháp')
+
+  await button(page, 'Đổi giờ').click()
+  await expect(field).toHaveValue(day3)
+  await field.fill(await local(5))
+  await agree(page, 'Hẹn giờ')
+  await expect(dialog).toHaveCount(0)
+  await button(page, 'Bỏ hẹn giờ').click()
+  await expect(part(page)).toContainText('Người học chưa thấy bài này.')
+  expect(api.admin.articles[0].next).toBeNull()
+
+  // The page is open when the time comes
+  api.admin.publish(ID, new Date(Date.now() + 3000).toISOString())
+  await page.reload()
+  await expect(part(page)).toContainText('Người học đang đọc bản này.')
+  await expect(button(page, 'Bỏ hẹn giờ')).toHaveCount(0)
+})
+
+test('learners keep the approved version while the next one is written, and an archived article is theirs no more', async ({ page, api }) => {
+  const me = api.admin.join(ME, 'admin')
+  api.admin.write(me, ID, { ...WHOLE })
+  api.admin.publish(ID)
+  await page.goto(`/admin/articles/${ID}`)
+  await title(page).fill('篮球')
+  await save(page).click()
+  await expect(part(page)).toContainText('Người học đang đọc bản trước.')
+  await expect(page.locator('.hero')).toContainText('Có thay đổi chưa xuất bản')
+
+  // Back to the approved version, and back again
+  await part(page).getByText('Các bản đã duyệt').click()
+  await part(page).locator('.staff-versions li button').click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText(SENTENCE.hanzi)
+  await dialog.getByRole('button', { name: 'Soạn tiếp từ bản này' }).click()
+  await expect(title(page)).toHaveValue('足球')
+  await page.locator('.toast').getByRole('button', { name: 'Hoàn tác' }).click()
+  await expect(title(page)).toHaveValue('篮球')
+  await expect(save(page)).toBeDisabled()
+
+  await button(page, 'Lưu trữ').click()
+  await expect(part(page)).toContainText('Bài đang lưu trữ: người học không thấy.')
+  await expect(page.getByRole('button', { name: 'Xóa bài' })).toBeVisible()
+  await expect(part(page).getByRole('link', { name: 'Xem như người học' })).toHaveCount(0)
+  await button(page, 'Hiện lại').click()
+  await expect(part(page)).toContainText('Người học đang đọc bản trước.')
+  await button(page, 'Xuất bản').click() // no question: they have the article already
+  await expect(part(page)).toContainText('Người học đang đọc bản này.')
+  await expect(part(page).locator('.staff-versions li')).toHaveCount(2)
+})
+
+test.describe('with a refusal of the server', () => {
+  test.use({ failures: [409] })
+  test('an admin does not approve a version that nobody here has read', async ({ page, api }) => {
+    const me = api.admin.join(ME, 'admin')
+    api.admin.write(me, ID, { ...WHOLE })
+    await page.goto(`/admin/articles/${ID}`)
+    await button(page, 'Xuất bản').click()
+    api.admin.write(me, ID, { ...WHOLE, title: '新' })
+    await agree(page, 'Xuất bản')
+    await expect(part(page).getByRole('alert')).toHaveText('Bài vừa có bản mới hơn. Hãy tải lại trang để đọc bản đó trước.')
+    expect(api.admin.articles[0].liveVersion).toBeNull()
+  })
 })

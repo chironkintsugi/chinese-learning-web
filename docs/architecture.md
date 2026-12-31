@@ -31,6 +31,7 @@ A single-page React app. Everything a learner does is kept in `localStorage` fir
 | Lessons and transcripts | `src/lessons.ts`, `src/transcripts.ts` |
 | Lessons made from a user's video | `src/custom.ts` |
 | Lessons that staff have published | `src/library.ts` (list and sentences from the server), `registerPublished()` in `src/custom.ts` |
+| Articles that staff have published | asked for page by page, not saved: `getReadings()` and the functions beside it in `src/api.ts`, lists in parts with `src/use-pages.ts` |
 | Speaking scenarios | `src/scenarios.ts` |
 | Games | `src/games/`, registry in `src/games/index.ts` |
 | Dictionary | `src/dictionary.ts`, data in `public/cvdict.txt` |
@@ -115,6 +116,7 @@ What it does is described in [specs/admin.md](specs/admin.md). Under `/admin` th
 - Writing an article: `src/admin/article-text.ts` turns the typed text into sentences with pinyin and translation and back, reads files and suggests the level; the topic comes from `sortArticle()` in `shared/src/articles.ts`, which the server uses too. Neither knows React.
 - Writing a lesson for dictation and shadowing: `src/admin/lesson-text.ts` reads subtitles with their times and puts a translation from a second file to the right sentences. `src/admin/cutting.ts` joins, splits and times them as pure functions; `src/admin/use-cutting.ts` adds the chosen sentence, undo and the keys, and `src/admin/use-preview.ts` plays a single one while its times change. Lines of a draft are never changed in place: undo and `essence()` in `src/admin/lesson-drafts.ts` rely on it.
 - What the editors of articles and lessons share: `src/admin/use-writing.ts` (draft, saving, two people at once), `src/admin/Writing.tsx` (its parts on the screen) and `src/admin/drafts.ts`, which keeps what was typed and not yet saved in `clw:article:<user id>:<id>` and `clw:lesson:<user id>:<id>`. It is removed when the server has the same, and otherwise shows in the list.
+- Publishing an article: `src/admin/ArticlePublish.tsx`. Where it stands follows from `standingAt()`, `visibilityOf()` and `isUnapproved()` in `shared/src/articles.ts`. An answer of the server can be older than the time that was set, so the page always asks `standingAt()`.
 - Trying a lesson: `/admin/lessons/:id/try` shows the practice screens inside `TrialStore` (`src/store.tsx`), where scores last as long as the page and minutes are not counted.
 - Apart from these drafts, what these pages show about others is neither saved in the browser nor part of `useStore()`.
 

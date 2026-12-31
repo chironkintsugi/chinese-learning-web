@@ -179,8 +179,12 @@ model Setting {
 model Article {
   /// Made in the browser and never used again
   id         String   @id @db.Uuid
-  /// See ArticleState in shared/src/articles.ts
+  /// See ArticleState in shared/src/articles.ts. What learners have is told by the versions and archived
   state      String   @default("draft")
+  /// Why an admin returned it
+  note       String?
+  /// Taken away from learners, whatever versions there are
+  archived   Boolean  @default(false)
   /// Raised by every change, so that two people do not overwrite each other
   version    Int      @default(1)
   title      String
@@ -212,9 +216,43 @@ model Article {
   author User? @relation("author", fields: [authorId], references: [id], onDelete: SetNull)
   editor User? @relation("editor", fields: [editorId], references: [id], onDelete: SetNull)
 
+  versions ArticleVersion[]
+
   @@index([updatedAt, id])
   @@index([authorId])
   @@map("articles")
+}
+
+/// What an admin has approved. Learners are answered from here only. The content never changes; a version that nobody
+/// could read yet is deleted when its time is called off. Written only by ArticlesService.
+model ArticleVersion {
+  articleId    String    @map("article_id") @db.Uuid
+  /// Article.version at that time
+  version      Int
+  title        String
+  /// ArticleSentence[]
+  sentences    Json
+  hanzi        Int
+  /// Whether each sentence has a translation
+  translated   Boolean
+  topic        String
+  moreTopics   String[]  @map("more_topics")
+  level        Int       @db.SmallInt
+  source       String
+  sourceUrl    String    @map("source_url")
+  rights       String
+  /// Learners read it from this time on; it may lie in the future
+  visibleFrom  DateTime  @map("visible_from") @db.Timestamptz(3)
+  /// When the next version takes its place
+  visibleUntil DateTime? @map("visible_until") @db.Timestamptz(3)
+  /// When learners first got any version of this article, for the order of their list
+  publishedAt  DateTime  @map("published_at") @db.Timestamptz(3)
+
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, version])
+  @@index([publishedAt, articleId])
+  @@map("article_versions")
 }
 
 /// The working copy of a lesson for dictation and shadowing. Written only by LessonsService. The lessons that ship

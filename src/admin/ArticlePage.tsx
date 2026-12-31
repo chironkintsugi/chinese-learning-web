@@ -1,8 +1,8 @@
 import { useCallback, useDeferredValue, useMemo, useState } from 'react'
-import { CircleCheck, FileUp, Info, Trash2 } from 'lucide-react'
+import { CircleCheck, FileUp, Info, MessageSquareWarning, Trash2 } from 'lucide-react'
 import { useParams } from 'react-router-dom'
 import {
-  Article, countHanzi, LONGEST_ARTICLE, missingIn, SaveArticle, sortArticle, topicsByRules,
+  Article, countHanzi, LONGEST_ARTICLE, missingIn, SaveArticle, sortArticle, standingAt, topicsByRules, visibilityOf,
   type ArticleTopics, type Needed, type Topic, type TopicChanges, type TopicSlug, type TopicSuggestions,
 } from '@schinese/shared'
 import { useAccount } from '../account'
@@ -15,7 +15,8 @@ import { locale } from '../i18n'
 import ComingSoon from '../pages/ComingSoon'
 import { useToast } from '../toast'
 import { deleteArticle, useAsk } from './api'
-import { ARTICLES, draftOf, NEW, type Draft } from './article-drafts'
+import { ARTICLES, draftOf, draftOfApproved, NEW, type Draft } from './article-drafts'
+import ArticlePublish, { ArticleMarks } from './ArticlePublish'
 import { addPinyin, clean, parseArticle, pinyinFits, readArticle, suggestLevel, toSentence, writeArticle } from './article-text'
 import { ColleagueName } from './Colleague'
 import LoadFailed from './LoadFailed'
@@ -96,10 +97,10 @@ function TopicPart({ topics, now, chosen, evidence, change }: { topics: Topic[];
 type EditorProps = { id: string; start: Draft; article: Article | null; changes: TopicChanges; topics: Topic[] }
 
 function Editor({ id, start, article, changes, topics }: EditorProps) {
-  const { role } = useAccount()
+  const { user, role } = useAccount()
   const ask = useAsk()
   const toast = useToast()
-  const { draft, setDraft, change, saved, readOnly, name, known, setProblem, conflict, setConflict, giveUp, undo, leave, restored, ...writing } = useWriting(ARTICLES, id, article, start)
+  const { draft, setDraft, change, saved, setSaved, readOnly, waiting, name, known, setProblem, conflict, setConflict, giveUp, undo, leave, restored, ...writing } = useWriting(ARTICLES, id, article, start)
   const { text, title, lines } = draft
   const [view, setView] = useState<'text' | 'sentences'>(readOnly ? 'sentences' : 'text')
   const [shown, setShown] = useState(PART)
@@ -160,10 +161,14 @@ function Editor({ id, start, article, changes, topics }: EditorProps) {
   return (
     <>
       <PageHeader back={{ to: '/admin/articles', label: 'Quay lại danh sách bài' }} title={name ? <span lang="zh-CN" translate="no">{name}</span> : saved ? 'Bài chưa có tiêu đề' : 'Bài mới'}
-        sub={saved ? <><span>Người viết:</span> <ColleagueName who={saved.author} /><i>·</i><span>Bản nháp</span></> : 'Bản nháp'}>
-        {saved && role === 'admin' && <button className="btn outline tall danger" onClick={() => setDeleting(true)}><Trash2 size={14} /> Xóa bài</button>}
+        sub={saved ? <><span>Người viết:</span> <ColleagueName who={saved.author} /><ArticleMarks article={saved} /></> : 'Bản nháp'}>
+        {/* What learners read is archived first, as a decision of its own */}
+        {saved && role === 'admin' && visibilityOf(standingAt(saved)) !== 'published' && <button className="btn outline tall danger" onClick={() => setDeleting(true)}><Trash2 size={14} /> Xóa bài</button>}
       </PageHeader>
-      <Notices readOnly={readOnly} onDrop={restored && saved ? () => giveUp(saved) : null} />
+      <Notices readOnly={readOnly} waiting={waiting} onDrop={restored && saved ? () => giveUp(saved) : null} />
+      {saved?.state === 'returned' && saved.note && (
+        <div className="notice staff-note"><MessageSquareWarning size={16} /> <div><b>Bài bị trả lại để sửa</b><p translate="no">{saved.note}</p></div></div>
+      )}
       <div className="staff-write">
         <div className="staff-main">
           <fieldset disabled={readOnly}>
@@ -191,9 +196,12 @@ function Editor({ id, start, article, changes, topics }: EditorProps) {
             <LevelPart chosen={draft.level} suggested={level} onChange={(level) => change({ level })} />
             <SourcePart source={draft.source} sourceUrl={draft.sourceUrl} rights={draft.rights} change={change} />
           </fieldset>
-          <NeededPart names={NEEDED} missing={missing} untranslated={lines.filter((l) => !l.vi.trim()).length}>
-            <p className="muted small-text">Gửi duyệt và đăng bài đang được xây dựng. Hiện bài được lưu làm bản nháp cho đội ngũ xem.</p>
-          </NeededPart>
+          <NeededPart names={NEEDED} missing={missing} untranslated={lines.filter((l) => !l.vi.trim()).length} />
+          <ArticlePublish article={saved} dirty={writing.dirty} whole={!missing.length} mine={!saved || saved.author?.id === user!.id} onSaved={setSaved}
+            onUse={readOnly ? null : (approved) => {
+              change(draftOfApproved(approved))
+              toast({ text: 'Đã đưa bản đã duyệt vào bài đang soạn', undo: undo() })
+            }} />
         </aside>
       </div>
       {!readOnly && <SaveBar saved={saved} dirty={writing.dirty} kept={writing.kept} busy={writing.busy} problem={writing.problem} onSave={() => save()} />}

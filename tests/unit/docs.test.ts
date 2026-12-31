@@ -53,3 +53,12 @@ it('every route of the app is covered by the page tests', () => {
   const routes = all(read('src/App.tsx') + read('src/admin/AdminPages.tsx'), /<Route path="(\/[^":*]*)/g).map((r) => r.replace(/(.)\/$/, '$1'))
   expect(routes.filter((r) => !pages.includes(`'${r}`))).toEqual([])
 })
+
+it('learners do not load the words for sorting articles', () => {
+  // A single value from one of these files would move the words from the admin area to the bundle of everybody
+  const heavy = ['articles', 'classify', 'reading'].flatMap((f) => all(read(`shared/src/${f}.ts`), /^export (?:const|function) (\w+)/gm))
+  const files = globSync('src/**/*.{ts,tsx}').map((f) => f.replaceAll('\\', '/')).filter((f) => !f.startsWith('src/admin/'))
+  const values = files.flatMap((f) => all(read(f), /^import \{([^}]+)\} from '@schinese\/shared'/gm).flatMap((names) => names.split(',').map((n) => n.trim())).filter((n) => heavy.includes(n)).map((n) => `${f}: ${n}`))
+  expect(heavy).toContain('sortArticle')
+  expect(values).toEqual([])
+})

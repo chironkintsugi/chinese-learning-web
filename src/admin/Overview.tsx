@@ -17,10 +17,10 @@ export default function Overview() {
   return (
     <>
       <PageHeader icon={LayoutDashboard} title="Tổng quan" sub={admin ? 'Bạn là quản trị viên.' : 'Bạn là biên tập viên.'} />
-      <p className="notice"><Hammer size={16} /> <span>{admin ? 'Bài nghe đã xuất bản được. Bài đọc mới lưu được bản nháp; duyệt, đăng bài đọc và phần quản lý người học đang được xây dựng.' : 'Bài nghe đã gửi duyệt được. Bài đọc mới lưu được bản nháp; gửi duyệt bài đọc đang được xây dựng.'}</span></p>
+      <p className="notice"><Hammer size={16} /> <span>{admin ? 'Tải nhiều bài đọc cùng lúc và phần quản lý người học đang được xây dựng.' : 'Tải nhiều bài đọc cùng lúc đang được xây dựng.'}</span></p>
       <ul className="list-grid">
         <Card to="/admin/lessons" icon={Headphones} title="Danh sách bài nghe" text="Dán link YouTube và phụ đề để làm bài dictation và shadowing, luyện thử rồi xuất bản." />
-        <Card to="/admin/articles" icon={FilePen} title="Danh sách bài" text="Dán hoặc mở một bài tiếng Trung; máy tách câu, thêm phiên âm, gợi ý chủ đề và cấp độ." />
+        <Card to="/admin/articles" icon={FilePen} title="Danh sách bài" text="Dán hoặc mở một bài tiếng Trung; máy tách câu, thêm phiên âm, gợi ý chủ đề và cấp độ. Duyệt xong thì xuất bản ngay hoặc hẹn giờ." />
         <Card to="/admin/topics" icon={Tags} title="Chủ đề" text={admin ? 'Đổi tên, thứ tự, từ nhận biết; ẩn hoặc gộp chủ đề.' : 'Xem các chủ đề của bài đọc và từ nhận biết.'} />
         <Card to="/admin/classifier" icon={SlidersHorizontal} title="Bộ phân loại" text="Dán một bài để xem máy gợi ý chủ đề nào và vì sao." />
         {admin && <Card to="/admin/team" icon={UsersRound} title="Đội ngũ" text="Thêm biên tập viên, đổi hoặc gỡ vai trò." />}

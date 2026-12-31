@@ -105,6 +105,15 @@ div.staff-field { display: grid; justify-items: start; gap: 6px; font-size: 13px
 .staff-needed { display: grid; gap: 6px; }
 .staff-needed li, .staff-write aside p:has(> svg) { display: flex; align-items: center; gap: 8px; }
 .staff-publish .row { gap: 8px; }
+.staff-publish [role='status'] { display: grid; gap: 4px; }
+.staff-publish [role='status'] p:empty { display: none; }
+.staff-publish .link { justify-self: start; }
+.staff-versions summary { cursor: pointer; font-size: 13px; font-weight: 600; }
+.staff-versions ul { display: grid; gap: 8px; margin-top: 10px; }
+.staff-versions li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.staff-note { align-items: flex-start; }
+.staff-note svg { flex: none; margin-top: 2px; }
+.staff-note p { margin-top: 2px; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* Lessons for dictation and shadowing */
 .staff-video { width: 100%; max-width: 420px; aspect-ratio: 16 / 9; background: var(--surface); border-radius: var(--radius); overflow: hidden; }

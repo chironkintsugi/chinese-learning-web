@@ -1,6 +1,6 @@
 import {
-  AddMember, BUILT_IN_LESSONS, canRestore, ChangeMember, ChangeTopic, ChangeWords, Classifier, CLASSIFIER, Confirm, countHanzi, HideLesson, keepsPlaces, LessonCard, LessonVersion, minutesOf, missingInLesson, OrderTopics, SaveArticle, SaveLesson, shippedWords, sortArticle, TOPICS, topicsByRules,
-  type Action, type Article, type ArticlePage, type LessonList, type LessonSentences, type Library, type LogDetail, type LogEntry, type LogPage, type Member, type Role, type StaffLesson, type Team, type TopicChange, type TopicChanges, type TopicSlug,
+  AddMember, ArchiveArticle, ArticleVersion, BUILT_IN_LESSONS, canRestore, ChangeMember, ChangeTopic, ChangeWords, Classifier, CLASSIFIER, Confirm, countHanzi, HideLesson, isUnapproved, keepsPlaces, LessonCard, LessonVersion, minutesOf, missingIn, missingInLesson, OrderTopics, PublishArticle, ReturnArticle, SaveArticle, SaveLesson, shippedWords, sortArticle, standingAt, TOPICS, topicsByRules, visibilityOf,
+  type Action, type ApprovedArticle, type ApprovedList, type Article, type ArticlePage, type LessonList, type LessonSentences, type Library, type LogDetail, type LogEntry, type LogPage, type Member, type Reading, type ReadingItem, type ReadingPage, type ReadingTopics, type Role, type StaffLesson, type Team, type TopicChange, type TopicChanges, type TopicSlug,
 } from '@schinese/shared'
 
 /** The admin area in memory, for tests of the web app. The real rules are tested in server/test/. */
@@ -11,6 +11,8 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
   const topics: TopicChanges = { topics: [], words: [], classifier: {} }
   /** The one saved last comes first. */
   const articles: Article[] = []
+  /** Approved versions by article, newest first. */
+  const approved = new Map<string, { from: string; article: Article }[]>()
   const lessons: StaffLesson[] = []
   /** What learners get, by lesson. */
   const published = new Map<string, { card: LessonCard } & LessonSentences>()
@@ -21,6 +23,18 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
     topics.topics.push(added)
     return added
   }
+  /** What learners can read now. */
+  const readings = (): Reading[] => articles.map((a) => standingAt(a)).filter((a) => visibilityOf(a) === 'published').map((a) => {
+    const { title, topics: of, level, sentences, source, sourceUrl } = approved.get(a.id)!.find((v) => v.article.version === a.liveVersion)!.article
+    return {
+      id: a.id, title, level: level!, sentences, source, sourceUrl, next: null, hanzi: sentences.reduce((n, s) => n + countHanzi(s.hanzi), 0), translated: sentences.every((s) => s.vi),
+      topics: [of!.main, ...of!.more].map((slug) => {
+        const { nameVi, nameZh, emoji, color } = { ...TOPICS.find((t) => t.slug === slug)!, ...Object.fromEntries(Object.entries(topic(slug)).filter(([, v]) => v !== null)) }
+        return { slug, nameVi, nameZh, emoji, color }
+      }),
+    }
+  })
+  const itemOf = ({ sentences: _, source: _s, sourceUrl: _u, next: _n, ...item }: Reading): ReadingItem => item
   const roleOf = (email: string | null) => team.find((m) => m.email === email)?.role ?? null
   const admin = {
     team, log, topics, topic, roleOf, articles, lessons,
@@ -41,16 +55,43 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
         version: 0, title: '', sentences: [], topics: null, level: null, levelBy: 'rules', source: '', sourceUrl: '', rights: null, ...body,
       })
       const at = articles.findIndex((a) => a.id === id)
-      const [before] = at < 0 ? [] : articles.splice(at, 1)
+      const before = at < 0 ? undefined : articles.splice(at, 1)[0]
       const now = new Date().toISOString()
       const evidence = sortArticle(content, topics)
       const editor = { id: member.id, first: member.first, last: member.last }
       const article: Article = {
-        ...content, id, version: (before?.version ?? 0) + 1, state: 'draft', evidence, topics: chosen ?? topicsByRules(evidence), topicsBy: chosen ? 'person' : 'rules',
+        state: 'draft', note: null, liveVersion: null, next: null, archived: false, ...before, ...content, id, version: (before?.version ?? 0) + 1, evidence, topics: chosen ?? topicsByRules(evidence), topicsBy: chosen ? 'person' : 'rules',
         author: before ? before.author : editor, editor, createdAt: before?.createdAt ?? now, updatedAt: now,
       }
       articles.unshift(article)
       return article
+    },
+    /** Gives an article to learners as it is now, or at a time. */
+    publish(id: string, at?: string) {
+      const a = Object.assign(articles.find((a) => a.id === id)!, standingAt(articles.find((a) => a.id === id)!))
+      const from = at ?? new Date().toISOString()
+      approved.set(id, [{ from, article: { ...a } }, ...(approved.get(id) ?? []).filter((v) => v.article.version !== a.next?.version && v.article.version !== a.version)])
+      return Object.assign(a, { state: 'draft', note: null, archived: false }, at ? { next: { version: a.version, at } } : { liveVersion: a.version, next: null })
+    },
+    /** What /api/articles answers to everybody who is signed in. */
+    reading(path: string, query: URLSearchParams): [number, (object | string)?] {
+      const all = readings()
+      if (path === '/articles/topics') {
+        const items = TOPICS.flatMap(({ slug }) => {
+          const those = all.filter((r) => r.topics.some((t) => t.slug === slug))
+          return those.length ? [{ ...those[0].topics.find((t) => t.slug === slug)!, count: those.length }] : []
+        })
+        return [200, { items } satisfies ReadingTopics]
+      }
+      if (path === '/articles') {
+        const [topic, level, q] = ['topic', 'level', 'q'].map((k) => query.get(k))
+        const found = all.filter((r) => (!topic || r.topics.some((t) => t.slug === topic)) && (!level || r.level === Number(level)) && (!q || r.title.includes(q))).map(itemOf)
+        const from = Number(query.get('cursor') ?? 0)
+        return [200, { items: found.slice(from, from + 24), nextCursor: found.length > from + 24 ? String(from + 24) : null } satisfies ReadingPage]
+      }
+      const at = all.findIndex((r) => path === `/articles/${r.id}`)
+      if (at < 0) return [404, 'no_reading']
+      return [200, { ...all[at], next: all[at + 1] ? itemOf(all[at + 1]) : null } satisfies Reading]
     },
     /** The same for a lesson. */
     writeLesson(member: Member, id: string, body: Partial<SaveLesson>): StaffLesson {
@@ -93,11 +134,53 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
       const me = { ...team.find((m) => m.email === email)! }
       if (method === 'GET' && path === '/articles') {
         const show = query.get('show')
-        const found = articles.filter((a) => (show === 'mine' ? a.author?.id === me.id : show !== 'topic' || !a.topics))
+        const found = articles.filter((a) => (show === 'mine' ? a.author?.id === me.id : show === 'waiting' ? a.state === 'waiting' : show !== 'topic' || !a.topics))
         const from = Number(query.get('cursor') ?? 0)
-        const items = found.slice(from, from + 50).map(({ id, state, title, topics, level, author, updatedAt, sentences }) =>
-          ({ id, state, title, topics, level, author, updatedAt, hanzi: sentences.reduce((n, s) => n + countHanzi(s.hanzi), 0) }))
+        const items = found.slice(from, from + 50).map(({ id, version, state, liveVersion, next, archived, title, topics, level, author, updatedAt, sentences }) =>
+          ({ id, version, state, liveVersion, next, archived, title, topics, level, author, updatedAt, hanzi: sentences.reduce((n, s) => n + countHanzi(s.hanzi), 0) }))
         return [200, { items, nextCursor: found.length > from + 50 ? String(from + 50) : null } satisfies ArticlePage]
+      }
+      const [, , articleId, articleStep, number] = path.split('/')
+      if (path.startsWith('/articles/') && articleStep) {
+        const found = articles.find((a) => a.id === articleId)
+        if (!found) return [404, 'no_article']
+        const a = Object.assign(found, standingAt(found))
+        const versions = approved.get(a.id) ?? []
+        if (articleStep === 'versions') {
+          if (!number) return [200, { items: versions.map(({ from, article }) => ({ version: article.version, title: article.title, visibleFrom: from })) } satisfies ApprovedList]
+          const one = versions.find((v) => v.article.version === Number(number))?.article
+          if (!one) return [404, 'no_version']
+          const { title, sentences, source, sourceUrl, rights, level, topics } = one
+          return [200, { title, sentences, source, sourceUrl, rights, level, topics } satisfies ApprovedArticle]
+        }
+        if (articleStep !== 'submit' && me.role !== 'admin') return [404, 'not_found']
+        if (me.role !== 'admin' && a.author?.id !== me.id) return [403, 'not_author']
+        const wrong = (version: number) => (version !== a.version ? 'article_changed' : missingIn(a).length ? 'article_incomplete' : null)
+        if (articleStep === 'archive') {
+          if (a.liveVersion === null) return [409, 'article_unpublished']
+          a.archived = ArchiveArticle.parse(body).archived
+        } else if (articleStep === 'return') {
+          const { version, note } = ReturnArticle.parse(body)
+          if (version !== a.version) return [409, 'article_changed']
+          if (a.state !== 'waiting') return [409, 'article_not_waiting']
+          Object.assign(a, { state: 'returned', note })
+        } else if (method === 'DELETE') {
+          if (articleStep === 'submit') a.state = 'draft'
+          else if (a.next) {
+            approved.set(a.id, versions.slice(1))
+            a.next = null
+          }
+        } else if (articleStep === 'submit') {
+          const problem = wrong(ArticleVersion.parse(body).version)
+          if (problem) return [409, problem]
+          if (isUnapproved(a)) Object.assign(a, { state: 'waiting', note: null })
+        } else {
+          const { version, at } = PublishArticle.parse(body)
+          const problem = wrong(version)
+          if (problem) return [409, problem]
+          if (a.liveVersion !== version) admin.publish(a.id, at)
+        }
+        return [200, a]
       }
       if (path.startsWith('/articles/') && method !== 'DELETE') {
         const id = path.split('/')[2]
@@ -106,6 +189,7 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
         const next = SaveArticle.parse(body)
         if (article && me.role !== 'admin' && article.author?.id !== me.id) return [403, 'not_author']
         if (article ? article.version !== next.version : next.version) return article ? [409, 'article_changed'] : [404, 'no_article']
+        if (article?.state === 'waiting' && me.role !== 'admin') return [409, 'article_waiting']
         return [200, admin.write(me, id, next)]
       }
       if (method === 'GET' && path === '/lessons') {
@@ -156,6 +240,7 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
       if (path.startsWith('/articles/')) {
         const at = articles.findIndex((a) => path === `/articles/${a.id}`)
         if (at < 0) return [404, 'no_article']
+        if (visibilityOf(standingAt(articles[at])) === 'published') return [409, 'article_published']
         articles.splice(at, 1)
         return [204]
       }

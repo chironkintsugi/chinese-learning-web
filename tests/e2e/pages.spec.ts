@@ -3,7 +3,7 @@ import { CODE, enterCode, expect, expectNoOverflow, LEARNER, seed, test } from '
 /** Every route of the app. Add new pages here: they get checked at phone width and in Chinese for free. */
 const PAGES = [
   '/', '/video', '/word-lists', '/dictionary', '/dictionary?q=学习', '/dictionary?q=quả táo&from=vi', '/leaderboard', '/stats', '/profile', '/premium',
-  '/dictation', '/dictation/animation-1', '/shadowing', '/shadowing/animation-1', '/speaking', '/speaking/greetings',
+  '/dictation', '/dictation/animation-1', '/shadowing', '/shadowing/animation-1', '/speaking', '/speaking/greetings', '/reading', '/reading/does-not-exist',
   '/vocabulary', '/vocabulary/hsk-1', '/vocabulary/hsk-7', '/vocabulary/hsk-1-1/practice', '/vocabulary/hsk-4-1/practice', '/vocabulary/learned', '/vocabulary/review/practice',
   '/vocabulary/hsk-1-1/words', '/vocabulary/hsk-7/words', '/vocabulary/hsk-1-1/practice?mode=write', '/writing',
   '/games', '/games/word-shooter', '/games/quiz', '/games/quiz?set=hsk-7', '/games/matching', '/games/drag-and-drop',
@@ -54,7 +54,7 @@ const check = (path: string) =>
 PAGES.forEach(check)
 
 /** Pages under the shared header; the dictionary hides its heading, practice and games have their own screens */
-const PLAIN = ['/', '/video', '/word-lists', '/leaderboard', '/stats', '/profile', '/premium', '/dictation', '/shadowing', '/speaking', '/vocabulary',
+const PLAIN = ['/', '/video', '/word-lists', '/leaderboard', '/stats', '/profile', '/premium', '/dictation', '/shadowing', '/speaking', '/reading', '/vocabulary',
   '/vocabulary/hsk-1', '/vocabulary/hsk-1-1/words', '/vocabulary/learned', '/games', '/topics/shopping', '/changelog']
 
 const checkSizes = (path: string) => {
@@ -91,7 +91,7 @@ test.describe('admin area', () => {
     }
     Object.assign(api.admin.topic('food'), { nameVi: 'Tên rất dài của một chủ đề nào đó', nameZh: '一个非常非常长的主题名称'.repeat(3), mergedInto: 'health' })
     Object.assign(api.admin.topic('health'), { nameZh: '一个非常非常长的主题名称'.repeat(3), hidden: true })
-    for (const action of ['article.added', 'article.changed', 'article.deleted'] as const) {
+    for (const action of ['article.added', 'article.changed', 'article.deleted', 'article.submitted', 'article.withdrawn', 'article.returned', 'article.published', 'article.scheduled', 'article.unscheduled', 'article.archived', 'article.shown'] as const) {
       api.admin.note(action, me, null, { article: ARTICLE })
       api.admin.note(action, me, other, { article: ARTICLE })
     }
@@ -102,8 +102,11 @@ test.describe('admin area', () => {
     const sentence = { hanzi: '足球比赛开始了。', pinyin: 'zú qiú bǐ sài kāi shǐ le'.split(' '), vi: '' }
     api.admin.write(other, ARTICLE.replace('a1', 'a2'), {})
     api.admin.write(me, ARTICLE, {
-      title: '一个非常非常长的标题'.repeat(8), sentences: [{ ...sentence, vi: 'Trận bóng đá bắt đầu rồi.' }, { ...sentence, para: true }], topics: { main: 'food', more: ['sports'] }, rights: 'license', source: 'x'.repeat(300),
+      title: '一个非常非常长的标题'.repeat(8), sentences: [{ ...sentence, vi: 'Trận bóng đá bắt đầu rồi.' }, { ...sentence, para: true }], topics: { main: 'food', more: ['sports'] }, level: 7, rights: 'license', source: 'x'.repeat(300),
     })
+    api.admin.publish(ARTICLE)
+    // A version with a time, and one that was returned after it
+    Object.assign(api.admin.publish(ARTICLE, '2099-01-01T00:00:00.000Z'), { version: 2, state: 'returned', note: 'x'.repeat(300) })
     api.admin.writeLesson(other, ARTICLE.replace('a1', 'a2'), { emoji: '🎧' })
     api.admin.writeLesson(me, ARTICLE, {
       title: '一个非常非常长的标题'.repeat(8), category: 'journey-to-the-west', youtubeId: 'dQw4w9WgXcQ', level: 7, rights: 'license', source: 'x'.repeat(300),
@@ -114,9 +117,10 @@ test.describe('admin area', () => {
     api.admin.topics.words.push({ slug: 'health', word: '测试词', weight: 2 })
   })
   ADMIN.forEach(check);
-  // The published lesson, as learners see it
-  ['/dictation', '/topics/journey-to-the-west', `/lessons/${ARTICLE}`, `/dictation/${ARTICLE}`, `/shadowing/${ARTICLE}`].forEach(check)
+  // The published lesson and article, as learners see them
+  ['/reading', '/reading?topic=food&hsk=7', `/reading/${ARTICLE}`, '/dictation', '/topics/journey-to-the-west', `/lessons/${ARTICLE}`, `/dictation/${ARTICLE}`, `/shadowing/${ARTICLE}`].forEach(check)
   ADMIN.slice(0, 11).forEach(checkSizes) // up to trying a lesson, which has the screens for practice
+  checkSizes(`/reading/${ARTICLE}`)
 })
 
 for (const [name, heading] of [['修改密码', '修改密码'], ['删除账号', '删除账号']]) {

@@ -91,6 +91,32 @@
 .lesson-page h1 { margin-top: 20px; }
 .lesson-page p { margin-top: 4px; color: var(--muted); }
 
+/* Articles, src/pages/ReadingLibrary.tsx and ReadingPage.tsx */
+.reading-search { width: 280px; }
+.reading-card { height: 100%; align-content: start; }
+.reading-card .level-top h2 { min-width: 0; line-height: 24px; }
+.reading-card .row { gap: 6px; }
+.read-bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; padding: 12px 0; border-bottom: 1px solid var(--border); background: var(--bg); }
+.read-text { display: grid; gap: 28px; margin: 20px 0 32px; font-size: 20px; line-height: 36px; }
+.read-para { min-width: 0; overflow-wrap: anywhere; content-visibility: auto; contain-intrinsic-size: auto 240px; }
+.read-line { border-radius: var(--radius-s); }
+.read-line[aria-current] .read-words { background: var(--surface); }
+.read-words button { padding: 0 1px; border-radius: 4px; }
+.with-pinyin .read-words button { display: inline-grid; justify-items: center; vertical-align: bottom; }
+.with-pinyin .read-words small { padding: 0 3px; color: var(--ink-60a5fa); font-size: 12px; line-height: 16px; }
+.read-words button:hover, .read-words [aria-pressed='true'] { background: var(--g-404040); }
+.read-sound { display: inline-grid; place-items: center; width: 24px; height: 24px; margin: 0 6px 0 2px; border-radius: 50%; color: var(--muted); vertical-align: -5px; }
+.read-sound:hover { background: var(--hover); color: var(--text); }
+.with-meaning .read-line { display: block; }
+.with-meaning .read-line + .read-line { margin-top: 12px; }
+.read-line .translation { display: block; font-size: 15px; line-height: 24px; }
+.read-lookup { position: sticky; bottom: 12px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 24px; padding: 10px 14px; border: 1px solid var(--g-333); box-shadow: 0 8px 24px #0006; }
+.read-lookup p { flex-basis: 240px; min-width: 0; overflow-wrap: anywhere; }
+.read-lookup b { font-size: 18px; }
+.read-lookup .row { gap: 8px; }
+.read-next { margin-top: 32px; }
+.read-next h2 { margin-bottom: 12px; font-size: 18px; }
+
 @media (max-width: 1180px) {
   .duo { grid-template-columns: minmax(0, 1fr); }
   .lessons { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -106,4 +132,6 @@
   .updates { grid-template-columns: minmax(0, 1fr); }
   .head { flex-wrap: wrap; }
   .head > .more { padding-right: 0; }
+  .hero-actions:has(.reading-search) { flex-basis: 100%; }
+  .reading-search { width: 100%; }
 }
