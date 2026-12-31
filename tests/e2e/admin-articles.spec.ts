@@ -354,7 +354,7 @@ const WHOLE: Partial<SaveArticle> = { title: '足球', sentences: [SENTENCE], to
 const part = (page: Page) => page.locator('.staff-publish')
 const button = (page: Page, name: string) => part(page).getByRole('button', { name, exact: true })
 
-test('an editor submits an article, an admin returns it with a note, and it is approved the second time', async ({ page, api }) => {
+test('an editor submits an article, takes it back, and an admin returns it with a note', async ({ page, api }) => {
   const me = api.admin.join(ME, 'editor')
   const lan = api.admin.join('lan@example.com', 'editor', 'Lan')
   api.admin.write(me, ID, { ...WHOLE, source: '' })
@@ -393,10 +393,13 @@ test('an editor submits an article, an admin returns it with a note, and it is a
   await expect(page.locator('.hero')).toContainText('Bị trả lại')
   await expect(part(page)).not.toContainText('Bài đang chờ bạn duyệt.')
 
-  // The author corrects it, which leaves the note until it is submitted again
-  me.role = 'editor'
-  api.admin.articles[0].author = { id: me.id, first: '', last: '' }
-  await page.reload()
+  expect(api.admin.articles[0]).toMatchObject({ state: 'returned', note: 'Câu 1 dịch chưa đúng.\nThêm nguồn.' })
+})
+
+test('the note stays until the author submits the article again, and then it is approved', async ({ page, api }) => {
+  const me = api.admin.join(ME, 'editor')
+  Object.assign(api.admin.write(me, ID, { ...WHOLE }), { state: 'returned', note: 'Câu 1 dịch chưa đúng.\nThêm nguồn.' })
+  await page.goto(`/admin/articles/${ID}`)
   await expect(page.locator('.staff-note')).toContainText('Thêm nguồn.')
   await title(page).fill('足球比赛')
   await save(page).click()
