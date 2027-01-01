@@ -39,6 +39,7 @@ const ROUTES: Record<string, Role> = {
   'POST /admin/articles/:id/archive': 'admin',
   'GET /admin/imports': 'editor',
   'POST /admin/imports/compare': 'editor',
+  'POST /admin/imports/page': 'editor',
   'DELETE /admin/imports/:id': 'editor',
   'GET /admin/lessons': 'editor',
   'GET /admin/lessons/:id': 'editor',

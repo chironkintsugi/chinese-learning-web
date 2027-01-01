@@ -1,19 +1,22 @@
-import { countHanzi, LONGEST_ARTICLE, MOST_ARTICLES, MOST_TO_COMPARE, SaveArticle, textKey, type ArticleTopics, type ImportRef, type Rights, type SameTexts, type Topic } from '@schinese/shared'
+import { countHanzi, LONGEST_ARTICLE, MOST_ARTICLES, MOST_TO_COMPARE, SaveArticle, textKey, type ArticleTopics, type FetchedPage, type ImportRef, type Rights, type SameTexts, type Topic } from '@schinese/shared'
 import { ApiFailure, explainFailure } from '../api'
 import { locale } from '../i18n'
 import { newId } from '../sync'
 import { addPinyin, clean, decode, parseArticle, readArticle, splitChinese, splitVietnamese, suggestLevel, toSentence, type Line } from './article-text'
 import { guessColumns, levelOf, parseCsv, topicOf, type Columns, type Row } from './csv'
 import { readDocx } from './docx'
+import { readPage } from './page-text'
+import { readPdf } from './pdf'
 
-/** A Word file may hold pictures, and a table many articles. */
+/** A Word file or a PDF may hold pictures, and a table many articles. */
 const LARGEST_FILE = 20_000_000
 /** Many times the longest article with its translation. */
 const LARGEST_TEXT = 1_000_000
 
-/** A file that was chosen. Articles get their ids here, so that sending one twice does not make two. */
+type Note = { text: string; item?: string }
+/** A file that was chosen, or a page that was fetched. Articles get their ids here, so that sending one twice does not make two. */
 export type Source = { id: string; name: string } & (
-  | { kind: 'text'; title: string; text: string }
+  | { kind: 'text'; title: string; text: string; notes?: Note[]; /** Of a page. */ source?: string; sourceUrl?: string }
   | { kind: 'table'; rows: Row[]; ids: string[]; header: boolean; columns: Columns }
   | { kind: 'problem'; problem: string })
 
@@ -23,17 +26,29 @@ export async function readSource(file: File): Promise<Source> {
   const problem = (problem: string): Source => ({ ...is, kind: 'problem', problem })
   const ending = file.name.toLowerCase().match(/\.[^.]*$/)?.[0] ?? ''
   if (ending === '.doc') return problem('Đây là file Word kiểu cũ. Hãy mở bằng Word và lưu thành .docx.')
-  if (ending === '.pdf') return problem('Chưa đọc được file PDF. Hãy chép nội dung sang file Word hoặc .txt.')
   if (ending === '.xls' || ending === '.xlsx') return problem('Hãy lưu bảng tính thành file CSV rồi tải lên.')
-  if (!['.txt', '.md', '.markdown', '.docx', '.csv', '.tsv'].includes(ending)) return problem('Chỉ đọc được file .txt, .md, .docx và .csv.')
+  if (!['.txt', '.md', '.markdown', '.docx', '.pdf', '.csv', '.tsv'].includes(ending)) return problem('Chỉ đọc được file .txt, .md, .docx, .pdf và .csv.')
   const table = ending === '.csv' || ending === '.tsv'
-  if (file.size > (table || ending === '.docx' ? LARGEST_FILE : LARGEST_TEXT)) return problem('File quá lớn.')
+  if (file.size > (table || ending === '.docx' || ending === '.pdf' ? LARGEST_FILE : LARGEST_TEXT)) return problem('File quá lớn.')
   const bytes = await file.arrayBuffer().then((b) => new Uint8Array(b), () => null)
   if (!bytes) return problem('Không đọc được file này.')
 
-  if (ending === '.docx') {
-    const read = await readDocx(file.name, bytes)
-    return read ? { ...is, kind: 'text', ...read } : problem('Không đọc được file này. Hãy mở bằng Word và lưu lại thành .docx.')
+  try {
+    if (ending === '.docx') {
+      const read = await readDocx(file.name, bytes)
+      return read ? { ...is, kind: 'text', ...read } : problem('Không đọc được file này. Hãy mở bằng Word và lưu lại thành .docx.')
+    }
+    if (ending === '.pdf') {
+      const read = await readPdf(file.name, bytes)
+      if ('problem' in read) return problem(read.problem)
+      const { title, text, pinyin, empty } = read
+      const notes: Note[] = pinyin ? [PINYIN] : []
+      if (empty.length) notes.push({ text: 'Có trang không có chữ, có lẽ là ảnh. Trang số:', item: empty.join(', ') })
+      return { ...is, kind: 'text', title, text, notes }
+    }
+  } catch {
+    // What opens them is loaded only now
+    return problem('Chưa tải được phần đọc file này. Kiểm tra mạng rồi chọn lại file.')
   }
   const text = decode(bytes)
   if (text === null) return problem('Không đọc được file này.')
@@ -44,6 +59,17 @@ export async function readSource(file: File): Promise<Source> {
   const guess = guessColumns(rows)
   if (rows.length - Number(guess.header) > MOST_ARTICLES) return problem(`File có hơn ${MOST_ARTICLES} dòng. Hãy chia thành nhiều file, mỗi lượt tải một file.`)
   return { ...is, kind: 'table', rows, ids: rows.map(newId), ...guess }
+}
+
+const PINYIN: Note = { text: 'Các dòng phiên âm được bỏ qua, vì máy tự tạo phiên âm.' }
+
+/** The article of a page that the server fetched; null if there is none. */
+export function pageSource(page: FetchedPage): Source | null {
+  const read = readPage(page)
+  return read && {
+    id: newId(), name: clean(page.url.replace(/^https?:\/\//, '')).slice(0, 200), kind: 'text', ...read, sourceUrl: page.url,
+    notes: [{ text: 'Máy tự tìm phần bài trong trang. Hãy xem trước, vì có thể thừa hoặc thiếu đoạn.' }],
+  }
 }
 
 /** An article that a file holds. */
@@ -63,7 +89,7 @@ export type Found = {
   /** Why it cannot be uploaded. */
   problem: string | null
   /** What would not come along, or not as expected; item is what stands in the file. */
-  notes: { text: string; item?: string }[]
+  notes: Note[]
 }
 
 /** Puts a translation from a column of its own below the sentences it belongs to. fits: false if that cannot be told. */
@@ -97,7 +123,7 @@ function found(a: Omit<Found, 'problem' | 'key' | 'lines'>, text: string): Found
   const notes = [...a.notes]
   if (lost.length) notes.push({ text: 'Bị bỏ, vì không nằm dưới câu tiếng Trung nào:', item: lost.slice(0, 3).join(' / ') + (lost.length > 3 ? ' …' : '') })
   if (whole) notes.push({ text: `${whole} đoạn được giữ nguyên, vì số câu tiếng Trung và tiếng Việt khác nhau.` })
-  if (pinyin) notes.push({ text: 'Các dòng phiên âm được bỏ qua, vì máy tự tạo phiên âm.' })
+  if (pinyin && !notes.includes(PINYIN)) notes.push(PINYIN)
   const all = { ...a, lines, notes }
   return { ...all, key: textKey(lines), problem: problemOf(all) }
 }
@@ -105,7 +131,10 @@ function found(a: Omit<Found, 'problem' | 'key' | 'lines'>, text: string): Found
 /** The articles of a file, with everything that is wrong with them. One that is broken does not touch the others. */
 export function articlesOf(source: Source, topics: Topic[]): Found[] {
   if (source.kind === 'problem') return []
-  if (source.kind === 'text') return [found({ ...NOTHING, id: source.id, file: source.name, title: source.title, notes: [] }, source.text)]
+  if (source.kind === 'text') {
+    const { id, name, title, notes = [], source: from = '', sourceUrl = '' } = source
+    return [found({ ...NOTHING, id, file: name, title, notes, source: from, sourceUrl }, source.text)]
+  }
   const { rows, ids, header, columns, name } = source
   // The first row with cells; broken ones above it are shown as such
   const names = header ? rows.find((r) => !r.broken) : undefined

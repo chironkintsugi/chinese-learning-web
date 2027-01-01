@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { strToU8, zipSync } from 'fflate'
+import { makePdf } from '../fake-pdf'
 import { agree, expect, expectNoOverflow, LEARNER, seed, test } from './fixtures'
 
 const ME = LEARNER!
@@ -79,13 +80,164 @@ test('several files of every kind are read together', async ({ page, api }) => {
   // One more file afterwards, and one that is not wanted after all
   await choose(page, file('b.txt', '谢谢。'))
   await expect(found(page)).toHaveCount(4)
-  await page.locator('.staff-list li', { hasText: 'a.md' }).first().getByRole('button', { name: 'Bỏ file này' }).click()
+  await page.locator('.staff-list li', { hasText: 'a.md' }).first().getByRole('button', { name: 'Bỏ mục này' }).click()
   await expect(found(page)).toHaveCount(3)
   await send(page, 3).click()
   await expect(done(page)).toContainText('Đã tải lên 3 bài')
   const home = api.admin.articles.find((a) => a.title === '我的家')!
   expect(home.sentences.map((s) => [s.hanzi, s.vi])).toEqual([['我家有四口人。', 'Nhà tôi có bốn người.'], ['爸爸很高。', ''], ['妈妈&我很好。', 'Mẹ & tôi khỏe.'], ['再见！', '']])
   expect(api.admin.articles.find((a) => a.title === '足球')?.sentences.map((s) => s.hanzi)).toEqual(['足球好。'])
+})
+
+test.describe('a PDF', () => {
+  test.slow() // the development version of pdf.js takes seconds to load
+  const opened = (page: Page) => expect(page.locator('.file-pick[aria-busy="false"]')).toBeVisible({ timeout: 20_000 })
+  const textOf = (a: { sentences: { hanzi: string; vi: string }[] }) => a.sentences.map((s) => [s.hanzi, s.vi])
+
+  test('is read, whichever way it names its characters', async ({ page, api }) => {
+    api.admin.join(ME, 'editor')
+    const maps: string[] = []
+    page.on('response', (r) => { if (r.url().includes('/cmaps/') && r.ok()) maps.push(r.url().split('/').at(-1)!) })
+    await page.goto('/admin/import')
+    const line = '我们一起学习中文每天都很高兴因为老师很好同学也很好所以'
+    const vi = 'Chúng tôi cùng nhau học tiếng Trung và ngày nào cũng'
+    await choose(
+      page,
+      file('gbk.pdf', makePdf([[{ x: 200, y: 780, text: '我的家', size: 20, font: 'gbk' }, { x: 50, y: 700, text: '我家有四口人，爸爸、妈妈、姐姐和我。', font: 'gbk' }, { x: 50, y: 680, text: '龙和鸟。', font: 'gbk' }]])),
+      file('ucs2.pdf', makePdf([[{ x: 50, y: 700, text: line, font: 'ucs2' }, { x: 50, y: 680, text: '大家都来。', font: 'ucs2' }, { x: 50, y: 660, text: vi, font: 'latin' }, { x: 50, y: 640, text: 'vui, mọi người đều đến.', font: 'latin' }]])),
+      file('down.pdf', makePdf([[{ x: 500, y: 700, text: '春天来了。', font: 'down' }, { x: 480, y: 700, text: '花开了。', font: 'down' }]], { rotate: 90 })),
+    )
+    await opened(page)
+    await expect(found(page)).toHaveCount(3)
+    expect(maps.sort()).toEqual(expect.arrayContaining(['GBK-EUC-H.bcmap', 'UniGB-UCS2-H.bcmap', 'UniGB-UCS2-V.bcmap']))
+    await expect(found(page).nth(1)).toContainText('1 / 1 câu có bản dịch')
+    await send(page, 3).click()
+    await expect(done(page)).toContainText('Đã tải lên 3 bài')
+    const [gbk, ucs2, down] = ['四口人', '大家', '春天'].map((t) => api.admin.articles.find((a) => a.sentences.some((s) => s.hanzi.includes(t)))!)
+    expect([gbk.title, textOf(gbk)]).toEqual(['我的家', [['我家有四口人，爸爸、妈妈、姐姐和我。', ''], ['龙和鸟。', '']]])
+    expect(textOf(ucs2)).toEqual([[`${line}大家都来。`, `${vi} vui, mọi người đều đến.`]])
+    expect(textOf(down)).toEqual([['春天来了。', ''], ['花开了。', '']])
+  })
+
+  test('made by a browser comes back as it was written', async ({ page, api }) => {
+    api.admin.join(ME, 'editor')
+    const paragraph = '长江边有一个小镇，镇上的人都喜欢喝茶、看鸟、骑马。每天早上，老人们坐在门口，一边吃早饭一边聊天，孩子们背着书包去学校。到了晚上，风很大，大家就早早回家，看电视或者读书。'
+    const print = await page.context().newPage()
+    await print.setContent(`<body style="font: 16px/1.8 sans-serif"><h1>小镇的一天</h1><p style="text-indent:2em">${paragraph}</p>
+      <p style="text-indent:2em"><ruby>我<rt>wǒ</rt>很<rt>hěn</rt>喜<rt>xǐ</rt>欢<rt>huan</rt></ruby>这个地方，<b>真的</b>！</p><p style="break-before:page;text-indent:2em">${paragraph}</p></body>`)
+    const pdf = await print.pdf({ format: 'A4', displayHeaderFooter: true, headerTemplate: '<span style="font-size:8px">汉语教程</span>', footerTemplate: '<span class="pageNumber" style="font-size:8px"></span>', margin: { top: '60px', bottom: '60px', left: '60px', right: '60px' } })
+    await print.close()
+    await page.goto('/admin/import')
+    await choose(page, file('a.pdf', pdf))
+    await opened(page)
+    await expect(found(page)).toContainText('小镇的一天')
+    await expect(found(page)).toContainText('Các dòng phiên âm được bỏ qua')
+    await send(page, 1).click()
+    await expect(done(page)).toBeVisible()
+    const [{ title, sentences }] = api.admin.articles
+    const paragraphs = sentences.reduce<string[]>((all, s) => (s.para || !all.length ? [...all, s.hanzi] : [...all.slice(0, -1), all.at(-1)! + s.hanzi]), [])
+    expect([title, paragraphs]).toEqual(['小镇的一天', [paragraph, '我很喜欢这个地方，真的！', paragraph]])
+  })
+
+  test('without text is named as a scan, and others say what is wrong with them', async ({ page, api }) => {
+    api.admin.join(ME, 'editor')
+    await page.goto('/admin/import')
+    const text = { x: 50, y: 700, text: '你好！' }
+    const stamp = { x: 400, y: 20, text: '扫描全能王 创建' }
+    await choose(
+      page, file('scan.pdf', makePdf([[], []])), file('stamp.pdf', makePdf([[stamp], [stamp], [stamp]])), file('locked.pdf', makePdf([[text]], { locked: true })), file('broken.pdf', 'x'),
+      file('long.pdf', makePdf(Array.from({ length: 51 }, () => [text]))), file('lost.pdf', makePdf([[{ ...text, font: 'lost' }]])), file('mixed.pdf', makePdf([[], [text], []])),
+    )
+    await opened(page)
+    const why = (name: string) => page.locator('.staff-list > li', { hasText: name }).first()
+    await expect(why('scan.pdf')).toContainText('File PDF này không có chữ, có lẽ là bản scan hoặc ảnh chụp.')
+    await expect(why('stamp.pdf')).toContainText('File PDF này không có chữ, có lẽ là bản scan hoặc ảnh chụp.')
+    await expect(why('locked.pdf')).toContainText('File PDF này có mật khẩu.')
+    await expect(why('broken.pdf')).toContainText('Không đọc được file PDF này.')
+    await expect(why('long.pdf')).toContainText('File PDF có 51 trang, tối đa 50.')
+    await expect(why('lost.pdf')).toContainText('File PDF này không cho biết hình nào là chữ nào')
+    await expect(found(page)).toHaveCount(1)
+    await expect(found(page)).toContainText('Có trang không có chữ, có lẽ là ảnh. Trang số: 1, 3')
+  })
+})
+
+test.describe('a link', () => {
+  const link = (page: Page) => page.getByLabel('Lấy bài từ link')
+  const get = async (page: Page, url: string) => {
+    await link(page).fill(url)
+    await page.getByRole('button', { name: 'Lấy bài', exact: true }).click()
+  }
+  const MENU = '<nav><a href="/">首页</a></nav><div class="menu">新闻，体育，音乐。</div>'
+  const AFTER = '<div class="related-posts"><p>别的文章：今天天气很好。</p></div><div id="comments"><p>写得真好！谢谢你。</p></div><footer>版权所有，某某网。</footer>'
+
+  test('gives the article of a page, its title and its source, and nothing in the page runs or loads', async ({ page, api }) => {
+    api.admin.join(ME, 'editor')
+    const url = 'https://www.news.test/a?id=1'
+    api.admin.pages.set('http://news.test/a', {
+      url, html: `<!DOCTYPE html><html><head><title>我的家_某某网</title><meta property="og:site_name" content="某某网"><link rel="stylesheet" href="https://tracker.test/a.css"></head><body onload="top.hacked = 1">${MENU}
+        <div class="wrap has-sidebar"><div class="content"><h1>我的家</h1><table class="infobox"><tr><td>人口：四个，很多。</td></tr></table><p>来源：新华网 记者 小明</p><p>2026-12-30 10:00</p>
+        <p>\u3000\u3000我家有四口人。\n        爸爸是<a href="/w">医生</a>。<img src="https://tracker.test/a.png" onerror="top.hacked = 1"></p><p><ruby>妈<rp>(</rp><rt>mā</rt><rp>)</rp></ruby>妈是老师，她很忙。<sup class="reference">[注一]</sup></p><p>（责编：小王）</p>
+        <script>top.hacked = 1</script><p hidden>看不见的字。</p><p><a href="/b">下一篇：我的学校，很大。</a></p></div></div>${AFTER}</body></html>`,
+    })
+    const outside: string[] = []
+    page.on('request', (r) => { if (r.url().includes('.test')) outside.push(r.url()) })
+    await page.goto('/admin/import')
+    await get(page, ' http://news.test/a ')
+    await expect(found(page)).toContainText('我的家')
+    await expect(found(page)).toContainText('Máy tự tìm phần bài trong trang.')
+    await expect(link(page)).toHaveValue('')
+    // What is chosen for all does not replace the source of the page
+    await page.getByLabel('Nguồn', { exact: true }).fill('SCHINESE')
+    await pick(page, 'Quyền sử dụng', 'Được tác giả cho phép')
+    await send(page, 1).click()
+    await expect(done(page)).toBeVisible()
+    expect(api.admin.articles[0]).toMatchObject({ title: '我的家', source: '某某网', sourceUrl: url, rights: 'permission' })
+    expect(api.admin.articles[0].sentences.map((s) => [s.hanzi, !!s.para])).toEqual([['我家有四口人。', false], ['爸爸是医生。', false], ['妈妈是老师，她很忙。', true]])
+    expect(api.admin.imports[0].name).toBe('www.news.test/a?id=1')
+    expect(outside).toEqual([])
+    expect(await page.evaluate(() => 'hacked' in window)).toBe(false)
+  })
+
+  test('keeps translations below their sentences, and goes together with files', async ({ page, api }) => {
+    api.admin.join(ME, 'editor')
+    const url = 'https://blog.test/b'
+    api.admin.pages.set(url, { url, html: `<title>学习 - Blog</title>${MENU}<article><header><h1>Blog</h1></header>你好！<br>Xin chào!<br><br>我很好。<br>Tôi khỏe.</article>${AFTER}` })
+    await page.goto('/admin/import')
+    await choose(page, file('a.txt', '再见。'))
+    await get(page, url)
+    await expect(found(page)).toHaveCount(2)
+    await send(page, 2).click()
+    await expect(done(page)).toContainText('Đã tải lên 2 bài')
+    const article = api.admin.articles.find((a) => a.sourceUrl === url)!
+    expect(article).toMatchObject({ title: '学习', source: 'blog.test' })
+    expect(article.sentences.map((s) => [s.hanzi, s.vi, !!s.para])).toEqual([['你好！', 'Xin chào!', false], ['我很好。', 'Tôi khỏe.', true]])
+  })
+
+  test.describe('that does not work', () => {
+    test.use({ failures: [422, 500] })
+    test('says why and stays in its field', async ({ page, api }) => {
+      api.admin.join(ME, 'editor')
+      await page.goto('/admin/import')
+      const alert = page.getByRole('alert')
+      await expect(page.getByRole('button', { name: 'Lấy bài', exact: true })).toBeDisabled()
+      await get(page, 'news.test')
+      await expect(alert).toHaveText('Link cần bắt đầu bằng http:// hoặc https://.')
+      const reasons = { page_address: 'Không lấy được từ địa chỉ này.', page_unreachable: 'Trang này không trả lời.', page_refused: 'Trang này không tồn tại', page_not_html: 'Link này không phải trang web.', page_too_large: 'Trang này quá lớn.' }
+      for (const [code, text] of Object.entries(reasons)) {
+        api.admin.pages.set('https://a.test/', code)
+        await get(page, 'https://a.test/')
+        await expect(alert).toContainText(text)
+      }
+      // A page that only its own scripts would fill
+      api.admin.pages.set('https://a.test/', { url: 'https://a.test/', html: '<title>应用</title><div id="app"></div><script>"你好"</script>' })
+      await get(page, 'https://a.test/')
+      await expect(alert).toContainText('Không thấy chữ Hán nào trong trang này.')
+      await expect(link(page)).toHaveValue('https://a.test/')
+      api.down = true
+      await get(page, 'https://a.test/')
+      await expect(alert).toContainText('Không kết nối được máy chủ.')
+    })
+  })
 })
 
 test('the editor says which column is what', async ({ page, api }) => {

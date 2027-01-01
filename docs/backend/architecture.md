@@ -1,6 +1,6 @@
 # Backend architecture
 
-Built so far: the skeleton, accounts with email and password or Google, their profile, sync, and the admin area with roles, team, log, topics, classifier, the writing and publishing of articles and lessons, and uploads of many articles; [roadmap.md](roadmap.md) shows the rest. Decision record: [../decisions/0003-backend-stack.md](../decisions/0003-backend-stack.md). Behavior: [../specs/accounts-and-sync.md](../specs/accounts-and-sync.md). Order of work: [roadmap.md](roadmap.md).
+Built so far: the skeleton, accounts with email and password or Google, their profile, sync, and the admin area with roles, team, log, topics, classifier, the writing and publishing of articles and lessons, uploads of many articles and fetching pages for them; [roadmap.md](roadmap.md) shows the rest. Decision record: [../decisions/0003-backend-stack.md](../decisions/0003-backend-stack.md). Behavior: [../specs/accounts-and-sync.md](../specs/accounts-and-sync.md). Order of work: [roadmap.md](roadmap.md).
 
 ## Layout
 
@@ -67,6 +67,7 @@ One module per feature. No repository layer over Prisma, no CQRS, no event bus u
 - Every query on user data filters by the user id from the session, never from the request. Someone else's record answers 404. Only `/api/admin` reaches other accounts.
 - Never log passwords, cookies, tokens or full request bodies.
 - Secrets come from environment variables. `server/.env` stays out of git; `server/.env.example` lists the names with fake values.
+- Requests to addresses that people type go through `PageFetcher` in `server/src/admin/page-fetcher.ts` and nothing else. It refuses everything that is not on the public internet (`server/src/common/public-address.ts`), also after redirects and for names that stand for local addresses, and connects to exactly the address it has checked.
 - Premium, limits and roles are decided on the server. The checks in `src/store.tsx` are only a convenience.
 
 ## Development

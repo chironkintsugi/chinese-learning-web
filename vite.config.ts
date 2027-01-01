@@ -63,6 +63,24 @@ const strokes: Plugin = {
   },
 }
 
+const CMAPS = `${dirname(createRequire(import.meta.url).resolve('pdfjs-dist/package.json'))}/cmaps`
+/** Which code stands for which Chinese character, asked for by src/admin/pdf.ts: older PDFs only name such a map. The license goes with them. */
+const characterMaps: Plugin = {
+  name: 'character-maps',
+  configureServer(server) {
+    const names = new Set(readdirSync(CMAPS))
+    server.middlewares.use('/cmaps', async (req, res) => {
+      const name = req.url?.match(/^\/([\w-]+(?:\.bcmap)?)$/)?.[1] ?? ''
+      res.statusCode = names.has(name) ? 200 : 404
+      res.setHeader('Content-Type', 'application/octet-stream')
+      res.end(names.has(name) ? await readFile(`${CMAPS}/${name}`) : undefined)
+    })
+  },
+  async generateBundle() {
+    for (const name of readdirSync(CMAPS)) this.emitFile({ type: 'asset', fileName: `cmaps/${name}`, source: await readFile(`${CMAPS}/${name}`) })
+  },
+}
+
 export default defineConfig({
   cacheDir: process.env.VITE_CACHE_DIR, // unset: the default, node_modules/.vite
   // Same origin as in production, so the session cookie works and no CORS is needed. The server compares Origin with
@@ -70,7 +88,7 @@ export default defineConfig({
   // Off in browser tests: what a page sends while it closes must not reach a server that happens to run
   server: { proxy: process.env.API_PROXY === 'off' ? undefined : { '/api': { target: 'http://127.0.0.1:3000', changeOrigin: false } } },
   // JSX goes through src/i18n to translate the interface, see src/i18n/index.ts
-  plugins: [react({ jsxImportSource: '@i18n' }), liveI18n, hanziFont, hanziFontFiles, strokes],
+  plugins: [react({ jsxImportSource: '@i18n' }), liveI18n, hanziFont, hanziFontFiles, strokes, characterMaps],
   // Pieces of the font stay files, or the stylesheet would carry those that nobody needs
   build: { assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined) },
   resolve: { alias: { '@i18n': fileURLToPath(new URL('./src/i18n', import.meta.url)) } },

@@ -54,6 +54,7 @@ Conventions and the planned endpoints. The exact shapes live in `shared/`.
 | admin 4 | `PUT /api/admin/articles/:id` | editor | also takes `import` with `id` and `name` for a new article that comes from a file. The first one creates the upload; `403 not_author` when it belongs to somebody else |
 | admin 4 | `GET /api/admin/imports` | editor | uploads of which something is left, the newest first, with the number of `articles` and of those that are `untouched`; `?limit=&cursor=` |
 | admin 4 | `POST /api/admin/imports/compare` | editor | `texts`, up to 200 made with `textKey()`: for each an article with the same text, or null. Changes nothing |
+| admin 7 | `POST /api/admin/imports/page` | editor | fetches the page behind `url` and answers `html` and the `url` after redirects. Changes nothing. `422` with `page_address` for everything that is not on the public internet, `page_unreachable`, `page_refused`, `page_not_html` or `page_too_large`; 60 an hour per person |
 | admin 4 | `DELETE /api/admin/imports/:id` | editor | undo an upload: deletes its untouched articles and answers how many were `deleted` and `kept`; `404 no_import`, `403 not_author` for an editor and the upload of somebody else |
 | admin 5 | `GET /api/admin/articles/:id/versions` | editor | the approved versions without their text, the newest first |
 | admin 5 | `GET /api/admin/articles/:id/versions/:version` | editor | one of them with its text; `404 no_version` |

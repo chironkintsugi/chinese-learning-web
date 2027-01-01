@@ -1,6 +1,6 @@
 # Admin area and reading passages
 
-**Status:** approved by the owner on 2026-12-30. Milestones 1 to 6 are done; the table under [Milestones](#milestones) shows the rest.
+**Status:** approved by the owner on 2026-12-30. Milestones 1 to 7 are done; the table under [Milestones](#milestones) shows the rest.
 
 ## Problem and goal
 
@@ -75,13 +75,15 @@ The first topics, with slugs that never change: `food`, `family`, `health`, `edu
 | Pasted text, `.txt`, `.md` | a Vietnamese line below a Chinese one is its translation |
 | Word `.docx` | unpacked in the browser with `fflate` |
 | CSV | one article per row; the editor says which column is what |
-| PDF with text | read in the browser with `pdfjs-dist`; a scan without text is named as such |
+| PDF with text | read in the browser with `pdfjs-dist`, up to 50 pages; a scan without text is named as such |
 | Link | the server fetches the page, the browser picks the article out of it |
 
 Files are read in the browser and only text is sent, as JSON. The server neither accepts nor keeps files, and nothing stores or shows HTML from outside. UTF-8 and GB18030 are recognized. Each file has a preview before anything is saved, a broken row does not hold up the others, a text that exists already is pointed out, and a whole upload can be undone.
 
 - **A table.** Columns are recognized by their names in Vietnamese, Chinese or English, or else by what stands in them, and the editor can change each: title, text, translation, topic, level, source, link. A translation in a column of its own is paired line by line, or else sentence by sentence; if neither fits, it is left out and the page says so. A row whose quotation marks do not fit is given up alone.
-- **Source and rights** are chosen once for the whole upload. An article that names its own source in the table keeps that one.
+- **A PDF** knows only where each piece of text stands, so the app puts lines and paragraphs together again. Page numbers, headers that repeat and pinyin above characters are left out. Pages without text are named, and so are files with a password or without a table of their characters. Columns are read in the order in which the file holds them.
+- **A link.** The app takes the part of the page with most of the running text and says that it may be too much or too little. Title, source and link come from the page; the right to use it is still chosen by a person. Pages that show their text only after running scripts cannot be read, and the page says so.
+- **Source and rights** are chosen once for the whole upload. An article that names its own source in the table, or comes from a link, keeps that one.
 - **The same text** is one with the same Chinese characters in the same order, whatever stands between them. It is left out unless the editor chooses it. Texts that are only similar are not found.
 - **Undoing** deletes the articles that are still as they came. What somebody has saved, submitted or published since stays, and the page says how many. An editor undoes their own uploads, an admin all. Unlike other deleting this is open to editors, because nobody has worked on these articles yet.
 - **When the connection breaks**, the upload stops and goes on from there. An article that is sent twice stays one.
@@ -146,7 +148,7 @@ Only additions; nothing that exists changes. Each milestone brings its own table
 
 - Every route under `/api/admin` carries `@Staff(…)`, which reads the role from the database for each request. `server/test/admin.test.ts` finds the routes by itself and fails for one whose access is not listed.
 - Hiding a link in the web app is only tidiness.
-- **Links** (milestone 7): only `http` and `https`, no private or local addresses, checked again after each redirect and for the address that is really used, 10 seconds, 2 MB, only HTML, a limit per person. The request names neither this app nor its owner.
+- **Links** (milestone 7): only `http` and `https`, no private or local addresses, checked again after each redirect and for the address that is really used, 10 seconds, 2 MB, only HTML, 60 pages an hour per person. The request names neither this app nor its owner.
 - **AI** (milestone 8): `ANTHROPIC_API_KEY` stays on the server. Only the text of articles goes out, never anything about learners. The text is data, not instructions: the worst it can do is a wrong suggestion, which a person sees. A budget per month is checked before each request.
 - **Rights.** Somebody else's text needs permission or an open license, and every article names its source. A link is not a permission.
 
@@ -179,7 +181,7 @@ Each fits one chat and leaves the app working. Start with: "Implement milestone 
 | 4 | Uploading many | done |
 | 5 | Approving, publishing, reading | done |
 | 6 | Reading progress | done |
-| 7 | PDF and links | |
+| 7 | PDF and links | done |
 | 8 | AI | |
 | 9 | Table and own fields | |
 | 10 | Trial run and overview | |

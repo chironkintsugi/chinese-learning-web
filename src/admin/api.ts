@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import type { AddMember, ApprovedArticle, ApprovedList, ArchiveArticle, Article, ArticleFilter, ArticlePage, ArticleVersion, ChangeMember, ChangeTopic, ChangeWords, Classifier, CompareTexts, Confirm, HideLesson, ImportPage, LessonFilter, LessonItem, LessonList, LessonVersion, LogPage, Member, OrderTopics, PublishArticle, ReturnArticle, SameTexts, SaveArticle, SaveLesson, StaffLesson, Team, TopicChanges, TopicSlug, UndoneImport } from '@schinese/shared'
+import type { AddMember, ApprovedArticle, ApprovedList, ArchiveArticle, Article, ArticleFilter, ArticlePage, ArticleVersion, ChangeMember, ChangeTopic, ChangeWords, Classifier, CompareTexts, Confirm, FetchedPage, HideLesson, ImportPage, LessonFilter, LessonItem, LessonList, LessonVersion, LogPage, Member, OrderTopics, PageLink, PublishArticle, ReturnArticle, SameTexts, SaveArticle, SaveLesson, StaffLesson, Team, TopicChanges, TopicSlug, UndoneImport } from '@schinese/shared'
 import { useAccount } from '../account'
 import { ApiFailure, call } from '../api'
 
@@ -30,6 +30,7 @@ export const deleteSchedule = (id: string) => call<Article>('DELETE', `/admin/ar
 export const postArchive = (id: string, body: ArchiveArticle) => call<Article>('POST', `/admin/articles/${id}/archive`, body)
 export const getImports = (cursor?: string) => call<ImportPage>('GET', `/admin/imports${cursor ? `?cursor=${cursor}` : ''}`)
 export const postCompare = (body: CompareTexts) => call<SameTexts>('POST', '/admin/imports/compare', body)
+export const postPage = (body: PageLink) => call<FetchedPage>('POST', '/admin/imports/page', body)
 export const deleteImport = (id: string) => call<UndoneImport>('DELETE', `/admin/imports/${id}`)
 export const getLessons = (show: LessonFilter, cursor?: string) => call<LessonList>('GET', `/admin/lessons?show=${show}${cursor ? `&cursor=${cursor}` : ''}`)
 /** Those that ship with the app and were changed by staff. */

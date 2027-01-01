@@ -203,6 +203,13 @@ export type CompareTexts = z.infer<typeof CompareTexts>
 export const SameTexts = z.object({ items: z.array(z.object({ id: z.uuid(), title: z.string() }).nullable()) })
 export type SameTexts = z.infer<typeof SameTexts>
 
+/** A page of another site that holds an article. As long as the link of a source, which it becomes. */
+export const PageLink = z.object({ url: z.url({ protocol: /^https?$/ }).max(1000) })
+export type PageLink = z.infer<typeof PageLink>
+/** The page as it came, which must never be shown as HTML; url is where the redirects ended. */
+export const FetchedPage = z.object({ url: z.string(), html: z.string() })
+export type FetchedPage = z.infer<typeof FetchedPage>
+
 export const ImportItem = z.object({
   id: z.uuid(), name: z.string(), createdAt: z.iso.datetime(),
   /** null: that account is gone. */

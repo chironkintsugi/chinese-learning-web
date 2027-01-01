@@ -1,6 +1,6 @@
 import {
-  AddMember, ArchiveArticle, ArticleVersion, BUILT_IN_LESSONS, canRestore, ChangeMember, ChangeTopic, ChangeWords, Classifier, CLASSIFIER, CompareTexts, Confirm, countHanzi, HideLesson, isUnapproved, keepsPlaces, LessonCard, LessonVersion, minutesOf, missingIn, missingInLesson, OrderTopics, PublishArticle, ReturnArticle, SaveArticle, SaveLesson, shippedWords, sortArticle, standingAt, textKey, TOPICS, topicsByRules, visibilityOf,
-  type Action, type ApprovedArticle, type ApprovedList, type Article, type ArticlePage, type ImportItem, type ImportPage, type LessonList, type LessonSentences, type Library, type LogDetail, type LogEntry, type LogPage, type Member, type Reading, type ReadingItem, type ReadingPage, type ReadingTopics, type Role, type SameTexts, type StaffLesson, type Team, type TopicChange, type TopicChanges, type TopicSlug, type UndoneImport,
+  AddMember, ArchiveArticle, ArticleVersion, BUILT_IN_LESSONS, canRestore, ChangeMember, ChangeTopic, ChangeWords, Classifier, CLASSIFIER, CompareTexts, Confirm, countHanzi, HideLesson, isUnapproved, keepsPlaces, LessonCard, LessonVersion, minutesOf, missingIn, missingInLesson, OrderTopics, PageLink, PublishArticle, ReturnArticle, SaveArticle, SaveLesson, shippedWords, sortArticle, standingAt, textKey, TOPICS, topicsByRules, visibilityOf,
+  type Action, type ApprovedArticle, type ApprovedList, type Article, type ArticlePage, type FetchedPage, type ImportItem, type ImportPage, type LessonList, type LessonSentences, type Library, type LogDetail, type LogEntry, type LogPage, type Member, type Reading, type ReadingItem, type ReadingPage, type ReadingTopics, type Role, type SameTexts, type StaffLesson, type Team, type TopicChange, type TopicChanges, type TopicSlug, type UndoneImport,
 } from '@schinese/shared'
 
 /** The admin area in memory, for tests of the web app. The real rules are tested in server/test/. */
@@ -16,6 +16,8 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
   /** Uploads, the newest first, and the one that an article came with. */
   const imports: Pick<ImportItem, 'id' | 'name' | 'author' | 'createdAt'>[] = []
   const cameWith = new Map<string, string>()
+  /** Pages of other sites by their link: where they are in the end and what is in them, or the code of a failure. */
+  const pages = new Map<string, FetchedPage | string>()
   const lessons: StaffLesson[] = []
   /** What learners get, by lesson. */
   const published = new Map<string, { card: LessonCard } & LessonSentences>()
@@ -40,7 +42,7 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
   const itemOf = ({ sentences: _, source: _s, sourceUrl: _u, next: _n, ...item }: Reading): ReadingItem => item
   const roleOf = (email: string | null) => team.find((m) => m.email === email)?.role ?? null
   const admin = {
-    team, log, topics, topic, roleOf, articles, lessons, imports,
+    team, log, topics, topic, roleOf, articles, lessons, imports, pages,
     /** Whether the password was typed again a moment ago. */
     confirmed: false,
     join(email: string, role: Role, first = '', last = '') {
@@ -154,6 +156,10 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
       if (method === 'POST' && path === '/imports/compare') {
         const items = CompareTexts.parse(body).texts.map((t) => [...articles].reverse().find((a) => textKey(a.sentences) === t)).map((a) => (a ? { id: a.id, title: a.title } : null))
         return [200, { items } satisfies SameTexts]
+      }
+      if (method === 'POST' && path === '/imports/page') {
+        const page = pages.get(PageLink.parse(body).url) ?? 'page_unreachable'
+        return typeof page === 'string' ? [422, page] : [200, page]
       }
       if (path.startsWith('/imports')) {
         const of = (id: string) => articles.filter((a) => cameWith.get(a.id) === id)

@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { CircleCheck, FileUp, Info, Undo2, X } from 'lucide-react'
+import { CircleCheck, FileUp, Info, Link2, Undo2, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { countHanzi, MOST_ARTICLES, type ImportItem, type SameTexts, type Topic } from '@schinese/shared'
+import { countHanzi, MOST_ARTICLES, PageLink, type ImportItem, type SameTexts, type Topic } from '@schinese/shared'
 import { useAccount } from '../account'
 import { ApiFailure, explainFailure } from '../api'
 import ConfirmDialog from '../components/ConfirmDialog'
@@ -12,19 +12,19 @@ import { locale } from '../i18n'
 import { newId } from '../sync'
 import { useToast } from '../toast'
 import { LEVELS } from '../vocab'
-import { deleteImport, getImports, hasCode, postCompare, putArticle, useAsk } from './api'
+import { deleteImport, getImports, hasCode, postCompare, postPage, putArticle, useAsk } from './api'
 import { clean, writeArticle } from './article-text'
 import { ColleagueName, When } from './Colleague'
 import { FIELDS, type Field } from './csv'
 import { Title } from './Unsent'
-import { articlesOf, buildArticle, columnsOf, compareTexts, readSource, type Common, type Found, type Source } from './upload-files'
+import { articlesOf, buildArticle, columnsOf, compareTexts, pageSource, readSource, type Common, type Found, type Source } from './upload-files'
 import { usePages } from './use-pages'
 import { nameOf, useTopics } from './use-topics'
 import { SourcePart } from './Writing'
 
 /** So many articles are on their way at once. */
 const AT_ONCE = 4
-const ACCEPT = '.txt,.md,.markdown,.docx,.csv,.tsv'
+const ACCEPT = '.txt,.md,.markdown,.docx,.pdf,.csv,.tsv'
 const NAMES: Record<Field, string> = { title: 'Tiêu đề', text: 'Nội dung', translation: 'Bản dịch', topic: 'Chủ đề', level: 'Cấp độ', source: 'Nguồn', sourceUrl: 'Link của nguồn' }
 type Table = Extract<Source, { kind: 'table' }>
 
@@ -37,6 +37,26 @@ const FilePick = ({ white, busy, onChoose }: { white?: boolean; busy: boolean; o
     }} />
   </label>
 )
+
+/** Takes an article from a page on the internet. onGet answers what went wrong. */
+function LinkPick({ busy, onGet }: { busy: boolean; onGet: (link: string) => Promise<string | null> }) {
+  const [link, setLink] = useState('')
+  const [problem, setProblem] = useState<string | null>(null)
+  return (
+    <form className="staff-link" noValidate onSubmit={async (e) => {
+      e.preventDefault()
+      if (busy) return
+      setProblem(null)
+      const failed = await onGet(clean(link))
+      setProblem(failed)
+      if (!failed) setLink('')
+    }}>
+      <label className="staff-field">Lấy bài từ link<input type="url" inputMode="url" maxLength={1000} placeholder="https://" value={link} onChange={(e) => setLink(e.target.value)} /></label>
+      <button className="btn outline tall" disabled={busy || !link.trim()} aria-busy={busy}><Link2 size={14} /> Lấy bài</button>
+      {problem && <p className="error" role="alert">{problem}</p>}
+    </form>
+  )
+}
 
 /** Which column of a table is what. */
 function ColumnsPart({ table, change }: { table: Table; change: (table: Table) => void }) {
@@ -175,6 +195,22 @@ function Round({ id, topics, onSaved, onUndo, onNext }: RoundProps) {
     setReading(false)
   }
 
+  const openLink = async (link: string) => {
+    setReading(true)
+    try {
+      const url = PageLink.safeParse({ url: link })
+      if (!url.success) throw new ApiFailure('invalid_input', ['url'])
+      const source = pageSource(await ask(postPage(url.data)))
+      if (!source) return 'Không thấy chữ Hán nào trong trang này. Nếu trang vẫn hiện bài, hãy chép nội dung vào file Word hoặc .txt.'
+      setSources((old) => [...old, source])
+      return null
+    } catch (e) {
+      return explainFailure(e)
+    } finally {
+      setReading(false)
+    }
+  }
+
   const send = async () => {
     if (running) return
     setProblem('')
@@ -206,7 +242,12 @@ function Round({ id, topics, onSaved, onUndo, onNext }: RoundProps) {
   }
 
   if (!sources.length) {
-    return <Nothing icon={FileUp} text="Chọn một hoặc nhiều file .txt, .md, .docx, .csv. Bạn xem trước các bài rồi mới tải lên."><FilePick white busy={reading} onChoose={open} /></Nothing>
+    return (
+      <>
+        <Nothing icon={FileUp} text="Chọn một hoặc nhiều file .txt, .md, .docx, .pdf, .csv. Bạn xem trước các bài rồi mới tải lên."><FilePick white busy={reading} onChoose={open} /></Nothing>
+        <div className="staff-write staff-first-link"><LinkPick busy={reading} onGet={openLink} /></div>
+      </>
+    )
   }
   const broken = all.filter((a) => a.problem)
   const withoutTopic = [...results.values()].filter((r) => 'topic' in r && !r.topic).length
@@ -228,16 +269,17 @@ function Round({ id, topics, onSaved, onUndo, onNext }: RoundProps) {
           )}
           {!locked && (
             <section>
-              <div className="head"><h2>File đã chọn</h2><FilePick busy={reading} onChoose={open} /></div>
+              <div className="head"><h2>File và link đã chọn</h2><FilePick busy={reading} onChoose={open} /></div>
               <ul className="staff-list">
                 {sources.map((s) => (
                   <li key={s.id}>
                     <div className="grow staff-name"><b translate="no">{s.name}</b>{s.kind === 'problem' && <p className="error">{s.problem}</p>}</div>
-                    <button className="icon-btn" aria-label="Bỏ file này" onClick={() => setSources((old) => old.filter((o) => o.id !== s.id))}><X size={16} /></button>
+                    <button className="icon-btn" aria-label="Bỏ mục này" onClick={() => setSources((old) => old.filter((o) => o.id !== s.id))}><X size={16} /></button>
                     {s.kind === 'table' && <ColumnsPart table={s} change={(t) => setSources((old) => old.map((o) => (o.id === t.id ? t : o)))} />}
                   </li>
                 ))}
               </ul>
+              <LinkPick busy={reading} onGet={openLink} />
             </section>
           )}
           {broken.length + failures.length > 0 && (
@@ -273,7 +315,7 @@ function Round({ id, topics, onSaved, onUndo, onNext }: RoundProps) {
           <fieldset disabled={locked}>
             <SourcePart {...common} change={(some) => { setProblem(''); setCommon((old) => ({ ...old, ...some })) }} />
           </fieldset>
-          <p className="muted small-text">Dùng cho mọi bài trong lượt này; bài có nguồn riêng trong file thì giữ nguồn đó. Có thể bỏ trống, nhưng mỗi bài cần đủ nguồn và quyền sử dụng mới gửi duyệt được.</p>
+          <p className="muted small-text">Dùng cho mọi bài trong lượt này; bài lấy từ link hoặc có nguồn riêng trong file thì giữ nguồn đó. Có thể bỏ trống, nhưng mỗi bài cần đủ nguồn và quyền sử dụng mới gửi duyệt được.</p>
           <p className="muted small-text">Các bài được lưu thành bản nháp. Máy thêm phiên âm, gợi ý chủ đề và cấp độ khi tải lên.</p>
         </aside>
       </div>
@@ -314,7 +356,7 @@ export default function Upload() {
   const rest = now ? now.articles - now.untouched : 0
   return (
     <>
-      <PageHeader icon={FileUp} title="Tải nhiều bài" sub="Mỗi file .txt, .md, .docx là một bài; mỗi dòng của file CSV là một bài." />
+      <PageHeader icon={FileUp} title="Tải nhiều bài" sub="Mỗi file .txt, .md, .docx, .pdf hoặc mỗi link là một bài; mỗi dòng của file CSV là một bài." />
       <Round key={id} id={id} topics={topics} onSaved={() => void load()} onUndo={setUndoing} onNext={() => setId(newId())} />
       {items && items.length > 0 && (
         <section className="staff-uploads">

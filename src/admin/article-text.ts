@@ -19,6 +19,14 @@ export const isPinyin = (line: string) => !hasHanzi(line) && /\u0304|\u030c/.tes
 /** Without control characters and halves of characters, which the server refuses. */
 export const clean = (s: string) => s.replace(/[\p{Cc}\p{Cs}\uFEFF]+/gu, ' ').trim()
 
+/** Chinese characters and what stands between them. */
+const WIDE = '[\\p{Script=Han}\\u3000-\\u303f\\uff00-\\uffef“”‘’…—]'
+export const wideEnd = new RegExp(`${WIDE}$`, 'u')
+export const wideStart = new RegExp(`^${WIDE}`, 'u')
+const GAP = new RegExp(`(?<=${WIDE}) (?=${WIDE})`, 'gu')
+/** One space between Chinese characters comes from the layout of a PDF or a web page; more of them are meant, as one. */
+export const withoutGaps = (s: string) => s.replace(/[\u00ad\u200b-\u200f\u2060]/g, '').replace(/[\s\u3000]/g, ' ').replace(GAP, '').replace(/ {2,}/g, ' ').trim()
+
 /** A line without Chinese characters, or a Vietnamese one that quotes some, such as "Chữ 好 nghĩa là tốt". */
 export function isTranslation(line: string) {
   if (!hasHanzi(line)) return true

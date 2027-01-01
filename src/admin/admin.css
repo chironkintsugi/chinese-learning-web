@@ -161,6 +161,12 @@ div.staff-field { display: grid; justify-items: start; gap: 6px; font-size: 13px
 .staff-done p { display: flex; align-items: center; gap: 8px; }
 .staff-done .row { gap: 8px; }
 .staff-uploads { margin-top: 36px; }
+.staff-link { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.staff-link .staff-field { flex: 1 1 240px; }
+.staff-link .btn { height: 40px; }
+.staff-link .error { flex-basis: 100%; }
+.staff-list + .staff-link { margin-top: 16px; }
+.staff-first-link { display: block; max-width: 480px; margin: 0 auto; }
 
 /* Always in reach, however long the text is */
 .staff-save { position: sticky; bottom: 0; z-index: 4; display: flex; align-items: center; gap: 12px; margin-top: 24px; padding: 12px 0; border-top: 1px solid var(--border); background: var(--bg); }
