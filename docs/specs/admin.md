@@ -1,6 +1,6 @@
 # Admin area and reading passages
 
-**Status:** approved by the owner on 2026-12-30. Milestones 1 to 3, 5 and 6 are done; the table under [Milestones](#milestones) shows the rest.
+**Status:** approved by the owner on 2026-12-30. Milestones 1 to 6 are done; the table under [Milestones](#milestones) shows the rest.
 
 ## Problem and goal
 
@@ -80,6 +80,12 @@ The first topics, with slugs that never change: `food`, `family`, `health`, `edu
 
 Files are read in the browser and only text is sent, as JSON. The server neither accepts nor keeps files, and nothing stores or shows HTML from outside. UTF-8 and GB18030 are recognized. Each file has a preview before anything is saved, a broken row does not hold up the others, a text that exists already is pointed out, and a whole upload can be undone.
 
+- **A table.** Columns are recognized by their names in Vietnamese, Chinese or English, or else by what stands in them, and the editor can change each: title, text, translation, topic, level, source, link. A translation in a column of its own is paired line by line, or else sentence by sentence; if neither fits, it is left out and the page says so. A row whose quotation marks do not fit is given up alone.
+- **Source and rights** are chosen once for the whole upload. An article that names its own source in the table keeps that one.
+- **The same text** is one with the same Chinese characters in the same order, whatever stands between them. It is left out unless the editor chooses it. Texts that are only similar are not found.
+- **Undoing** deletes the articles that are still as they came. What somebody has saved, submitted or published since stays, and the page says how many. An editor undoes their own uploads, an admin all. Unlike other deleting this is open to editors, because nobody has worked on these articles yet.
+- **When the connection breaks**, the upload stops and goes on from there. An article that is sent twice stays one.
+
 ### Translation
 
 It comes from the file or is typed. "Dịch nháp" asks Haiku for a draft of the missing sentences. Drafts are marked, and the article cannot be submitted before somebody has looked at each.
@@ -122,7 +128,7 @@ Only additions; nothing that exists changes. Each milestone brings its own table
 | `topic_terms` | 2 | words added, removed or weighted by admins |
 | `settings` | 2 | numbers of the classifier; later the AI budget |
 | `articles` | 3 | the working copy: title, sentences as `jsonb`, topics with their origin and evidence, level, source and rights, state, version, who wrote it and who saved it last |
-| `imports` | 4 | which upload an article came with |
+| `imports`, `articles.import_id`, `articles.text_hash` | 4 | which upload an article came with; how the same text is found again |
 | `articles.note`, `articles.archived` | 5 | what an admin wants changed; taken from learners |
 | `article_versions` | 5 | approved versions, never changed, with the time from which and until which learners get them |
 | `article_reads` | 6 | what a learner has read; synced |
@@ -170,7 +176,7 @@ Each fits one chat and leaves the app working. Start with: "Implement milestone 
 | 1 | Roles, frame, team, log | done |
 | 2 | Topics and rules | done |
 | 3 | Writing | done |
-| 4 | Uploading many | |
+| 4 | Uploading many | done |
 | 5 | Approving, publishing, reading | done |
 | 6 | Reading progress | done |
 | 7 | PDF and links | |

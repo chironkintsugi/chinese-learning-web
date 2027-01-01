@@ -203,7 +203,7 @@ export function suggestLevel(sentences: Pick<Sentence, 'hanzi'>[]): { level: num
 }
 
 /** Characters that look like a title: no end of a sentence, and short. */
-const isTitle = (line: string) => hasHanzi(line) && !/[。！？!?；;，,]/.test(line.slice(0, -1)) && !/[。；;，,：:]$/.test(line) && countHanzi(line) <= 30
+export const isTitle = (line: string) => hasHanzi(line) && !/[。！？!?；;，,]/.test(line.slice(0, -1)) && !/[。；;，,：:]$/.test(line) && countHanzi(line) <= 30
 
 /** Takes the marks of Markdown away; what is written stays. The numbers keep a strange file from blocking the page. */
 const plainMarkdown = (text: string) => text
@@ -217,12 +217,12 @@ const plainMarkdown = (text: string) => text
   .join('\n')
 
 /** Title and text of a file. The title is a heading, or a first line that looks like one; it is then no longer part of the text. */
-export function readArticle(name: string, content: string): { title: string; text: string } {
+export function readArticle(name: string, content: string, startsWithHeading = false): { title: string; text: string } {
   const markdown = /\.(md|markdown)$/i.test(name)
   const lines = (markdown ? plainMarkdown(content) : content).split(/\r\n?|\n/)
   const first = lines.findIndex((l) => clean(l))
   const line = clean(lines[first] ?? '')
-  const heading = markdown && /^(?:---\r?\n[\s\S]*?\r?\n---\r?\n)?\s*#\s/.test(content)
+  const heading = startsWithHeading || markdown && /^(?:---\r?\n[\s\S]*?\r?\n---\r?\n)?\s*#\s/.test(content)
   if (first >= 0 && hasHanzi(line) && (heading || isTitle(line)) && lines.slice(first + 1).some(hasHanzi)) {
     return { title: line.slice(0, 200), text: lines.slice(first + 1).join('\n').trim() }
   }

@@ -55,6 +55,7 @@ export function explain(code: string, fields: string[] = []) {
     case 'article_visible': return 'Người học đã có bản này rồi. Hãy tải lại trang để xem.'
     case 'article_unpublished': return 'Người học chưa có bài này. Hãy tải lại trang để xem.'
     case 'article_published': return 'Người học đang đọc bài này. Hãy đưa bài vào lưu trữ trước khi xóa.'
+    case 'no_import': return 'Lượt tải này không còn bài nào. Hãy tải lại trang để xem.'
     case 'no_version': return 'Bản này không còn. Hãy tải lại trang để xem.'
     case 'last_sign_in_method': return 'Đây là cách đăng nhập duy nhất của bạn nên chưa thể hủy liên kết.'
     case 'google_email_taken': return 'Tài khoản có email này đang liên kết với một tài khoản Google khác. Hãy đăng nhập bằng tài khoản Google đó hoặc bằng mật khẩu.'

@@ -26,6 +26,7 @@
     "@fontsource-variable/quicksand": "^5.3.1",
     "cn-fontsource-975-maru-sc-bold": "^1.0.1",
     "cn-fontsource-975-maru-sc-regular": "^1.0.1",
+    "fflate": "^0.8.4",
     "hanzi-writer": "^3.7.3",
     "hanzi-writer-data": "^2.0.1",
     "lucide-react": "^1.96.0",

@@ -142,6 +142,26 @@ div.staff-field { display: grid; justify-items: start; gap: 6px; font-size: 13px
 .staff-help summary { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13px; font-weight: 600; }
 .staff-help p { margin-top: 6px; color: var(--muted); font-size: 13px; }
 
+/* Uploading many */
+.pills + .notice { margin-top: 24px; }
+.staff-check { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.staff-check > svg { flex: none; }
+.staff-write .staff-check input { flex: none; width: 18px; height: 18px; accent-color: var(--primary); }
+.staff-upload .staff-main { gap: 28px; }
+.staff-upload section { min-width: 0; }
+.staff-upload .error { overflow-wrap: anywhere; }
+.staff-columns { flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 12px 16px; }
+.staff-columns .staff-check { grid-column: 1 / -1; }
+.staff-columns .menu span { min-width: 0; }
+.staff-found .staff-check { flex-basis: 260px; }
+.staff-more-of { flex-basis: 100%; display: grid; gap: 4px; padding-left: 30px; }
+.staff-more-of p { overflow-wrap: anywhere; }
+.staff-more-of summary { width: fit-content; color: var(--muted); font-size: 13px; cursor: pointer; }
+.staff-main .staff-done { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-l); }
+.staff-done p { display: flex; align-items: center; gap: 8px; }
+.staff-done .row { gap: 8px; }
+.staff-uploads { margin-top: 36px; }
+
 /* Always in reach, however long the text is */
 .staff-save { position: sticky; bottom: 0; z-index: 4; display: flex; align-items: center; gap: 12px; margin-top: 24px; padding: 12px 0; border-top: 1px solid var(--border); background: var(--bg); }
 

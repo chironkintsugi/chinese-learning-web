@@ -25,6 +25,7 @@ function TopicName({ slug = '' }: { slug?: string }) {
 
 /** The log holds no titles, which would outlive a deleted article. */
 const ArticleLink = ({ entry }: { entry: LogEntry }) => <Link className="link" to={`/admin/articles/${entry.detail.article}`}>Xem bài</Link>
+const ImportLink = ({ entry }: { entry: LogEntry }) => <Link className="link" to={`/admin/articles?import=${entry.detail.import}`}>Xem các bài</Link>
 const LessonLink = ({ entry }: { entry: LogEntry }) => <Link className="link" to={`/admin/lessons/${entry.detail.lesson}`}>Xem bài</Link>
 
 const SENTENCES: Record<Action, (e: LogEntry) => ReactNode> = {
@@ -52,6 +53,8 @@ const SENTENCES: Record<Action, (e: LogEntry) => ReactNode> = {
   'article.archived': (e) => <><Who person={e.actor} /> <span>{e.subject ? 'đã lưu trữ bài đọc của' : 'đã lưu trữ một bài đọc'}</span> {e.subject && <Who person={e.subject} />} <ArticleLink entry={e} /></>,
   'article.shown': (e) => <><Who person={e.actor} /> <span>{e.subject ? 'đã hiện lại bài đọc của' : 'đã hiện lại một bài đọc'}</span> {e.subject && <Who person={e.subject} />} <ArticleLink entry={e} /></>,
   'article.deleted': (e) => <><Who person={e.actor} /> <span>{e.subject ? 'đã xóa bài đọc của' : 'đã xóa một bài đọc'}</span> {e.subject && <Who person={e.subject} />}</>,
+  'import.added': (e) => <><Who person={e.actor} /> <span>đã tải bài đọc lên từ file</span> <ImportLink entry={e} /></>,
+  'import.undone': (e) => <><Who person={e.actor} /> <span>{e.subject ? `đã xóa ${e.detail.articles} bài đọc khi hoàn tác lượt tải của` : `đã hoàn tác một lượt tải, xóa ${e.detail.articles} bài đọc`}</span> {e.subject && <Who person={e.subject} />}</>,
   'lesson.added': (e) => <><Who person={e.actor} /> <span>đã thêm một bài nghe</span> <LessonLink entry={e} /></>,
   'lesson.changed': (e) => <><Who person={e.actor} /> <span>{e.subject ? 'đã sửa bài nghe của' : 'đã sửa một bài nghe'}</span> {e.subject && <Who person={e.subject} />} <LessonLink entry={e} /></>,
   'lesson.submitted': (e) => <><Who person={e.actor} /> <span>{e.subject ? 'đã gửi duyệt bài nghe của' : 'đã gửi duyệt một bài nghe'}</span> {e.subject && <Who person={e.subject} />} <LessonLink entry={e} /></>,

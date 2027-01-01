@@ -1,13 +1,14 @@
 import { isDeepStrictEqual } from 'node:util'
 import { Injectable } from '@nestjs/common'
 import {
-  ApprovedArticle, ApprovedList, Article, ArticleItem, ArticleTopics, isUnapproved, missingIn, Role, SaveArticle, sortArticle, topicsByRules,
+  ApprovedArticle, ApprovedList, Article, ArticleItem, ArticleTopics, isUnapproved, missingIn, Role, SaveArticle, sortArticle, textKey, topicsByRules,
   type Action, type ArticlePage, type ArticleQuery, type ArticleStanding, type PublishArticle, type ReturnArticle,
 } from '@schinese/shared'
 import { AppError } from '../common/app-error.js'
 import type { Prisma } from '../generated/prisma/client.js'
 import { PrismaService } from '../prisma/prisma.service.js'
 import { AuditService } from './audit.service.js'
+import { hashOf, ImportsService } from './imports.service.js'
 import { TopicsService } from './topics.service.js'
 import { COLLEAGUE, cursorOf, goesOn, olderThan, otherThan, PEOPLE } from './writing.js'
 
@@ -33,12 +34,12 @@ const toArticle = (r: Row) => Article.parse({ ...r, ...standingOf(r), topics: to
 
 @Injectable()
 export class ArticlesService {
-  constructor(private readonly prisma: PrismaService, private readonly audit: AuditService, private readonly topics: TopicsService) {}
+  constructor(private readonly prisma: PrismaService, private readonly audit: AuditService, private readonly topics: TopicsService, private readonly imports: ImportsService) {}
 
-  async list(userId: string, { show, cursor, limit }: ArticleQuery): Promise<ArticlePage> {
+  async list(userId: string, { show, import: importId, cursor, limit }: ArticleQuery): Promise<ArticlePage> {
     const rows = await this.prisma.article.findMany({
       where: {
-        ...(show === 'mine' && { authorId: userId }), ...(show === 'waiting' && { state: 'waiting' }), ...(show === 'topic' && { topic: null }), ...olderThan(cursor),
+        ...(show === 'mine' && { authorId: userId }), ...(show === 'waiting' && { state: 'waiting' }), ...(show === 'topic' && { topic: null }), importId, ...olderThan(cursor),
       },
       orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }], take: limit + 1,
       select: {
@@ -72,7 +73,7 @@ export class ArticlesService {
   }
 
   /** Sending the same again changes nothing, so a browser may repeat a request whose answer got lost. */
-  async save(actorId: string, id: string, { version, topics, ...content }: SaveArticle) {
+  async save(actorId: string, id: string, { version, topics, import: upload, ...content }: SaveArticle) {
     return this.prisma.$transaction(async (tx) => {
       const { role, before } = await this.open(tx, actorId, id)
       if (before && isDeepStrictEqual({ ...content, topics }, this.sent(before))) return before
@@ -86,14 +87,15 @@ export class ArticlesService {
       const now = topics ?? topicsByRules(evidence)
       const updatedAt = new Date()
       const data = {
-        ...content, evidence, hanzi: content.sentences.reduce((n, s) => n + s.pinyin.length, 0),
+        ...content, evidence, textHash: hashOf(textKey(content.sentences)), hanzi: content.sentences.reduce((n, s) => n + s.pinyin.length, 0),
         topic: now?.main ?? null, moreTopics: now?.more ?? [], topicsBy: topics ? 'person' : 'rules', editorId: actorId, updatedAt,
       }
       if (!before) {
-        const { count } = await tx.article.createMany({ data: { ...data, id, authorId: actorId, createdAt: updatedAt }, skipDuplicates: true })
+        if (upload) await this.imports.join(tx, actorId, upload)
+        const { count } = await tx.article.createMany({ data: { ...data, id, authorId: actorId, createdAt: updatedAt, importId: upload?.id }, skipDuplicates: true })
         // The same new article arrived twice at once
         if (!count) throw this.outdated()
-        await this.audit.write(tx, actorId, 'article.added', null, { article: id })
+        if (!upload) await this.audit.write(tx, actorId, 'article.added', null, { article: id })
       } else {
         await tx.article.update({ where: { id }, data: { ...data, version: { increment: 1 } } })
         if (!goesOn(before, actorId, updatedAt)) await this.audit.write(tx, actorId, 'article.changed', otherThan(actorId, before.author?.id), { article: id })
@@ -224,7 +226,7 @@ export class ArticlesService {
   }
 
   /** What somebody would have to send to get the article as it is. */
-  private sent({ title, sentences, level, levelBy, source, sourceUrl, rights, topics, topicsBy }: Article): Omit<SaveArticle, 'version'> {
+  private sent({ title, sentences, level, levelBy, source, sourceUrl, rights, topics, topicsBy }: Article): Omit<SaveArticle, 'version' | 'import'> {
     return { title, sentences, level, levelBy, source, sourceUrl, rights, topics: topicsBy === 'person' ? topics : null }
   }
 

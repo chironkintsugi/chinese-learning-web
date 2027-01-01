@@ -11,7 +11,7 @@ const PAGES = [
 ]
 const ARTICLE = '00000000-0000-4000-8000-0000000000a1'
 /** Only for somebody with a role; checked in the same way. */
-const ADMIN = ['/admin', '/admin/team', '/admin/log', '/admin/topics', '/admin/topics/health', '/admin/classifier', '/admin/articles', `/admin/articles/${ARTICLE}`, '/admin/lessons', `/admin/lessons/${ARTICLE}`, '/admin/lessons?show=built-in', `/admin/lessons/${ARTICLE}/try`, '/admin/lessons/animation-1', '/admin/lessons/does-not-exist', '/admin/topics/does-not-exist', '/admin/articles/does-not-exist', '/admin/does-not-exist']
+const ADMIN = ['/admin', '/admin/team', '/admin/log', '/admin/topics', '/admin/topics/health', '/admin/classifier', '/admin/articles', `/admin/articles/${ARTICLE}`, '/admin/import', `/admin/articles?import=${ARTICLE}`, '/admin/lessons', `/admin/lessons/${ARTICLE}`, '/admin/lessons?show=built-in', `/admin/lessons/${ARTICLE}/try`, '/admin/lessons/animation-1', '/admin/lessons/does-not-exist', '/admin/topics/does-not-exist', '/admin/articles/does-not-exist', '/admin/does-not-exist']
 /** Interface text left in Vietnamese; study content marked translate="no" is meant to stay. */
 const VIETNAMESE = /[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i
 
@@ -95,6 +95,9 @@ test.describe('admin area', () => {
       api.admin.note(action, me, null, { article: ARTICLE })
       api.admin.note(action, me, other, { article: ARTICLE })
     }
+    for (const action of ['import.added', 'import.undone'] as const) api.admin.note(action, me, other, { import: ARTICLE, articles: 3 })
+    api.admin.note('import.undone', me, null, { import: ARTICLE, articles: 3 })
+    api.admin.write(other, ARTICLE.replace('a1', 'a3'), { import: { id: ARTICLE, name: '一个非常非常长的文件名'.repeat(10) } })
     for (const action of ['lesson.added', 'lesson.changed', 'lesson.deleted', 'lesson.submitted', 'lesson.withdrawn', 'lesson.published', 'lesson.hidden', 'lesson.shown', 'lesson.restored'] as const) {
       api.admin.note(action, me, null, { lesson: ARTICLE })
       api.admin.note(action, me, other, { lesson: ARTICLE })
@@ -119,7 +122,7 @@ test.describe('admin area', () => {
   ADMIN.forEach(check);
   // The published lesson and article, as learners see them
   ['/reading', '/reading?topic=food&hsk=7', `/reading/${ARTICLE}`, '/dictation', '/topics/journey-to-the-west', `/lessons/${ARTICLE}`, `/dictation/${ARTICLE}`, `/shadowing/${ARTICLE}`].forEach(check)
-  ADMIN.slice(0, 11).forEach(checkSizes) // up to trying a lesson, which has the screens for practice
+  ADMIN.slice(0, 13).forEach(checkSizes) // up to trying a lesson, which has the screens for practice
   checkSizes(`/reading/${ARTICLE}`)
 })
 

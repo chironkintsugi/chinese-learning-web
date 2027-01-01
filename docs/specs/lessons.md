@@ -1,6 +1,6 @@
 # Lessons for dictation and shadowing in the admin area
 
-**Status:** approved by the owner on 2026-12-30, all four milestones are built. It comes before milestone 4 and the following ones of [admin.md](admin.md).
+**Status:** approved by the owner on 2026-12-30, all four milestones are built. It came before milestone 4 and the following ones of [admin.md](admin.md).
 
 ## Problem and goal
 

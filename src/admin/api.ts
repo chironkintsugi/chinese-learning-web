@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import type { AddMember, ApprovedArticle, ApprovedList, ArchiveArticle, Article, ArticleFilter, ArticlePage, ArticleVersion, ChangeMember, ChangeTopic, ChangeWords, Classifier, Confirm, HideLesson, LessonFilter, LessonItem, LessonList, LessonVersion, LogPage, Member, OrderTopics, PublishArticle, ReturnArticle, SaveArticle, SaveLesson, StaffLesson, Team, TopicChanges, TopicSlug } from '@schinese/shared'
+import type { AddMember, ApprovedArticle, ApprovedList, ArchiveArticle, Article, ArticleFilter, ArticlePage, ArticleVersion, ChangeMember, ChangeTopic, ChangeWords, Classifier, CompareTexts, Confirm, HideLesson, ImportPage, LessonFilter, LessonItem, LessonList, LessonVersion, LogPage, Member, OrderTopics, PublishArticle, ReturnArticle, SameTexts, SaveArticle, SaveLesson, StaffLesson, Team, TopicChanges, TopicSlug, UndoneImport } from '@schinese/shared'
 import { useAccount } from '../account'
 import { ApiFailure, call } from '../api'
 
@@ -15,7 +15,8 @@ export const deleteTopicChanges = (slug: TopicSlug) => call<TopicChanges>('DELET
 export const putOrder = (body: OrderTopics) => call<TopicChanges>('PUT', '/admin/topics/order', body)
 export const putWords = (slug: TopicSlug, body: ChangeWords) => call<TopicChanges>('PUT', `/admin/topics/${slug}/words`, body)
 export const putClassifier = (body: Classifier) => call<TopicChanges>('PUT', '/admin/classifier', body)
-export const getArticles = (show: ArticleFilter, cursor?: string) => call<ArticlePage>('GET', `/admin/articles?show=${show}${cursor ? `&cursor=${cursor}` : ''}`)
+export const getArticles = (show: ArticleFilter, upload: string | null, cursor?: string) =>
+  call<ArticlePage>('GET', `/admin/articles?show=${show}${upload ? `&import=${upload}` : ''}${cursor ? `&cursor=${cursor}` : ''}`)
 export const getArticle = (id: string) => call<Article>('GET', `/admin/articles/${id}`)
 export const putArticle = (id: string, body: SaveArticle) => call<Article>('PUT', `/admin/articles/${id}`, body)
 export const deleteArticle = (id: string) => call<void>('DELETE', `/admin/articles/${id}`)
@@ -27,6 +28,9 @@ export const postReturn = (id: string, body: ReturnArticle) => call<Article>('PO
 export const postArticle = (id: string, body: PublishArticle) => call<Article>('POST', `/admin/articles/${id}/publish`, body)
 export const deleteSchedule = (id: string) => call<Article>('DELETE', `/admin/articles/${id}/publish`)
 export const postArchive = (id: string, body: ArchiveArticle) => call<Article>('POST', `/admin/articles/${id}/archive`, body)
+export const getImports = (cursor?: string) => call<ImportPage>('GET', `/admin/imports${cursor ? `?cursor=${cursor}` : ''}`)
+export const postCompare = (body: CompareTexts) => call<SameTexts>('POST', '/admin/imports/compare', body)
+export const deleteImport = (id: string) => call<UndoneImport>('DELETE', `/admin/imports/${id}`)
 export const getLessons = (show: LessonFilter, cursor?: string) => call<LessonList>('GET', `/admin/lessons?show=${show}${cursor ? `&cursor=${cursor}` : ''}`)
 /** Those that ship with the app and were changed by staff. */
 export async function getChangedLessons() {

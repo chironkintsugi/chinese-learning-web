@@ -25,6 +25,7 @@ export type Action = 'admin.made' | 'member.added' | 'member.changed' | 'member.
   | 'topic.changed' | 'topic.hidden' | 'topic.shown' | 'topic.merged' | 'topic.split' | 'topic.words' | 'topic.restored' | 'topics.ordered' | 'classifier.changed'
   | 'article.added' | 'article.changed' | 'article.deleted'
   | 'article.submitted' | 'article.withdrawn' | 'article.returned' | 'article.published' | 'article.scheduled' | 'article.unscheduled' | 'article.archived' | 'article.shown'
+  | 'import.added' | 'import.undone'
   | 'lesson.added' | 'lesson.changed' | 'lesson.deleted'
   | 'lesson.submitted' | 'lesson.withdrawn' | 'lesson.published' | 'lesson.hidden' | 'lesson.shown' | 'lesson.restored'
 /** Small facts only: never content, names or secrets, which would outlive a deleted account. */
@@ -38,6 +39,10 @@ export const LogDetail = z.object({
   words: z.number().int().optional(),
   /** Id of an article; subject is its author when that is somebody else. */
   article: z.uuid().optional(),
+  /** Id of an upload of articles. */
+  import: z.uuid().optional(),
+  /** How many articles were deleted with it. */
+  articles: z.number().int().optional(),
   /** Id of a lesson, in the same way. */
   lesson: z.string().optional(),
 })

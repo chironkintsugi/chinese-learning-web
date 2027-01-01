@@ -10,6 +10,10 @@ export const MOST_SENTENCES = 2000
 
 export const countHanzi = (text: string) => (text.match(/\p{Script=Han}/gu) ?? []).length
 
+/** What makes two texts the same one: their Chinese characters, whatever stands between them. A migration does the same in SQL. */
+export const textKey = (sentences: { hanzi: string }[]) =>
+  sentences.map((s) => s.hanzi).join('').replace(/[^\u3005\u3007\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u{20000}-\u{3ffff}]/gu, '')
+
 /** One line without control characters, which PostgreSQL would partly refuse. */
 const line = (max: number) => z.string().trim().max(max).regex(/^[^\p{Cc}\p{Cs}]*$/u)
 export const Syllable = z.string().regex(/^[\p{L}\p{M}]{1,10}$/u)
@@ -54,6 +58,10 @@ const content = {
   rights: Rights.nullable(),
 }
 
+/** An upload of one or more files. It exists from its first article on. */
+export const ImportRef = z.object({ id: z.uuid(), /** Its files, to recognize it later. */ name: line(200) })
+export type ImportRef = z.infer<typeof ImportRef>
+
 /** The whole article, new or changed. Its id is made in the browser, so that sending it twice does not make two. */
 export const SaveArticle = z.object({
   ...content,
@@ -61,6 +69,8 @@ export const SaveArticle = z.object({
   version: z.number().int().min(0),
   /** null: the rules decide. */
   topics: ArticleTopics.nullable(),
+  /** With a new article: the upload that it came with. */
+  import: ImportRef.optional(),
 })
 export type SaveArticle = z.infer<typeof SaveArticle>
 
@@ -126,6 +136,8 @@ export type ArticleFilter = z.infer<typeof ArticleFilter>
 /** The one saved last comes first; cursor is the nextCursor of the answer before. */
 export const ArticleQuery = z.object({
   show: ArticleFilter.default('all'),
+  /** Only those that came with this upload. */
+  import: z.uuid().optional(),
   cursor: z.string().regex(/^\d{1,13}_[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(50),
 })
@@ -176,3 +188,36 @@ export type ApprovedList = z.infer<typeof ApprovedList>
 /** Everything to go on writing from an approved version. */
 export const ApprovedArticle = Article.pick({ title: true, sentences: true, source: true, sourceUrl: true, rights: true, level: true, topics: true })
 export type ApprovedArticle = z.infer<typeof ApprovedArticle>
+
+/** So many articles can be uploaded at once. */
+export const MOST_ARTICLES = 200
+/** All texts of one question together, which keeps it below the 1 MB that the server accepts. */
+export const MOST_TO_COMPARE = 200_000
+
+/** Asks which texts are there already; each is a textKey(). */
+export const CompareTexts = z.object({
+  texts: z.array(z.string().min(1).max(LONGEST_ARTICLE * 2).regex(/^[^\p{Cs}\0]*$/u)).min(1).max(MOST_ARTICLES),
+})
+export type CompareTexts = z.infer<typeof CompareTexts>
+/** One for each text, in their order: an article with the same one, or null. */
+export const SameTexts = z.object({ items: z.array(z.object({ id: z.uuid(), title: z.string() }).nullable()) })
+export type SameTexts = z.infer<typeof SameTexts>
+
+export const ImportItem = z.object({
+  id: z.uuid(), name: z.string(), createdAt: z.iso.datetime(),
+  /** null: that account is gone. */
+  author: Colleague.nullable(),
+  /** Articles that are still there. */
+  articles: z.number().int(),
+  /** Those that nobody has changed or submitted since. Undoing the upload deletes only these. */
+  untouched: z.number().int(),
+})
+export type ImportItem = z.infer<typeof ImportItem>
+/** The newest first; cursor as in ArticleQuery. */
+export const ImportQuery = ArticleQuery.pick({ cursor: true, limit: true })
+export type ImportQuery = z.infer<typeof ImportQuery>
+export const ImportPage = z.object({ items: z.array(ImportItem), nextCursor: z.string().nullable() })
+export type ImportPage = z.infer<typeof ImportPage>
+/** What undoing an upload did. */
+export const UndoneImport = z.object({ deleted: z.number().int(), kept: z.number().int() })
+export type UndoneImport = z.infer<typeof UndoneImport>

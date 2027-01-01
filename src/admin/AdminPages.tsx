@@ -16,6 +16,7 @@ import Overview from './Overview'
 import Team from './Team'
 import TopicPage from './TopicPage'
 import Topics from './Topics'
+import Upload from './Upload'
 import './admin.css'
 
 const missing = <ComingSoon title="Không tìm thấy trang" missing />
@@ -39,6 +40,7 @@ export default function AdminPages() {
       <Route path="/admin/lessons/:id/try" element={<LessonTrial />} />
       <Route path="/admin/articles" element={<Articles />} />
       <Route path="/admin/articles/:id" element={<ArticlePage />} />
+      <Route path="/admin/import" element={<Upload />} />
       <Route path="/admin/topics" element={<Topics />} />
       <Route path="/admin/topics/:slug" element={<TopicPage />} />
       <Route path="/admin/classifier" element={<ClassifierPage />} />

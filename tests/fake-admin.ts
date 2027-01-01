@@ -1,6 +1,6 @@
 import {
-  AddMember, ArchiveArticle, ArticleVersion, BUILT_IN_LESSONS, canRestore, ChangeMember, ChangeTopic, ChangeWords, Classifier, CLASSIFIER, Confirm, countHanzi, HideLesson, isUnapproved, keepsPlaces, LessonCard, LessonVersion, minutesOf, missingIn, missingInLesson, OrderTopics, PublishArticle, ReturnArticle, SaveArticle, SaveLesson, shippedWords, sortArticle, standingAt, TOPICS, topicsByRules, visibilityOf,
-  type Action, type ApprovedArticle, type ApprovedList, type Article, type ArticlePage, type LessonList, type LessonSentences, type Library, type LogDetail, type LogEntry, type LogPage, type Member, type Reading, type ReadingItem, type ReadingPage, type ReadingTopics, type Role, type StaffLesson, type Team, type TopicChange, type TopicChanges, type TopicSlug,
+  AddMember, ArchiveArticle, ArticleVersion, BUILT_IN_LESSONS, canRestore, ChangeMember, ChangeTopic, ChangeWords, Classifier, CLASSIFIER, CompareTexts, Confirm, countHanzi, HideLesson, isUnapproved, keepsPlaces, LessonCard, LessonVersion, minutesOf, missingIn, missingInLesson, OrderTopics, PublishArticle, ReturnArticle, SaveArticle, SaveLesson, shippedWords, sortArticle, standingAt, textKey, TOPICS, topicsByRules, visibilityOf,
+  type Action, type ApprovedArticle, type ApprovedList, type Article, type ArticlePage, type ImportItem, type ImportPage, type LessonList, type LessonSentences, type Library, type LogDetail, type LogEntry, type LogPage, type Member, type Reading, type ReadingItem, type ReadingPage, type ReadingTopics, type Role, type SameTexts, type StaffLesson, type Team, type TopicChange, type TopicChanges, type TopicSlug, type UndoneImport,
 } from '@schinese/shared'
 
 /** The admin area in memory, for tests of the web app. The real rules are tested in server/test/. */
@@ -13,6 +13,9 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
   const articles: Article[] = []
   /** Approved versions by article, newest first. */
   const approved = new Map<string, { from: string; article: Article }[]>()
+  /** Uploads, the newest first, and the one that an article came with. */
+  const imports: Pick<ImportItem, 'id' | 'name' | 'author' | 'createdAt'>[] = []
+  const cameWith = new Map<string, string>()
   const lessons: StaffLesson[] = []
   /** What learners get, by lesson. */
   const published = new Map<string, { card: LessonCard } & LessonSentences>()
@@ -37,7 +40,7 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
   const itemOf = ({ sentences: _, source: _s, sourceUrl: _u, next: _n, ...item }: Reading): ReadingItem => item
   const roleOf = (email: string | null) => team.find((m) => m.email === email)?.role ?? null
   const admin = {
-    team, log, topics, topic, roleOf, articles, lessons,
+    team, log, topics, topic, roleOf, articles, lessons, imports,
     /** Whether the password was typed again a moment ago. */
     confirmed: false,
     join(email: string, role: Role, first = '', last = '') {
@@ -51,7 +54,7 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
     },
     /** Saves an article as this person, who needs no role for it. */
     write(member: Member, id: string, body: Partial<SaveArticle>): Article {
-      const { version: _, topics: chosen, ...content } = SaveArticle.parse({
+      const { version: _, topics: chosen, import: upload, ...content } = SaveArticle.parse({
         version: 0, title: '', sentences: [], topics: null, level: null, levelBy: 'rules', source: '', sourceUrl: '', rights: null, ...body,
       })
       const at = articles.findIndex((a) => a.id === id)
@@ -62,6 +65,13 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
       const article: Article = {
         state: 'draft', note: null, liveVersion: null, next: null, archived: false, ...before, ...content, id, version: (before?.version ?? 0) + 1, evidence, topics: chosen ?? topicsByRules(evidence), topicsBy: chosen ? 'person' : 'rules',
         author: before ? before.author : editor, editor, createdAt: before?.createdAt ?? now, updatedAt: now,
+      }
+      if (upload && !before) {
+        if (!imports.some((i) => i.id === upload.id)) {
+          imports.unshift({ ...upload, author: editor, createdAt: now })
+          admin.note('import.added', member, null, { import: upload.id })
+        }
+        cameWith.set(id, upload.id)
       }
       articles.unshift(article)
       return article
@@ -134,11 +144,33 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
       const me = { ...team.find((m) => m.email === email)! }
       if (method === 'GET' && path === '/articles') {
         const show = query.get('show')
-        const found = articles.filter((a) => (show === 'mine' ? a.author?.id === me.id : show === 'waiting' ? a.state === 'waiting' : show !== 'topic' || !a.topics))
+        const upload = query.get('import')
+        const found = articles.filter((a) => (!upload || cameWith.get(a.id) === upload) && (show === 'mine' ? a.author?.id === me.id : show === 'waiting' ? a.state === 'waiting' : show !== 'topic' || !a.topics))
         const from = Number(query.get('cursor') ?? 0)
         const items = found.slice(from, from + 50).map(({ id, version, state, liveVersion, next, archived, title, topics, level, author, updatedAt, sentences }) =>
           ({ id, version, state, liveVersion, next, archived, title, topics, level, author, updatedAt, hanzi: sentences.reduce((n, s) => n + countHanzi(s.hanzi), 0) }))
         return [200, { items, nextCursor: found.length > from + 50 ? String(from + 50) : null } satisfies ArticlePage]
+      }
+      if (method === 'POST' && path === '/imports/compare') {
+        const items = CompareTexts.parse(body).texts.map((t) => [...articles].reverse().find((a) => textKey(a.sentences) === t)).map((a) => (a ? { id: a.id, title: a.title } : null))
+        return [200, { items } satisfies SameTexts]
+      }
+      if (path.startsWith('/imports')) {
+        const of = (id: string) => articles.filter((a) => cameWith.get(a.id) === id)
+        const untouched = (a: Article) => a.version === 1 && a.state === 'draft' && !approved.has(a.id)
+        if (method === 'GET') {
+          const items = imports.filter((i) => of(i.id).length).map((i) => ({ ...i, articles: of(i.id).length, untouched: of(i.id).filter(untouched).length }))
+          return [200, { items, nextCursor: null } satisfies ImportPage]
+        }
+        const upload = imports.find((i) => path === `/imports/${i.id}`)
+        if (!upload) return [404, 'no_import']
+        if (me.role !== 'admin' && upload.author?.id !== me.id) return [403, 'not_author']
+        const gone = of(upload.id).filter(untouched)
+        for (const a of gone) articles.splice(articles.indexOf(a), 1)
+        const kept = of(upload.id).length
+        if (!kept) imports.splice(imports.indexOf(upload), 1)
+        admin.note('import.undone', me, upload.author?.id === me.id ? null : team.find((m) => m.id === upload.author?.id) ?? null, { import: upload.id, articles: gone.length })
+        return [200, { deleted: gone.length, kept } satisfies UndoneImport]
       }
       const [, , articleId, articleStep, number] = path.split('/')
       if (path.startsWith('/articles/') && articleStep) {

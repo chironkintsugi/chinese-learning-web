@@ -37,6 +37,7 @@ model User {
   affected       AuditEntry[]    @relation("subject")
   written        Article[]       @relation("author")
   edited         Article[]       @relation("editor")
+  imports        Import[]
   lessonsWritten Lesson[]        @relation("lessonAuthor")
   lessonsEdited  Lesson[]        @relation("lessonEditor")
 
@@ -213,15 +214,39 @@ model Article {
   editorId   String?  @map("editor_id") @db.Uuid
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt  DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
+  /// SHA-256 of textKey(sentences), to find the same text again; null without Chinese characters
+  textHash   String?  @map("text_hash")
+  /// The upload it came with
+  importId   String?  @map("import_id") @db.Uuid
 
-  author User? @relation("author", fields: [authorId], references: [id], onDelete: SetNull)
-  editor User? @relation("editor", fields: [editorId], references: [id], onDelete: SetNull)
+  author User?   @relation("author", fields: [authorId], references: [id], onDelete: SetNull)
+  editor User?   @relation("editor", fields: [editorId], references: [id], onDelete: SetNull)
+  import Import? @relation(fields: [importId], references: [id], onDelete: SetNull)
 
   versions ArticleVersion[]
 
   @@index([updatedAt, id])
   @@index([authorId])
+  @@index([textHash])
+  @@index([importId])
   @@map("articles")
+}
+
+/// An upload of articles, so that it can be undone as a whole
+model Import {
+  /// Made in the browser
+  id        String   @id @db.Uuid
+  /// Names of the files
+  name      String
+  /// Null when that account is gone. Not user_id: the articles do not belong to that person and stay
+  authorId  String?  @map("author_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  author   User?     @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  articles Article[]
+
+  @@index([createdAt, id])
+  @@map("imports")
 }
 
 /// What an admin has approved. Learners are answered from here only. The content never changes; a version that nobody
