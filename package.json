@@ -20,6 +20,7 @@
     "db:setup": "npm run db:setup -w server",
     "db:migrate": "npm run db:migrate -w server",
     "make-admin": "npm run make-admin -w server --",
+    "measure-ai": "npm run measure-ai -w server",
     "check": "npm run typecheck && npm run lint && npm test && npm run build && npm run build -w server"
   },
   "dependencies": {

@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import type { AddMember, ApprovedArticle, ApprovedList, ArchiveArticle, Article, ArticleFilter, ArticlePage, ArticleVersion, ChangeMember, ChangeTopic, ChangeWords, Classifier, CompareTexts, Confirm, FetchedPage, HideLesson, ImportPage, LessonFilter, LessonItem, LessonList, LessonVersion, LogPage, Member, OrderTopics, PageLink, PublishArticle, ReturnArticle, SameTexts, SaveArticle, SaveLesson, StaffLesson, Team, TopicChanges, TopicSlug, UndoneImport } from '@schinese/shared'
+import type { AddMember, AiSettings, AiStatus, ApprovedArticle, ApprovedList, ArchiveArticle, Article, ArticleFilter, ArticlePage, ArticleVersion, ChangeMember, ChangeTopic, ChangeWords, Classifier, CompareTexts, Confirm, DraftTranslations, FetchedPage, HideLesson, ImportPage, LessonFilter, LessonItem, LessonList, LessonVersion, LogPage, Member, OrderTopics, PageLink, PublishArticle, ReturnArticle, SameTexts, SaveArticle, SaveLesson, StaffLesson, Team, TopicChanges, TopicSlug, TranslateSentences, UndoneImport } from '@schinese/shared'
 import { useAccount } from '../account'
 import { ApiFailure, call } from '../api'
 
@@ -15,10 +15,15 @@ export const deleteTopicChanges = (slug: TopicSlug) => call<TopicChanges>('DELET
 export const putOrder = (body: OrderTopics) => call<TopicChanges>('PUT', '/admin/topics/order', body)
 export const putWords = (slug: TopicSlug, body: ChangeWords) => call<TopicChanges>('PUT', `/admin/topics/${slug}/words`, body)
 export const putClassifier = (body: Classifier) => call<TopicChanges>('PUT', '/admin/classifier', body)
+export const getAi = () => call<AiStatus>('GET', '/admin/ai')
+export const putAi = (body: AiSettings) => call<AiStatus>('PUT', '/admin/ai', body)
+export const postTranslation = (body: TranslateSentences) => call<DraftTranslations>('POST', '/admin/ai/translate', body)
 export const getArticles = (show: ArticleFilter, upload: string | null, cursor?: string) =>
   call<ArticlePage>('GET', `/admin/articles?show=${show}${upload ? `&import=${upload}` : ''}${cursor ? `&cursor=${cursor}` : ''}`)
 export const getArticle = (id: string) => call<Article>('GET', `/admin/articles/${id}`)
 export const putArticle = (id: string, body: SaveArticle) => call<Article>('PUT', `/admin/articles/${id}`, body)
+/** Asks the AI for a topic when the article has none. */
+export const postTopic = (id: string, body: ArticleVersion) => call<Article>('POST', `/admin/articles/${id}/topic`, body)
 export const deleteArticle = (id: string) => call<void>('DELETE', `/admin/articles/${id}`)
 export const getApprovedList = (id: string) => call<ApprovedList>('GET', `/admin/articles/${id}/versions`)
 export const getApproved = (id: string, version: number) => call<ApprovedArticle>('GET', `/admin/articles/${id}/versions/${version}`)

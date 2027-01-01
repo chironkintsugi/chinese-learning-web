@@ -22,9 +22,10 @@ The PostgreSQL tables. `server/prisma/schema.prisma` is the source of truth.
 | `password_resets` | `id` uuid | `user_id`, `code_hash`, `attempts`, `expires_at`, `created_at` | |
 | `sessions` | `token_hash` | `user_id`, `created_at`, `last_used_at`, `expires_at`, `confirmed_at` when staff last typed the password again, `user_agent` | |
 | `audit_log` | `id` serial | `at`, `action`, `actor_id` null for a command on the server, `subject_id`, `detail` jsonb | |
-| `topics` | `slug` | `name_vi`, `name_zh`, `emoji`, `color`, `position`, `merged_into`, each null when it is as the app ships it; `hidden` | |
+| `topics` | `slug` | `name_vi`, `name_zh`, `emoji`, `color`, `hint`, `position`, `merged_into`, each null when it is as the app ships it; `hidden` | |
 | `topic_terms` | `topic`, `word` | `weight`; 0 is a word taken away from the topic | |
-| `settings` | `key` | `value` jsonb; under `classifier` the numbers that differ from the usual ones | |
+| `settings` | `key` | `value` jsonb; under `classifier` the numbers that differ from the usual ones, under `ai` the budget and whether to ask by itself | |
+| `ai_calls` | `id` serial | `at`, `kind` (`topic`, `translation`), `model`, `input_tokens`, `output_tokens`, `cost` in USD, `result` (`running`, `ok`, `refused`, `broken`, `failed`) | |
 | `articles` | `id` uuid from the browser | `state` (`draft`, `waiting`, `returned`), `note`, `archived`, `version`, `title`, `sentences` jsonb, `hanzi` their number of characters, `topic`, `more_topics`, `topics_by`, `evidence` jsonb, `level`, `level_by`, `source`, `source_url`, `rights`, `author_id`, `editor_id` who saved it last, `created_at`, `updated_at`, `text_hash`, `import_id` the upload it came with | |
 | `imports` | `id` uuid from the browser | `name` of the files, `author_id`, `created_at` | |
 | `article_versions` | `article_id, version` | the approved `title`, `sentences` jsonb, `hanzi`, `translated` whether each sentence has a translation, `topic`, `more_topics`, `level`, `source`, `source_url`, `rights`; `visible_from`, `visible_until` null while nothing follows, `published_at` when learners got the article first | |
@@ -53,7 +54,8 @@ The PostgreSQL tables. `server/prisma/schema.prisma` is the source of truth.
 - `topics`, `topic_terms` and `settings` hold only what admins changed. The rest ships in `shared/src/topics.ts` and `shared/src/topic-words.ts`, so deleting a row restores it, and rows that a version of the app does not know are left out when reading.
 - `lessons` works like `articles`, without topics. `id` is text, because a changed built-in lesson keeps its id; `sentences` may hold `start` and `end` in seconds.
 - The state of a lesson follows from its columns and is not saved: never published is a draft, `submitted_version` means that it waits, `version` above `published_version` that learners do not have the last changes. Learners are answered from the `published…` columns only, so a draft cannot reach them. `published_at` is the first time and never changes.
-- `articles.version` goes up with each change; who sends an older one is refused. `evidence` is what `classify()` said when title or characters last changed, so that words changed by admins later do not move an article.
+- `articles.version` goes up with each change; who sends an older one is refused. `evidence` is what `classify()` said when title or characters last changed, so that words changed by admins later do not move an article. What the AI said about the same text stands there too, under `ai`; `topics_by` is `rules`, `ai` or `person`.
+- `ai_calls` is there for the budget. A row is written before the request with the most that it can cost. It says neither who asked nor about what.
 - `articles.text_hash` is the SHA-256 of `textKey()` in `shared/src/articles.ts`: the Chinese characters alone, so that other punctuation does not hide the same text. Whoever changes `textKey()` has to compute the column again in a migration.
 - `imports` has a row from the first article of an upload on. It is deleted when undoing leaves nothing of it; the list leaves out uploads whose articles were all deleted one by one.
 - Learners are answered from `article_versions` only, so a draft, a note or a name cannot reach them. Which version they get follows from comparing `visible_from` and `visible_until` with the clock, so no job has to run when a time comes. At most one version of an article lies in the future.

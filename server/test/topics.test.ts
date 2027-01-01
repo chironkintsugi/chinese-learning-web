@@ -45,7 +45,7 @@ const person = async (role: Role | null, name = 'an') => {
 }
 const NOTHING = { topics: [], words: [], classifier: {} }
 const SLUGS = TOPICS.map((t) => t.slug)
-const unchanged = { nameVi: null, nameZh: null, emoji: null, color: null, position: null, hidden: false, mergedInto: null }
+const unchanged = { nameVi: null, nameZh: null, emoji: null, color: null, hint: null, position: null, hidden: false, mergedInto: null }
 
 describe('topics', () => {
   it('start as the app ships them, also for editors, who can change nothing', async () => {
@@ -70,6 +70,17 @@ describe('topics', () => {
     expect(await admin.log()).toEqual([
       ['topic.shown', { topic: 'food' }], ['topic.changed', { topic: 'food' }], ['topic.hidden', { topic: 'food' }], ['topic.changed', { topic: 'food' }],
     ])
+  })
+
+  it('have a hint for the AI, and an empty one brings back that of the app', async () => {
+    const admin = await person('admin')
+    expect((await admin.ask('PATCH', '/topics/food', { hint: ' Chỉ món ăn ' })).topics).toEqual([{ ...unchanged, slug: 'food', hint: 'Chỉ món ăn' }])
+    expect(await admin.ask('PATCH', '/topics/food', { hint: '' })).toEqual(NOTHING)
+    expect(await admin.ask('PATCH', '/topics/food', { hint: TOPICS[0].hint })).toEqual(NOTHING)
+    await admin.ask('PATCH', '/topics/food', { hint: 'x' })
+    expect(await admin.ask('DELETE', '/topics/food')).toEqual(NOTHING)
+    expect(await admin.refused('PATCH', '/topics/food', { hint: 'x'.repeat(301) })).toEqual([400, 'invalid_input'])
+    expect((await admin.log()).map(([action]) => action)).toEqual(['topic.restored', 'topic.hint', 'topic.hint', 'topic.hint'])
   })
 
   it('refuse what makes no sense', async () => {

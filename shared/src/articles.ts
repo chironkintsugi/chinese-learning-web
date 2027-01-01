@@ -26,6 +26,8 @@ export const ArticleSentence = z.object({
   vi: line(5000),
   /** Begins a new paragraph; the first sentence does so anyway. */
   para: z.literal(true).optional(),
+  /** The translation comes from the AI, and nobody has looked at it yet. */
+  draft: z.literal(true).optional(),
 }).refine((s) => s.pinyin.length > 0 && s.pinyin.length === countHanzi(s.hanzi), { path: ['pinyin'] })
 export type ArticleSentence = z.infer<typeof ArticleSentence>
 
@@ -35,6 +37,9 @@ export type Rights = z.infer<typeof Rights>
 /** Who decided: the rules, or a person, whom the rules never overrule. */
 export const DecidedBy = z.enum(['rules', 'person'])
 export type DecidedBy = z.infer<typeof DecidedBy>
+/** The same for topics: the AI is asked when the rules are not certain. */
+export const TopicsBy = z.enum(['rules', 'ai', 'person'])
+export type TopicsBy = z.infer<typeof TopicsBy>
 /** Of the working copy: being written, submitted to an admin, or returned with a note. What learners have is told by ArticleStanding. */
 export const ArticleState = z.enum(['draft', 'waiting', 'returned'])
 export type ArticleState = z.infer<typeof ArticleState>
@@ -67,17 +72,19 @@ export const SaveArticle = z.object({
   ...content,
   /** The version that was changed; 0 is a new article. Another one in the database means that somebody else was faster. */
   version: z.number().int().min(0),
-  /** null: the rules decide. */
+  /** null: the rules decide, or else the AI. */
   topics: ArticleTopics.nullable(),
   /** With a new article: the upload that it came with. */
   import: ImportRef.optional(),
 })
 export type SaveArticle = z.infer<typeof SaveArticle>
 
-/** What classify() said, with the strongest words only. */
+/** What classify() said, with the strongest words only, and what the AI said if it was asked about this text. */
 export const TopicSuggestions = z.object({
   suggestions: z.array(z.object({ slug: TopicSlug, points: z.number(), words: z.array(z.object({ word: z.string(), points: z.number() })) })),
   certain: z.boolean(),
+  /** main null: none of the topics fits. */
+  ai: z.object({ main: TopicSlug.nullable() }).optional(),
 })
 export type TopicSuggestions = z.infer<typeof TopicSuggestions>
 
@@ -114,9 +121,9 @@ export const Article = z.object({
   id: z.uuid(),
   /** Why it was returned; stays until it is submitted again. */
   note: z.string().nullable(),
-  /** null: the rules were not certain, and nobody has chosen yet. */
+  /** null: neither the rules nor the AI found one, and nobody has chosen yet. */
   topics: ArticleTopics.nullable(),
-  topicsBy: DecidedBy,
+  topicsBy: TopicsBy,
   evidence: TopicSuggestions,
   /** null: that account is gone. */
   author: Colleague.nullable(),
@@ -158,13 +165,16 @@ export function sortArticle({ title, sentences }: { title: string; sentences: { 
   }
 }
 
-/** The topic that the rules give an article: only a certain one. */
-export const topicsByRules = ({ suggestions, certain }: TopicSuggestions): ArticleTopics | null => (certain ? { main: suggestions[0].slug, more: [] } : null)
+/** What an article gets as long as no person has chosen: a topic that the rules are certain of, or else the one of the AI. */
+export function topicsByMachine({ suggestions, certain, ai }: TopicSuggestions): { topics: ArticleTopics | null; by: TopicsBy } {
+  if (certain) return { topics: { main: suggestions[0].slug, more: [] }, by: 'rules' }
+  return ai?.main ? { topics: { main: ai.main, more: [] }, by: 'ai' } : { topics: null, by: 'rules' }
+}
 
-export type Needed = 'title' | 'text' | 'topic' | 'level' | 'source' | 'rights'
-/** What an article lacks before it can be submitted. Translations are not required. */
-export function missingIn(a: Pick<Article, 'title' | 'topics' | 'level' | 'source' | 'rights'> & { sentences: unknown[] }): Needed[] {
-  const has: Record<Needed, boolean> = { title: !!a.title.trim(), text: a.sentences.length > 0, topic: !!a.topics, level: !!a.level, source: !!a.source.trim(), rights: !!a.rights }
+export type Needed = 'title' | 'text' | 'topic' | 'level' | 'source' | 'rights' | 'drafts'
+/** What an article lacks before it can be submitted. Translations are not required, but those of the AI need somebody who looks at them. */
+export function missingIn(a: Pick<Article, 'title' | 'topics' | 'level' | 'source' | 'rights'> & { sentences: { draft?: true }[] }): Needed[] {
+  const has: Record<Needed, boolean> = { title: !!a.title.trim(), text: a.sentences.length > 0, topic: !!a.topics, level: !!a.level, source: !!a.source.trim(), rights: !!a.rights, drafts: !a.sentences.some((s) => s.draft) }
   return (Object.keys(has) as Needed[]).filter((k) => !has[k])
 }
 

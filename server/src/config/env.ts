@@ -20,6 +20,8 @@ const Env = z.object({
   SMTP_PORT: z.coerce.number().int().min(1).max(65535).optional(),
   /** Sender, such as "SCHINESE <hello@example.com>"; SMTP_USER when not set. */
   MAIL_FROM: z.string().optional(),
+  /** Key for the Claude API. Without it everything about AI is hidden, and the rest works. */
+  ANTHROPIC_API_KEY: z.string().optional(),
 }).superRefine((env, ctx) => {
   const together = (names: (keyof typeof env)[], required = false) => {
     if (!required && names.every((n) => !env[n])) return

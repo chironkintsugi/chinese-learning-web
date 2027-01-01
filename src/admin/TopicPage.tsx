@@ -18,6 +18,7 @@ import { useToast } from '../toast'
 import { deleteTopicChanges, patchTopic, putWords } from './api'
 import LoadFailed from './LoadFailed'
 import TopicTile from '../components/TopicTile'
+import { useAi } from './use-ai'
 import { nameOf, useTopics } from './use-topics'
 
 /** So many words are drawn at first, and so many more each time. */
@@ -30,14 +31,15 @@ const weightLabel = (weight: number) => (weight === 0.5 ? '½' : weight.toLocale
 const weightOptions = (...weights: number[]) => [...new Set([0.5, 1, 2, 3, ...weights])].sort((a, b) => a - b)
   .map((w) => ({ value: String(w), label: w ? weightLabel(w) : 'Bỏ' }))
 
-function EditDialog({ topic, save, onClose }: DialogProps) {
+function EditDialog({ topic, save, onClose, ai }: DialogProps & { ai: boolean }) {
   const [nameVi, setNameVi] = useState(topic.nameVi)
   const [nameZh, setNameZh] = useState(topic.nameZh)
   const [emoji, setEmoji] = useState(topic.emoji)
   const [color, setColor] = useState(topic.color)
+  const [hint, setHint] = useState(topic.hint)
   const toast = useToast()
   const run = async () => {
-    const body = ChangeTopic.safeParse({ nameVi, nameZh, emoji, color })
+    const body = ChangeTopic.safeParse({ nameVi, nameZh, emoji, color, ...(ai && { hint }) })
     if (!body.success) throw new ApiFailure('invalid_input', body.error.issues.map((i) => String(i.path[0])))
     await save(patchTopic(topic.slug, body.data))
     toast({ text: 'Đã lưu chủ đề' })
@@ -54,6 +56,12 @@ function EditDialog({ topic, save, onClose }: DialogProps) {
         <TopicTile emoji={emoji} color={color} />
         <label className="grow staff-field">Màu<input type="range" min={0} max={359} value={color} onChange={(e) => setColor(Number(e.target.value))} /></label>
       </div>
+      {ai && (
+        <>
+          <label className="staff-field">Gợi ý cho AI<textarea rows={3} maxLength={300} value={hint} onChange={(e) => setHint(e.target.value.replace(/\s*[\r\n]+\s*/g, ' '))} /></label>
+          <p>Cho AI biết bài nào thuộc chủ đề này. Để trống thì dùng lời có sẵn.</p>
+        </>
+      )}
     </ConfirmDialog>
   )
 }
@@ -103,7 +111,7 @@ function SplitDialog({ topic, into, save, onClose }: DialogProps & { into: Topic
   )
 }
 
-function RestoreDialog({ topic, save, onClose }: DialogProps) {
+function RestoreDialog({ topic, save, onClose, ai }: DialogProps & { ai: boolean }) {
   const toast = useToast()
   const run = async () => {
     await save(deleteTopicChanges(topic.slug))
@@ -112,6 +120,7 @@ function RestoreDialog({ topic, save, onClose }: DialogProps) {
   return (
     <ConfirmDialog title="Khôi phục chủ đề?" item={nameOf(topic)} action="Khôi phục" danger run={run} onClose={onClose}>
       <p>Tên, biểu tượng, màu và danh sách từ trở về như lúc đầu; chủ đề không còn ẩn hoặc gộp. Những từ đã thêm hoặc sửa sẽ mất. Vị trí trong danh sách không đổi.</p>
+      {ai && <p>Gợi ý cho AI cũng trở về như lúc đầu.</p>}
     </ConfirmDialog>
   )
 }
@@ -222,6 +231,7 @@ export default function TopicPage() {
   const { slug } = useParams()
   const { role } = useAccount()
   const { changes, topics, failure, load, save } = useTopics()
+  const ai = !!useAi().ai
   const [dialog, setDialog] = useState<'edit' | 'hide' | 'merge' | 'split' | 'restore' | null>(null)
   const topic = topics.find((t) => t.slug === slug)
   const name = topic && nameOf(topic)
@@ -232,7 +242,7 @@ export default function TopicPage() {
   const into = topics.find((t) => t.slug === topic.mergedInto)
   const merged = topics.filter((t) => t.mergedInto === topic.slug)
   const change = changes?.topics.find((t) => t.slug === slug)
-  const changed = !!change && (change.hidden || !!change.mergedInto || [change.nameVi, change.nameZh, change.emoji, change.color].some((x) => x !== null))
+  const changed = !!change && (change.hidden || !!change.mergedInto || [change.nameVi, change.nameZh, change.emoji, change.color, change.hint].some((x) => x !== null))
     || !!changes?.words.some((w) => w.slug === slug)
   const props = { topic, save, onClose: () => setDialog(null) }
   return (
@@ -256,11 +266,11 @@ export default function TopicPage() {
           <Words key={topic.slug} topic={topic} topics={topics} changes={changes} save={save} />
         </>
       )}
-      {dialog === 'edit' ? <EditDialog {...props} />
+      {dialog === 'edit' ? <EditDialog {...props} ai={ai} />
         : dialog === 'hide' ? <HideDialog {...props} />
         : dialog === 'merge' ? <MergeDialog {...props} topics={topics} />
         : dialog === 'split' && into ? <SplitDialog {...props} into={into} />
-        : dialog === 'restore' && <RestoreDialog {...props} />}
+        : dialog === 'restore' && <RestoreDialog {...props} ai={ai} />}
     </div>
   )
 }

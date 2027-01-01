@@ -309,7 +309,7 @@ test('an editor reads topics and classifier but changes nothing', async ({ page,
   await expect(page.getByRole('status')).toContainText('Chắc chắn: Thể thao')
   await expect(page.locator('main').getByRole('spinbutton')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Lưu' })).toHaveCount(0)
-  expect(asked(api)).toEqual(['GET /admin/topics'])
+  expect(asked(api).sort()).toEqual(['GET /admin/ai', 'GET /admin/topics'])
 })
 
 test.describe('topics', () => {
@@ -467,7 +467,7 @@ test.describe('classifier', () => {
     await expect(status).toContainText('Không có từ nào quen thuộc')
     await text.fill('球'.repeat(10_001))
     await expect(status).toContainText('Bài có 10.001 chữ Hán, tối đa 10.000.')
-    expect(asked(api)).toEqual(['GET /admin/topics'])
+    expect(asked(api).sort()).toEqual(['GET /admin/ai', 'GET /admin/topics'])
   })
 
   test('numbers count in the box before they are saved', async ({ page, api }) => {

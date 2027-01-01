@@ -42,14 +42,14 @@ Conventions and the planned endpoints. The exact shapes live in `shared/`.
 | admin 1 | `DELETE /api/admin/team/:id` * | admin | take the role away, not the account; same errors |
 | admin 1 | `GET /api/admin/log` | admin | what staff did, newest first, `?limit=&cursor=` |
 | admin 2 | `GET /api/admin/topics` | editor | what admins changed about topics, their words and the numbers of the classifier; everything else ships in `shared/`. The five routes below answer with the same |
-| admin 2 | `PATCH /api/admin/topics/:slug` | admin | any of `nameVi`, `nameZh`, `emoji`, `color`, `hidden`, `mergedInto`; `409 topic_merged` when the other topic is merged itself, `409 topic_has_merged` when others are merged into this one |
+| admin 2 | `PATCH /api/admin/topics/:slug` | admin | any of `nameVi`, `nameZh`, `emoji`, `color`, `hint` for the AI (empty: the one of the app), `hidden`, `mergedInto`; `409 topic_merged` when the other topic is merged itself, `409 topic_has_merged` when others are merged into this one |
 | admin 2 | `PUT /api/admin/topics/order` | admin | `order`: every slug once |
 | admin 2 | `PUT /api/admin/topics/:slug/words` | admin | `words`, up to 500 with `word` and `weight` from 0 (taken away) to 5, or null for the usual one |
 | admin 2 | `DELETE /api/admin/topics/:slug` | admin | back to how the app ships it, except for its place |
 | admin 2 | `PUT /api/admin/classifier` | admin | all numbers of `classify()` |
 | admin 3 | `GET /api/admin/articles` | editor | articles without their text, the one saved last first; `?show=all`, `mine`, `waiting` (for an admin) or `topic` (needs a topic), `?import=` for those of one upload, `?limit=&cursor=` |
 | admin 3 | `GET /api/admin/articles/:id` | editor | the whole article; `404 no_article` |
-| admin 3 | `PUT /api/admin/articles/:id` | editor | add or change: the whole content with the `version` it started from, 0 for a new one, whose id the browser makes; `topics: null` leaves them to the rules. Answers the article; sending the same again changes nothing. `403 not_author` when an editor changes the article of somebody else, `409 article_changed` when the version is outdated, `409 article_waiting` when an editor changes one that is submitted, `404 no_article` when it was deleted |
+| admin 3 | `PUT /api/admin/articles/:id` | editor | add or change: the whole content with the `version` it started from, 0 for a new one, whose id the browser makes; `topics: null` leaves them to the rules and the AI. A sentence with `draft: true` has a translation of the AI that nobody has looked at; such an article is `article_incomplete`. Answers the article; sending the same again changes nothing. `403 not_author` when an editor changes the article of somebody else, `409 article_changed` when the version is outdated, `409 article_waiting` when an editor changes one that is submitted, `404 no_article` when it was deleted |
 | admin 3 | `DELETE /api/admin/articles/:id` | admin | `204`; `404 no_article`, `409 article_published` while learners can read it |
 | admin 4 | `PUT /api/admin/articles/:id` | editor | also takes `import` with `id` and `name` for a new article that comes from a file. The first one creates the upload; `403 not_author` when it belongs to somebody else |
 | admin 4 | `GET /api/admin/imports` | editor | uploads of which something is left, the newest first, with the number of `articles` and of those that are `untouched`; `?limit=&cursor=` |
@@ -64,6 +64,10 @@ Conventions and the planned endpoints. The exact shapes live in `shared/`.
 | admin 5 | `POST /api/admin/articles/:id/publish` | admin | `version` that was read: learners get it at once, or from `at` on, at most 366 days ahead; it replaces another version that waits for its time. `409 article_changed`, `409 article_incomplete`, `409 article_visible` when learners have this version already and `at` is later |
 | admin 5 | `DELETE /api/admin/articles/:id/publish` | admin | call off the time. If it has come meanwhile, nothing changes, and `liveVersion` in the answer says so |
 | admin 5 | `POST /api/admin/articles/:id/archive` | admin | `archived`: take it from learners or give it back; `409 article_unpublished` |
+| admin 8 | `GET /api/admin/ai` | editor | whether the server has a key (`enabled`), the `budget` of a month in USD, whether the web app asks by itself (`auto`), what is `spent`, and whether it is `usedUp` |
+| admin 8 | `PUT /api/admin/ai` | admin | `budget` up to 1,000 and `auto`; answers the same |
+| admin 8 | `POST /api/admin/articles/:id/topic` | editor | `version`: asks the AI when the article has no topic, and answers the article with the same version. `404 no_article`, `403 not_author`, `409 article_changed`, and the errors below |
+| admin 8 | `POST /api/admin/ai/translate` | editor | `title` and up to 100 `sentences` with `hanzi`, `vi` and whether a draft is `asked` for, at most 20,000 characters: `items` with one draft or null for each. Changes nothing. Both routes: `409 ai_off` without a key, `409 ai_budget`, `422 ai_refused`, `503 ai_failed`, 600 questions an hour per person |
 | admin 5 | `GET /api/articles` | yes | published articles without their text, the one that became visible last first; `?topic=`, `?level=`, `?read=yes` or `no` by what this learner has marked, `?q=` part of the title, `?limit=&cursor=` |
 | admin 5 | `GET /api/articles/topics` | yes | the topics that have published articles, with their number |
 | admin 5 | `GET /api/articles/:id` | yes | the text, its source and the article to read `next`; `404 no_reading`, also for drafts, planned and archived ones |
@@ -84,4 +88,4 @@ The endpoints marked "reset" belong to [password-reset.md](../specs/password-res
 
 The endpoints marked "admin" belong to [admin.md](../specs/admin.md). Whoever lacks the role gets `404 not_found`, as if they did not exist; without a session it is `401`. The routes marked with * answer `403 password_needed` until `POST /api/admin/confirm` has succeeded, or `403 password_missing`.
 
-Later: `GET /api/leaderboard`, payments, AI features.
+Later: `GET /api/leaderboard`, payments, AI features for learners.

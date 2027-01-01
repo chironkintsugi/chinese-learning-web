@@ -58,6 +58,10 @@ Somebody without a role is a learner. For them the admin area does not exist: th
 3. **Deciding.** The rules call a topic certain when enough different words speak for it and it is far ahead of the second. Otherwise Claude Haiku 5.5 is asked. If it is not set up, fails, declines or its budget is used up, the article waits under "Cần chọn chủ đề".
 4. **Showing why.** Editors see the first three suggestions, the words that spoke for them, and who decided: rules, AI or a person. One click changes the topic. A topic chosen by a person is never overwritten.
 
+**Asking the AI.** Saving never waits for it: the article is saved first, and then the page asks about it. Admins can switch that off; a button "Hỏi AI" always stays. The AI gets the title, the characters and the topics in use, each with a hint that admins can change, and answers one topic or none. Its answer belongs to that text: a better translation keeps it, other characters do not. It makes no new version, so an upload can still be undone. An upload asks about each uncertain article; when the budget is used up, or after the third question without an answer, it stops asking and says so.
+
+**Budget.** 2 USD for each calendar month (UTC) to start with. Before a request, the most that it can cost is taken out of the budget and afterwards replaced with what it did cost, so that many at once cannot overshoot. When nobody knows whether an unanswered request was billed, the most stays. If the connection breaks and the request is repeated by itself, the first try is not counted.
+
 An article has one main topic and up to two more. The server decides what is saved; the browser runs the same function only for the preview.
 
 The word list starts from the 238 topics of the HSK vocabulary in this app, assigned to 22 topics for articles, with words added by hand where that is too thin, mainly for HSK 1 and 2. It ships with the code: `shared/topic-words.txt` is the source, `npm test -- -u` writes `shared/src/topic-words.ts` from it. The database holds only what admins changed, so that restoring a topic means deleting those rows. Its place in the list stays, because the order has a button of its own.
@@ -90,7 +94,7 @@ Files are read in the browser and only text is sent, as JSON. The server neither
 
 ### Translation
 
-It comes from the file or is typed. "Dịch nháp" asks Haiku for a draft of the missing sentences. Drafts are marked, and the article cannot be submitted before somebody has looked at each.
+It comes from the file or is typed. "Dịch nháp bằng AI" asks Haiku for a draft of the missing sentences, up to 20 at a time, so that the first ones come soon; it can be stopped and undone. Drafts are marked, and the article can neither be submitted nor published before somebody has looked at each: "Đã xem" goes on to the next one, and correcting a draft counts as looking at it. Other translations are never replaced.
 
 ### For learners
 
@@ -128,7 +132,7 @@ Only additions; nothing that exists changes. Each milestone brings its own table
 | `audit_log` | 1 | the log |
 | `topics` | 2 | slug, names in Vietnamese and Chinese, emoji, color, position, hidden, merged into; milestone 8 adds a hint for the AI |
 | `topic_terms` | 2 | words added, removed or weighted by admins |
-| `settings` | 2 | numbers of the classifier; later the AI budget |
+| `settings` | 2 | numbers of the classifier; from milestone 8 on also the AI budget and whether to ask by itself |
 | `articles` | 3 | the working copy: title, sentences as `jsonb`, topics with their origin and evidence, level, source and rights, state, version, who wrote it and who saved it last |
 | `imports`, `articles.import_id`, `articles.text_hash` | 4 | which upload an article came with; how the same text is found again |
 | `articles.note`, `articles.archived` | 5 | what an admin wants changed; taken from learners |
@@ -149,7 +153,7 @@ Only additions; nothing that exists changes. Each milestone brings its own table
 - Every route under `/api/admin` carries `@Staff(…)`, which reads the role from the database for each request. `server/test/admin.test.ts` finds the routes by itself and fails for one whose access is not listed.
 - Hiding a link in the web app is only tidiness.
 - **Links** (milestone 7): only `http` and `https`, no private or local addresses, checked again after each redirect and for the address that is really used, 10 seconds, 2 MB, only HTML, 60 pages an hour per person. The request names neither this app nor its owner.
-- **AI** (milestone 8): `ANTHROPIC_API_KEY` stays on the server. Only the text of articles goes out, never anything about learners. The text is data, not instructions: the worst it can do is a wrong suggestion, which a person sees. A budget per month is checked before each request.
+- **AI** (milestone 8): `ANTHROPIC_API_KEY` stays on the server. Only the text of articles goes out, never anything about learners. The text is data, not instructions: the worst it can do is a wrong suggestion, which a person sees. A budget per month is checked before each request, and a person can ask 600 questions an hour. `ai_calls` and the server window never hold what was sent or answered.
 - **Rights.** Somebody else's text needs permission or an open license, and every article names its source. A link is not a permission.
 
 ## Interface
@@ -182,7 +186,7 @@ Each fits one chat and leaves the app working. Start with: "Implement milestone 
 | 5 | Approving, publishing, reading | done |
 | 6 | Reading progress | done |
 | 7 | PDF and links | done |
-| 8 | AI | |
+| 8 | AI | built; accuracy and cost still have to be measured |
 | 9 | Table and own fields | |
 | 10 | Trial run and overview | |
 | 11 | Learners and Premium | |
@@ -194,7 +198,7 @@ Each fits one chat and leaves the app working. Start with: "Implement milestone 
 5. **Approving, publishing, reading.** Versions, times, the pages for learners, the menu entry. **Done when:** learners never receive a draft, a note or the name of an author; an article with a time appears by itself; the menu still needs no scrolling at 600px (`tests/e2e/sidebar.spec.ts`).
 6. **Reading progress.** **Done when:** what was read on one device shows on another; old saves and backups still load; a tab opened before the update goes on syncing, and after a reload nothing is missing.
 7. **PDF and links.** The character maps for Chinese PDFs are served by the app itself, like the strokes in `vite.config.ts`. **Done when:** Chinese PDFs are read correctly; a scan is named as such; tests refuse every kind of local address.
-8. **AI.** **Done when:** without a key everything else works; the budget stops requests and the page says so; a refusal or a broken answer leaves the article under "Cần chọn chủ đề"; accuracy and cost are measured on the passages of milestone 2 and reported.
+8. **AI.** **Done when:** without a key everything else works; the budget stops requests and the page says so; a refusal or a broken answer leaves the article under "Cần chọn chủ đề"; accuracy and cost are measured on the passages of milestone 2 and reported. **Open:** see [How well the AI sorts](#how-well-the-ai-sorts).
 9. **Table and own fields.** **Done when:** a reload or a shared link keeps the conditions; undo gives each article its old value; everything works by keyboard.
 10. **Trial run and overview.** Also how many suggestions people kept, and words suggested from corrected articles, which count only after an admin accepts them. **Done when:** a trial changes nothing; topics chosen by people stay as they are.
 11. **Learners and Premium.** **Done when:** giving and taking away show after the next sync; a blocked account gets in neither with password nor with Google nor by resetting the password, and its progress is kept.
@@ -220,6 +224,14 @@ What the numbers do not say:
 - `society` is by far the weakest: in the second measurement none of its four passages had it first, and for three it was not among the three. Texts about it use the words of other topics, such as health or family.
 
 `tests/unit/classify-passages.test.ts` repeats the second measurement on `tests/data/passages/check.txt`. Whoever improves the list with the mistakes in that file has to write new passages before stating numbers again.
+
+## How well the AI sorts
+
+Not measured yet: the key belongs to the owner. With `ANTHROPIC_API_KEY` in `server/.env`, `npm run measure-ai` asks about the 88 passages of `check.txt` with exactly the question that the server asks. It prints how often the AI alone, the AI where the rules are unsure, and both together are right, and what it cost. By the prices of January 2027 (0.10 USD for a million tokens in, 0.50 out) the whole run should stay below 0.15 USD, because no question can cost more than about 0.0017.
+
+To keep in mind with the numbers: about eight of these passages, on food and family, were seen while the hints for the AI were written.
+
+Milestone 8 is done when the numbers stand here.
 
 ## Decisions
 

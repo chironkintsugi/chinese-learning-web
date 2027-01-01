@@ -6,9 +6,11 @@ import { explainFailure } from '../api'
 import PageHeader from '../components/PageHeader'
 import { locale } from '../i18n'
 import { useToast } from '../toast'
+import AiPart from './AiPart'
 import { putClassifier } from './api'
 import LoadFailed from './LoadFailed'
 import TopicTile from '../components/TopicTile'
+import { useAi } from './use-ai'
 import { nameOf, useTopics } from './use-topics'
 
 /** Of each topic so many words are named. */
@@ -93,6 +95,7 @@ function TryBox({ changes, topics, numbers }: { changes: TopicChanges; topics: T
 export default function ClassifierPage() {
   const { role } = useAccount()
   const { changes, topics, failure, load, save } = useTopics()
+  const { ai, setAi } = useAi()
   /** Only fields that were typed into. */
   const [draft, setDraft] = useState<Partial<Record<Key, string>>>({})
   const [busy, setBusy] = useState(false)
@@ -163,6 +166,7 @@ export default function ClassifierPage() {
               </div>
             )}
           </form>
+          {ai && <AiPart ai={ai} onSaved={setAi} />}
         </>
       )}
     </div>

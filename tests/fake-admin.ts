@@ -1,6 +1,6 @@
 import {
-  AddMember, ArchiveArticle, ArticleVersion, BUILT_IN_LESSONS, canRestore, ChangeMember, ChangeTopic, ChangeWords, Classifier, CLASSIFIER, CompareTexts, Confirm, countHanzi, HideLesson, isUnapproved, keepsPlaces, LessonCard, LessonVersion, minutesOf, missingIn, missingInLesson, OrderTopics, PageLink, PublishArticle, ReturnArticle, SaveArticle, SaveLesson, shippedWords, sortArticle, standingAt, textKey, TOPICS, topicsByRules, visibilityOf,
-  type Action, type ApprovedArticle, type ApprovedList, type Article, type ArticlePage, type FetchedPage, type ImportItem, type ImportPage, type LessonList, type LessonSentences, type Library, type LogDetail, type LogEntry, type LogPage, type Member, type Reading, type ReadingItem, type ReadingPage, type ReadingTopics, type Role, type SameTexts, type StaffLesson, type Team, type TopicChange, type TopicChanges, type TopicSlug, type UndoneImport,
+  AddMember, AiSettings, ArchiveArticle, ArticleVersion, BUILT_IN_LESSONS, canRestore, ChangeMember, ChangeTopic, ChangeWords, Classifier, CLASSIFIER, CompareTexts, Confirm, countHanzi, HideLesson, isUnapproved, keepsPlaces, LessonCard, LessonVersion, minutesOf, missingIn, missingInLesson, OrderTopics, PageLink, PublishArticle, ReturnArticle, SaveArticle, SaveLesson, shippedWords, sortArticle, standingAt, textKey, TOPICS, topicsByMachine, TranslateSentences, visibilityOf,
+  type Action, type AiStatus, type ApprovedArticle, type ApprovedList, type Article, type ArticlePage, type DraftTranslations, type FetchedPage, type ImportItem, type ImportPage, type LessonList, type LessonSentences, type Library, type LogDetail, type LogEntry, type LogPage, type Member, type Reading, type ReadingItem, type ReadingPage, type ReadingTopics, type Role, type SameTexts, type StaffLesson, type Team, type TopicChange, type TopicChanges, type TopicSlug, type UndoneImport,
 } from '@schinese/shared'
 
 /** The admin area in memory, for tests of the web app. The real rules are tested in server/test/. */
@@ -24,7 +24,7 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
   const topic = (slug: TopicSlug) => {
     const found = topics.topics.find((t) => t.slug === slug)
     if (found) return found
-    const added: TopicChange = { slug, nameVi: null, nameZh: null, emoji: null, color: null, position: null, hidden: false, mergedInto: null }
+    const added: TopicChange = { slug, nameVi: null, nameZh: null, emoji: null, color: null, hint: null, position: null, hidden: false, mergedInto: null }
     topics.topics.push(added)
     return added
   }
@@ -43,6 +43,14 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
   const roleOf = (email: string | null) => team.find((m) => m.email === email)?.role ?? null
   const admin = {
     team, log, topics, topic, roleOf, articles, lessons, imports, pages,
+    /** Off, like on a server without a key, until a test turns it on. topic and translate say what it answers, or a code why not. */
+    ai: {
+      status: { enabled: false, budget: 2, auto: true, spent: 0, usedUp: false } as AiStatus,
+      topic: null as TopicSlug | null | { code: string },
+      translate: ((hanzi) => `Dịch: ${[...hanzi].length}`) as (hanzi: string) => string | null | { code: string },
+      /** Titles of the articles whose topic was asked for. */
+      asked: [] as string[],
+    },
     /** Whether the password was typed again a moment ago. */
     confirmed: false,
     join(email: string, role: Role, first = '', last = '') {
@@ -62,10 +70,12 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
       const at = articles.findIndex((a) => a.id === id)
       const before = at < 0 ? undefined : articles.splice(at, 1)[0]
       const now = new Date().toISOString()
-      const evidence = sortArticle(content, topics)
+      const same = before?.title === content.title && textKey(before.sentences) === textKey(content.sentences)
+      const evidence = same ? before.evidence : sortArticle(content, topics)
+      const machine = topicsByMachine(evidence)
       const editor = { id: member.id, first: member.first, last: member.last }
       const article: Article = {
-        state: 'draft', note: null, liveVersion: null, next: null, archived: false, ...before, ...content, id, version: (before?.version ?? 0) + 1, evidence, topics: chosen ?? topicsByRules(evidence), topicsBy: chosen ? 'person' : 'rules',
+        state: 'draft', note: null, liveVersion: null, next: null, archived: false, ...before, ...content, id, version: (before?.version ?? 0) + 1, evidence, topics: chosen ?? machine.topics, topicsBy: chosen ? 'person' : machine.by,
         author: before ? before.author : editor, editor, createdAt: before?.createdAt ?? now, updatedAt: now,
       }
       if (upload && !before) {
@@ -144,6 +154,13 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
       if (!roleOf(email)) return [404, 'not_found']
       if (method === 'GET' && path === '/topics') return [200, topics]
       const me = { ...team.find((m) => m.email === email)! }
+      if (method === 'GET' && path === '/ai') return [200, admin.ai.status]
+      if (method === 'PUT' && path === '/ai' && me.role === 'admin') return [200, Object.assign(admin.ai.status, AiSettings.parse(body), { usedUp: admin.ai.status.spent >= AiSettings.parse(body).budget })]
+      if (method === 'POST' && path === '/ai/translate') {
+        const all = TranslateSentences.parse(body).sentences.map((s) => (s.asked ? admin.ai.translate(s.hanzi) : null))
+        const failed = all.find((a) => a !== null && typeof a === 'object')
+        return failed ? [503, (failed as { code: string }).code] : [200, { items: all as (string | null)[] } satisfies DraftTranslations]
+      }
       if (method === 'GET' && path === '/articles') {
         const show = query.get('show')
         const upload = query.get('import')
@@ -191,9 +208,19 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
           const { title, sentences, source, sourceUrl, rights, level, topics } = one
           return [200, { title, sentences, source, sourceUrl, rights, level, topics } satisfies ApprovedArticle]
         }
-        if (articleStep !== 'submit' && me.role !== 'admin') return [404, 'not_found']
+        if (!['submit', 'topic'].includes(articleStep) && me.role !== 'admin') return [404, 'not_found']
         if (me.role !== 'admin' && a.author?.id !== me.id) return [403, 'not_author']
         const wrong = (version: number) => (version !== a.version ? 'article_changed' : missingIn(a).length ? 'article_incomplete' : null)
+        if (articleStep === 'topic') {
+          if (ArticleVersion.parse(body).version !== a.version) return [409, 'article_changed']
+          if (a.topics) return [200, a]
+          admin.ai.asked.push(a.title)
+          const { topic } = admin.ai
+          if (topic !== null && typeof topic === 'object') return [503, topic.code]
+          const evidence = { ...a.evidence, ai: { main: topic } }
+          const { topics, by } = topicsByMachine(evidence)
+          return [200, Object.assign(a, { evidence, topics, topicsBy: by })]
+        }
         if (articleStep === 'archive') {
           if (a.liveVersion === null) return [409, 'article_unpublished']
           a.archived = ArchiveArticle.parse(body).archived
@@ -312,7 +339,7 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
           }
         } else {
           topics.words = topics.words.filter((w) => w.slug !== slug)
-          Object.assign(topic(slug), { nameVi: null, nameZh: null, emoji: null, color: null, hidden: false, mergedInto: null })
+          Object.assign(topic(slug), { nameVi: null, nameZh: null, emoji: null, color: null, hint: null, hidden: false, mergedInto: null })
         }
         return [200, topics]
       }

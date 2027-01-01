@@ -126,14 +126,14 @@ export function useWriting<S extends Saved, D extends AnyDraft, B>(kind: Kind<S,
   const name = clean(draft.title)
   useEffect(() => showTitle(pathname), [pathname, name])
 
-  /** build answers what is sent for this version, or the sentence that says why it cannot be. */
-  const save = async (build: (version: number) => Promise<B | string>, version = draft.version) => {
+  /** build answers what is sent for this version, or the sentence that says why it cannot be. Gives what was saved. */
+  const save = async (build: (version: number) => Promise<B | string>, version = draft.version): Promise<S | undefined> => {
     if (busy) return
     setBusy(true)
     setProblem('')
     try {
       const body = await build(version)
-      if (typeof body === 'string') return setProblem(body)
+      if (typeof body === 'string') return void setProblem(body)
       const now = await ask(kind.put(id, body))
       setSaved(now)
       // What was typed while the answer was on its way stays
@@ -141,8 +141,9 @@ export function useWriting<S extends Saved, D extends AnyDraft, B>(kind: Kind<S,
       setRestored(false)
       toast({ text: 'Đã lưu bài', item: now.title || undefined })
       if (!saved) navigate(pathname, { replace: true, state: null }) // no longer a new one
+      return now
     } catch (e) {
-      if (!hasCode(e, kind.changed)) return setProblem(explainFailure(e))
+      if (!hasCode(e, kind.changed)) return void setProblem(explainFailure(e))
       try {
         const theirs = await ask(kind.get(id))
         if (theirs) setConflict(theirs)

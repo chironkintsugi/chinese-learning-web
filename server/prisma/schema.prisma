@@ -151,6 +151,8 @@ model Topic {
   emoji      String?
   /// Hue from 0 to 359
   color      Int?    @db.SmallInt
+  /// What the AI is told about it
+  hint       String?
   position   Int?    @db.SmallInt
   hidden     Boolean @default(false)
   /// Slug of the topic that its words speak for instead. No foreign key: that topic may have no row
@@ -169,12 +171,31 @@ model TopicTerm {
   @@map("topic_terms")
 }
 
-/// Under the key "classifier" the numbers that differ from CLASSIFIER in shared/src/topics.ts
+/// Under the key "classifier" the numbers that differ from CLASSIFIER in shared/src/topics.ts, under "ai" the AiSettings
+/// of shared/src/ai.ts
 model Setting {
   key   String @id
   value Json
 
   @@map("settings")
+}
+
+/// Each request to Claude, for the budget. Never what was sent or answered, nor who asked. Written only by AiService.
+model AiCall {
+  id           Int      @id @default(autoincrement())
+  at           DateTime @default(now()) @db.Timestamptz(3)
+  /// "topic" or "translation"
+  kind         String
+  model        String
+  inputTokens  Int?     @map("input_tokens")
+  outputTokens Int?     @map("output_tokens")
+  /// In USD. Until the answer is there, and when nobody knows what was billed: the most that it can cost
+  cost         Float
+  /// "running", "ok", "refused", "broken" or "failed"
+  result       String   @default("running")
+
+  @@index([at])
+  @@map("ai_calls")
 }
 
 /// The working copy of a reading passage. Written only by ArticlesService.
@@ -197,9 +218,9 @@ model Article {
   /// Slug of the main topic; null while the rules are not certain and nobody has chosen
   topic      String?
   moreTopics String[] @map("more_topics")
-  /// "rules" or "person"
+  /// "rules", "ai" or "person"
   topicsBy   String   @map("topics_by")
-  /// TopicSuggestions: what the rules said about this text, and because of which words
+  /// TopicSuggestions: what the rules said about this text, and because of which words, and what the AI said
   evidence   Json
   /// 1 to 6, and 7 for HSK 7 to 9
   level      Int?     @db.SmallInt

@@ -1,12 +1,13 @@
 import { isDeepStrictEqual } from 'node:util'
 import { Injectable } from '@nestjs/common'
 import {
-  ApprovedArticle, ApprovedList, Article, ArticleItem, ArticleTopics, isUnapproved, missingIn, Role, SaveArticle, sortArticle, textKey, topicsByRules,
+  allTopics, ApprovedArticle, ApprovedList, Article, ArticleItem, ArticleTopics, isUnapproved, missingIn, Role, SaveArticle, sortArticle, textKey, topicsByMachine,
   type Action, type ArticlePage, type ArticleQuery, type ArticleStanding, type PublishArticle, type ReturnArticle,
 } from '@schinese/shared'
 import { AppError } from '../common/app-error.js'
 import type { Prisma } from '../generated/prisma/client.js'
 import { PrismaService } from '../prisma/prisma.service.js'
+import { AiService } from './ai.service.js'
 import { AuditService } from './audit.service.js'
 import { hashOf, ImportsService } from './imports.service.js'
 import { TopicsService } from './topics.service.js'
@@ -34,7 +35,7 @@ const toArticle = (r: Row) => Article.parse({ ...r, ...standingOf(r), topics: to
 
 @Injectable()
 export class ArticlesService {
-  constructor(private readonly prisma: PrismaService, private readonly audit: AuditService, private readonly topics: TopicsService, private readonly imports: ImportsService) {}
+  constructor(private readonly prisma: PrismaService, private readonly audit: AuditService, private readonly topics: TopicsService, private readonly imports: ImportsService, private readonly ai: AiService) {}
 
   async list(userId: string, { show, import: importId, cursor, limit }: ArticleQuery): Promise<ArticlePage> {
     const rows = await this.prisma.article.findMany({
@@ -84,11 +85,12 @@ export class ArticlesService {
       // Words that admins change later never move an article whose text stays the same
       const same = before && before.title === content.title && isDeepStrictEqual(before.sentences.map((s) => s.hanzi), content.sentences.map((s) => s.hanzi))
       const evidence = same ? before.evidence : sortArticle(content, await this.topics.changes(tx))
-      const now = topics ?? topicsByRules(evidence)
+      const machine = topicsByMachine(evidence)
+      const now = topics ?? machine.topics
       const updatedAt = new Date()
       const data = {
         ...content, evidence, textHash: hashOf(textKey(content.sentences)), hanzi: content.sentences.reduce((n, s) => n + s.pinyin.length, 0),
-        topic: now?.main ?? null, moreTopics: now?.more ?? [], topicsBy: topics ? 'person' : 'rules', editorId: actorId, updatedAt,
+        topic: now?.main ?? null, moreTopics: now?.more ?? [], topicsBy: topics ? 'person' : machine.by, editorId: actorId, updatedAt,
       }
       if (!before) {
         if (upload) await this.imports.join(tx, actorId, upload)
@@ -101,6 +103,31 @@ export class ArticlesService {
         if (!goesOn(before, actorId, updatedAt)) await this.audit.write(tx, actorId, 'article.changed', otherThan(actorId, before.author?.id), { article: id })
       }
       return toArticle(await tx.article.findUniqueOrThrow({ where: { id }, include: WHOLE }))
+    })
+  }
+
+  /**
+   * Asks the AI for the topic of an article that has none. Nobody waits for a lock meanwhile, so what the answer is for
+   * is looked at again. It raises no version: nobody has written anything, and the upload can still be undone.
+   */
+  async suggestTopic(actorId: string, id: string, version: number) {
+    const look = async (tx: Prisma.TransactionClient) => {
+      const { before } = await this.open(tx, actorId, id)
+      if (!before) throw this.unknown()
+      if (before.version !== version) throw this.outdated()
+      return { article: before, changes: await this.topics.changes(tx) }
+    }
+    const { article, changes } = await this.prisma.$transaction(look)
+    if (article.topics || !article.sentences.length) return article
+    const answer = await this.ai.topicOf(actorId, article, changes)
+    return this.prisma.$transaction(async (tx) => {
+      const { article, changes } = await look(tx)
+      if (article.topics) return article
+      // Hidden or merged while the AI was thinking
+      const main = allTopics(changes.topics).some((t) => t.slug === answer && !t.hidden && !t.mergedInto) ? answer : null
+      const evidence = { ...article.evidence, ai: { main } }
+      const { topics, by } = topicsByMachine(evidence)
+      return toArticle(await tx.article.update({ where: { id }, data: { evidence, topic: topics?.main ?? null, topicsBy: by }, include: WHOLE }))
     })
   }
 

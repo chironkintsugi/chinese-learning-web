@@ -1,6 +1,6 @@
 # Backend architecture
 
-Built so far: the skeleton, accounts with email and password or Google, their profile, sync, and the admin area with roles, team, log, topics, classifier, the writing and publishing of articles and lessons, uploads of many articles and fetching pages for them; [roadmap.md](roadmap.md) shows the rest. Decision record: [../decisions/0003-backend-stack.md](../decisions/0003-backend-stack.md). Behavior: [../specs/accounts-and-sync.md](../specs/accounts-and-sync.md). Order of work: [roadmap.md](roadmap.md).
+Built so far: the skeleton, accounts with email and password or Google, their profile, sync, and the admin area with roles, team, log, topics, classifier, the writing and publishing of articles and lessons, uploads of many articles, fetching pages for them, and Claude for topics and draft translations; [roadmap.md](roadmap.md) shows the rest. Decision record: [../decisions/0003-backend-stack.md](../decisions/0003-backend-stack.md). Behavior: [../specs/accounts-and-sync.md](../specs/accounts-and-sync.md). Order of work: [roadmap.md](roadmap.md).
 
 ## Layout
 
@@ -18,12 +18,13 @@ server/
     auth/               accounts, sessions and Google; SessionGuard and CurrentUser for every signed-in route
     users/              /api/me: profile, password, sign out everywhere, erase, delete
     sync/               POST /api/sync; tables.ts maps the rows of the protocol to the tables
-    admin/              /api/admin: who may do what (staff.guard.ts), team, log, topics, classifier, articles and their uploads, lessons
+    admin/              /api/admin: who may do what (staff.guard.ts), team, log, topics, classifier, articles and their uploads, lessons, AI (claude.ts asks, ai.service.ts keeps the budget)
     library/            /api/lessons, /api/articles: what learners get of the published lessons and articles
     health/             one folder per feature
   test/                 tests against a real PostgreSQL
   scripts/setup-db.mjs  creates the databases and server/.env
   scripts/make-admin.mjs  makes an existing account an admin; the way to the first one
+  scripts/measure-ai.mjs  how often Claude finds the right topic, and what that costs; real requests
 ```
 
 The web app stays at the repository root. `server/` and `shared/` are npm workspaces with their own `package.json`.
@@ -68,6 +69,7 @@ One module per feature. No repository layer over Prisma, no CQRS, no event bus u
 - Never log passwords, cookies, tokens or full request bodies.
 - Secrets come from environment variables. `server/.env` stays out of git; `server/.env.example` lists the names with fake values.
 - Requests to addresses that people type go through `PageFetcher` in `server/src/admin/page-fetcher.ts` and nothing else. It refuses everything that is not on the public internet (`server/src/common/public-address.ts`), also after redirects and for names that stand for local addresses, and connects to exactly the address it has checked.
+- Claude is asked through `AiService` in `server/src/admin/ai.service.ts` and nothing else, because it keeps the budget. What is asked stands in `server/src/admin/questions.ts`: the text goes out as data in JSON, apart from the instructions, and nothing about learners or staff goes with it. The answer has to fit a schema that allows only topics in use or one line of text.
 - Premium, limits and roles are decided on the server. The checks in `src/store.tsx` are only a convenience.
 
 ## Development
@@ -75,6 +77,7 @@ One module per feature. No repository layer over Prisma, no CQRS, no event bus u
 - Vite forwards `/api` to `http://127.0.0.1:3000`, so browser and API share one origin and CORS stays off.
 - Google settings: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `PUBLIC_URL`, all optional together. The address registered at Google is `<PUBLIC_URL>/api/auth/google/callback`, in development `http://localhost:5173/api/auth/google/callback`, so the web app must run on that port.
 - Mail settings: `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` together, `SMTP_PORT` (465) and `MAIL_FROM` (the user) optional. Production needs them.
+- AI settings: `ANTHROPIC_API_KEY`, optional. Without it `GET /api/admin/ai` says so, and the web app shows nothing about AI.
 - PostgreSQL is a local installation. `npm run db:setup` creates a user, separate databases for development and tests, and `server/.env`. The owner runs it, because it asks for the administrator password.
 - Create a migration with `npx prisma migrate dev --name <what>` in `server/`, apply existing ones with `npm run db:migrate`.
 - The server also starts while the database is down; `GET /api/health` then answers `503 database_unavailable`.
@@ -84,6 +87,6 @@ One module per feature. No repository layer over Prisma, no CQRS, no event bus u
 
 - Vitest, as in the web app. Pure functions have a `*.test.ts` next to them in `server/src/` or `shared/src/` and run with `npm test`; HTTP tests are in `server/test/` and run with `npm run test:api`.
 - Pure rules (merging, `better()`): unit tests, including "twice" and "in another order".
-- Endpoints: over HTTP against a real test database, not a mocked Prisma. Each has at least: success, invalid input, signed out, another user's data. Google is replaced by a small fake provider that signs its own tokens; tests never contact Google.
+- Endpoints: over HTTP against a real test database, not a mocked Prisma. Each has at least: success, invalid input, signed out, another user's data. Google is replaced by a small fake provider that signs its own tokens; tests never contact Google. In the same way `server/test/fake-claude.ts` takes the place of the Claude API.
 - `startApp()` in `server/test/app.ts` starts the real app on a free port. The tests refuse a database whose name does not end in `_test`.
 - The root scripts `typecheck`, `lint`, `test` and `check` cover `server/` and `shared/` and need no database.

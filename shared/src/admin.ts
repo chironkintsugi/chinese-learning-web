@@ -23,6 +23,7 @@ export type ChangeMember = z.infer<typeof ChangeMember>
 /** Everything that gets into the log. admin.made is the command make-admin on the server, so it has no actor. */
 export type Action = 'admin.made' | 'member.added' | 'member.changed' | 'member.removed'
   | 'topic.changed' | 'topic.hidden' | 'topic.shown' | 'topic.merged' | 'topic.split' | 'topic.words' | 'topic.restored' | 'topics.ordered' | 'classifier.changed'
+  | 'topic.hint' | 'ai.changed'
   | 'article.added' | 'article.changed' | 'article.deleted'
   | 'article.submitted' | 'article.withdrawn' | 'article.returned' | 'article.published' | 'article.scheduled' | 'article.unscheduled' | 'article.archived' | 'article.shown'
   | 'import.added' | 'import.undone'

@@ -64,6 +64,7 @@ div.staff-field { display: grid; justify-items: start; gap: 6px; font-size: 13px
 .staff-numbers li .grow { flex-basis: 60%; }
 .staff-numbers li small { display: block; }
 .staff-numbers input { width: 88px; height: 40px; padding: 0 12px; }
+.staff-numbers input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--primary); }
 .staff-numbers input[aria-invalid='true'] { border-color: var(--ink-f87171); }
 .staff-numbers li .error { flex-basis: 100%; }
 
@@ -97,6 +98,9 @@ div.staff-field { display: grid; justify-items: start; gap: 6px; font-size: 13px
 .staff-sentences [lang] { font-size: 18px; line-height: 28px; overflow-wrap: anywhere; }
 .staff-sentences .staff-place { padding-top: 4px; }
 .staff-sentences textarea { field-sizing: content; }
+.staff-draft { flex-wrap: wrap; gap: 8px; }
+.staff-translating progress, .staff-spent progress { width: 100%; height: 6px; margin-top: 6px; }
+.staff-ask { justify-self: start; }
 
 .staff-suggest { display: grid; gap: 8px; }
 .staff-suggest li { display: grid; justify-items: start; gap: 4px; min-width: 0; }

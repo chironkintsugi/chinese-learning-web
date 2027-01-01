@@ -3,7 +3,7 @@ import { classify, shippedWords, topicWords, wordsOfTopic } from './classify.ts'
 import { allTopics, ChangeTopic, ChangeWords, CLASSIFIER, OrderTopics, TOPICS, TopicWord, type Classifier, type TopicChange, type WordChange } from './topics.ts'
 
 const change = (slug: TopicChange['slug'], some: Partial<TopicChange>): TopicChange =>
-  ({ slug, nameVi: null, nameZh: null, emoji: null, color: null, position: null, hidden: false, mergedInto: null, ...some })
+  ({ slug, nameVi: null, nameZh: null, emoji: null, color: null, hint: null, position: null, hidden: false, mergedInto: null, ...some })
 type Options = { title?: string; topics?: TopicChange[]; words?: WordChange[]; numbers?: Partial<Classifier> }
 const sort = (text: string, { title = '', topics = [], words = [], numbers }: Options = {}) =>
   classify({ title, text }, topicWords({ topics, words }), { ...CLASSIFIER, ...numbers })

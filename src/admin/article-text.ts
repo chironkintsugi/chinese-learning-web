@@ -8,6 +8,8 @@ import { toWords } from '../words'
 /** A sentence while it is edited. pinyin is what stands in the field, with spaces; null: not made yet. */
 export type Line = {
   hanzi: string; pinyin: string | null; vi: string; para?: true
+  /** The translation is the one of the AI, and nobody has looked at it yet. */
+  draft?: true
   /** While pinyin is null: what stood here before characters were typed, for mendPinyin(). */
   was?: { hanzi: string; pinyin: string }
 }
@@ -183,8 +185,9 @@ export const pinyinFits = (l: Line) => {
   const all = syllables(l.pinyin)
   return all.length === countHanzi(l.hanzi) && all.every((s) => Syllable.safeParse(s).success)
 }
-export const toLine = ({ hanzi, pinyin, vi, para }: ArticleSentence): Line => ({ hanzi, pinyin: pinyin.join(' '), vi, ...(para && { para }) })
-export const toSentence = ({ hanzi, pinyin, vi, para }: Line): SaveArticle['sentences'][number] => ({ hanzi, pinyin: syllables(pinyin), vi: clean(vi), ...(para && { para }) })
+export const toLine = ({ hanzi, pinyin, vi, para, draft }: ArticleSentence): Line => ({ hanzi, pinyin: pinyin.join(' '), vi, ...(para && { para }), ...(draft && { draft }) })
+export const toSentence = ({ hanzi, pinyin, vi, para, draft }: Line): SaveArticle['sentences'][number] =>
+  ({ hanzi, pinyin: syllables(pinyin), vi: clean(vi), ...(para && { para }), ...(draft && clean(vi) && { draft }) })
 
 /** This part of all words has to be known. */
 const ENOUGH = 0.8

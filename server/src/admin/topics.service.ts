@@ -7,7 +7,7 @@ import type { Prisma } from '../generated/prisma/client.js'
 import { PrismaService } from '../prisma/prisma.service.js'
 import { AuditService } from './audit.service.js'
 
-const UNCHANGED = { nameVi: null, nameZh: null, emoji: null, color: null, position: null, hidden: false, mergedInto: null }
+const UNCHANGED = { nameVi: null, nameZh: null, emoji: null, color: null, hint: null, position: null, hidden: false, mergedInto: null }
 const NAMES = ['nameVi', 'nameZh', 'emoji', 'color'] as const
 type Log = (action: Action, detail: LogDetail) => Promise<void>
 
@@ -38,6 +38,7 @@ export class TopicsService {
       if (body.nameZh !== undefined) after.nameZh = body.nameZh === shipped.nameZh ? null : body.nameZh
       if (body.emoji !== undefined) after.emoji = body.emoji === shipped.emoji ? null : body.emoji
       if (body.color !== undefined) after.color = body.color === shipped.color ? null : body.color
+      if (body.hint !== undefined) after.hint = body.hint === shipped.hint ? null : body.hint || null
 
       const into = after.mergedInto
       if (into && into !== before.mergedInto) {
@@ -48,6 +49,7 @@ export class TopicsService {
       await this.save(tx, after)
 
       if (NAMES.some((k) => after[k] !== before[k])) await log('topic.changed', { topic: slug })
+      if (after.hint !== before.hint) await log('topic.hint', { topic: slug })
       if (after.hidden !== before.hidden) await log(after.hidden ? 'topic.hidden' : 'topic.shown', { topic: slug })
       if (into !== before.mergedInto) await log(into ? 'topic.merged' : 'topic.split', { topic: slug, into: (into ?? before.mergedInto)! })
     })
@@ -90,7 +92,7 @@ export class TopicsService {
       const before = (await this.changes(tx)).topics.find((t) => t.slug === slug)
       const after = { slug, ...UNCHANGED, position: before?.position ?? null }
       const { count } = await tx.topicTerm.deleteMany({ where: { topic: slug } })
-      const same = !before || (!before.hidden && !before.mergedInto && NAMES.every((k) => before[k] === null))
+      const same = !before || (!before.hidden && !before.mergedInto && before.hint === null && NAMES.every((k) => before[k] === null))
       if (same && !count) return
       await this.save(tx, after)
       await log('topic.restored', { topic: slug })

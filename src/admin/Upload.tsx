@@ -12,18 +12,21 @@ import { locale } from '../i18n'
 import { newId } from '../sync'
 import { useToast } from '../toast'
 import { LEVELS } from '../vocab'
-import { deleteImport, getImports, hasCode, postCompare, postPage, putArticle, useAsk } from './api'
+import { deleteImport, getImports, hasCode, postCompare, postPage, postTopic, putArticle, useAsk } from './api'
 import { clean, writeArticle } from './article-text'
 import { ColleagueName, When } from './Colleague'
 import { FIELDS, type Field } from './csv'
 import { Title } from './Unsent'
 import { articlesOf, buildArticle, columnsOf, compareTexts, pageSource, readSource, type Common, type Found, type Source } from './upload-files'
 import { usePages } from './use-pages'
+import { useAi } from './use-ai'
 import { nameOf, useTopics } from './use-topics'
 import { SourcePart } from './Writing'
 
 /** So many articles are on their way at once. */
 const AT_ONCE = 4
+/** After so many questions without an answer the AI is left alone. */
+const MOST_UNANSWERED = 3
 const ACCEPT = '.txt,.md,.markdown,.docx,.pdf,.csv,.tsv'
 const NAMES: Record<Field, string> = { title: 'Tiêu đề', text: 'Nội dung', translation: 'Bản dịch', topic: 'Chủ đề', level: 'Cấp độ', source: 'Nguồn', sourceUrl: 'Link của nguồn' }
 type Table = Extract<Source, { kind: 'table' }>
@@ -129,6 +132,7 @@ type RoundProps = { id: string; topics: Topic[]; /** Something has arrived on th
 /** One upload: choosing files, looking at what is in them, and sending it. */
 function Round({ id, topics, onSaved, onUndo, onNext }: RoundProps) {
   const ask = useAsk()
+  const { ai } = useAi()
   const [sources, setSources] = useState<Source[]>([])
   const [reading, setReading] = useState(false)
   const [common, setCommon] = useState<Common>({ source: '', sourceUrl: '', rights: null })
@@ -141,6 +145,8 @@ function Round({ id, topics, onSaved, onUndo, onNext }: RoundProps) {
   const [results, setResults] = useState(new Map<string, { topic: boolean } | { failure: unknown }>())
   const [running, setRunning] = useState(0)
   const [problem, setProblem] = useState('')
+  /** Why the AI is not asked about the rest. */
+  const [aiProblem, setAiProblem] = useState('')
   const here = useRef(true)
   useEffect(() => {
     here.current = true
@@ -221,12 +227,28 @@ function Round({ id, topics, onSaved, onUndo, onNext }: RoundProps) {
     setResults((old) => new Map([...old].filter(([, r]) => 'topic' in r)))
     /** Without a connection or a session all others would fail as well. */
     let stopped: unknown = null
+    let asks = !!ai?.auto
+    let unanswered = 0
+    setAiProblem('')
+    /** Nothing that goes wrong here matters to the upload: the article then waits for somebody who chooses. */
+    const askTopic = async (id: string, version: number) => {
+      try {
+        const { topics } = await ask(postTopic(id, { version }))
+        setResults((old) => new Map(old).set(id, { topic: !!topics }))
+      } catch (e) {
+        if (!asks || hasCode(e, 'ai_refused', 'article_changed')) return
+        if (hasCode(e, 'ai_failed') && ++unanswered < MOST_UNANSWERED) return
+        asks = false
+        setAiProblem(explainFailure(e))
+      }
+    }
     const work = async () => {
       for (let a = queue.shift(); a && here.current && stopped === null; a = queue.shift()) {
         const { id } = a
         try {
           const saved = await ask(putArticle(id, await buildArticle(a, common, upload)))
           setResults((old) => new Map(old).set(id, { topic: !!saved.topics }))
+          if (asks && here.current && !saved.topics && saved.sentences.length) await askTopic(id, saved.version)
         } catch (failure) {
           if (!(failure instanceof ApiFailure)) stopped = failure // pinyin could not be loaded
           else if (hasCode(failure, 'unreachable', 'unauthorized', 'not_found') || (hasCode(failure, 'invalid_input') && failure.fields.includes('sourceUrl') && !a.source && !a.sourceUrl)) stopped = failure
@@ -260,6 +282,7 @@ function Round({ id, topics, onSaved, onUndo, onNext }: RoundProps) {
             <section className="staff-done" role="status">
               <p><CircleCheck size={18} className="staff-certain" /> <b>{`Đã tải lên ${arrived.size} bài thành bản nháp.`}</b></p>
               {withoutTopic > 0 && <p className="muted">{`${withoutTopic} bài cần bạn chọn chủ đề, vì máy chưa chắc.`}</p>}
+              {aiProblem && <p className="muted"><span>AI không được hỏi về mọi bài:</span> <span>{aiProblem}</span></p>}
               <div className="row wrap">
                 <Link className="btn outline tall" to={`/admin/articles?import=${id}`}>Xem các bài vừa tải</Link>
                 <button className="btn outline tall" onClick={onNext}><FileUp size={14} /> Tải lượt khác</button>
@@ -317,14 +340,15 @@ function Round({ id, topics, onSaved, onUndo, onNext }: RoundProps) {
           </fieldset>
           <p className="muted small-text">Dùng cho mọi bài trong lượt này; bài lấy từ link hoặc có nguồn riêng trong file thì giữ nguồn đó. Có thể bỏ trống, nhưng mỗi bài cần đủ nguồn và quyền sử dụng mới gửi duyệt được.</p>
           <p className="muted small-text">Các bài được lưu thành bản nháp. Máy thêm phiên âm, gợi ý chủ đề và cấp độ khi tải lên.</p>
+          {ai?.auto && <p className="muted small-text">Bài nào bộ đếm từ chưa chắc về chủ đề thì AI được hỏi.</p>}
         </aside>
       </div>
-      {(waiting.length > 0 || !locked) && (
+      {(waiting.length > 0 || !locked || running > 0) && (
         <div className="staff-save">
           <div className="grow">
             {problem && <p className="error" role="alert">{problem}</p>}
             {tooMany && <p className="error">{`Mỗi lượt tối đa ${MOST_ARTICLES} bài. Hãy bỏ chọn bớt.`}</p>}
-            <p className="muted small-text" role="status">{running ? `Đang tải lên, còn ${waiting.length} bài. Đừng đóng trang này.` : comparing ? 'Đang kiểm tra bài nào đã có sẵn…' : locked ? `Còn ${waiting.length} bài chưa tải lên.` : waiting.length ? 'Chưa có gì được lưu lên máy chủ.' : 'Chưa có bài nào được chọn.'}</p>
+            <p className="muted small-text" role="status">{running && !waiting.length ? 'Đã tải lên, đang hỏi AI về chủ đề. Đừng đóng trang này.' : running ? `Đang tải lên, còn ${waiting.length} bài. Đừng đóng trang này.` : comparing ? 'Đang kiểm tra bài nào đã có sẵn…' : locked ? `Còn ${waiting.length} bài chưa tải lên.` : waiting.length ? 'Chưa có gì được lưu lên máy chủ.' : 'Chưa có bài nào được chọn.'}</p>
             {running > 0 && <progress aria-label="Tiến độ tải lên" max={running} value={running - waiting.length + failures.length} />}
           </div>
           <button className="btn white tall" disabled={running > 0 || reading || comparing || tooMany || !waiting.length} aria-busy={running > 0} onClick={send}>{locked ? 'Tải tiếp' : `Tải lên ${waiting.length} bài`}</button>

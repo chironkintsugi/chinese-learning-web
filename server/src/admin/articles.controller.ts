@@ -43,6 +43,13 @@ export class ArticlesController {
     return this.articles.version(id, version)
   }
 
+  /** Asks the AI for a topic when the article has none. */
+  @Post(':id/topic')
+  @HttpCode(200)
+  async topic(@CurrentUser() user: User, @Param('id', { schema: Id }) id: string, @Body({ schema: ArticleVersion }) { version }: ArticleVersion): Promise<Article> {
+    return this.articles.suggestTopic(user.id, id, version)
+  }
+
   @Post(':id/submit')
   @HttpCode(200)
   async submit(@CurrentUser() user: User, @Param('id', { schema: Id }) id: string, @Body({ schema: ArticleVersion }) { version }: ArticleVersion): Promise<Article> {

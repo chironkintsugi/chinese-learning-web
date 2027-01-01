@@ -1,5 +1,5 @@
 import type { ReactNode, Ref } from 'react'
-import { Circle, CircleCheck, CircleHelp, FileX, Info, Lock } from 'lucide-react'
+import { Check, Circle, CircleCheck, CircleHelp, FileX, Info, Lock } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { countHanzi, type Rights } from '@schinese/shared'
 import { useAccount } from '../account'
@@ -53,9 +53,11 @@ type SentencesProps<L extends Line> = {
   chosen?: number
   onChoose?: (i: number) => void
   list?: Ref<HTMLOListElement>
+  /** Somebody has looked at the draft of the AI. */
+  onSeen?: (i: number) => void
 }
 /** Sentence by sentence, to correct pinyin and translations. */
-export function Sentences<L extends Line>({ lines, readOnly, change, shown, onMore, hint, extra, characters, chosen, onChoose, list }: SentencesProps<L>) {
+export function Sentences<L extends Line>({ lines, readOnly, change, shown, onMore, hint, extra, characters, chosen, onChoose, list, onSeen }: SentencesProps<L>) {
   if (!lines.length) return <Nothing icon={Info} text="Chưa có câu nào. Hãy dán bài ở phần Văn bản trước." />
   return (
     <>
@@ -78,9 +80,14 @@ export function Sentences<L extends Line>({ lines, readOnly, change, shown, onMo
               <div translate="no">
                 <textarea
                   data-field="vi" aria-label={`Bản dịch câu ${i + 1}`} rows={1} placeholder="Chưa có bản dịch" readOnly={readOnly} maxLength={5000} value={l.vi}
-                  onChange={(e) => change(i, { ...l, vi: oneLine(e.target.value) }, 'vi')}
+                  onChange={(e) => change(i, { ...l, vi: oneLine(e.target.value), draft: undefined }, 'vi')}
                 />
               </div>
+              {l.draft && (
+                <div className="row staff-draft"><span className="chip">Bản dịch nháp của AI</span>
+                  {!readOnly && onSeen && <button type="button" className="btn outline" data-field="seen" aria-label={`Đã xem bản dịch câu ${i + 1}`} onClick={() => onSeen(i)}><Check size={14} /> Đã xem</button>}
+                </div>
+              )}
             </li>
           )
         })}
@@ -118,7 +125,7 @@ export function SourcePart({ source, sourceUrl, rights, change }: Origin & { cha
 }
 
 /** What there has to be before it can be submitted. */
-export function NeededPart<K extends string>({ names, missing, untranslated }: { names: Record<K, string>; missing: K[]; untranslated: number }) {
+export function NeededPart<K extends string>({ names, missing, untranslated }: { names: Partial<Record<K, string>>; missing: K[]; untranslated: number }) {
   return (
     <section>
       <h2>Cần có để gửi duyệt</h2>

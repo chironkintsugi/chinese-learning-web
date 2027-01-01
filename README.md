@@ -39,6 +39,10 @@ npm run make-admin -- you@example.com
 
 After reloading the app, that account has "Trang quản trị" in its menu and can add others there.
 
+### AI for editors (optional)
+
+Claude suggests a topic for reading passages when counting words is not enough, and drafts missing translations. Create a key in the [Claude Console](https://platform.claude.com/settings/keys), add it to `server/.env` as `ANTHROPIC_API_KEY` and restart the server. Requests cost money; the page "Bộ phân loại" shows how much and holds the limit for a month, 2 USD to start with. `npm run measure-ai` tells how often the topic is right and costs a few cents. Without a key nothing about AI is shown.
+
 ### Mail
 
 Registering sends a 6-digit code. Without a mail server the code appears in the window of `npm run dev:server`, which is enough for development. To send real mail, add `SMTP_HOST`, `SMTP_USER` and `SMTP_PASSWORD` to `server/.env` and restart the server. For Gmail: `smtp.gmail.com`, your address, and an [app password](https://myaccount.google.com/apppasswords), which needs 2-step verification.
