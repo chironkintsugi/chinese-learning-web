@@ -17,7 +17,7 @@ A Chinese learning app for Vietnamese speakers. Interface in Vietnamese or Chine
 | Learned words | `/vocabulary/learned` | `src/pages/LearnedWords.tsx` |
 | Games (`?set=hsk-1-2` picks a set) | `/games`, `/games/:game` | `src/pages/Games.tsx`, `src/pages/GamePage.tsx` |
 | My videos | `/video` | `src/pages/Videos.tsx` |
-| Reading: articles by topic, level and title (`?topic=`, `?hsk=`, `?q=`), with pinyin, translation, the meaning of a tapped word and the voice of the device | `/reading`, `/reading/:id` | `src/pages/ReadingLibrary.tsx`, `src/pages/ReadingPage.tsx` |
+| Reading: articles by topic, level and title (`?topic=`, `?hsk=`, `?q=`) and by whether they were read (`?read=yes`, `no`), with pinyin, translation, the meaning of a tapped word and the voice of the device; an article is marked as read by hand | `/reading`, `/reading/:id` | `src/pages/ReadingLibrary.tsx`, `src/pages/ReadingPage.tsx` |
 | Word lists | `/word-lists`, `/word-lists/:id` | `src/pages/WordLists.tsx` |
 | Dictionary, from Chinese (characters or pinyin) or from Vietnamese, with the strokes of each character (`?q=`, `?from=vi`) | `/dictionary` | `src/pages/Dictionary.tsx` |
 | Leaderboard | `/leaderboard` | `src/pages/LeaderboardPage.tsx` |
@@ -34,6 +34,7 @@ Paths are Vietnamese without accents, in kebab-case.
 ## Rules
 
 - XP: 10 per check-in, 2 per practice minute, 100 per level.
+- Reading time counts as practice while the article is in sight and the learner has done something in the last two minutes; less than 10 seconds do not count.
 - Streak: a day counts when anything was practiced or when the learner checked in.
 - A sentence passes at 60 or above.
 - A word counts as mastered when its review interval reaches 21 days.
@@ -58,7 +59,7 @@ Say plainly in the interface when something is not real. Never present sample da
 | Strokes for writing | real data of Make Me a Hanzi: about 9,500 characters, among them all of the HSK words. A character without data says so |
 | HSK levels of lessons and conversations | estimates, made for the older HSK |
 | Transcripts | only some built-in lessons have one; `src/transcripts.ts` lists them. Published lessons always have one, also those that staff filled in under a built-in id. Home shows only those; the libraries and topics show the others as "Sắp có" on request (`?soon=1`) or when the learner marked them |
-| Admin area | team, log, topics, classifier and writing lessons and articles are real. Lessons can be tried, submitted, published and hidden, built-in ones can also be filled in, corrected and restored, and learners find the published ones in the libraries. Articles are submitted, returned with a note, published at once or at a time, and archived; learners read the published ones under `/reading`, which is empty until there are some. Marking articles as read, counting the reading time, uploads of several files and looking after learners are planned ([articles](specs/admin.md), [lessons](specs/lessons.md)), and the overview names the last two |
+| Admin area | team, log, topics, classifier and writing lessons and articles are real. Lessons can be tried, submitted, published and hidden, built-in ones can also be filled in, corrected and restored, and learners find the published ones in the libraries. Articles are submitted, returned with a note, published at once or at a time, and archived; learners read the published ones under `/reading`, which is empty until there are some. Uploads of several files and looking after learners are planned ([articles](specs/admin.md), [lessons](specs/lessons.md)), and the overview names both |
 | `/community`, `/feedback` | placeholder pages; nothing in the app links to them until they are real |
 
 Known limits: writing works with a finger on a real phone, tried by the owner in December 2026 on one device, while the automatic tests use a simulated mouse; speech recognition and the microphone have been tested with simulated input only; recognition needs a supporting browser and a network connection. Words and sentences are read by the voice of the device, so the sound differs, and a male voice is not available everywhere; [recordings of our own](decisions/0004-voices.md) are planned.

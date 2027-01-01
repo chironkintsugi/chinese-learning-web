@@ -1,6 +1,6 @@
 import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common'
-import { Reading, ReadingQuery, type ReadingPage, type ReadingTopics } from '@schinese/shared'
-import { SessionGuard } from '../auth/session.guard.js'
+import { Reading, ReadingQuery, type ReadingPage, type ReadingTopics, type User } from '@schinese/shared'
+import { CurrentUser, SessionGuard } from '../auth/session.guard.js'
 import { ReadingService } from './reading.service.js'
 
 @Controller('articles')
@@ -9,8 +9,8 @@ export class ReadingController {
   constructor(private readonly reading: ReadingService) {}
 
   @Get()
-  async list(@Query({ schema: ReadingQuery }) query: ReadingQuery): Promise<ReadingPage> {
-    return this.reading.list(query)
+  async list(@CurrentUser() user: User, @Query({ schema: ReadingQuery }) query: ReadingQuery): Promise<ReadingPage> {
+    return this.reading.list(user.id, query)
   }
 
   @Get('topics')

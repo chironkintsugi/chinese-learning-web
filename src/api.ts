@@ -110,7 +110,7 @@ export const deleteGoogle = () => call<void>('DELETE', '/me/identities/google')
 export const getLibrary = () => call<Library>('GET', '/lessons')
 export const getSentences = (id: string, version: number) => call<LessonSentences>('GET', `/lessons/${id}?v=${version}`)
 /** Articles that staff have published, without their text. */
-export function getReadings(filter: { topic: string | null; level: number | null; q: string; cursor?: string }) {
+export function getReadings(filter: { topic: string | null; level: number | null; read: 'yes' | 'no' | null; q: string; cursor?: string }) {
   const p = new URLSearchParams()
   for (const [key, value] of Object.entries(filter)) if (value) p.set(key, String(value))
   return call<ReadingPage>('GET', `/articles${p.size ? `?${p}` : ''}`)

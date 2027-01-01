@@ -115,7 +115,8 @@ async function fakeApi(page: Page, visitor: boolean, synced = new Map<string, Fa
       return typeof answer === 'string' ? fail(status, answer) : route.fulfill({ status, json: answer })
     }
     if (path.startsWith('/articles')) {
-      const [status, answer] = api.session ? api.admin.reading(path, searchParams) : [401, 'unauthorized']
+      const read = (id: string) => api.data(api.session!).all('reads').some((r) => r.article === id && !r.deleted)
+      const [status, answer] = api.session ? api.admin.reading(path, searchParams, read) : [401, 'unauthorized']
       return typeof answer === 'string' ? fail(status, answer) : route.fulfill({ status, json: answer })
     }
     /** What the server checks before changing the password or deleting the account; undefined: fine. */

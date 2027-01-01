@@ -290,6 +290,26 @@ describe('the list of learners', () => {
     expect((await lan.read(order[4])).next?.id).toBe(order[2])
   })
 
+  it('is filtered by what this learner has marked as read', async () => {
+    const [an, lan, binh] = [await person('admin', 'an'), await person(null, 'lan'), await person(null, 'binh')]
+    const ids = [await publish(an, { title: '一' }), await publish(an, { title: '二', level: 2 }), await publish(an, { title: '三' })]
+    const mark = async (who: typeof lan, article: string, updatedAt: number, deleted = false) => {
+      const res = await who.send('POST', '/sync', { userId: who.id, deviceId: randomUUID(), since: 0, changes: { reads: [{ article, updatedAt, deleted }] } })
+      expect(result(res)).toEqual([200])
+    }
+    expect([await lan.titles('?read=yes'), await lan.titles('?read=no')]).toEqual([[], ['三', '二', '一']])
+    await mark(lan, ids[0], 1)
+    await mark(lan, ids[1].toUpperCase(), 1)
+    await mark(lan, ids[1], 1)
+    await mark(lan, randomUUID(), 1) // deleted meanwhile
+    await mark(binh, ids[2], 1)
+    expect([await lan.titles('?read=yes'), await lan.titles('?read=no'), await lan.titles('?read=yes&level=2')]).toEqual([['二', '一'], ['三'], ['二']])
+    expect([await binh.titles('?read=yes'), await lan.titles()]).toEqual([['三'], ['三', '二', '一']])
+    await mark(lan, ids[0], 2, true)
+    expect(await lan.titles('?read=no')).toEqual(['三', '一'])
+    expect((await lan.send('GET', '/articles?read=maybe')).status).toBe(400)
+  })
+
   it('names topics as admins do, and puts merged ones together', async () => {
     const [an, lan] = [await person('admin', 'an'), await person(null, 'lan')]
     await publish(an, { title: '一', topics: { main: 'food', more: ['health'] } })

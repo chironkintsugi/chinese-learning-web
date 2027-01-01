@@ -34,12 +34,13 @@ const toItem = (all: Topic[], { articleId, ...r }: Row) => ReadingItem.parse({ .
 export class ReadingService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async list({ topic, level, q, cursor, limit }: ReadingQuery): Promise<ReadingPage> {
+  async list(userId: string, { topic, level, read, q, cursor, limit }: ReadingQuery): Promise<ReadingPage> {
     const all = await this.allTopics()
     const [time, id] = cursor?.split('_') ?? []
+    const marked = read && (await this.prisma.articleRead.findMany({ where: { userId, deletedAt: null }, select: { articleId: true } })).map((r) => r.articleId)
     const { AND, ...where } = visible()
     const rows = await this.prisma.articleVersion.findMany({
-      where: { ...where, level, ...(q && { title: { contains: literal(q), mode: 'insensitive' } }), AND: [...AND, ...(topic ? [this.about(all, topic)] : []), ...(cursor ? [olderThan(new Date(Number(time)), id)] : [])] },
+      where: { ...where, level, ...(marked && { articleId: read === 'yes' ? { in: marked } : { notIn: marked } }), ...(q && { title: { contains: literal(q), mode: 'insensitive' } }), AND: [...AND, ...(topic ? [this.about(all, topic)] : []), ...(cursor ? [olderThan(new Date(Number(time)), id)] : [])] },
       orderBy: NEWEST, take: limit + 1, select: ITEM,
     })
     const last = rows[limit - 1]

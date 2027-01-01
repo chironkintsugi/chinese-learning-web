@@ -33,7 +33,7 @@ const Scenario = z.object({
 })
 
 /** Kinds of practice that count time. */
-const Skill = z.enum(['dictation', 'shadowing', 'vocab', 'speaking'])
+const Skill = z.enum(['dictation', 'shadowing', 'vocab', 'speaking', 'reading'])
 
 /** One row per thing that can change by itself, see "What syncs" in docs/specs/accounts-and-sync.md. */
 export const ROWS = {
@@ -45,6 +45,8 @@ export const ROWS = {
   lists: z.object({ id: Id, name: text(1000), ...dated }),
   words: z.object({ list: Id, word: Id, pinyin: text(1000), vi: text(10_000), addedAt: Time, ...dated }),
   favorites: z.object({ lesson: Id, ...dated }),
+  /** Articles marked as read; deleted: the mark was taken away. */
+  reads: z.object({ article: z.uuid().toLowerCase(), ...dated }),
   videos: z.object({ id: Id, title: text(1000), lesson: Lesson.nullable(), ...dated }),
   talks: z.object({
     id: Id, scenarioId: Id, title: text(1000), partner: text(1000), at: Time, used: z.number().int().min(0).max(100_000), total: z.number().int().min(0).max(100_000),
@@ -71,6 +73,7 @@ const KEYS: { [K in Kind]: (r: Row<K>) => (string | number)[] } = {
   lists: (r) => [r.id],
   words: (r) => [r.list, r.word],
   favorites: (r) => [r.lesson],
+  reads: (r) => [r.article],
   videos: (r) => [r.id],
   talks: (r) => [r.id],
   scenarios: (r) => [r.id],
@@ -102,6 +105,7 @@ const MERGE: { [K in Kind]: (a: Row<K>, b: Row<K>) => Row<K> } = {
   lists: newest,
   words: newest,
   favorites: newest,
+  reads: newest,
   videos: newest,
   talks: (a, b) => higher(a, b, (r) => [r.at]),
   scenarios: newest,

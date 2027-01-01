@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useState } from 'react'
-import { BookA, CloudAlert, Square, Volume2, X } from 'lucide-react'
+import { BookA, Check, CloudAlert, Square, Volume2, X } from 'lucide-react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import type { Reading } from '@schinese/shared'
 import { ApiFailure, explainFailure, getReading } from '../api'
@@ -15,7 +15,9 @@ import { locale } from '../i18n'
 import { showTitle } from '../page-title'
 import { hskText } from '../scenarios'
 import { prepareVoice, useMandarinVoice, useSpeaker } from '../speech'
+import { useStore } from '../store'
 import { nameOf } from '../topic-name'
+import { useReadingTime } from '../use-reading-time'
 import { useWords } from '../use-words'
 import { WORDS } from '../vocab'
 import { plain, toWords, type Word } from '../words'
@@ -75,6 +77,9 @@ function Lookup({ word, onSay, onClose }: { word: Word; onSay: ((text: string) =
 
 function Article({ article: a, list }: { article: Reading; list: string }) {
   const [{ readPinyin, readMeaning, speed }, change] = useDeviceSettings()
+  const { reads, markRead } = useStore()
+  const read = a.id in reads
+  useReadingTime()
   const [picked, setPicked] = useState<{ i: number; k: number; word: Word } | null>(null)
   const [playing, setPlaying] = useState<number | null>(null)
   const hasVoice = useMandarinVoice()
@@ -123,6 +128,10 @@ function Article({ article: a, list }: { article: Reading; list: string }) {
         ))}
       </div>
       {picked && <Lookup key={picked.word.text} word={picked.word} onSay={hasVoice === false ? null : say} onClose={() => setPicked(null)} />}
+      <div className="read-end">
+        <button className={`btn big ${read ? 'outline' : 'white'}`} onClick={() => markRead(a.id, !read)}>{read ? 'Bỏ đánh dấu đã đọc' : <><Check size={16} /> Đánh dấu đã đọc</>}</button>
+        <p role="status">{read && <><Check size={16} /> Đã đọc</>}</p>
+      </div>
       <LessonSource {...a} />
       {a.next && (
         <section className="read-next">

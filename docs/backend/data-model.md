@@ -35,6 +35,7 @@ The PostgreSQL tables. `server/prisma/schema.prisma` is the source of truth.
 | `word_lists` | `user_id, id` | `name`, `updated_at`, `deleted_at`, `rev` | `lists` |
 | `list_words` | `user_id, list_id, word` | `pinyin`, `vi`, `added_at`, `updated_at`, `deleted_at`, `rev` | `lists[].words` |
 | `favorites` | `user_id, lesson_id` | `updated_at`, `deleted_at`, `rev` | `favorites` |
+| `article_reads` | `user_id, article_id` | `updated_at` when it was marked as read, `deleted_at` when the mark was taken away, `rev` | `reads` |
 | `videos` | `user_id, id` | `title`, `lesson` jsonb, `updated_at`, `deleted_at`, `rev` | `videos` |
 | `talks` | `user_id, id` | `scenario_id`, `title`, `partner`, `at`, `used`, `total`, `lines` jsonb, `rev` | `talks` |
 | `scenarios` | `user_id, id` | `data` jsonb, `updated_at`, `deleted_at`, `rev` | `scenarios` |
@@ -56,6 +57,7 @@ The PostgreSQL tables. `server/prisma/schema.prisma` is the source of truth.
 - `audit_log` holds small facts only, never content, names or secrets, because it outlives the accounts it is about. Entries older than a year are not shown any more and are deleted when the next one is written.
 - `lesson`, `lines` and `data` are `jsonb` because they are always read and written whole. Their shape is checked with Zod.
 - Vocabulary and the built-in lessons with their transcripts are **not** in the database. They ship with the web app. A row of `lessons` with a built-in id replaces that lesson, and deleting it brings the built-in one back; `shared/src/built-in-lessons.ts` tells the server their ids and the Chinese text of their sentences. `lesson_id`, `word` and `game` are plain text without foreign keys. That is why those ids must never change.
+- `article_reads` has no foreign key to `articles`: a device that was offline may still send a mark for an article that was deleted meanwhile, and refusing it would hold up its sync for ever.
 - `practice_minutes` is per device so that repeating a sync cannot add time twice.
 - `avatar` holds a data URL today. Limit it to 200 KB in the schema; moving pictures to file storage is a later step.
 - Streak, XP and level are computed, not stored, with the same rules as `src/store.tsx`.

@@ -9,6 +9,7 @@ export const SKILLS: { value: Skill; label: string }[] = [
   { value: 'shadowing', label: 'Shadowing' },
   { value: 'vocab', label: 'Từ vựng' },
   { value: 'speaking', label: 'Luyện nói' },
+  { value: 'reading', label: 'Đọc' },
 ]
 const RANGES = [7, 14, 30]
 export default function PracticeChart() {

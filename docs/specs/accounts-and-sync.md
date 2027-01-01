@@ -48,6 +48,7 @@ Merging the same data twice, or in another order, must give the same result.
 | `best` | highest score per game |
 | `lists` (name) and their `words` | per list and per word in a list, the newest change wins; deletion is a change |
 | `favorites` | per lesson, the newest change wins; deletion is a change |
+| `reads` | per article, the newest change wins; taking the mark away is a change |
 | `videos`, `scenarios` | per id, the newest change wins; deletion is a change. Deleting a video deletes its scores |
 | `talks` | union by id; never edited; the app shows the newest 50 |
 | `skipClozeIntro` | true once true anywhere |
@@ -78,7 +79,7 @@ One request does both directions: `POST /api/sync`.
 - Sending the same changes again has no effect, so a request can simply be retried after a network error.
 - A change that loses is not stored, but the stored row gets the new `rev`, so the answer tells the sender what won.
 - `userId` is only compared with the session: an old tab must not send the data of one person into the account of another (`409 other_account`). `epoch` is missing until the server has answered once.
-- A tab that was opened before an update leaves out what it does not know in an answer: a new key in `changes`, or a new `skill` in `minutes`. Requests are checked strictly.
+- A tab that was opened before an update leaves out what it does not know in an answer: a new key in `changes`, or a new `skill` in `minutes`. Requests are checked strictly. After its update a device asks once more from `since: 0`, see `catchUp()` in `src/sync.ts`; the server is therefore updated before the web app.
 - A request holds at most 1,000 changes and 900 KB; the client sends larger sets in several requests.
 - **Epoch.** Erasing or restoring raises `epoch`. A device with an older epoch gets `409 stale_epoch`, drops its local copy and pending changes, takes a new `deviceId`, and pulls again from 0. Only an unsent change of name or picture is kept. `DELETE /api/me/data` answers the new `epoch`, so that a restore interrupted by a later erase on another device loses against it.
 

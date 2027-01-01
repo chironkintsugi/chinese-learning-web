@@ -42,6 +42,7 @@ const READ: { [K in Kind]: { from: (keyof State)[]; rows: (s: State) => Row<K>[]
   },
   // Only ids are saved; the time of a change is the one in pending
   favorites: { from: ['favorites'], rows: (s) => s.favorites.map((lesson) => ({ lesson, updatedAt: 0, deleted: false })) },
+  reads: { from: ['reads'], rows: (s) => entries(s.reads).map(([article, updatedAt]) => ({ article, updatedAt, deleted: false })) },
   videos: { from: ['videos'], rows: (s) => objects(s.videos).map((v) => ({ id: v.id, title: v.title, lesson: v.lesson ?? null, ...dated(v) })) },
   talks: { from: ['talks'], rows: (s) => objects(s.talks).map((t) => ({ ...t })) },
   scenarios: { from: ['scenarios'], rows: (s) => objects(s.scenarios).map(({ updatedAt, ...data }) => ({ id: data.id, data, ...dated({ updatedAt }) })) },
@@ -63,6 +64,7 @@ const DELETED: { [K in Kind]?: (key: string, updatedAt: number, state: State) =>
     return state.lists.some((l) => l.id === list) ? { list, word, pinyin: '', vi: '', addedAt: 0, updatedAt, deleted: true } : undefined
   },
   favorites: (lesson, updatedAt) => ({ lesson, updatedAt, deleted: true }),
+  reads: (article, updatedAt) => ({ article, updatedAt, deleted: true }),
   videos: (id, updatedAt) => ({ id, title: '', lesson: null, updatedAt, deleted: true }),
   scenarios: (id, updatedAt) => ({ id, data: null, updatedAt, deleted: true }),
 }
@@ -114,6 +116,15 @@ export function startOver({ state, sync }: Local, content: State, epoch?: number
  */
 export function fallBack({ userId, epoch, replacedAt }: Sync): Sync {
   return { userId, deviceId: newId(), epoch, since: 0, own: {}, pending: {}, replacedAt }
+}
+
+/**
+ * After an update from a version that did not know `reads` and reading time. It left them out of the answers, although it
+ * remembers their rev, so everything is asked for once more. If it dropped marks that were still pending, nobody has
+ * taken them away.
+ */
+export function catchUp(sync: Sync): Sync {
+  return { ...sync, since: 0, pending: Object.fromEntries(Object.entries(sync.pending).filter(([id]) => !id.startsWith('reads\t'))) }
 }
 
 /** Pause in ms after so many failures in a row. Partly random, so that not everybody returns at once after an outage. */
@@ -217,6 +228,11 @@ function apply(state: State, rows: Changes): State {
     })
   }
   if (rows.favorites?.length) s.favorites = place(s.favorites, (id) => id, byTime(rows.favorites, (r) => r.updatedAt).map((r) => ({ id: r.lesson, item: r.deleted ? undefined : r.lesson })))
+  if (rows.reads?.length) {
+    const gone = new Set(rows.reads.filter((r) => r.deleted).map((r) => r.article))
+    const read = rows.reads.filter((r) => !r.deleted).map((r) => [r.article, r.updatedAt])
+    s.reads = Object.fromEntries([...Object.entries(s.reads).filter(([id]) => !gone.has(id)), ...read])
+  }
   if (rows.videos?.length) {
     s.videos = byTime(place(s.videos, (v) => v.id, rows.videos.map(({ id, title, lesson, updatedAt, deleted }) => ({ id, item: deleted ? undefined : { id, title, ...(lesson && { lesson }), updatedAt } }))), (v) => v.updatedAt)
     const gone = new Set(rows.videos.filter((r) => r.deleted).map((r) => `yt-${r.id}`))

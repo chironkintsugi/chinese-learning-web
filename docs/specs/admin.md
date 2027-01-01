@@ -1,6 +1,6 @@
 # Admin area and reading passages
 
-**Status:** approved by the owner on 2026-12-30. Milestones 1 to 3 and 5 are done; the table under [Milestones](#milestones) shows the rest.
+**Status:** approved by the owner on 2026-12-30. Milestones 1 to 3, 5 and 6 are done; the table under [Milestones](#milestones) shows the rest.
 
 ## Problem and goal
 
@@ -89,7 +89,7 @@ It comes from the file or is typed. "Dịch nháp" asks Haiku for a draft of the
 - `/reading`: articles by topic, level and whether they were read, with a search in the titles. Like every page it needs an account.
 - `/reading/:id`: pinyin and translation can be switched off, a tapped word shows its meaning and can be saved, each sentence can be heard in the voice of the device, the article can be marked as read, and the next one follows. The source is named.
 - A meaning comes from the HSK vocabulary. For other words the page says that it has none and links to the dictionary, whose 10 MB are too much to load here.
-- What was read is synced. Reading time counts for XP and streak.
+- What was read is synced. Reading time counts for XP and streak: while the page is in sight and somebody has moved, typed or scrolled within the last two minutes. Less than 10 seconds count as a glance, not as practice.
 - `/premium` says "Được tặng đến …" when an admin gave it. `/profile` says what admins can see: email, name and totals, never conversations, own scenarios, videos or word lists.
 
 ### Cases
@@ -133,7 +133,7 @@ Only additions; nothing that exists changes. Each milestone brings its own table
 
 - Rows that staff leave behind point to them with `author_id`, `editor_id`, `actor_id` or `subject_id` and `ON DELETE SET NULL`. A column called `user_id` means "belongs to this person" and is deleted with the account, which `server/test/me.test.ts` checks for every table.
 - Sentences have the shape of `Sentence` in `src/transcripts.ts`, so the existing word splitting and pinyin work, plus an optional `para` where a new paragraph begins.
-- **Sync, milestone 6.** A new kind `reads`, merged by the newest time, and a new kind of practice, `reading`, in `minutes`. A tab that is open during the update does not know them. Since milestone 1 it leaves out what it does not know instead of failing, but it has then seen the revision. The new version therefore asks once more from `since: 0` when it meets a device that synced with an older one.
+- **Sync, milestone 6.** A new kind `reads`, merged by the newest time, and a new kind of practice, `reading`, in `minutes`. A tab that is open during the update does not know them. Since milestone 1 it leaves out what it does not know instead of failing, but it has then seen the revision. The new version therefore asks once more from `since: 0` when it meets a device that synced with an older one. It recognizes one by saved data without `reads`. Older tabs of the same browser would drop what they do not know from the shared storage, so the new version makes them reload.
 - **Taking Premium away sets `premium_until` to now, not to null.** `receive()` in `src/sync.ts` keeps the old date when the server answers null, because that also means "there never was any".
 
 ## Security
@@ -172,7 +172,7 @@ Each fits one chat and leaves the app working. Start with: "Implement milestone 
 | 3 | Writing | done |
 | 4 | Uploading many | |
 | 5 | Approving, publishing, reading | done |
-| 6 | Reading progress | |
+| 6 | Reading progress | done |
 | 7 | PDF and links | |
 | 8 | AI | |
 | 9 | Table and own fields | |

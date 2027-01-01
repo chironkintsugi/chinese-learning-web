@@ -64,6 +64,11 @@ const TABLES = {
     id: (r) => ({ lessonId: r.lesson }), rest: toDated,
     read: (c) => ({ lesson: c.lessonId, ...fromDated(c) }),
   } as Table<Row<'favorites'>>,
+  reads: {
+    model: (tx) => tx.articleRead,
+    id: (r) => ({ articleId: r.article }), rest: toDated,
+    read: (c) => ({ article: c.articleId, ...fromDated(c) }),
+  } as Table<Row<'reads'>>,
   videos: {
     model: (tx) => tx.video,
     id: (r) => ({ id: r.id }), rest: (r) => ({ title: r.title, lesson: json(r.lesson), ...toDated(r) }),

@@ -6,13 +6,13 @@ import { lengthOf, registerLesson, unregisterLesson, type CustomLesson } from '.
 import type { Scenario } from './scenarios'
 import { renameIds } from './renamed-ids'
 import { EMPTY_CARD, review, type Card, type Rating } from './srs'
-import { fallBack, prepare, receive, retryPause, startOver, startSync, SYNC_KEY, track, type Local, type Sync } from './sync'
+import { catchUp, fallBack, prepare, receive, retryPause, startOver, startSync, SYNC_KEY, track, type Local, type Sync } from './sync'
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
 export { isPassed }
 export { PASS_SCORE } from '@schinese/shared'
 
-export type Skill = 'dictation' | 'shadowing' | 'vocab' | 'speaking'
+export type Skill = 'dictation' | 'shadowing' | 'vocab' | 'speaking' | 'reading'
 /** lesson: present when the user attached subtitles, which makes the video a practice lesson. */
 export type Video = { id: string; title: string; lesson?: CustomLesson; updatedAt?: number }
 /** updatedAt and addedAt decide between devices, see docs/specs/accounts-and-sync.md. Old data has none. */
@@ -38,6 +38,7 @@ export type State = {
   lists: WordList[]
   videos: Video[]
   favorites: string[] // lesson ids
+  reads: Record<string, number> // when an article was marked as read, by its id
   dictation: Progress
   shadowing: Progress
   cards: Record<string, Card> // review schedule by word
@@ -51,7 +52,7 @@ export type State = {
 
 export const KEY = 'chinese-learning-web:v1'
 const EMPTY: State = {
-  checkins: [], minutes: {}, lists: [], videos: [], favorites: [], dictation: {}, shadowing: {}, cards: {}, talks: [], scenarios: [], best: {}, skipClozeIntro: false,
+  checkins: [], minutes: {}, lists: [], videos: [], favorites: [], reads: {}, dictation: {}, shadowing: {}, cards: {}, talks: [], scenarios: [], best: {}, skipClozeIntro: false,
   profile: { first: '', last: '', email: '', avatar: '' }, premiumUntil: 0,
 }
 export const XP_PER_CHECKIN = 10
@@ -107,21 +108,38 @@ function clean(data: unknown): State {
   }
 }
 
-function load(): State {
-  let s = EMPTY
+/** Every version since then saves `reads`, so data without it was written by an older one. */
+const isOld = (data: unknown) => !(data as Partial<State> | null)?.reads
+
+function load(): { state: State; old: boolean } {
   try {
-    s = clean(JSON.parse(localStorage.getItem(KEY) ?? '{}'))
-  } catch {}
-  return s
+    const data: unknown = JSON.parse(localStorage.getItem(KEY) ?? '{}')
+    return { state: clean(data), old: isOld(data) }
+  } catch {
+    return { state: EMPTY, old: true }
+  }
 }
 
 function loadLocal(): Local {
-  const state = load()
+  const { state, old } = load()
   try {
     const sync: Sync = JSON.parse(localStorage.getItem(SYNC_KEY)!)
-    if (typeof sync.deviceId === 'string' && typeof sync.since === 'number' && sync.own && sync.pending) return { state, sync }
+    if (typeof sync.deviceId === 'string' && typeof sync.since === 'number' && sync.own && sync.pending) return { state, sync: old ? catchUp(sync) : sync }
   } catch {}
   return { state, sync: startSync(state) }
+}
+
+/**
+ * Tabs that were opened before the update share this storage and would drop what they do not know. They reload when
+ * the key is removed, as after signing out, and it is back at once.
+ */
+function reloadOldTabs() {
+  try {
+    const sync = localStorage.getItem(SYNC_KEY)
+    if (!sync || !load().old) return
+    localStorage.removeItem(SYNC_KEY)
+    localStorage.setItem(SYNC_KEY, sync)
+  } catch {}
 }
 
 /** Unsent changes of somebody who used this browser before; sent when they sign in here again. */
@@ -141,7 +159,7 @@ function switchUser(old: Local, userId: string): Local {
     }
     const mine = JSON.parse(localStorage.getItem(unsentKey(userId)) ?? 'null')
     localStorage.removeItem(unsentKey(userId))
-    if (mine) return { state: clean(mine.state), sync: mine.sync }
+    if (mine) return { state: clean(mine.state), sync: isOld(mine.state) ? catchUp(mine.sync) : mine.sync }
   } catch {}
   return old.sync.userId ? { state: EMPTY, sync: startSync(EMPTY, userId) } : taken
 }
@@ -222,6 +240,7 @@ const savedNow = (w: SavedWord): SavedWord => ({ ...w, addedAt: Date.now(), upda
 function useStoreValue() {
   const { user, profile: known, confirmed, refresh, logout } = useAccount()
   const [local, setLocal] = useState(() => {
+    reloadOldTabs()
     const loaded = loadLocal()
     registerVideos([], loaded.state.videos)
     return loaded
@@ -370,6 +389,8 @@ function useStoreValue() {
     /** What the profile page says about syncing. saved: false when the browser could not store the newest data. */
     syncing: { status: failures ? 'failed' : unsent || failures === null ? 'waiting' : 'done', saved, replacedAt: sync.replacedAt } as const,
     trySync,
+    /** Whether the server has yet to be told about articles that were marked as read or not. */
+    readsUnsent: Object.keys(pending).some((id) => id.startsWith('reads\t')),
     /** This device has never got an answer about the account, so its numbers may be missing something. */
     unknown: !userId || sync.epoch !== undefined ? null : failures ? 'failed' : 'loading',
     /** This browser still holds the data of somebody whose session has ended; signing out would have removed it. */
@@ -450,6 +471,12 @@ function useStoreValue() {
         ...s,
         favorites: s.favorites.includes(id) ? s.favorites.filter((f) => f !== id) : [id, ...s.favorites],
       })),
+    markRead: (id: string, read: boolean) =>
+      change((s) => {
+        if (read === id in s.reads) return s
+        const { [id]: _, ...others } = s.reads
+        return { ...s, reads: read ? { ...others, [id]: Date.now() } : others }
+      }),
     removeVideo: (id: string) => {
       const lesson = state.videos.find((v) => v.id === id)?.lesson
       change((s) => {

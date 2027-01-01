@@ -56,6 +56,7 @@ const score = (lesson: string, sentence: number, value: number | null): Row<'sco
 const lesson = { id: 'yt-abc', hsk: 1, minutes: 1, hanzi: '', emoji: '🎬', title: 'A', youtubeId: 'abc', hue: 210, sentences: [{ hanzi: '你好', pinyin: ['nǐ', 'hǎo'], vi: 'Xin chào', start: 0.5, end: 2 }] }
 const video = (when: number, deleted = false): Row<'videos'> => ({ id: 'abc', title: 'A', lesson: deleted ? null : lesson, ...at(when, deleted) })
 
+const ARTICLE = '00000000-0000-4000-8000-00000000000a'
 const EVERYTHING: Required<Changes> = {
   checkins: [{ day }],
   minutes: [{ day, skill: 'vocab', minutes: 2.123456789 }],
@@ -64,6 +65,7 @@ const EVERYTHING: Required<Changes> = {
   lists: [list('Du lịch', 5)],
   words: [word(5)],
   favorites: [{ lesson: 'a-1', ...at(0) }],
+  reads: [{ article: ARTICLE, ...at(5) }],
   videos: [video(5)],
   talks: [{ id: 't', scenarioId: 's', title: 'A', partner: '小林', at: NOW, used: 1, total: 2, lines: [{ me: true, text: '好' }] }],
   scenarios: [{ id: 's', ...at(5), data: { id: 's', title: 'A', context: '', hsk: 1, emoji: '✨', hue: 1.5, partner: '小明', role: '', turns: [{ say: '好', vi: '', hints: [['好', '']], sample: '' }], close: ['再见', ''], custom: true } }],
@@ -202,7 +204,7 @@ it('takes the largest request, twice', async () => {
 
 describe('erasing', () => {
   const erase = (d: Awaited<ReturnType<typeof device>>, userId = d.userId) => d.browser.send('DELETE', '/me/data', { userId })
-  const TABLES = () => [db.checkIn, db.practiceMinutes, db.sentenceScore, db.card, db.wordList, db.listWord, db.favorite, db.video, db.talk, db.scenario, db.gameBest]
+  const TABLES = () => [db.checkIn, db.practiceMinutes, db.sentenceScore, db.card, db.wordList, db.listWord, db.favorite, db.articleRead, db.video, db.talk, db.scenario, db.gameBest]
   const counts = (userId: string) => Promise.all(TABLES().map((t) => (t as typeof db.card).count({ where: { userId } })))
 
   it('empties the account but keeps the name, and other people keep everything', async () => {
@@ -255,7 +257,7 @@ it('takes a year of daily practice in parts', async () => {
   const days = Array.from({ length: 365 }, (_, i) => new Date(Date.UTC(2025, 0, 1 + i)).toISOString().slice(0, 10))
   const rows: [keyof Changes, Row][] = [
     ...days.map((day): [keyof Changes, Row] => ['checkins', { day }]),
-    ...days.flatMap((day) => (['dictation', 'shadowing', 'vocab', 'speaking'] as const).map((skill): [keyof Changes, Row] => ['minutes', { day, skill, minutes: 5.5 }])),
+    ...days.flatMap((day) => (['dictation', 'shadowing', 'vocab', 'speaking', 'reading'] as const).map((skill): [keyof Changes, Row] => ['minutes', { day, skill, minutes: 5.5 }])),
     ...Array.from({ length: 6000 }, (_, i): [keyof Changes, Row] => ['scores', score(`a-${Math.floor(i / 40)}`, i % 40, 80)]),
     ...Array.from({ length: 2000 }, (_, i): [keyof Changes, Row] => ['cards', { word: `字${i}`, due: NOW, days: 3, ease: 2.5, reviewedAt: NOW - i }]),
   ]
@@ -265,7 +267,7 @@ it('takes a year of daily practice in parts', async () => {
     await a.sync(changes as Changes)
   }
   const got = await b.sync()
-  expect([got.checkins, got.minutes, got.scores, got.cards].map((r) => r!.length)).toEqual([365, 1460, 6000, 2000])
+  expect([got.checkins, got.minutes, got.scores, got.cards].map((r) => r!.length)).toEqual([365, 1825, 6000, 2000])
 }, 60_000)
 
 it('never takes premium from the client, and tells what the account has', async () => {

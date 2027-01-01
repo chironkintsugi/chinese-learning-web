@@ -47,6 +47,7 @@ model User {
   wordLists       WordList[]
   listWords       ListWord[]
   favorites       Favorite[]
+  articleReads    ArticleRead[]
   videos          Video[]
   talks           Talk[]
   scenarios       Scenario[]
@@ -416,6 +417,22 @@ model Favorite {
   @@id([userId, lessonId])
   @@index([userId, rev])
   @@map("favorites")
+}
+
+/// Articles that a learner has marked as read. Without a foreign key to articles: a device may still send one that was
+/// deleted meanwhile, and that must not hold up its sync
+model ArticleRead {
+  userId    String    @map("user_id") @db.Uuid
+  articleId String    @map("article_id") @db.Uuid
+  updatedAt DateTime  @map("updated_at") @db.Timestamptz(3)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+  rev       BigInt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, articleId])
+  @@index([userId, rev])
+  @@map("article_reads")
 }
 
 model Video {

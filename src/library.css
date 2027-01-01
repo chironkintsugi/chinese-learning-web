@@ -114,6 +114,8 @@
 .read-lookup p { flex-basis: 240px; min-width: 0; overflow-wrap: anywhere; }
 .read-lookup b { font-size: 18px; }
 .read-lookup .row { gap: 8px; }
+.read-end { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 24px; }
+.read-end p { display: flex; align-items: center; gap: 6px; color: var(--green-ink); font-weight: 600; }
 .read-next { margin-top: 32px; }
 .read-next h2 { margin-bottom: 12px; font-size: 18px; }
 

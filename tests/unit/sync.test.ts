@@ -1,20 +1,21 @@
 import { KINDS, SyncRequest } from '@schinese/shared'
 import { describe, expect, it } from 'vitest'
 import type { State } from '../../src/store'
-import { fallBack, prepare, receive, retryPause, startOver, startSync, track, type Local } from '../../src/sync'
+import { catchUp, fallBack, prepare, receive, retryPause, startOver, startSync, track, type Local } from '../../src/sync'
 import { fakeSync } from '../fake-sync'
 
 const EMPTY: State = {
-  checkins: [], minutes: {}, lists: [], videos: [], favorites: [], dictation: {}, shadowing: {}, cards: {}, talks: [], scenarios: [], best: {}, skipClozeIntro: false,
+  checkins: [], minutes: {}, lists: [], videos: [], favorites: [], reads: {}, dictation: {}, shadowing: {}, cards: {}, talks: [], scenarios: [], best: {}, skipClozeIntro: false,
   profile: { first: '', last: '', email: '', avatar: '' }, premiumUntil: 0,
 }
 const day = '2026-01-05'
+const [ARTICLE, OTHER] = ['a', 'b'].map((x) => `00000000-0000-4000-8000-00000000000${x}`)
 const word = (id: string, n = 1) => ({ id, pinyin: 'ài', vi: 'yêu', addedAt: n, updatedAt: n })
 const lesson = { id: 'yt-abc', hsk: 1, minutes: 1, hanzi: '', emoji: '🎬', title: 'A', hue: 210, sentences: [] }
 const talk = { id: 't', scenarioId: 's', title: 'A', partner: '小林', at: 1, used: 1, total: 2, lines: [{ me: true, text: '好' }] }
 const scenario = { id: 's', title: 'A', context: '', hsk: 1, emoji: '✨', hue: 1.5, partner: '小明', role: '', turns: [], close: ['', ''] as [string, string], custom: true, updatedAt: 3 }
 const FULL: State = {
-  checkins: [day], minutes: { [day]: { vocab: 5, speaking: 1 } }, lists: [{ id: '1', name: 'A', updatedAt: 1, words: [word('爱', 2), word('好', 1)] }, { id: '2', name: 'B', updatedAt: 1, words: [] }],
+  checkins: [day], minutes: { [day]: { vocab: 5, speaking: 1 } }, reads: { [ARTICLE]: 3 }, lists: [{ id: '1', name: 'A', updatedAt: 1, words: [word('爱', 2), word('好', 1)] }, { id: '2', name: 'B', updatedAt: 1, words: [] }],
   videos: [{ id: 'abc', title: 'A', lesson, updatedAt: 1 }], favorites: ['a-2', 'a-1'], dictation: { 'a-1': { 0: 80, 1: null }, 'yt-abc': { 0: 70 } }, shadowing: { 'a-1': { 0: 50 } },
   cards: { 爱: { due: 9, days: 1, ease: 2.5, reviewedAt: 8 } }, talks: [talk], scenarios: [scenario], best: { quiz: 70 }, skipClozeIntro: true,
   profile: { first: 'An', last: '', email: '', avatar: '', updatedAt: 1 }, premiumUntil: 0,
@@ -54,6 +55,18 @@ it('a browser without room for the newest data gets it back and counts no minute
   expect(reloaded.state).toMatchObject({ minutes: { [day]: { vocab: 8 } }, favorites: [] })
   sync(edit(reloaded, practice(1)))
   expect(sync(device()).state.minutes).toEqual({ [day]: { vocab: 9 } })
+})
+
+it('after an update everything that the older version left out arrives, and a mark that it dropped is not taken away', () => {
+  const sync = fakeServer()
+  const a = sync(device({ ...FULL, minutes: { [day]: { vocab: 5, reading: 4 } } }))
+  // An older tab of another device: it has seen the rev, but knows neither marks nor reading time
+  const b = sync(edit(device(), (s) => ({ ...s, minutes: { [day]: { vocab: 1 } } })))
+  const older: Local = { state: { ...b.state, reads: {}, minutes: { [day]: { vocab: 6, speaking: 1 } } }, sync: { ...b.sync, pending: { [`reads\t${ARTICLE}`]: 99 } } }
+  expect(sync({ ...older, sync: { ...older.sync, pending: {} } }).state.reads).toEqual({})
+  const updated = sync({ ...older, sync: catchUp(older.sync) })
+  expect(updated.state).toMatchObject({ reads: { [ARTICLE]: 3 }, minutes: { [day]: { vocab: 6, reading: 4 } } })
+  expect(sync(a).state).toMatchObject({ reads: { [ARTICLE]: 3 }, minutes: { [day]: { vocab: 6, reading: 4 } } })
 })
 
 it('waits longer after every failure, but never more than five minutes', () => {
@@ -127,6 +140,13 @@ describe('deleting', () => {
     const back = edit(edit(a, (s) => ({ ...s, favorites: ['a-2'] }), 100), (s) => ({ ...s, favorites: ['a-1', 'a-2'] }), 200)
     sync(back)
     expect(sync(b).state.favorites.sort()).toEqual(['a-1', 'a-2'])
+  })
+  it('takes away the mark of an article that was read, which can be set again', () => {
+    const { sync, a, b } = synced()
+    const now = sync(edit(a, (s) => ({ ...s, reads: { [OTHER]: 50 } }), 50))
+    expect(sync(b).state.reads).toEqual({ [OTHER]: 50 })
+    sync(edit(now, (s) => ({ ...s, reads: { ...s.reads, [ARTICLE]: 60 } }), 60))
+    expect(sync(b).state.reads).toEqual({ [ARTICLE]: 60, [OTHER]: 50 })
   })
   it('an old copy brings nothing back', () => {
     const { sync, a } = synced()

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { better } from './score.ts'
 import { fingerprint, keyOf, KINDS, MAX_CHANGES, merge, ROWS, SyncRequest, SyncResponse, type Kind, type Row } from './sync.ts'
 
+const ARTICLE = '00000000-0000-4000-8000-00000000000a'
 const dated = { updatedAt: 5, deleted: false }
 const lesson = { id: 'yt-a', hsk: 1, minutes: 1, hanzi: '', emoji: '🎬', title: 'A', hue: 1, sentences: [{ hanzi: '你好', pinyin: ['nǐ', 'hǎo'], vi: 'Xin chào' }] }
 const scenario = { id: 's', title: 'A', context: '', hsk: 1, emoji: '', hue: 1.5, partner: '', role: '', turns: [{ say: '好', vi: '', hints: [['好', '']] as [string, string][], sample: '' }], close: ['', ''] as [string, string] }
@@ -15,6 +16,7 @@ const VERSIONS: { [K in Kind]: Row<K>[] } = {
   lists: [{ id: '1', name: 'a', ...dated, updatedAt: 0 }, { id: '1', name: 'a', ...dated }, { id: '1', name: 'b', ...dated }, { id: '1', name: '', updatedAt: 6, deleted: true }, { id: '1', name: 'a', ...dated, updatedAt: 7 }],
   words: [{ list: '1', word: '爱', pinyin: 'ài', vi: 'yêu', addedAt: 1, ...dated }, { list: '1', word: '爱', pinyin: '', vi: '', addedAt: 0, updatedAt: 6, deleted: true }],
   favorites: [{ lesson: 'a-1', ...dated }, { lesson: 'a-1', updatedAt: 6, deleted: true }, { lesson: 'a-1', ...dated, updatedAt: 7 }],
+  reads: [{ article: ARTICLE, ...dated }, { article: ARTICLE, updatedAt: 6, deleted: true }, { article: ARTICLE, ...dated, updatedAt: 7 }],
   videos: [{ id: 'a', title: 'A', lesson: null, ...dated }, { id: 'a', title: 'A', lesson, ...dated, updatedAt: 6 }, { id: 'a', title: '', lesson: null, updatedAt: 7, deleted: true }],
   talks: [1, 2].map((at) => ({ id: '1', scenarioId: 's', title: '', partner: '', at, used: 0, total: 0, lines: [{ me: true, text: '好' }] })),
   scenarios: [{ id: 's', data: scenario, ...dated }, { id: 's', data: null, updatedAt: 6, deleted: true }],
@@ -58,6 +60,7 @@ describe('a request', () => {
     expect([ok({}), ok({ cards: [card] })]).toEqual([true, true])
     for (const word of ['', 'a\0', 'a\tb', '\ud83c', 'x'.repeat(101)]) expect(ok({ cards: [{ ...card, word }] })).toBe(false)
     for (const day of ['2026-02-30', '0000-01-01', '2026-1-5', '']) expect(ok({ checkins: [{ day }] })).toBe(false)
+    expect(ok({ reads: [{ article: 'a-1', updatedAt: 1, deleted: false }] })).toBe(false)
     expect(ok({ scenarios: [{ id: 's', data: null, updatedAt: 1, deleted: false }] })).toBe(false)
   })
   it('counts the changes of all kinds together', () => {
@@ -66,7 +69,7 @@ describe('a request', () => {
   })
   it('names only the kinds of practice that exist', () => {
     const minutes = (skill: string) => ok({ minutes: [{ day: '2026-01-05', skill, minutes: 1 }] })
-    expect([minutes('vocab'), minutes('juggling')]).toEqual([true, false])
+    expect([minutes('vocab'), minutes('reading'), minutes('juggling')]).toEqual([true, true, false])
   })
 })
 

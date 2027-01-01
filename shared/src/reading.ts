@@ -29,6 +29,8 @@ export type ReadingPage = z.infer<typeof ReadingPage>
 export const ReadingQuery = ArticleQuery.pick({ cursor: true }).extend({
   topic: TopicSlug.optional(),
   level: z.coerce.number().int().min(1).max(7).optional(),
+  /** Whether the learner has marked it as read. */
+  read: z.enum(['yes', 'no']).optional(),
   q: z.string().trim().max(100).regex(/^[^\p{Cc}\p{Cs}]*$/u).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(24),
 })

@@ -120,6 +120,41 @@ test('two tabs of one browser do not overwrite each other', async ({ page, api, 
   expect((await stored(page)).checkins).toEqual([day(-1)])
 })
 
+test('after an update nothing is missing, and tabs from before it reload', async ({ page, api, context }) => {
+  const article = '00000000-0000-4000-8000-00000000000a'
+  // Another device has already used the new version
+  api.data().put('reads', { article, updatedAt: 5, deleted: false })
+  api.data().put('minutes', { day: day(), skill: 'reading', minutes: 7 })
+  await syncs(page)
+  await expect.poll(() => pending(page)).toBe(0)
+
+  const tab = await context.newPage()
+  for (const p of [page, tab]) { // same storage without the app
+    await p.route('**/blank', (r) => r.fulfill({ contentType: 'text/html', body: '' }))
+    await p.goto('/blank')
+  }
+  await tab.evaluate((today) => {
+    // As an older version leaves it: it has seen the rev, but not what it did not know. One change is not sent yet
+    const [state, sync] = ['chinese-learning-web:v1', 'clw:sync'].map((k) => JSON.parse(localStorage.getItem(k)!))
+    const { reads: _, ...older } = state
+    localStorage.setItem('chinese-learning-web:v1', JSON.stringify({ ...older, checkins: [today], minutes: {} }))
+    localStorage.setItem('clw:sync', JSON.stringify({ ...sync, pending: { [`checkins\t${today}`]: 1 } }))
+    // What those versions react to
+    const events: (string | null)[] = []
+    addEventListener('storage', (e) => { if (e.key === 'clw:sync' && e.newValue === null) events.push(e.key) })
+    Object.assign(window, { events })
+  }, day())
+  const removed = () => tab.evaluate(() => (window as unknown as { events: string[] }).events.length)
+  await syncs(page)
+  await expect.poll(() => stored(page)).toMatchObject({ reads: { [article]: 5 }, minutes: { [day()]: { reading: 7 } }, checkins: [day()] })
+  await expect.poll(() => api.data().all('checkins')).toEqual([{ day: day() }])
+  await expect.poll(removed).toBeGreaterThan(0)
+  // Only once: tabs of this version do not make each other reload
+  const before = await removed()
+  await syncs(page)
+  expect(await removed()).toBe(before)
+})
+
 /** Leaves no room in localStorage, not even for one more character. */
 const fillStorage = (page: Page) => page.evaluate(() => {
   let text = ''

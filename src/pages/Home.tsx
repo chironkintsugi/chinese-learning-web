@@ -12,12 +12,12 @@ import WeekCheckin from '../components/WeekCheckin'
 import { formatMinutes, useStore, XP_PER_LEVEL } from '../store'
 
 export default function Home() {
-  const { name, checkins, streak, totalMinutes, savedIds, xp, unknown, cards, dictation, shadowing, talks } = useStore()
+  const { name, checkins, streak, totalMinutes, savedIds, xp, unknown, cards, dictation, shadowing, talks, reads } = useStore()
   const [adding, setAdding] = useState(false)
   const level = Math.floor(xp / XP_PER_LEVEL) + 1
 
   // On a new device the numbers are still on their way; zeros would look like lost progress
-  const empty = !totalMinutes && !savedIds.size && [cards, dictation, shadowing, talks].every((x) => !Object.keys(x).length)
+  const empty = !totalMinutes && !savedIds.size && [cards, dictation, shadowing, talks, reads].every((x) => !Object.keys(x).length)
   const loading = empty && unknown === 'loading'
   const newcomer = empty && unknown === null
   const number = (n: number | string) => (loading ? <i className="skeleton number" /> : n)

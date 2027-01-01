@@ -31,7 +31,7 @@ A single-page React app. Everything a learner does is kept in `localStorage` fir
 | Lessons and transcripts | `src/lessons.ts`, `src/transcripts.ts` |
 | Lessons made from a user's video | `src/custom.ts` |
 | Lessons that staff have published | `src/library.ts` (list and sentences from the server), `registerPublished()` in `src/custom.ts` |
-| Articles that staff have published | asked for page by page, not saved: `getReadings()` and the functions beside it in `src/api.ts`, lists in parts with `src/use-pages.ts` |
+| Articles that staff have published | asked for page by page, not saved: `getReadings()` and the functions beside it in `src/api.ts`, lists in parts with `src/use-pages.ts`; reading time is counted by `src/use-reading-time.ts` |
 | Speaking scenarios | `src/scenarios.ts` |
 | Games | `src/games/`, registry in `src/games/index.ts` |
 | Dictionary | `src/dictionary.ts`, data in `public/cvdict.txt` |
@@ -46,6 +46,7 @@ A single-page React app. Everything a learner does is kept in `localStorage` fir
 
 - Every change is written to `localStorage['chinese-learning-web:v1']`.
 - Every change goes through `change()`, where `track()` compares the state before and after and notes in `clw:sync` what the server has to be told. A function that changes data needs no code for syncing, but sets `updatedAt` on things that can be edited. When requests are sent is decided in `src/store.tsx`; `prepare()` and `receive()` build a request and apply the answer. The server decides every conflict.
+- Data without `reads` was saved by a version that did not know reading progress yet. `loadLocal()` then asks the server for everything again (`catchUp()` in `src/sync.ts`), and `reloadOldTabs()` makes tabs of that version reload, because they would drop `reads` from the shared storage. A later field that older versions must not lose needs the same.
 - `clean()` runs on load and on restoring a backup. For each key of `EMPTY` it keeps the saved value only if its basic type matches. It does not look inside objects or arrays.
 - How somebody likes to practice (speed, layout, switches, collapsed sidebar) is kept per device in `clw:settings` by `src/device-settings.ts` and is not synced. A new option gets a default there; saved values that are not allowed are dropped.
 - Two settings live outside the store because they are needed before React starts: `clw:theme` and `clw:lang`. `clw:account` remembers the signed-in account with its name, picture and role, so that they show while offline; without it the app shows only the start page and the sign-in pages, and only the latter contact the server. This gate is in the browser only: the built-in lessons ship with the web app, so it keeps nothing secret; published ones come from the server, which asks for a session.

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import type { SaveArticle, TopicSlug } from '@schinese/shared'
-import { expect, expectNoOverflow, seed, spoken, stored, test } from './fixtures'
+import { day, expect, expectNoOverflow, seed, spoken, stored, test } from './fixtures'
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 const FIRST = { hanzi: '我们昨天去学校了。', pinyin: 'wǒ men zuó tiān qù xué xiào le'.split(' '), vi: 'Hôm qua chúng tôi đã đến trường.' }
@@ -103,6 +103,68 @@ test('a learner reads with pinyin and translation, looks a word up, hears it and
 
   await page.locator('.read-next').getByRole('link', { name: /下一篇/ }).click()
   await expect(page.getByRole('heading', { level: 1, name: '下一篇' })).toBeVisible()
+})
+
+test('an article is marked as read, found by that, and known on another device', async ({ page, api, openDevice }) => {
+  const { page: other, api: otherApi } = await openDevice()
+  for (const a of [api, otherApi]) {
+    publish(a, 1, '学校的一天', 'education', 1)
+    publish(a, 2, '足球比赛', 'sports', 3)
+  }
+  await page.goto(`/reading/${id(1)}`)
+  await page.getByRole('button', { name: 'Đánh dấu đã đọc' }).click()
+  await expect(page.locator('.read-end')).toContainText('Đã đọc')
+  // At once, before the server has heard of it
+  await page.getByRole('link', { name: 'Tất cả bài đọc' }).click()
+  await expect(cards(page).filter({ hasText: '学校的一天' })).toContainText('Đã đọc')
+  const choose = async (p: Page, name: string) => {
+    await p.getByRole('button', { name: /^Lọc theo đã đọc hay chưa/ }).click()
+    await p.getByRole('group', { name: 'Lọc theo đã đọc hay chưa' }).getByRole('button', { name, exact: true }).click()
+  }
+  await choose(page, 'Chưa đọc')
+  await expect(page).toHaveURL('/reading?read=no')
+  await expect(cards(page)).toHaveText([/足球比赛/])
+  await choose(page, 'Đã đọc')
+  await expect(cards(page)).toHaveText([/学校的一天/])
+
+  await other.goto('/reading?read=yes')
+  await expect(cards(other)).toHaveText([/学校的一天.*Đã đọc/])
+  await cards(other).getByRole('link').click()
+  await other.getByRole('button', { name: 'Bỏ đánh dấu đã đọc' }).click()
+  await expect(other.getByRole('button', { name: 'Đánh dấu đã đọc', exact: true })).toBeVisible()
+  await expect.poll(() => api.data().all('reads')).toMatchObject([{ article: id(1), deleted: true }])
+
+  await Promise.all([page.waitForResponse('**/api/sync'), page.reload()])
+  await expect(page.getByText('Không có bài nào khớp với bộ lọc.')).toBeVisible()
+  await page.getByRole('button', { name: 'Xóa bộ lọc' }).click()
+  await expect(cards(page)).toHaveCount(2)
+  await expect(page.locator('.lib-body')).not.toContainText('Đã đọc')
+})
+
+test('reading time counts as practice, but not a glance or an empty chair', async ({ page, api }) => {
+  publish(api, 1, '学校的一天', 'education', 1)
+  await page.clock.install()
+  const minutes = async () => (await stored(page)).minutes?.[day()]?.reading ?? 0
+  await page.goto(`/reading/${id(1)}`)
+  await expect(page.getByRole('heading', { level: 1, name: '学校的一天' })).toBeVisible()
+  await page.clock.runFor(6000)
+  await page.getByRole('link', { name: 'Tất cả bài đọc' }).click()
+  await expect(cards(page)).toHaveCount(1)
+  expect(await minutes()).toBe(0)
+
+  await cards(page).getByRole('link').click()
+  await expect(page.getByRole('heading', { level: 1, name: '学校的一天' })).toBeVisible()
+  await page.clock.runFor(45_000)
+  await expect.poll(minutes).toBeCloseTo(0.5, 1)
+  await page.clock.runFor(20 * 60_000) // nobody has moved for a long time
+  await expect.poll(minutes).toBeGreaterThan(1.4)
+  expect(await minutes()).toBeLessThan(2.2)
+  await page.mouse.move(300, 300)
+  await page.clock.runFor(20_000)
+  const before = await minutes()
+  await page.getByRole('link', { name: 'Tất cả bài đọc' }).click() // the rest is saved when leaving
+  await expect.poll(minutes).toBeGreaterThan(before + 0.2)
+  await expect.poll(async () => { await page.clock.runFor(1000); return api.data().all('minutes') }).toMatchObject([{ skill: 'reading' }])
 })
 
 test.describe('without a Mandarin voice', () => {

@@ -74,7 +74,7 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
       return Object.assign(a, { state: 'draft', note: null, archived: false }, at ? { next: { version: a.version, at } } : { liveVersion: a.version, next: null })
     },
     /** What /api/articles answers to everybody who is signed in. */
-    reading(path: string, query: URLSearchParams): [number, (object | string)?] {
+    reading(path: string, query: URLSearchParams, read: (id: string) => boolean): [number, (object | string)?] {
       const all = readings()
       if (path === '/articles/topics') {
         const items = TOPICS.flatMap(({ slug }) => {
@@ -84,8 +84,8 @@ export function fakeAdmin(idOf: (email: string) => string, password: (email: str
         return [200, { items } satisfies ReadingTopics]
       }
       if (path === '/articles') {
-        const [topic, level, q] = ['topic', 'level', 'q'].map((k) => query.get(k))
-        const found = all.filter((r) => (!topic || r.topics.some((t) => t.slug === topic)) && (!level || r.level === Number(level)) && (!q || r.title.includes(q))).map(itemOf)
+        const [topic, level, q, marked] = ['topic', 'level', 'q', 'read'].map((k) => query.get(k))
+        const found = all.filter((r) => (!topic || r.topics.some((t) => t.slug === topic)) && (!level || r.level === Number(level)) && (!q || r.title.includes(q)) && (!marked || read(r.id) === (marked === 'yes'))).map(itemOf)
         const from = Number(query.get('cursor') ?? 0)
         return [200, { items: found.slice(from, from + 24), nextCursor: found.length > from + 24 ? String(from + 24) : null } satisfies ReadingPage]
       }

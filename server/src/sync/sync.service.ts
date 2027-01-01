@@ -63,6 +63,7 @@ export class SyncService {
     await this.merge(step, 'minutes', changes.minutes?.filter((r) => r.day <= lastDay))
     await this.merge(step, 'cards', changes.cards?.map((r) => ({ ...r, reviewedAt: Math.min(r.reviewedAt, now) })))
     await this.merge(step, 'favorites', changes.favorites)
+    await this.merge(step, 'reads', changes.reads)
     await this.merge(step, 'scenarios', changes.scenarios)
     await this.merge(step, 'talks', changes.talks)
     await this.merge(step, 'best', changes.best)
@@ -139,7 +140,7 @@ export class SyncService {
     }
     return {
       checkins: await read('checkins'), minutes: await this.minutesSince(step, since), scores: await read('scores'), cards: await read('cards'),
-      lists: await read('lists'), words: await read('words'), favorites: await read('favorites'), videos: await read('videos'),
+      lists: await read('lists'), words: await read('words'), favorites: await read('favorites'), reads: await read('reads'), videos: await read('videos'),
       talks: await read('talks', { orderBy: { at: 'desc' }, take: TALKS }), scenarios: await read('scenarios'), best: await read('best'),
     }
   }

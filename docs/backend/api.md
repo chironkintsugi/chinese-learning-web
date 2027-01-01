@@ -59,7 +59,7 @@ Conventions and the planned endpoints. The exact shapes live in `shared/`.
 | admin 5 | `POST /api/admin/articles/:id/publish` | admin | `version` that was read: learners get it at once, or from `at` on, at most 366 days ahead; it replaces another version that waits for its time. `409 article_changed`, `409 article_incomplete`, `409 article_visible` when learners have this version already and `at` is later |
 | admin 5 | `DELETE /api/admin/articles/:id/publish` | admin | call off the time. If it has come meanwhile, nothing changes, and `liveVersion` in the answer says so |
 | admin 5 | `POST /api/admin/articles/:id/archive` | admin | `archived`: take it from learners or give it back; `409 article_unpublished` |
-| admin 5 | `GET /api/articles` | yes | published articles without their text, the one that became visible last first; `?topic=`, `?level=`, `?q=` part of the title, `?limit=&cursor=` |
+| admin 5 | `GET /api/articles` | yes | published articles without their text, the one that became visible last first; `?topic=`, `?level=`, `?read=yes` or `no` by what this learner has marked, `?q=` part of the title, `?limit=&cursor=` |
 | admin 5 | `GET /api/articles/topics` | yes | the topics that have published articles, with their number |
 | admin 5 | `GET /api/articles/:id` | yes | the text, its source and the article to read `next`; `404 no_reading`, also for drafts, planned and archived ones |
 | lessons 1 | `GET /api/admin/lessons` | editor | lessons without their sentences, the one saved last first; `?show=all`, `mine`, `waiting` (for an admin) or `built-in` (changed ones among those that ship with the app), `?video=` for those with this YouTube id, `?limit=&cursor=` |
