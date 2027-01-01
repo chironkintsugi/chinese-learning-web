@@ -84,7 +84,8 @@ describe('articles of a file', () => {
     for (const name of ['a.doc', 'a.pdf', 'a.xlsx', 'a.png', 'a']) expect(await problemOf(file(name, 'x')), name).toBeTruthy()
     expect(await problemOf(file('a.csv', '\n\n'))).toBeTruthy()
     expect(await problemOf(file('a.docx', 'no zip'))).toBeTruthy()
-  })
+  // The PDF loads all of pdf.js, which takes seconds on a busy computer
+  }, 30_000)
 })
 
 it('an article takes the common source only if it has none of its own', async () => {
